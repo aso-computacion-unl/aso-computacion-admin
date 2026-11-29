@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -18,6 +18,16 @@ describe("EventRegistrationPrismaRepository (integration)", () => {
   const events = new EventPrismaRepository();
   const registrations = new EventRegistrationPrismaRepository();
   let sequence = 0;
+
+  // Event.create/update read the clock: pin it to NOW so the fixed event dates stay in the future.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 
   async function addEvent(overrides: Partial<CreateEventInput> = {}) {
     const event = storedEvent({ title: "Taller de Git", date: "2026-11-28", isPublished: true, registrationMode: "open", ...overrides });

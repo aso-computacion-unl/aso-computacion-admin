@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConfirmOpenRegistrationUseCase, RegisterWithOpenFormUseCase } from "@/application/event-registration/event-registration.use-cases";
 import { Event } from "@/domain/event";
@@ -21,7 +21,14 @@ const register = (confirmNonce: string | undefined, now = NOW, form: Record<stri
 const confirm = (nonce: string | null, now = NOW) => new ConfirmOpenRegistrationUseCase(events, registrations).execute({ slug: "taller-de-git", eventId, registrationId: only().id, nonce, now });
 const only = () => registrations.all()[0]!;
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 beforeEach(async () => {
+  // Event.create reads the clock: pin it to NOW so the fixed event dates stay in the future.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
   events = new InMemoryEventRepository();
   registrations = new InMemoryEventRegistrationRepository(events);
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ForbiddenError, NotFoundError } from "@/application";
 import {
@@ -40,9 +40,16 @@ async function confirmAll(now = NOW) {
 }
 
 beforeEach(() => {
+  // Event.create reads the clock: pin it to NOW so the fixed event dates stay in the future.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
   events = new InMemoryEventRepository();
   registrations = new InMemoryEventRegistrationRepository(events);
   members = new InMemoryForumMemberRepository();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("registration mode", () => {

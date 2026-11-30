@@ -410,3 +410,19 @@ test("previews and the cron fail closed: no token, no secret and no session reve
   await page.goto("/admin/vista-previa");
   await expect(page).toHaveURL(/\/admin$/);
 });
+
+test("a create on the full page of a short form lands on the full edit page, not in a modal over the spent create form", async ({ page }) => {
+  const title = `E2E pilar directo ${Date.now()}`;
+
+  await logInAsAdmin(page);
+  await page.goto("/admin/pillars/new");
+  await page.getByLabel("Palabra").fill("VOZ");
+  await page.getByLabel("Título").fill(title);
+  await page.getByLabel("Texto").fill("Texto");
+  await page.getByRole("button", { name: "Crear pilar" }).click();
+
+  await expect(page).toHaveURL(/\/admin\/pillars\/[^/]+\/edit$/);
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Crear pilar" })).toHaveCount(0);
+});

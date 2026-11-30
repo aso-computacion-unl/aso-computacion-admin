@@ -12,6 +12,7 @@ import { recordAudit } from "../../audit/record-audit";
 import { requireSession } from "../../auth/require-session";
 import { mapActionError, type ActionResult } from "../action-result";
 import { REGISTRATIONS_PATH, savedRegistrationPath } from "../event-registrations/saved-flag";
+import { readExpectedVersion } from "../expected-version";
 import { shouldRebuildSite } from "../site-rebuild-policy";
 import { TRASH_PATH } from "../trash/paths";
 import { createdEventPath } from "./created-flag";
@@ -93,7 +94,7 @@ export async function updateEvent(
 ): Promise<ActionResult> {
   try {
     const actor = await requireSession();
-    const saved = await getEventUseCases().update.execute({ id, ...parseEventFormData(formData) });
+    const saved = await getEventUseCases().update.execute({ id, ...parseEventFormData(formData), expectedUpdatedAt: readExpectedVersion(formData) });
     await recordAudit(actor, { action: "event.update", entityType: "event", entityId: id, summary: "Evento editado" });
     // A draft that stays a draft is not on the site: no rebuild, Historial still records the edit.
     if (shouldRebuildSite(saved.wasPublished, saved.isPublished)) {
@@ -102,7 +103,7 @@ export async function updateEvent(
 
     revalidatePath(LIST_PATH);
     revalidatePath(editPath(id));
-    return { success: true };
+    return { success: true, version: saved.updatedAt.toISOString() };
   } catch (error) {
     return mapActionError(error);
   }

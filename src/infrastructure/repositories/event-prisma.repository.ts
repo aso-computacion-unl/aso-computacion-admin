@@ -3,7 +3,7 @@ import { Prisma, type Event as PrismaEvent } from "@/generated/prisma/client";
 
 import type { EventRepository } from "@/application/ports/event-repository.port";
 import type { ListCriteria, PublicationCounts } from "@/application/ports/list-criteria";
-import { NotFoundError } from "@/application/use-cases/use-case-error";
+import { EditConflictError, NotFoundError } from "@/application/use-cases/use-case-error";
 import { ValidationError } from "@/domain/domain-error";
 import type { Event } from "@/domain/event";
 
@@ -79,20 +79,23 @@ export class EventPrismaRepository
     return records.map(toDomain);
   }
 
-  async update(event: Event): Promise<Event> {
+  async update(event: Event, expectedUpdatedAt?: Date): Promise<Event> {
     try {
       const [record] = await prisma.event.updateManyAndReturn({
-        where: { id: event.props.id, ...LIVE },
+        where: { id: event.props.id, ...LIVE, ...(expectedUpdatedAt ? { updatedAt: expectedUpdatedAt } : {}) },
         data: toPrismaUpdate(event),
       });
 
       if (!record) {
-        throw new NotFoundError("Event not found");
+        // No row matched: a live event still there was saved by someone else since the expected version.
+        const live = expectedUpdatedAt && (await prisma.event.findFirst({ where: { id: event.props.id, ...LIVE }, select: { id: true } }));
+
+        throw live ? new EditConflictError() : new NotFoundError("Event not found");
       }
 
       return toDomain(record);
     } catch (error) {
-      return error instanceof NotFoundError ? Promise.reject(error) : rethrowSlugCollision(error);
+      return error instanceof NotFoundError || error instanceof EditConflictError ? Promise.reject(error) : rethrowSlugCollision(error);
     }
   }
 

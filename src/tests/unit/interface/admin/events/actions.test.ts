@@ -249,26 +249,26 @@ describe("events server actions", () => {
   });
 
   describe("updateEvent", () => {
-    it("updates by id with the parsed fields and revalidates the list and the edit page", async () => {
-      useCases.update.execute.mockResolvedValue({ id: "e1" });
+    it("updates by id with the parsed fields and the version the form read, answers the saved version, and revalidates the list and the edit page", async () => {
+      useCases.update.execute.mockResolvedValue({ id: "e1", updatedAt: new Date("2026-11-30T12:00:00.001Z") });
 
-      const result = await actions.updateEvent("e1", null, form({ title: "Nuevo", isPublished: "on" }));
+      const result = await actions.updateEvent("e1", null, form({ title: "Nuevo", isPublished: "on", expectedVersion: "2026-11-30T12:00:00.000Z" }));
 
-      expect(result).toEqual({ success: true });
+      expect(result).toEqual({ success: true, version: "2026-11-30T12:00:00.001Z" });
       expect(useCases.update.execute).toHaveBeenCalledWith(
-        expect.objectContaining({ id: "e1", title: "Nuevo", isPublished: true }),
+        expect.objectContaining({ id: "e1", title: "Nuevo", isPublished: true, expectedUpdatedAt: new Date("2026-11-30T12:00:00.000Z") }),
       );
       expect(revalidatePathMock).toHaveBeenCalledWith("/admin/events");
       expect(revalidatePathMock).toHaveBeenCalledWith("/admin/events/e1/edit");
     });
 
     it("never changes the registration (S3): a crafted save carrying its settings, even invalid ones, saves the rest without them and asks nothing", async () => {
-      useCases.update.execute.mockResolvedValue({ id: "e1" });
+      useCases.update.execute.mockResolvedValue({ id: "e1", updatedAt: new Date("2026-11-30T12:00:00.000Z") });
 
       const result = await actions.updateEvent("e1", null, form({ title: "Nuevo", registrationMode: "none", registrationCapacity: "-1", registrationDeadline: "2026-11-27T18:00", confirmRegistrationChange: "on" }));
       const sent = useCases.update.execute.mock.calls[0]![0];
 
-      expect(result).toEqual({ success: true });
+      expect(result).toEqual({ success: true, version: "2026-11-30T12:00:00.000Z" });
       expect(sent).toMatchObject({ id: "e1", title: "Nuevo" });
       expect(sent).not.toHaveProperty("registrationMode");
       expect(sent).not.toHaveProperty("registrationCapacity");

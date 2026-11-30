@@ -109,6 +109,7 @@ export default async function EditEventPage({ params, searchParams }: EditEventP
           autosave
           submitLabel="Guardar cambios"
           initialValues={eventToFormValues(event)}
+          version={event.updatedAt.toISOString()}
           registrationHref={takesRegistrations ? manageRegistrationHref : undefined}
           registration={
             event.registrationMode === "none"

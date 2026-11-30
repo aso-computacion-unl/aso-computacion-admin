@@ -35,6 +35,7 @@ const event = (over: Record<string, unknown> = {}) => ({
   registrationCapacity: null,
   registrationDeadline: null,
   photos: [{ id: "p1" }, { id: "p2" }],
+  updatedAt: new Date("2026-11-30T12:00:00.000Z"),
   ...over,
 });
 const panel = (html: string) => /<section[^>]*id="inscripciones"[^>]*>(.*?)<\/section>/.exec(html)?.[1] ?? "";

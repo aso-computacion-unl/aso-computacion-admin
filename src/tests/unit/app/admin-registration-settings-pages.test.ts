@@ -51,7 +51,7 @@ describe("creating a registration (event-kinds S3, S4)", () => {
 });
 
 describe("editing a registration", () => {
-  const event = { id: "e1", title: "Taller de Git", date: "2099-11-28", datePrecision: "day", lugar: "Laboratorio 2", isPublished: true, registrationMode: "open", registrationCapacity: 40, registrationDeadline: new Date("2099-11-27T23:00:00.000Z"), registeredCount: 7 };
+  const event = { id: "e1", title: "Taller de Git", date: "2099-11-28", datePrecision: "day", lugar: "Laboratorio 2", isPublished: true, registrationMode: "open", registrationCapacity: 40, registrationDeadline: new Date("2099-11-27T23:00:00.000Z"), registeredCount: 7, updatedAt: new Date("2026-11-30T12:00:00.000Z") };
 
   it("shows the event read-only and its registration settings prefilled, with the registered people for the D14 question", async () => {
     eventMock.mockResolvedValue(event);

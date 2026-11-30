@@ -28,6 +28,17 @@ export class RestoreConflictError extends Error {
   }
 }
 
+/**
+ * Raised when a save is based on a version of the row that another save has already replaced (registrations-followups-2
+ * S1). Nothing is written; the admin reloads to see the other save.
+ */
+export class EditConflictError extends Error {
+  constructor() {
+    super("The event was changed by another save");
+    this.name = "EditConflictError";
+  }
+}
+
 /** Raised when the actor is known but not allowed to do this (revoking someone else's session as an editor). */
 export class ForbiddenError extends Error {
   constructor(message = "Forbidden") {

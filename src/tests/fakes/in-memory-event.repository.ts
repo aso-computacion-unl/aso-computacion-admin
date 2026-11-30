@@ -1,6 +1,6 @@
 import type { EventRepository } from "@/application/ports/event-repository.port";
 import type { ListCriteria, PublicationCounts } from "@/application/ports/list-criteria";
-import { NotFoundError } from "@/application/use-cases/use-case-error";
+import { EditConflictError, NotFoundError } from "@/application/use-cases/use-case-error";
 import type { TrashedItem } from "@/application/ports/trashable-repository.port";
 import { ValidationError } from "@/domain/domain-error";
 import type { Event } from "@/domain/event";
@@ -60,9 +60,16 @@ export class InMemoryEventRepository implements EventRepository {
       });
   }
 
-  async update(event: Event): Promise<Event> {
-    if (!this.events.has(event.props.id)) {
+  /** Like the Prisma adapter: with `expectedUpdatedAt`, a stored row of another version is refused and kept. */
+  async update(event: Event, expectedUpdatedAt?: Date): Promise<Event> {
+    const stored = this.events.get(event.props.id);
+
+    if (!stored) {
       throw new NotFoundError("Event not found");
+    }
+
+    if (expectedUpdatedAt && stored.props.updatedAt.getTime() !== expectedUpdatedAt.getTime()) {
+      throw new EditConflictError();
     }
 
     this.events.set(event.props.id, event);

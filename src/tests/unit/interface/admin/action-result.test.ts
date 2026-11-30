@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { EditConflictError } from "@/application/use-cases/use-case-error";
 import { ImageTooLargeError, ValidationError } from "@/domain";
 import { DEADLINE_AFTER_EVENT_MESSAGE, PAST_EVENT_REGISTRATION_MESSAGE } from "@/domain/event-registration";
 import { mapActionError, resultText } from "@/interface/admin/action-result";
@@ -29,6 +30,13 @@ describe("mapActionError", () => {
 
   afterEach(() => {
     consoleError.mockRestore();
+  });
+
+  it("says another admin changed the event and nothing was saved (registrations-followups-2 S1)", () => {
+    expect(mapActionError(new EditConflictError())).toEqual({
+      error: "Otro admin cambió este evento mientras usted lo editaba. No se guardó nada: recargue la página para ver sus cambios.",
+    });
+    expect(consoleError).not.toHaveBeenCalled();
   });
 
   it("explains an image over the size limit on the file field", () => {

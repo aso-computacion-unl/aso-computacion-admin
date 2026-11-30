@@ -246,7 +246,8 @@ export class Event {
 
     return new Event(
       build(
-        { id: current.id, createdAt: current.createdAt, updatedAt: new Date() },
+        // Every save moves the version on, even two in the same millisecond: it is what a stale save is caught by.
+        { id: current.id, createdAt: current.createdAt, updatedAt: new Date(Math.max(Date.now(), current.updatedAt.getTime() + 1)) },
         { ...current, ...definedUpdates },
         {
           mode: current.registrationMode,

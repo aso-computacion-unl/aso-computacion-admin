@@ -80,9 +80,11 @@ describe.each(MODULES)("$name: the site rebuild after a save", ({ kind, listPath
     { before: true, after: false, rebuilds: true, what: "a published item that goes back to draft" },
     { before: true, after: true, rebuilds: true, what: "a published item that stays published" },
   ])("update of $what: rebuild requested = $rebuilds, audit and refresh as always", async ({ before, after, rebuilds }) => {
-    useCases.update.execute.mockResolvedValue({ id: "item-1", wasPublished: before, isPublished: after });
+    const updatedAt = new Date("2026-11-30T12:00:00.000Z");
+    useCases.update.execute.mockResolvedValue({ id: "item-1", wasPublished: before, isPublished: after, updatedAt });
 
-    await expect(update(form({ ...fields, ...(after ? { isPublished: "on" } : {}) }))).resolves.toEqual({ success: true });
+    // An event's save also answers the version it stored (registrations-followups-2 S1).
+    await expect(update(form({ ...fields, ...(after ? { isPublished: "on" } : {}) }))).resolves.toEqual(kind === "event" ? { success: true, version: updatedAt.toISOString() } : { success: true });
 
     expect(requestSiteRebuildMock).toHaveBeenCalledTimes(rebuilds ? 1 : 0);
     expect(testAuth.audit.entries).toMatchObject([{ action: `${kind}.update`, entityType: kind, entityId: "item-1" }]);

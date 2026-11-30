@@ -25,17 +25,19 @@ const NEW_PATH = "/admin/registrations/new";
 const ONLY_ON_WIDE = "max-xl:hidden";
 
 interface RegistrationsPageProps {
-  searchParams: Promise<{ evento?: string | string[]; [SAVED_FLAG]?: string | string[] }>;
+  searchParams: Promise<{ evento?: string | string[]; cuando?: string | string[]; [SAVED_FLAG]?: string | string[] }>;
 }
 
 export default async function RegistrationsPage({ searchParams }: RegistrationsPageProps) {
-  const { evento, [SAVED_FLAG]: saved } = await searchParams;
+  const { evento, cuando, [SAVED_FLAG]: saved } = await searchParams;
   const { upcoming, past } = await getAdminRegistrationOverview();
   const rows = [...upcoming, ...past];
   const registered = rows.reduce((total, row) => total + row.registered, 0);
   // An id that is not in the list (a stale link, an event that stopped taking registrations) is the same as none.
   const chosen = typeof evento === "string" ? rows.find((row) => row.id === evento) : undefined;
-  const selected = chosen ?? defaultEvent(upcoming, past);
+  // The list shows one group: the chosen event's own, else the past events when asked or when nothing is ahead.
+  const showPast = chosen ? past.includes(chosen) : cuando === "pasados" || upcoming.length === 0;
+  const selected = chosen ?? (showPast ? past[0] : defaultEvent(upcoming, past));
   const page = selected ? await getAdminEventRegistrations(selected.id) : null;
   const arrival =
     saved === "1" && chosen ? { message: "Inscripción creada.", path: registrationsPanelPath(chosen.id) } : null;
@@ -44,7 +46,7 @@ export default async function RegistrationsPage({ searchParams }: RegistrationsP
     <PageFrame>
       <PageHeader
         title="Inscripciones"
-        status={`${pluralize(rows.length, "evento", "eventos")} · ${pluralize(registered, "inscrito", "inscritos")}`}
+        status={`${pluralize(upcoming.length, "próximo", "próximos")} · ${pluralize(registered, "inscrito", "inscritos")} · ${pluralize(past.length, "pasado", "pasados")}`}
         action={
           <Button asChild>
             <Link href={NEW_PATH}>
@@ -70,7 +72,7 @@ export default async function RegistrationsPage({ searchParams }: RegistrationsP
       ) : (
         <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] xl:items-start">
           <div data-pane="events" className={cn(chosen && ONLY_ON_WIDE)}>
-            <EventList upcoming={upcoming} past={past} selectedId={selected?.id} />
+            <EventList upcoming={upcoming} past={past} showPast={showPast} selectedId={selected?.id} />
           </div>
           <div data-pane="people" className={cn(!chosen && ONLY_ON_WIDE)}>
             {selected && page ? <PeoplePane row={selected} page={page} /> : null}

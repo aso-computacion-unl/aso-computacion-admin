@@ -36,19 +36,22 @@ const SETTINGS = { registrationMode: "open", registrationCapacity: "40", registr
 // 18:00 in Ecuador (UTC-5) is 23:00 UTC.
 const PARSED = { registrationMode: "open", registrationCapacity: 40, registrationDeadline: new Date("2099-11-27T23:00:00.000Z") };
 
+/** The version the save stored, answered for the form's next save (registrations-followups-2 S1). */
+const SAVED_AT = new Date("2026-11-30T12:00:00.001Z");
+
 beforeEach(() => {
   vi.clearAllMocks();
   requireSessionMock.mockResolvedValue({ kind: "user", sessionId: "s1", userId: "u1", name: "Ana", role: "EDITOR" });
-  useCases.changeRegistration.execute.mockResolvedValue({ id: "e1", isPublished: false });
+  useCases.changeRegistration.execute.mockResolvedValue({ id: "e1", isPublished: false, updatedAt: SAVED_AT });
   useCases.get.execute.mockResolvedValue({ id: "e1", registrationMode: "unl", registrationCapacity: 10 });
   useCases.registeredCount.mockResolvedValue(0);
 });
 
 describe("updateEventRegistration", () => {
-  it("changes the settings only and stays on the page with the saved result", async () => {
-    expect(await updateEventRegistration("e1", null, form(SETTINGS))).toEqual({ success: true });
+  it("changes the settings only, based on the version the form read, and stays on the page with the saved result", async () => {
+    expect(await updateEventRegistration("e1", null, form({ ...SETTINGS, expectedVersion: "2026-11-30T12:00:00.000Z" }))).toEqual({ success: true, version: SAVED_AT.toISOString() });
 
-    expect(useCases.changeRegistration.execute).toHaveBeenCalledWith({ eventId: "e1", ...PARSED });
+    expect(useCases.changeRegistration.execute).toHaveBeenCalledWith({ eventId: "e1", ...PARSED, expectedUpdatedAt: new Date("2026-11-30T12:00:00.000Z") });
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/registrations");
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/events/e1/edit");
   });
@@ -57,7 +60,7 @@ describe("updateEventRegistration", () => {
     await updateEventRegistration("e1", null, form(SETTINGS));
     expect(requestSiteRebuildMock).not.toHaveBeenCalled();
 
-    useCases.changeRegistration.execute.mockResolvedValueOnce({ id: "e1", isPublished: true });
+    useCases.changeRegistration.execute.mockResolvedValueOnce({ id: "e1", isPublished: true, updatedAt: SAVED_AT });
     await updateEventRegistration("e1", null, form(SETTINGS));
     expect(requestSiteRebuildMock).toHaveBeenCalledTimes(1);
   });
@@ -74,7 +77,7 @@ describe("updateEventRegistration", () => {
   it("D14: saves the same change once the form carries the confirmation", async () => {
     useCases.registeredCount.mockResolvedValue(3);
 
-    expect(await updateEventRegistration("e1", null, form({ ...SETTINGS, confirmRegistrationChange: "on" }))).toEqual({ success: true });
+    expect(await updateEventRegistration("e1", null, form({ ...SETTINGS, confirmRegistrationChange: "on" }))).toEqual({ success: true, version: SAVED_AT.toISOString() });
     expect(useCases.changeRegistration.execute).toHaveBeenCalledWith({ eventId: "e1", ...PARSED });
     expect(redirectMock).not.toHaveBeenCalled();
   });

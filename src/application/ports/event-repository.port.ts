@@ -16,7 +16,12 @@ export interface EventRepository extends PublicationCounter, TrashableRepository
    * message and place): date descending (undated last), then newest first. The admin list splits and pages it itself.
    */
   list(criteria?: ListCriteria): Promise<Event[]>;
-  update(event: Event): Promise<Event>;
+  /**
+   * Writes the event. With `expectedUpdatedAt`, the write is conditional on the stored row still having that
+   * version: otherwise nothing is written and it throws `EditConflictError` (or `NotFoundError` when the event is
+   * gone or trashed).
+   */
+  update(event: Event, expectedUpdatedAt?: Date): Promise<Event>;
   /**
    * Removes a TRASHED event and, by cascade, its photo rows, and returns the
    * storage ids of every photo row removed with it, active or not. The ids are

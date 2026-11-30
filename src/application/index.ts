@@ -6,7 +6,7 @@
  * imports from `next/*`, the Prisma client, the Cloudinary SDK, or `jose`
  * are allowed here. See `src/tests/unit/architecture-boundaries.test.ts`.
  */
-export { NotFoundError } from "./use-cases/use-case-error";
+export { EditConflictError, NotFoundError } from "./use-cases/use-case-error";
 export type {
   ImageUploadFile,
   MediaStoragePort,

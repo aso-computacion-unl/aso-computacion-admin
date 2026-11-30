@@ -12,10 +12,12 @@ export interface EventRegistrationCommand {
   registrationMode?: EventRegistrationMode;
   registrationCapacity?: number | null;
   registrationDeadline?: Date | null;
+  /** The version the editor read; a save over a newer one is refused with `EditConflictError` (S1). */
+  expectedUpdatedAt?: Date;
 }
 
 /** Sets only the registration settings of the event, through the entity's own rules (S4 included). */
-async function saveSettings(events: EventRepository, { eventId, registrationMode, registrationCapacity, registrationDeadline }: EventRegistrationCommand, check: (event: EventResult) => void = () => {}) {
+async function saveSettings(events: EventRepository, { eventId, registrationMode, registrationCapacity, registrationDeadline, expectedUpdatedAt }: EventRegistrationCommand, check: (event: EventResult) => void = () => {}) {
   const event = await events.getById(eventId);
 
   if (!event) {
@@ -24,7 +26,7 @@ async function saveSettings(events: EventRepository, { eventId, registrationMode
 
   check(toEventResult(event));
 
-  return toEventResult(await events.update(event.update({ registrationMode, registrationCapacity, registrationDeadline })));
+  return toEventResult(await events.update(event.update({ registrationMode, registrationCapacity, registrationDeadline }), expectedUpdatedAt ?? event.props.updatedAt));
 }
 
 /**

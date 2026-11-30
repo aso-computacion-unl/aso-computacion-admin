@@ -11,6 +11,7 @@ import { mapActionError, type ActionResult } from "../action-result";
 import { getEventUseCases } from "../events/events-container";
 import { isRegistrationChangeConfirmed, unconfirmedRegistrationChange } from "../events/registration-change-guard";
 import { parseRegistrationFormData } from "../events/registration-form-fields";
+import { readExpectedVersion } from "../expected-version";
 
 // Registrations are personal data: looking is editor-level (the page), deleting is ADMIN only. The guard is the
 // first statement; the audit entry names the event only, never the person, and is written after the delete.
@@ -45,11 +46,11 @@ export async function updateEventRegistration(eventId: string, _prevState: Actio
       return { error: unconfirmed };
     }
 
-    const saved = await getEventUseCases().changeRegistration.execute({ eventId: id, ...settings });
+    const saved = await getEventUseCases().changeRegistration.execute({ eventId: id, ...settings, expectedUpdatedAt: readExpectedVersion(formData) });
     await recordAudit(actor, { action: "event.registration_update", entityType: "event", entityId: id, summary: "Inscripción de un evento editada" });
     refresh(id, saved.isPublished);
 
-    return { success: true };
+    return { success: true, version: saved.updatedAt.toISOString() };
   } catch (error) {
     return mapActionError(error);
   }

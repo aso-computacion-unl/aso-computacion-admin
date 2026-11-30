@@ -30,6 +30,8 @@ interface RegistrationFormProps {
   submitLabel: string;
   /** People registered and confirmed in this event: changing its mode, or its seats below this number, asks first (D14). */
   registeredCount?: number;
+  /** The stored event's version (`updatedAt` as ISO) the form was opened on: a save over a newer one is refused (S1). */
+  version?: string;
 }
 
 /** The field the server requires for a change that affects the registered people. Same name as the server's. */
@@ -39,7 +41,7 @@ const REGISTRATION_CHANGE_CONFIRMED_FIELD = "confirmRegistrationChange";
  * The registration of one event, set from the Inscripciones area: mode, seats and deadline, nothing else of the event.
  * Saved by its button only (no autosave). A change that affects people already registered asks first, as in R8/D14.
  */
-export function RegistrationForm({ action, initialValues, submitLabel, registeredCount = 0 }: RegistrationFormProps) {
+export function RegistrationForm({ action, initialValues, submitLabel, registeredCount = 0, version }: RegistrationFormProps) {
   // The change the admin accepted in the question, by its `key`: only that exact change travels with the confirmation.
   const confirmedChange = useRef<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
@@ -54,6 +56,7 @@ export function RegistrationForm({ action, initialValues, submitLabel, registere
 
       return formData;
     },
+    version,
   });
   const change = registrationChangeOfForm(registeredCount, stored, values);
 

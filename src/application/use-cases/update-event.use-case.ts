@@ -10,12 +10,16 @@ import type { EventRegistrationField } from "./create-event.use-case";
 import type { Updated } from "./updated-result";
 
 /** Saving an event never changes its registration (S3): the settings are not part of the command. */
-export type UpdateEventCommand = Omit<UpdateEventInput, EventRegistrationField> & { id: string };
+export type UpdateEventCommand = Omit<UpdateEventInput, EventRegistrationField> & {
+  id: string;
+  /** The version the editor read; a save over a newer one is refused with `EditConflictError` (S1). */
+  expectedUpdatedAt?: Date;
+};
 
 export class UpdateEventUseCase {
   constructor(private readonly events: EventRepository) {}
 
-  async execute({ id, ...updates }: UpdateEventCommand): Promise<Updated<EventResult>> {
+  async execute({ id, expectedUpdatedAt, ...updates }: UpdateEventCommand): Promise<Updated<EventResult>> {
     const event = await this.events.getById(id);
 
     if (!event) {
@@ -29,6 +33,6 @@ export class UpdateEventUseCase {
       () => event.update(updates),
     );
 
-    return { ...toEventResult(await this.events.update(updated)), wasPublished: event.props.isPublished };
+    return { ...toEventResult(await this.events.update(updated, expectedUpdatedAt ?? event.props.updatedAt)), wasPublished: event.props.isPublished };
   }
 }

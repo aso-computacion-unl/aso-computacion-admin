@@ -34,6 +34,8 @@ interface EventFormProps extends PublishFormProps<EventFormValues, EventFormActi
   fixedKind?: "registration";
   /** The stored registration of the event being edited, for the preview's ticket; it is changed only in Inscripciones. */
   registration?: PreviewRegistration;
+  /** The stored event's version (`updatedAt` as ISO) the form was opened on: a save over a newer one is refused (S1). */
+  version?: string;
 }
 
 const TYPE_OPTIONS = [
@@ -120,10 +122,11 @@ function CommitInput({ className, ...props }: ComponentProps<"input">) {
  * everything the owner typed (React 19 resets uncontrolled fields after a
  * form action). `useControlledForm` does both, and checks every field before it submits.
  */
-export function EventForm({ action, submitLabel, initialValues = EMPTY_EVENT_FORM_VALUES, autosave = false, registrationHref, fixedKind, registration }: EventFormProps) {
+export function EventForm({ action, submitLabel, initialValues = EMPTY_EVENT_FORM_VALUES, autosave = false, registrationHref, fixedKind, registration, version }: EventFormProps) {
   const { values, stored, setValues, bind, toggle, handleSubmit, review, submit, state, isPending, errors, formRef, autosaveStatus } = useControlledForm(action, fixedKind ? { ...initialValues, eventKind: fixedKind } : initialValues, {
     serialize: formValuesToFormData,
     autosave,
+    version,
   });
   // A published event asks first, with the preview; a draft saves as it always did.
   const publishing = values.isPublished;

@@ -1,7 +1,7 @@
 import { ZodError } from "zod";
 
 import { LastAdminError, UserEmailTakenError } from "@/application/auth/auth-errors";
-import { ForbiddenError, NotFoundError, RestoreConflictError } from "@/application/use-cases/use-case-error";
+import { EditConflictError, ForbiddenError, NotFoundError, RestoreConflictError } from "@/application/use-cases/use-case-error";
 import {
   CommandNameConflictError,
   ImageTooLargeError,
@@ -24,6 +24,8 @@ export interface ActionResult {
   unchanged?: true;
   error?: string;
   fieldErrors?: Record<string, string>;
+  /** With `success`: the saved row's version, for the next save of the same form to send (registrations-followups-2 S1). */
+  version?: string;
 }
 
 /** The one message of a result, whichever way it was reported: the error, else the first field error. */
@@ -33,6 +35,7 @@ export function resultText(result: ActionResult): string {
 
 export const SESSION_EXPIRED_MESSAGE = "Su sesión expiró. Inicie sesión de nuevo.";
 export const FORBIDDEN_MESSAGE = "No tiene permiso para realizar esta acción.";
+const EDIT_CONFLICT_MESSAGE = "Otro admin cambió este evento mientras usted lo editaba. No se guardó nada: recargue la página para ver sus cambios.";
 const GENERIC_ERROR_MESSAGE = "Ocurrió un error inesperado. Intente nuevamente.";
 // NotFoundError texts by entity; anything else keeps the generic event/photo wording.
 const NOT_FOUND_MESSAGES: Record<string, string> = {
@@ -113,6 +116,10 @@ export function mapActionError(error: unknown, fieldMessages?: Record<string, st
 
   if (error instanceof CommandNameConflictError) {
     return fieldError(error.field, COMMAND_CONFLICT_MESSAGES[error.conflict](error.command));
+  }
+
+  if (error instanceof EditConflictError) {
+    return { error: EDIT_CONFLICT_MESSAGE };
   }
 
   if (error instanceof RestoreConflictError) {

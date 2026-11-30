@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { EditConflictError, NotFoundError } from "@/application/use-cases/use-case-error";
 import { Event } from "@/domain/event";
 import { EventPhoto } from "@/domain/event-photo";
 import { prisma } from "@/infrastructure/prisma/client";
@@ -114,6 +115,19 @@ describe("EventPrismaRepository (integration)", () => {
 
     expect(updated.props).toMatchObject({ title: "Nuevo", isPublished: true, highlights: ["Uno"], id: created.props.id });
     expect(updated.props.createdAt).toEqual(created.props.createdAt);
+  });
+
+  it("refuses an update based on a replaced version and leaves the row as the other save left it; a gone event is still not found (registrations-followups-2 S1)", async () => {
+    const created = await repository.create(Event.create({ title: "Original" }));
+    const read = created.props.updatedAt;
+    const other = await repository.update(created.update({ title: "Del otro admin" }), read);
+
+    await expect(repository.update(created.update({ title: "Viejo" }), read)).rejects.toBeInstanceOf(EditConflictError);
+    expect((await repository.getById(created.props.id))?.props).toEqual(other.props);
+
+    await repository.trash(created.props.id);
+    await expect(repository.update(other.update({ title: "Tarde" }), other.props.updatedAt)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(repository.update(Event.create({ title: "Fantasma" }), read)).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it("throws NotFoundError when updating, trashing or purging an unknown event", async () => {

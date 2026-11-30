@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type FormEvent, type RefObject } from "react";
 
 import type { ActionResult } from "@/interface/admin/action-result";
+import { EXPECTED_VERSION_FIELD } from "@/interface/admin/expected-version";
 import { fieldMessage } from "@/interface/admin/field-messages";
 import { toFormData } from "@/interface/admin/form-fields";
 
@@ -21,6 +22,13 @@ interface ControlledFormOptions<V> {
    * stored item and the form are drafts (`isPublished` false), through the same action as the button.
    */
   autosave?: boolean;
+  /**
+   * The version of the stored row the form was opened on (an edit page passes `updatedAt` as ISO). Every save, by
+   * hand or autosave, sends it as `expectedVersion`, and a successful answer's `version` replaces it for the next
+   * save; a later change of this option is ignored. The server refuses a save over a row someone else changed since
+   * (registrations-followups-2 S1). Without it, nothing is sent.
+   */
+  version?: string;
 }
 
 /** Quiet time after the last keystroke before a draft is saved. */
@@ -171,7 +179,20 @@ const differs = <V extends object>(a: V, b: V) => (Object.keys(a) as (keyof V)[]
  */
 export function useControlledForm<V extends { [K in keyof V]: string | boolean }>(action: FormAction, initialValues: V, options: ControlledFormOptions<V> = {}) {
   const [values, setValues] = useState<V>(initialValues);
-  const [serverState, formAction, sending] = useActionState(action, null);
+  // The stored version the next save names: the one the form was opened on, then the one each successful save returned.
+  const version = useRef(options.version);
+  // Only a form with a version wraps the action, so the others send and answer exactly as before.
+  const send: FormAction =
+    options.version === undefined
+      ? action
+      : async (previous, formData) => {
+          const result = await action(previous, formData);
+
+          if (result.success && result.version) version.current = result.version;
+
+          return result;
+        };
+  const [serverState, formAction, sending] = useActionState(send, null);
   // The browser check's outcome lasts until the server answers a later submit, which replaces it.
   const [clientCheck, setClientCheck] = useState<{ result: ActionResult; over: ActionResult | null } | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -226,7 +247,7 @@ export function useControlledForm<V extends { [K in keyof V]: string | boolean }
     setOutcome({ phase: "saving" });
     setAutosaveOut(true);
     try {
-      result = await action(null, (options.serialize ?? toFormData)(snapshot));
+      result = await send(null, serialize(snapshot));
     } catch {
       result = { error: AUTOSAVE_FAILED_MESSAGE };
     }
@@ -297,9 +318,18 @@ export function useControlledForm<V extends { [K in keyof V]: string | boolean }
     return !invalid;
   }
 
+  /** The values as they travel, with the version this save is based on when the form has one. */
+  function serialize(current: V): FormData {
+    const formData = (options.serialize ?? toFormData)(current);
+
+    if (version.current !== undefined) formData.set(EXPECTED_VERSION_FIELD, version.current);
+
+    return formData;
+  }
+
   function dispatch(current: V) {
     setSubmitted(current);
-    startTransition(() => formAction((options.serialize ?? toFormData)(current)));
+    startTransition(() => formAction(serialize(current)));
   }
 
   /**

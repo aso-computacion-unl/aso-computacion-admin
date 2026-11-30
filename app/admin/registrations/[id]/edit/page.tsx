@@ -34,6 +34,7 @@ export default async function EditRegistrationPage({ params }: { params: Promise
           }}
           submitLabel="Guardar cambios"
           registeredCount={event.registeredCount}
+          version={event.updatedAt.toISOString()}
         />
       </Panel>
     </FormLayout>

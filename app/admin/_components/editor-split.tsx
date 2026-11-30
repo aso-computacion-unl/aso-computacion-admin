@@ -6,7 +6,7 @@ import { ActionBar } from "./form-parts";
 
 /**
  * Spans of an editor group's 12-column grid by kind of data: a short text 6, a long text the full row. The grid
- * starts once the group is 36rem wide, so a one-column editor (41.5rem frame) also gets its 6 + 6 rows.
+ * starts once the group is 36rem wide, so a one-column editor (a form modal on a tablet) also gets its 6 + 6 rows.
  */
 export const SPAN = { text: "@xl:col-span-6", row: "@xl:col-span-12" } as const;
 

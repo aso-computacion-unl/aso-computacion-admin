@@ -72,6 +72,29 @@ describe("the stored version a form sends", () => {
     expect(sentVersions(action)).toEqual(["v1", "v2"]);
   });
 
+  it("holds a save by hand asked for while an autosave is out, and sends it with the version that autosave returned", async () => {
+    const answers: ((result: ActionResult) => void)[] = [];
+    const action = vi.fn<Action>(() => new Promise((resolve) => void answers.push(resolve)));
+    const host = await mount(createElement(Editor, { action, version: "v1", autosave: true }));
+
+    await typeInto(title(host), "Hola 2");
+    await act(async () => void (await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS)));
+    await typeInto(title(host), "Hola 3");
+    await click(button(host));
+    await settle();
+
+    // The button's save waits: only the autosave is out, both naming v1 would refuse the second as another admin's.
+    expect(sentVersions(action)).toEqual(["v1"]);
+
+    await act(async () => answers[0]!({ success: true, version: "v2" }));
+    await settle();
+
+    expect(sentVersions(action)).toEqual(["v1", "v2"]);
+
+    // Answered too: React entangles a pending async transition with the next test's.
+    await act(async () => answers[1]!({ success: true, version: "v3" }));
+  });
+
   it("keeps the version after a refused save, so fixing a field and saving again still names what was read", async () => {
     const action = vi.fn<Action>(async () => ({ fieldErrors: { title: "Muy largo" } }));
     const host = await mount(createElement(Editor, { action, version: "v1" }));

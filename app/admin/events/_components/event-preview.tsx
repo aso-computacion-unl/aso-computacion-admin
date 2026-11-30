@@ -27,6 +27,16 @@ export const EVENT_PUBLISH_FIELDS: readonly PublishField<EventFormValues>[] = [
   { name: "slug", label: "Identificador" },
 ];
 
+/**
+ * When the ticket says sign-ups end: the cierre when there is one; without it, a dated event closes when its day ends
+ * (Ecuador time), and only a month-only or undated event never closes by date.
+ */
+function closingLine(closes: string | null, { date, datePrecision }: EventFormValues): string {
+  if (closes) return `Inscripciones hasta ${closes}`;
+
+  return date && datePrecision === "day" ? `Inscripciones hasta el final del ${formatEventDate(date)}` : "Sin fecha de cierre";
+}
+
 /** A registration as its ticket shows it, read-only: it is set in Inscripciones, the cierre already worded. */
 export interface PreviewRegistration {
   mode: keyof typeof MODE_LABELS;
@@ -118,7 +128,7 @@ export function EventPreview({
               <div className="grid min-w-0 gap-1.5 p-3.5">
                 <span className="justify-self-start bg-sky px-2 py-1 font-mono text-[0.6875rem] leading-none font-semibold text-navy">{MODE_LABELS[registration.mode]}</span>
                 <span className="text-lg leading-tight font-black wrap-anywhere text-on-tint-blue">{values.title}</span>
-                <span className="font-mono text-xs text-on-tint-blue">{registration.closes ? `Inscripciones hasta ${registration.closes}` : "Sin fecha de cierre"}</span>
+                <span className="font-mono text-xs text-on-tint-blue">{closingLine(registration.closes, values)}</span>
               </div>
               <div className="grid min-w-26 place-items-center border-l-2 border-dashed border-dash bg-sky p-3 text-center text-navy">
                 <span className="font-mono text-[0.625rem] leading-tight font-semibold tracking-wide uppercase">

@@ -215,6 +215,79 @@ describe("publishing an event", () => {
   });
 });
 
+describe("the registration ticket in the event preview (registrations-followups-2 S2)", () => {
+  const ticket = () => dialog()!.querySelector("[data-slot='registration-ticket']");
+  const mountWithRegistration = (registration: { mode: "unl" | "open"; capacity: number | null; closes: string | null } | undefined, initial: Partial<EventFormValues> = PUBLISHED) =>
+    mount(
+      createElement(
+        ToastProvider,
+        null,
+        createElement(EventForm, { action: ok, submitLabel: "Guardar cambios", initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...initial }, registration }),
+      ),
+    );
+
+  it("shows the stored registration of an event being edited, read-only: mode, seats and cierre", async () => {
+    const host = await mountWithRegistration({ mode: "open", capacity: 40, closes: "20 nov 2026, 23:59" });
+
+    await click(primary(host));
+
+    expect(ticket()?.textContent).toContain("Formulario abierto");
+    expect(ticket()?.textContent).toContain("Hackathon UNL 2026");
+    expect(ticket()?.textContent).toContain("Inscripciones hasta 20 nov 2026, 23:59");
+    expect(ticket()?.textContent).toContain("40cupos");
+    expect(ticket()!.querySelector("input, select, textarea, button")).toBeNull();
+  });
+
+  it("says when the registration has no seat limit, and that without a cierre it closes when the event day ends", async () => {
+    const host = await mountWithRegistration({ mode: "unl", capacity: null, closes: null });
+
+    await click(primary(host));
+
+    expect(ticket()?.textContent).toContain("Cuenta UNL");
+    expect(ticket()?.textContent).toContain("Inscripciones hasta el final del 21 nov 2026");
+    expect(ticket()?.textContent).not.toContain("Sin fecha de cierre");
+    expect(ticket()?.textContent).toContain("Sin límite de cupos");
+  });
+
+  it("says there is no cierre only for an event dated by month, which never closes by date", async () => {
+    const host = await mountWithRegistration({ mode: "unl", capacity: null, closes: null }, { ...PUBLISHED, date: "2026-11-01", datePrecision: "month" });
+
+    await click(primary(host));
+
+    expect(ticket()?.textContent).toContain("Sin fecha de cierre");
+  });
+
+  it("shows the ticket a new event with registration is created with, from what was typed", async () => {
+    const host = await mount(
+      createElement(
+        ToastProvider,
+        null,
+        createElement(EventForm, {
+          action: ok,
+          submitLabel: "Crear",
+          fixedKind: "registration",
+          initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...PUBLISHED, slug: "", registrationMode: "open", registrationCapacity: "25", registrationDeadline: "2026-11-20T18:00" },
+        }),
+      ),
+    );
+
+    await click(primary(host));
+
+    expect(ticket()?.textContent).toContain("Formulario abierto");
+    expect(ticket()?.textContent).toContain("25cupos");
+    expect(ticket()?.textContent).toContain("Inscripciones hasta 20 nov 2026, 18:00");
+  });
+
+  it("shows no ticket for an event without registration", async () => {
+    const host = await mountWithRegistration(undefined);
+
+    await click(primary(host));
+
+    expect(site()).toContain("Hackathon UNL 2026");
+    expect(ticket()).toBeNull();
+  });
+});
+
 describe("publishing a FAQ", () => {
   it("shows the question card with its command line, and what changed", async () => {
     const host = await mountFaq();

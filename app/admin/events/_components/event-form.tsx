@@ -23,7 +23,7 @@ import { MoreOptions } from "../../_components/more-options";
 import { PUBLISHED_MESSAGE, PublishPreview, PublishSubmitButton, usePublishFlow, type PublishFormProps } from "../../_components/publish-preview";
 import { ScheduleFields } from "../../_components/schedule-fields";
 import { useControlledForm } from "../../_components/use-controlled-form";
-import { EVENT_PUBLISH_FIELDS, EventCardPreview, EventPreview } from "./event-preview";
+import { EVENT_PUBLISH_FIELDS, EventCardPreview, EventPreview, formatDeadline, type PreviewRegistration } from "./event-preview";
 
 type EventFormAction = (prevState: ActionResult | null, formData: FormData) => Promise<ActionResult>;
 
@@ -32,6 +32,8 @@ interface EventFormProps extends PublishFormProps<EventFormValues, EventFormActi
   registrationHref?: string;
   /** A new event whose kind is already chosen (Inscripciones creates only events with registration): no kind selector. */
   fixedKind?: "registration";
+  /** The stored registration of the event being edited, for the preview's ticket; it is changed only in Inscripciones. */
+  registration?: PreviewRegistration;
 }
 
 const TYPE_OPTIONS = [
@@ -118,7 +120,7 @@ function CommitInput({ className, ...props }: ComponentProps<"input">) {
  * everything the owner typed (React 19 resets uncontrolled fields after a
  * form action). `useControlledForm` does both, and checks every field before it submits.
  */
-export function EventForm({ action, submitLabel, initialValues = EMPTY_EVENT_FORM_VALUES, autosave = false, registrationHref, fixedKind }: EventFormProps) {
+export function EventForm({ action, submitLabel, initialValues = EMPTY_EVENT_FORM_VALUES, autosave = false, registrationHref, fixedKind, registration }: EventFormProps) {
   const { values, stored, setValues, bind, toggle, handleSubmit, review, submit, state, isPending, errors, formRef, autosaveStatus } = useControlledForm(action, fixedKind ? { ...initialValues, eventKind: fixedKind } : initialValues, {
     serialize: formValuesToFormData,
     autosave,
@@ -145,6 +147,14 @@ export function EventForm({ action, submitLabel, initialValues = EMPTY_EVENT_FOR
   // kind switched is not its own. Editing, a date before the registration's cierre is refused on `registrationDeadline`,
   // which this form does not have (it is set in Inscripciones), so it shows on the date.
   const withRegistration = !isEditing && values.eventKind === "registration";
+  // The ticket the preview shows: the one a new event is created with, else the stored one.
+  const ticket: PreviewRegistration | undefined = withRegistration
+    ? {
+        mode: values.registrationMode,
+        capacity: values.registrationCapacity ? Number(values.registrationCapacity) : null,
+        closes: values.registrationDeadline ? formatDeadline(values.registrationDeadline) : null,
+      }
+    : registration;
   const deadlineError = isEditing ? errors.registrationDeadline : undefined;
   const dateError = errors.date ?? (deadlineError ? `${deadlineError} Elija otra fecha o mueva el cierre en Inscripciones.` : undefined);
   const moreOptionsInvalid = MORE_OPTIONS_FIELDS.some((name) => errors[name]);
@@ -180,7 +190,7 @@ export function EventForm({ action, submitLabel, initialValues = EMPTY_EVENT_FOR
             before={stored.isPublished ? stored : null}
             after={values}
             fields={EVENT_PUBLISH_FIELDS}
-            render={(shown, changed, previous) => <EventPreview values={shown} changed={changed} previous={previous} />}
+            render={(shown, changed, previous) => <EventPreview values={shown} changed={changed} previous={previous} registration={ticket} />}
             {...publish.dialog}
           />
         ) : null

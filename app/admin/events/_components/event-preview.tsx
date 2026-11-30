@@ -27,8 +27,35 @@ export const EVENT_PUBLISH_FIELDS: readonly PublishField<EventFormValues>[] = [
   { name: "slug", label: "Identificador" },
 ];
 
-/** The event as the landing's timeline shows it: its date stamp on the line and the card. */
-export function EventPreview({ values, changed, previous }: { values: EventFormValues; changed: ReadonlySet<string>; previous: EventFormValues | null }) {
+/**
+ * When the ticket says sign-ups end: the cierre when there is one; without it, a dated event closes when its day ends
+ * (Ecuador time), and only a month-only or undated event never closes by date.
+ */
+function closingLine(closes: string | null, { date, datePrecision }: EventFormValues): string {
+  if (closes) return `Inscripciones hasta ${closes}`;
+
+  return date && datePrecision === "day" ? `Inscripciones hasta el final del ${formatEventDate(date)}` : "Sin fecha de cierre";
+}
+
+/** A registration as its ticket shows it, read-only: it is set in Inscripciones, the cierre already worded. */
+export interface PreviewRegistration {
+  mode: keyof typeof MODE_LABELS;
+  capacity: number | null;
+  closes: string | null;
+}
+
+/** The event as the landing's timeline shows it: its date stamp on the line, the card, and the ticket when people can sign up. */
+export function EventPreview({
+  values,
+  changed,
+  previous,
+  registration,
+}: {
+  values: EventFormValues;
+  changed: ReadonlySet<string>;
+  previous: EventFormValues | null;
+  registration?: PreviewRegistration | null;
+}) {
   const before = new Set(lines(previous?.highlights ?? ""));
   const facts = [
     ["Hora", values.hora, "hora"],
@@ -93,6 +120,30 @@ export function EventPreview({ values, changed, previous }: { values: EventFormV
               </p>
             ) : null}
           </div>
+          {registration ? (
+            <div
+              data-slot="registration-ticket"
+              className="grid grid-cols-[minmax(0,1fr)_auto] self-start border-t-[9px] border-sky bg-tint-blue shadow-[0_3px_0_var(--color-dash)]"
+            >
+              <div className="grid min-w-0 gap-1.5 p-3.5">
+                <span className="justify-self-start bg-sky px-2 py-1 font-mono text-[0.6875rem] leading-none font-semibold text-navy">{MODE_LABELS[registration.mode]}</span>
+                <span className="text-lg leading-tight font-black wrap-anywhere text-on-tint-blue">{values.title}</span>
+                <span className="font-mono text-xs text-on-tint-blue">{closingLine(registration.closes, values)}</span>
+              </div>
+              <div className="grid min-w-26 place-items-center border-l-2 border-dashed border-dash bg-sky p-3 text-center text-navy">
+                <span className="font-mono text-[0.625rem] leading-tight font-semibold tracking-wide uppercase">
+                  {registration.capacity === null ? (
+                    "Sin límite de cupos"
+                  ) : (
+                    <>
+                      <strong className="block font-sans text-3xl leading-none font-black tracking-tight normal-case">{registration.capacity}</strong>
+                      cupos
+                    </>
+                  )}
+                </span>
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </>
@@ -102,7 +153,7 @@ export function EventPreview({ values, changed, previous }: { values: EventFormV
 const TYPE_LABELS: Record<string, string> = { taller: "Taller", charla: "Charla", evento: "Evento", comunidad: "Comunidad" };
 
 /** «12 dic 2026, 23:59» from a datetime-local value, read as written (Ecuador time), never through the browser's zone. */
-function formatDeadline(deadline: string): string {
+export function formatDeadline(deadline: string): string {
   const day = formatEventDate(deadline.slice(0, 10));
 
   return deadline.length >= 16 ? `${day}, ${deadline.slice(11, 16)}` : day;

@@ -110,6 +110,15 @@ export default async function EditEventPage({ params, searchParams }: EditEventP
           submitLabel="Guardar cambios"
           initialValues={eventToFormValues(event)}
           registrationHref={takesRegistrations ? manageRegistrationHref : undefined}
+          registration={
+            event.registrationMode === "none"
+              ? undefined
+              : {
+                  mode: event.registrationMode,
+                  capacity: event.registrationCapacity,
+                  closes: event.registrationDeadline ? formatWhen(event.registrationDeadline) : null,
+                }
+          }
         />
       </EditorColumns>
     </FormLayout>

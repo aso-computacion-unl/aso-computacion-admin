@@ -88,7 +88,7 @@ export function FormModal({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div data-area="admin" onClick={handleBackdrop} className="fixed inset-0 z-45 overflow-y-auto overscroll-contain bg-deep/60 md:p-6 lg:p-10">
+    <div data-area="admin" onClick={handleBackdrop} className="fixed inset-0 z-45 overflow-y-auto overscroll-contain bg-deep/60 md:flex md:flex-col md:p-6 lg:p-10">
       <div
         ref={root}
         role="dialog"
@@ -97,7 +97,8 @@ export function FormModal({ children }: { children: ReactNode }) {
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         // On a phone it is the whole screen: the save bar sits at its foot, the tab bar is under the dialog.
-        className="mx-auto min-h-full w-full max-w-6xl bg-muted p-4 outline-none md:min-h-0 md:rounded-card md:p-6 [&_[data-slot=action-bar]]:bottom-0"
+        // `my-auto` in the flex column centers a short form vertically; a tall one keeps its top and scrolls (auto margins never go negative).
+        className="mx-auto min-h-full w-full max-w-6xl bg-muted p-4 outline-none md:my-auto md:min-h-0 md:rounded-card md:p-6 [&_[data-slot=action-bar]]:bottom-0"
       >
         <InFormModal value={{ titleId, close }}>
           <AfterSave value={back}>{children}</AfterSave>

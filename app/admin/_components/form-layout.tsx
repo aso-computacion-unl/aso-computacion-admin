@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { FormHead } from "./form-modal";
 import { PageHeader } from "./page-header";
 
 /**
@@ -96,11 +97,14 @@ interface FormLayoutProps extends FormHeaderProps {
   children: ReactNode;
 }
 
-/** The frame of every create/edit page: the head, then the form column and its optional side column. */
+/**
+ * The frame of every create/edit page: the head, then the form column and its optional side column. Inside the form
+ * modal (`FormModal`) the head is the dialog's title instead of the page header.
+ */
 export function FormLayout({ aside, wide = false, children, ...header }: FormLayoutProps) {
   return (
     <PageFrame narrow={!aside && !wide}>
-      <FormHeader {...header} />
+      <FormHead page={<FormHeader {...header} />} title={header.title} status={header.status} description={header.description} />
       <FormColumns aside={aside}>{children}</FormColumns>
     </PageFrame>
   );

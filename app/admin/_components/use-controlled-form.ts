@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type FormEvent, type RefObject } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type FormEvent, type RefObject } from "react";
 
 import type { ActionResult } from "@/interface/admin/action-result";
 import { EXPECTED_VERSION_FIELD } from "@/interface/admin/expected-version";
@@ -166,6 +166,9 @@ export function useHasUnsavedChanges(): boolean {
   return useUnsavedState() === "unsaved";
 }
 
+/** What follows a save by hand the server accepted, when something frames the form: the form modal closes. */
+export const AfterSave = createContext<(() => void) | null>(null);
+
 const differs = <V extends object>(a: V, b: V) => (Object.keys(a) as (keyof V)[]).some((key) => a[key] !== b[key]);
 
 /**
@@ -217,6 +220,13 @@ export function useControlledForm<V extends { [K in keyof V]: string | boolean }
 
   useFocusFirstInvalid(state, formRef);
   useUnsavedChangesGuard(dirty, autosaveOut);
+
+  const afterSave = useContext(AfterSave);
+
+  // Only a save by hand: an autosave answers through `saveDraft`, never through `serverState`.
+  useEffect(() => {
+    if (serverState?.success) afterSave?.();
+  }, [serverState, afterSave]);
 
   // A save the server accepted makes what was submitted the stored text.
   if (answered !== serverState) {

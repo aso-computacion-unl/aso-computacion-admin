@@ -44,7 +44,8 @@ export async function createPillar(_prevState: ActionResult | null, formData: Fo
 
   revalidatePath(LIST_PATH);
   // The image needs an existing pillar, so creating continues on its edit page.
-  redirect(editPath(id));
+  // Replace, not push: Back or closing the form modal never lands on the spent, empty create form.
+  redirect(editPath(id), "replace");
 }
 
 export async function updatePillar(id: string, _prevState: ActionResult | null, formData: FormData): Promise<ActionResult> {

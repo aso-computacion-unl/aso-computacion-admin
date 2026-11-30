@@ -54,7 +54,7 @@ describe("pillar server actions", () => {
 
     expect(useCases.create.execute).toHaveBeenCalledWith({ ...FIELDS, isPublished: false });
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/pillars");
-    expect(redirectMock).toHaveBeenCalledWith("/admin/pillars/pillar-1/edit");
+    expect(redirectMock).toHaveBeenCalledWith("/admin/pillars/pillar-1/edit", "replace");
   });
 
   it("uses the pillar's own length limits in the title message and rejects unknown fields without writing", async () => {

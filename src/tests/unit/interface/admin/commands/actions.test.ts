@@ -49,7 +49,7 @@ describe("command server actions", () => {
 
     expect(useCases.create.execute).toHaveBeenCalledWith({ command: "horario", description: "Cuándo", output: "Martes.\nJueves.", isPublished: true });
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/commands");
-    expect(redirectMock).toHaveBeenCalledWith("/admin/commands");
+    expect(redirectMock).toHaveBeenCalledWith("/admin/commands", "replace");
   });
 
   it("returns Spanish field errors for a domain failure and a malformed form, without writing", async () => {

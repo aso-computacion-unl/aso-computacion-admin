@@ -85,8 +85,6 @@ export function StickyAside({ children }: { children: ReactNode }) {
 
 interface FormLayoutProps extends FormHeaderProps {
   aside?: ReactNode;
-  /** The form lays out its own side column (the event editor's publish panel). Every frame fills now, so it changes nothing. */
-  wide?: boolean;
   children: ReactNode;
 }
 

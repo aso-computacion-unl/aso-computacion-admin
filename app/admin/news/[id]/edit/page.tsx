@@ -23,7 +23,7 @@ export default async function EditNewsPage({ params }: EditNewsPageProps) {
   if (!item) notFound();
 
   return (
-    <FormLayout backHref="/admin/news" backLabel="Volver a novedades" title={item.title} status={recordStatus(item.isPublished, "f", item.slug)} wide>
+    <FormLayout backHref="/admin/news" backLabel="Volver a novedades" title={item.title} status={recordStatus(item.isPublished, "f", item.slug)}>
       {/* The cover has a form of its own, which cannot nest in the news item's: the page puts it beside the form, in the
           content column. Outside the keyed form, so a replace keeps its «Portada guardada.» and focus. */}
       <EditorColumns content={<NewsCoverPanel newsId={id} cover={item.cover} />}>

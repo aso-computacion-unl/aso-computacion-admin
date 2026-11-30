@@ -52,7 +52,7 @@ describe("social link server actions", () => {
 
     expect(useCases.create.execute).toHaveBeenCalledWith(PARSED);
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/socials");
-    expect(redirectMock).toHaveBeenCalledWith("/admin/socials");
+    expect(redirectMock).toHaveBeenCalledWith("/admin/socials", "replace");
   });
 
   it("returns a Spanish field error for a bad link and rejects unknown fields, without writing", async () => {

@@ -25,7 +25,6 @@ export default async function EditSocialLinkPage({ params }: EditSocialLinkPageP
       backLabel="Volver a redes"
       title={link.label}
       status={recordStatus(link.isPublished, "f")}
-      wide
     >
       <SocialForm
         action={updateSocialLink.bind(null, id)}

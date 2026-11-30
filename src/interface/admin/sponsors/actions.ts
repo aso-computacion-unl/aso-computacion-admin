@@ -45,7 +45,8 @@ export async function createSponsor(_prevState: ActionResult | null, formData: F
 
   revalidatePath(LIST_PATH);
   // The logo needs an existing sponsor, so creating continues on its edit page.
-  redirect(editPath(id));
+  // Replace, not push: Back or closing the form modal never lands on the spent, empty create form.
+  redirect(editPath(id), "replace");
 }
 
 export async function updateSponsor(id: string, _prevState: ActionResult | null, formData: FormData): Promise<ActionResult> {

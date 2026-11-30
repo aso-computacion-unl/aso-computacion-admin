@@ -54,7 +54,7 @@ describe("sponsor server actions", () => {
 
     expect(useCases.create.execute).toHaveBeenCalledWith({ ...FIELDS, isPublished: false });
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/sponsors");
-    expect(redirectMock).toHaveBeenCalledWith("/admin/sponsors/sponsor-1/edit");
+    expect(redirectMock).toHaveBeenCalledWith("/admin/sponsors/sponsor-1/edit", "replace");
   });
 
   it("uses the sponsor's own length limits in the link message and rejects unknown fields without writing", async () => {

@@ -220,7 +220,7 @@ describe("events server actions", () => {
       );
       expect(revalidatePathMock).toHaveBeenCalledWith("/admin/events");
       expect(revalidatePathMock).toHaveBeenCalledWith("/admin/registrations");
-      expect(redirectMock).toHaveBeenCalledWith("/admin/registrations?evento=new-id&guardada=1");
+      expect(redirectMock).toHaveBeenCalledWith("/admin/registrations?evento=new-id&guardada=1", "replace");
     });
 
     it("refuses without a session before reading the post: nothing is created", async () => {

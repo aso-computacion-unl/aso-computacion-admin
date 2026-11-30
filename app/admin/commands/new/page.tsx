@@ -10,7 +10,6 @@ export default function NewCommandPage() {
       backLabel="Volver a comandos"
       title="Nuevo comando"
       status="sin guardar"
-      wide
     >
       <CommandForm action={createCommand} submitLabel="Crear comando" note="Se agrega al final de la lista; luego puede moverlo." />
     </FormLayout>

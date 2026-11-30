@@ -162,10 +162,18 @@ describe("the three tiers", () => {
   });
 
   it("shows the 16-week activity map with a text alternative", async () => {
+    reads.activity.mockResolvedValue({ days: [{ date: "2026-11-25", count: 2 }], total: 2, scope: "team" });
     const html = await render();
 
-    expect(html).toMatch(/role="img" aria-label="Actividad del equipo en las últimas 16 semanas: sin cambios\."/);
-    expect(html).toContain("0 cambios del equipo · 16 semanas");
+    expect(html).toMatch(/role="img" aria-label="Actividad del equipo en las últimas 16 semanas: 2 cambios, /);
+    expect(html).toContain("2 cambios del equipo · 16 semanas");
+  });
+
+  it("replaces a map with no change by one line instead of grey squares", async () => {
+    const html = await render();
+
+    expect(html).not.toContain('role="img"');
+    expect(html).toContain("Sin cambios del equipo en 16 semanas · el mapa se llena con cada cambio guardado");
   });
 
   it("draws the team's days from the change log", async () => {
@@ -254,8 +262,27 @@ describe("inscripciones próximas", () => {
     expect(html).toContain('href="/admin/registrations"');
   });
 
-  it("says plainly when no upcoming event takes registrations", async () => {
-    expect(section(await render(), "home-registrations")).toContain("No hay eventos próximos con inscripción.");
+  it("reads each row on one line: seats that never break, the state beside them and the closing under the title", async () => {
+    reads.overview.mockResolvedValue({ upcoming: [row({ deadline: new Date("2099-03-08T03:25:00Z") })], past: [] });
+    const html = section(await render(), "home-registrations");
+
+    expect(html).toMatch(/<span class="[^"]*whitespace-nowrap[^"]*"><b aria-hidden="true" class="tabular-nums">64 \/ 80<\/b><span class="sr-only">[^<]*<\/span><span class="[^"]*ml-auto[^"]*">Abierta<\/span>/);
+    expect(html).toMatch(/Cuenta UNL · cierra 7 mar 2099/);
+    expect(html).not.toContain("min-[1600px]:block");
+  });
+
+  it("turns an empty list into one line with its next step, creating a registration", async () => {
+    const html = between(await render(), 'aria-labelledby="home-registrations"', 'aria-labelledby="tier-work"');
+
+    expect(html).toContain("No hay eventos próximos con inscripción. Cuando un evento pida cupo, aquí verá inscritos, cupos y cierre.");
+    expect(html).toMatch(/<a [^>]*href="\/admin\/registrations\/new"[^>]*>Crear inscripción<\/a>/);
+    expect(html).not.toContain("<ul");
+  });
+
+  it("lets every card of a tier keep its own height", async () => {
+    const html = await render();
+
+    expect(html.match(/lg:grid-cols-12[^"]*items-start|items-start[^"]*lg:grid-cols-12/g)).toHaveLength(2);
   });
 });
 
@@ -284,6 +311,32 @@ describe("tu trabajo", () => {
     expect(html).toContain('href="/admin/registro"');
   });
 
+  it("turns no drafts into one line with the two creates, and gives the change log the whole row", async () => {
+    reads.audit.mockResolvedValue({ items: [auditEntry("a1", "Publicó «Taller de Git»")], users: [{ id: "u1", name: "María Torres" }] });
+    const html = await render();
+    const drafts = between(html, 'aria-labelledby="home-drafts"', 'aria-labelledby="home-activity"');
+
+    expect(drafts).toContain("No hay borradores. Lo que guarde sin publicar queda aquí para continuarlo.");
+    expect(drafts).toMatch(/<a [^>]*href="\/admin\/events\/new"[^>]*>Nuevo evento <kbd/);
+    expect(drafts).toMatch(/<a [^>]*href="\/admin\/news\/new"[^>]*>Nueva novedad <kbd/);
+    expect(drafts).not.toContain("<ul");
+    expect(html).toMatch(/aria-labelledby="home-drafts" class="[^"]*lg:col-span-12/);
+    expect(html).toMatch(/aria-labelledby="home-activity" class="[^"]*lg:col-span-12/);
+    expect(section(html, "home-activity")).toMatch(/<li class="[^"]*lg:grid-cols-\[12rem_minmax\(0,1fr\)\]/);
+  });
+
+  it("keeps drafts and an empty change log side by side, the log as one line with what will appear", async () => {
+    reads.events.mockResolvedValue([draftEvent]);
+    const html = await render();
+    const activity = between(html, 'aria-labelledby="home-activity"', 'aria-labelledby="tier-status"');
+
+    expect(html).toMatch(/aria-labelledby="home-drafts" class="[^"]*lg:col-span-6/);
+    expect(activity).toMatch(/class="[^"]*lg:col-span-6/);
+    expect(activity).toContain("Todavía no hay cambios registrados. Cada evento, novedad o sesión que se guarde aparece aquí con quién lo hizo.");
+    expect(activity).toContain('href="/admin/registro"');
+    expect(activity).not.toContain("<ul");
+  });
+
   it("gives an editor the drafts across the whole row, without the change log", async () => {
     const html = await render("EDITOR", "Ana");
 
@@ -307,6 +360,17 @@ describe("estado", () => {
     expect(html).toMatch(/href="\/admin\/papelera"[^>]*><b[^>]*>3<\/b>en la papelera/);
   });
 
+  it("counts one published item in the singular", async () => {
+    reads.eventCounts.mockResolvedValue({ published: 1, draft: 0 });
+    reads.newsCounts.mockResolvedValue({ published: 1, draft: 0 });
+    reads.faqCounts.mockResolvedValue({ published: 1, draft: 0 });
+    const html = section(await render(), "status-published");
+
+    expect(html).toMatch(/<b[^>]*>1<\/b>evento<\/a>/);
+    expect(html).toMatch(/<b[^>]*>1<\/b>novedad<\/a>/);
+    expect(html).toMatch(/<b[^>]*>1<\/b>pregunta<\/a>/);
+  });
+
   it("names a failed deploy and what it means", async () => {
     reads.deploy.mockResolvedValue({ ok: false, attemptedAt: new Date(Date.now() - 60_000), httpStatus: 500, errorKind: null });
     const html = await render();
@@ -328,7 +392,7 @@ describe("estado", () => {
     const html = await render("EDITOR", "Ana");
 
     expect(html).not.toContain("Cuidado de la cuenta");
-    expect(html).toContain("Tus cambios: 0 · 16 semanas");
+    expect(html).toContain("Sin cambios tuyos en 16 semanas");
     expect(links(html).filter((href) => /settings|usuarios|sesiones|registro|papelera/.test(href ?? ""))).toEqual([]);
     expect(reads.sessions).not.toHaveBeenCalled();
     expect(reads.trash).not.toHaveBeenCalled();

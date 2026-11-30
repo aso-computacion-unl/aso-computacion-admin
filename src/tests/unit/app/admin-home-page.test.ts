@@ -35,7 +35,7 @@ import AdminHomePage from "../../../../app/admin/page";
 
 type Role = "ADMIN" | "EDITOR";
 
-const render = async (role: Role = "ADMIN", name = "Alejandro Vera", searchParams: { acceso?: string } = {}) => {
+const render = async (role: Role = "ADMIN", name = "Alejandro Vera", searchParams: { acceso?: string; actividad?: string } = {}) => {
   reads.session.mockResolvedValue({ kind: "user", role, name });
 
   return renderToStaticMarkup(await AdminHomePage({ searchParams: Promise.resolve(searchParams) }));
@@ -311,7 +311,7 @@ describe("tu trabajo", () => {
     expect(html).toContain('href="/admin/registro"');
   });
 
-  it("turns no drafts into one line with the two creates, and gives the change log the whole row", async () => {
+  it("turns no drafts into one line with the two creates, still beside the change log column", async () => {
     reads.audit.mockResolvedValue({ items: [auditEntry("a1", "Publicó «Taller de Git»")], users: [{ id: "u1", name: "María Torres" }] });
     const html = await render();
     const drafts = between(html, 'aria-labelledby="home-drafts"', 'aria-labelledby="home-activity"');
@@ -320,21 +320,82 @@ describe("tu trabajo", () => {
     expect(drafts).toMatch(/<a [^>]*href="\/admin\/events\/new"[^>]*>Nuevo evento <kbd/);
     expect(drafts).toMatch(/<a [^>]*href="\/admin\/news\/new"[^>]*>Nueva novedad <kbd/);
     expect(drafts).not.toContain("<ul");
-    expect(html).toMatch(/aria-labelledby="home-drafts" class="[^"]*lg:col-span-12/);
-    expect(html).toMatch(/aria-labelledby="home-activity" class="[^"]*lg:col-span-12/);
-    expect(section(html, "home-activity")).toMatch(/<li class="[^"]*lg:grid-cols-\[12rem_minmax\(0,1fr\)\]/);
+    expect(html).toMatch(/aria-labelledby="home-drafts" class="[^"]*lg:col-span-8/);
+    expect(html).toMatch(/aria-labelledby="home-activity" class="[^"]*lg:col-span-4/);
   });
 
-  it("keeps drafts and an empty change log side by side, the log as one line with what will appear", async () => {
+  it("keeps the change log a narrow column of 4 beside 8 of drafts, with or without drafts", async () => {
     reads.events.mockResolvedValue([draftEvent]);
+    const html = await render();
+
+    expect(html).toMatch(/aria-labelledby="home-drafts" class="[^"]*lg:col-span-8/);
+    expect(html).toMatch(/aria-labelledby="home-activity" class="[^"]*lg:col-span-4/);
+    expect(html).not.toContain("lg:col-span-6");
+  });
+
+  it("turns an empty change log into one quiet line with what will appear", async () => {
     const html = await render();
     const activity = between(html, 'aria-labelledby="home-activity"', 'aria-labelledby="tier-status"');
 
-    expect(html).toMatch(/aria-labelledby="home-drafts" class="[^"]*lg:col-span-6/);
-    expect(activity).toMatch(/class="[^"]*lg:col-span-6/);
-    expect(activity).toContain("Todavía no hay cambios registrados. Cada evento, novedad o sesión que se guarde aparece aquí con quién lo hizo.");
+    expect(activity).toContain("Sin cambios todavía. Lo que se guarde aparece aquí con quién lo hizo");
     expect(activity).toContain('href="/admin/registro"');
-    expect(activity).not.toContain("<ul");
+    expect(activity).not.toContain("<ol");
+    expect(activity).not.toContain("Páginas de la actividad");
+  });
+
+  describe("the change log pages by three", () => {
+    const seven = () =>
+      reads.audit.mockResolvedValue({
+        items: Array.from({ length: 7 }, (_, index) => auditEntry(`a${index + 1}`, `Cambio ${index + 1}`)),
+        users: [{ id: "u1", name: "María Torres" }],
+      });
+    const activity = (html: string) => between(html, 'aria-labelledby="home-activity"', 'aria-labelledby="tier-status"');
+    const shown = (html: string) => [...activity(html).matchAll(/· (Cambio \d+)/g)].map((match) => match[1]);
+
+    it("shows the three newest, says where it stands and offers the older ones", async () => {
+      seven();
+      const html = activity(await render());
+
+      expect(shown(html)).toEqual(["Cambio 1", "Cambio 2", "Cambio 3"]);
+      expect(html).toContain('aria-label="Páginas de la actividad"');
+      expect(html).toContain("1–3 de 7");
+      expect(html).toMatch(/<span [^>]*aria-disabled="true"[^>]*aria-label="Cambios más recientes"/);
+      expect(html).toMatch(/<a (?=[^>]*href="\/admin\?actividad=2")[^>]*aria-label="Cambios anteriores"/);
+    });
+
+    it("moves to the next three through the URL, linking back to the first page", async () => {
+      seven();
+      const html = activity(await render("ADMIN", "Alejandro Vera", { actividad: "2" }));
+
+      expect(shown(html)).toEqual(["Cambio 4", "Cambio 5", "Cambio 6"]);
+      expect(html).toContain("4–6 de 7");
+      expect(html).toMatch(/<a (?=[^>]*href="\/admin")[^>]*aria-label="Cambios más recientes"/);
+      expect(html).toMatch(/<a (?=[^>]*href="\/admin\?actividad=3")[^>]*aria-label="Cambios anteriores"/);
+    });
+
+    it("ends on a short last page with no older step", async () => {
+      seven();
+      const html = activity(await render("ADMIN", "Alejandro Vera", { actividad: "3" }));
+
+      expect(shown(html)).toEqual(["Cambio 7"]);
+      expect(html).toContain("7–7 de 7");
+      expect(html).toMatch(/<span [^>]*aria-disabled="true"[^>]*aria-label="Cambios anteriores"/);
+    });
+
+    it("keeps a page past the end on the last page and a page that is not a number on the first", async () => {
+      seven();
+
+      expect(shown(activity(await render("ADMIN", "Alejandro Vera", { actividad: "99" })))).toEqual(["Cambio 7"]);
+      expect(shown(activity(await render("ADMIN", "Alejandro Vera", { actividad: "abc" })))).toEqual(["Cambio 1", "Cambio 2", "Cambio 3"]);
+    });
+
+    it("has no pager with three changes or fewer", async () => {
+      reads.audit.mockResolvedValue({ items: [auditEntry("a1", "Cambio 1"), auditEntry("a2", "Cambio 2")], users: [{ id: "u1", name: "María Torres" }] });
+      const html = activity(await render());
+
+      expect(shown(html)).toEqual(["Cambio 1", "Cambio 2"]);
+      expect(html).not.toContain("Páginas de la actividad");
+    });
   });
 
   it("gives an editor the drafts across the whole row, without the change log", async () => {

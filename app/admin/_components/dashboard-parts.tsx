@@ -216,46 +216,99 @@ export interface ActivityEntry {
   summary: string;
 }
 
-const HISTORY_LINK = (
-  <Link href="/admin/registro" className={LINK}>
-    Historial completo
-  </Link>
+const ACTIVITY_PAGE_SIZE = 3;
+const ACTIVITY_PATH = "/admin";
+const activityHref = (page: number) => (page === 1 ? ACTIVITY_PATH : `${ACTIVITY_PATH}?actividad=${page}`);
+const SMALL_LINK = cn(LINK, "text-[0.8125rem]");
+const PAGE_STEP = cn(
+  "inline-grid size-10 place-items-center rounded-full text-mist shadow-[inset_0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out",
+  "hover:bg-foreground/8 hover:text-foreground focus-visible:outline-2 focus-visible:outline-sky aria-disabled:pointer-events-none aria-disabled:opacity-40",
 );
 
-/** «Actividad reciente» (administrators): the newest entries of the change log; `wide` (the whole row) puts each on one line. */
-export function RecentActivity({ entries, wide = false, className }: { entries: readonly ActivityEntry[] | null; wide?: boolean; className?: string }) {
-  if (entries?.length === 0) {
-    return (
-      <EmptyLine id="home-activity" title="Actividad reciente" actions={HISTORY_LINK} className={className}>
-        Todavía no hay cambios registrados. Cada evento, novedad o sesión que se guarde aparece aquí con quién lo hizo.
-      </EmptyLine>
-    );
-  }
+function Chevron({ back = false }: { back?: boolean }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={cn("size-4", back && "-scale-x-100")} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+/** One step of the activity pager: a link, or a dimmed stand-in at either end. */
+function PageStep({ target, label, back = false }: { target: number | null; label: string; back?: boolean }) {
+  return target === null ? (
+    <span role="link" aria-disabled="true" aria-label={label} className={PAGE_STEP}>
+      <Chevron back={back} />
+    </span>
+  ) : (
+    <Link href={activityHref(target)} scroll={false} aria-label={label} className={PAGE_STEP}>
+      <Chevron back={back} />
+    </Link>
+  );
+}
+
+/**
+ * «Actividad reciente» (administrators): secondary, so a quiet column beside the drafts rather than a card. It shows
+ * three changes of the newest read at a time; the page (`?actividad=`) lives in the URL so Back returns to it.
+ */
+export function RecentActivity({ entries, page, className }: { entries: readonly ActivityEntry[] | null; page: number; className?: string }) {
+  const pageCount = Math.max(1, Math.ceil((entries?.length ?? 0) / ACTIVITY_PAGE_SIZE));
+  // A page past the end (a stale link) shows the last one; anything that is not a page number, the first.
+  const current = Number.isInteger(page) && page >= 1 ? Math.min(page, pageCount) : 1;
+  const first = (current - 1) * ACTIVITY_PAGE_SIZE;
+  const shown = entries?.slice(first, first + ACTIVITY_PAGE_SIZE) ?? [];
 
   return (
-    <Card
-      id="home-activity"
-      title="Actividad reciente"
-      aside={HISTORY_LINK}
-      className={className}
-    >
-      {entries === null ? (
-        <p className="py-3 text-mist">No pudimos leer el historial. Intente de nuevo en un momento.</p>
+    <section aria-labelledby="home-activity" className={cn("grid min-w-0 content-start gap-3 border-border max-lg:border-t max-lg:pt-4 lg:border-l lg:py-0.5 lg:pl-6", className)}>
+      {entries?.length === 0 ? (
+        <>
+          <SectionTitle id="home-activity" variant="label">
+            Actividad reciente
+          </SectionTitle>
+          <p className="max-w-[68ch] text-sm text-mist">
+            Sin cambios todavía. Lo que se guarde aparece aquí con quién lo hizo ·{" "}
+            <Link href="/admin/registro" className={SMALL_LINK}>
+              Historial completo
+            </Link>
+          </p>
+        </>
       ) : (
-        <ul>
-          {entries.map((entry) => (
-            <li key={entry.id} className={cn(ROW, "grid min-h-14 content-center gap-0.5", wide && "lg:min-h-12 lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-baseline lg:gap-4")}>
-              <span className={cn(META, wide && "lg:whitespace-nowrap")}>
-                {entry.when} · {entry.what}
+        <>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <SectionTitle id="home-activity" variant="label">
+              Actividad reciente
+            </SectionTitle>
+            <Link href="/admin/registro" className={SMALL_LINK}>
+              Historial completo
+            </Link>
+          </div>
+          {entries === null ? (
+            <p className="text-sm text-mist">No pudimos leer el historial. Intente de nuevo en un momento.</p>
+          ) : (
+            <ol className="grid gap-3">
+              {shown.map((entry) => (
+                <li key={entry.id} className="grid min-w-0 gap-0.5">
+                  <span className="font-mono text-xs text-mist">
+                    {entry.when} · {entry.what}
+                  </span>
+                  <span className="line-clamp-2 text-sm wrap-anywhere">
+                    <b className={entry.emergency ? "text-on-tint-red" : undefined}>{entry.who}</b> · {entry.summary}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {entries && pageCount > 1 ? (
+            <nav aria-label="Páginas de la actividad" className="flex items-center gap-1.5">
+              <PageStep target={current > 1 ? current - 1 : null} label="Cambios más recientes" back />
+              <span className="min-w-[11ch] text-center font-mono text-xs text-mist tabular-nums">
+                {`${first + 1}–${first + shown.length} de ${entries.length}`}
               </span>
-              <span className="wrap-anywhere">
-                <b className={entry.emergency ? "text-on-tint-red" : undefined}>{entry.who}</b> · {entry.summary}
-              </span>
-            </li>
-          ))}
-        </ul>
+              <PageStep target={current < pageCount ? current + 1 : null} label="Cambios anteriores" />
+            </nav>
+          ) : null}
+        </>
       )}
-    </Card>
+    </section>
   );
 }
 

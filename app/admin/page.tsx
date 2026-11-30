@@ -34,7 +34,6 @@ async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
-const ACTIVITY_SHOWN = 6;
 const TODAY = new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "America/Guayaquil" });
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
@@ -56,11 +55,12 @@ function statusLine({ openReports, full, scheduled, readable }: { openReports: n
   );
 }
 
-export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ acceso?: string | string[] }> }) {
+export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ acceso?: string | string[]; actividad?: string | string[] }> }) {
   // Before the reads below, which swallow their own failures: a lost session must redirect, not show dashes.
   const actor = await requirePageSession();
   const isAdmin = actor.role === "ADMIN";
-  const restricted = (await searchParams).acceso === "restringido";
+  const params = await searchParams;
+  const restricted = params.acceso === "restringido";
   const now = new Date();
 
   const [events, news, reports, overview, eventCounts, newsCounts, faqCounts, deployStatus, activityByDay, audit, sessions, trash, suspended] = await Promise.all([
@@ -89,7 +89,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   const newest = audit?.items[0];
   const lastChange: LastChange | null = newest ? { hash: shortId(newest.id), summary: newest.summary, elapsed: formatElapsed(newest.at, now) } : null;
   const activity: ActivityEntry[] | null = audit
-    ? audit.items.slice(0, ACTIVITY_SHOWN).map((entry) => ({
+    ? audit.items.map((entry) => ({
         id: entry.id,
         when: formatElapsed(entry.at, now),
         what: entityTypeLabel(entry.entityType),
@@ -98,8 +98,8 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
         summary: entry.summary,
       }))
     : null;
-  // An empty card is one line: with no drafts the change log takes the whole row, unless it is a line too.
-  const workSpan = !isAdmin || (agenda?.drafts.length === 0 && activity?.length !== 0) ? "lg:col-span-12" : "lg:col-span-6";
+  // The change log is a narrow secondary column beside the drafts, with or without drafts; an editor has no log.
+  const draftsSpan = isAdmin ? "lg:col-span-8" : "lg:col-span-12";
   // The emergency access has no person to greet.
   const firstName = actor.kind === "break_glass" ? undefined : actor.name.trim().split(/\s+/)[0];
 
@@ -144,8 +144,8 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
 
       <Tier id="tier-work" title="Tu trabajo">
         <div className={TIER_GRID}>
-          <Drafts drafts={agenda?.drafts ?? null} total={agenda?.draftsTotal ?? 0} scheduled={scheduled} className={workSpan} />
-          {isAdmin ? <RecentActivity entries={activity} wide={workSpan === "lg:col-span-12"} className={workSpan} /> : null}
+          <Drafts drafts={agenda?.drafts ?? null} total={agenda?.draftsTotal ?? 0} scheduled={scheduled} className={draftsSpan} />
+          {isAdmin ? <RecentActivity entries={activity} page={Number(params.actividad)} className="lg:col-span-4" /> : null}
         </div>
       </Tier>
 

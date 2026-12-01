@@ -150,6 +150,20 @@ export function GuardedLink({ href, onClick, returnFocusTo, ...props }: GuardedL
 }
 
 /**
+ * Leaving by other means than a link (the form modal's close button, Escape, its backdrop): with unsaved changes it asks
+ * first and «Salir sin guardar» runs `leave`; otherwise `leave` runs at once.
+ */
+export function useGuardedLeave() {
+  const ask = useContext(AskToLeave);
+  const unsaved = useHasUnsavedChanges();
+
+  return (leave: () => void, returnTo: HTMLElement | null) => {
+    if (ask && unsaved) ask({ leave, returnTo });
+    else leave();
+  };
+}
+
+/**
  * A form that leaves the page when it is sent (the admin's «Cerrar sesión»): while a form of the page holds unsaved
  * changes it asks first, and «Salir sin guardar» sends it. Without unsaved changes, or outside the admin, a plain form.
  */

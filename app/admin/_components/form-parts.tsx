@@ -79,12 +79,12 @@ export function Field({ label, hint, help, count, error, className, children }: 
       )}
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
       {help ? (
-        <p id={`${id}-help`} hidden={!helpOpen} className="text-[0.8125rem] leading-[1.4] text-mist">
+        <p id={`${id}-help`} hidden={!helpOpen} className="max-w-[68ch] text-[0.8125rem] leading-[1.4] text-mist">
           {help}
         </p>
       ) : null}
       {hint ? (
-        <small id={`${id}-hint`} className="text-[0.8125rem] leading-[1.4] text-mist">
+        <small id={`${id}-hint`} className="max-w-[68ch] text-[0.8125rem] leading-[1.4] text-mist">
           {hint}
         </small>
       ) : null}

@@ -10,7 +10,6 @@ export default function NewSocialLinkPage() {
       backLabel="Volver a redes"
       title="Agregar red"
       status="sin guardar"
-      wide
     >
       <SocialForm action={createSocialLink} submitLabel="Agregar red" note="Se agrega al final de la lista; luego puede moverla." />
     </FormLayout>

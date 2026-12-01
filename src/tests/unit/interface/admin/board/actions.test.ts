@@ -54,7 +54,7 @@ describe("board member server actions", () => {
 
     expect(useCases.create.execute).toHaveBeenCalledWith({ ...FIELDS, isPublished: false });
     expect(revalidatePathMock).toHaveBeenCalledWith("/admin/board");
-    expect(redirectMock).toHaveBeenCalledWith("/admin/board/member-1/edit");
+    expect(redirectMock).toHaveBeenCalledWith("/admin/board/member-1/edit", "replace");
   });
 
   it("rejects contact and unknown fields without writing (S4)", async () => {

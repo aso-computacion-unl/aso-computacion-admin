@@ -15,6 +15,7 @@ vi.mock("@/interface/admin/news/actions", () => actions("createNewsItem"));
 vi.mock("@/interface/admin/settings/actions", () => actions("updateSiteSettings"));
 
 import { FormLayout } from "../../../../app/admin/_components/form-layout";
+import { Field } from "../../../../app/admin/_components/form-parts";
 import NewBoardMemberPage from "../../../../app/admin/board/new/page";
 import NewCommandPage from "../../../../app/admin/commands/new/page";
 import NewEventPage from "../../../../app/admin/events/new/page";
@@ -39,7 +40,7 @@ describe("FormLayout", () => {
     expect(html).toContain("sin guardar");
   });
 
-  it("is one narrow column with no reserved side column when the form has nothing to put beside it", () => {
+  it("is one column with no reserved side column when the form has nothing to put beside it", () => {
     const html = render({});
 
     expect(html).toContain('data-layout="single"');
@@ -54,15 +55,21 @@ describe("FormLayout", () => {
     expect(html.indexOf("form")).toBeLessThan(html.indexOf("foto"));
   });
 
-  it("frames a form with no side column at the form's own width, header included, centered in the page", () => {
+  it("fills the page with a form that has no side column too: no narrow centered column (form-modals S3)", () => {
     const html = render({});
     const frame = html.match(/<div[^>]*data-slot="page-frame"[^>]*>/)?.[0] ?? "";
 
-    expect(frame).toContain('data-width="narrow"');
-    expect(frame).toContain("mx-auto");
-    expect(frame).toContain("max-w-166");
+    expect(frame).toContain('data-width="fill"');
+    expect(frame).not.toContain("mx-auto");
+    expect(frame).not.toContain("max-w");
     // The header lives inside the frame, so the title and the form share one left edge.
     expect(html.indexOf('data-slot="page-frame"')).toBeLessThan(html.indexOf('data-slot="page-header"'));
+  });
+
+  it("keeps a field's hint and help at a readable measure when the form fills the page", () => {
+    const html = renderToStaticMarkup(createElement(Field, { label: "Cupos", hint: "Vacío: sin límite.", help: "Cuántas personas." } as never, ((control: object) => createElement("input", control)) as never));
+
+    expect(html.match(/max-w-\[68ch\]/g)).toHaveLength(2);
   });
 
   it("lets a form with a side column fill the page: a flexible form column beside a fixed side column", () => {

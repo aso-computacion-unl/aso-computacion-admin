@@ -84,7 +84,8 @@ export async function createEventWithRegistration(_prevState: ActionResult | nul
 
   revalidatePath(LIST_PATH);
   revalidatePath(REGISTRATIONS_PATH);
-  redirect(savedRegistrationPath(id));
+  // Replace, not push: Back or closing the form modal never lands on the spent, empty create form.
+  redirect(savedRegistrationPath(id), "replace");
 }
 
 export async function updateEvent(

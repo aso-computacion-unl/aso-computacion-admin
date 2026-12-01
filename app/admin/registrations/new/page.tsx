@@ -10,7 +10,7 @@ import { EventForm } from "../../events/_components/event-form";
  */
 export default function NewRegistrationPage() {
   return (
-    <FormLayout backHref={REGISTRATIONS_PATH} backLabel="Volver a inscripciones" title="Crear inscripción" status="sin guardar" wide>
+    <FormLayout backHref={REGISTRATIONS_PATH} backLabel="Volver a inscripciones" title="Crear inscripción" status="sin guardar">
       <EventForm action={createEventWithRegistration} fixedKind="registration" submitLabel="Crear inscripción" />
     </FormLayout>
   );

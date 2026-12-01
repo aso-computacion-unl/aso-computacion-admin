@@ -37,7 +37,8 @@ export async function createFaq(_prevState: ActionResult | null, formData: FormD
   }
 
   revalidatePath(LIST_PATH);
-  redirect(LIST_PATH);
+  // Replace, not push: Back or closing the form modal never lands on the spent, empty create form.
+  redirect(LIST_PATH, "replace");
 }
 
 export async function updateFaq(id: string, _prevState: ActionResult | null, formData: FormData): Promise<ActionResult> {

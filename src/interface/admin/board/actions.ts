@@ -40,7 +40,8 @@ export async function createBoardMember(_prevState: ActionResult | null, formDat
 
   revalidatePath(LIST_PATH);
   // The photo needs an existing member, so creating continues on its edit page.
-  redirect(editPath(id));
+  // Replace, not push: Back or closing the form modal never lands on the spent, empty create form.
+  redirect(editPath(id), "replace");
 }
 
 export async function updateBoardMember(id: string, _prevState: ActionResult | null, formData: FormData): Promise<ActionResult> {

@@ -2,6 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
+import { FormHead } from "./form-modal";
 import { PageHeader } from "./page-header";
 
 /**
@@ -31,22 +32,15 @@ export function FormHeader({ backHref, backLabel, title, status, description }: 
   return <PageHeader back={{ href: backHref, label: backLabel }} title={title} status={status} description={description} />;
 }
 
-interface PageFrameProps {
-  /** A page that is one column of controls, with nothing beside it: the frame shrinks to the form's width. */
-  narrow?: boolean;
-  children: ReactNode;
-}
-
 /**
  * The one width rule of the admin. A page is a frame whose left and right margins inside the content area are
- * equal, header and body together. The frame fills the content area (the layout's `main`, already centered)
- * unless the page is a lone form column: then it is that column's width (41.5rem) and centered, header
- * included, so the title and the fields share one left edge and no side of the screen is left blank.
- * Lists, dashboards and forms with a side column fill; empty states and not-found states center themselves.
+ * equal, header and body together. The frame always fills the content area (the layout's `main`, already
+ * centered): lists, dashboards and forms alike, a lone form column too, so no side of the screen is left blank.
+ * Empty states and not-found states center themselves.
  */
-export function PageFrame({ narrow = false, children }: PageFrameProps) {
+export function PageFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-slot="page-frame" data-width={narrow ? "narrow" : "fill"} className={cn(narrow && "mx-auto w-full max-w-166")}>
+    <div data-slot="page-frame" data-width="fill">
       {children}
     </div>
   );
@@ -63,8 +57,8 @@ interface FormColumnsProps {
 /**
  * The form column, and beside it the side column when there is something to put there. With a side column the
  * form takes the rest of the frame and the side column keeps its fixed width (26rem at xl), so the pair always
- * spans the frame. Without one the column takes the frame, which `FormLayout` has already narrowed to 41.5rem:
- * a small form never stretches across the screen and never reserves an empty column.
+ * spans the frame. Without one the column takes the whole frame and never reserves an empty column; its fields
+ * flow in two columns once the panel is wide enough (`@xl:`), and hints and help stop at 68ch.
  */
 export function FormColumns({ aside, stickyAside = false, children }: FormColumnsProps) {
   return (
@@ -91,16 +85,17 @@ export function StickyAside({ children }: { children: ReactNode }) {
 
 interface FormLayoutProps extends FormHeaderProps {
   aside?: ReactNode;
-  /** The form lays out its own side column (the event editor's publish panel): the frame fills, like a page with an aside. */
-  wide?: boolean;
   children: ReactNode;
 }
 
-/** The frame of every create/edit page: the head, then the form column and its optional side column. */
-export function FormLayout({ aside, wide = false, children, ...header }: FormLayoutProps) {
+/**
+ * The frame of every create/edit page: the head, then the form column and its optional side column. Inside the form
+ * modal (`FormModal`) the head is the dialog's title instead of the page header.
+ */
+export function FormLayout({ aside, children, ...header }: FormLayoutProps) {
   return (
-    <PageFrame narrow={!aside && !wide}>
-      <FormHeader {...header} />
+    <PageFrame>
+      <FormHead page={<FormHeader {...header} />} title={header.title} status={header.status} description={header.description} />
       <FormColumns aside={aside}>{children}</FormColumns>
     </PageFrame>
   );

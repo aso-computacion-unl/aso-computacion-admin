@@ -25,7 +25,6 @@ export default async function EditCommandPage({ params }: EditCommandPageProps) 
       backLabel="Volver a comandos"
       title={command.command}
       status={recordStatus(command.isPublished, "m")}
-      wide
     >
       <CommandForm
         action={updateCommand.bind(null, id)}

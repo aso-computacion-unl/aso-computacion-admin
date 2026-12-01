@@ -25,7 +25,6 @@ export default async function EditFaqPage({ params }: EditFaqPageProps) {
       backLabel="Volver a preguntas"
       title={faq.question}
       status={recordStatus(faq.isPublished, "f")}
-      wide
     >
       <FaqForm
         action={updateFaq.bind(null, id)}

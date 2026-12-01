@@ -60,7 +60,6 @@ export default async function EditEventPage({ params, searchParams }: EditEventP
       backLabel="Volver a eventos"
       title={event.title}
       status={recordStatus(event.isPublished, "m", event.slug)}
-      wide
     >
       {justCreated ? <EventCreatedArrival /> : null}
       <SectionJumps

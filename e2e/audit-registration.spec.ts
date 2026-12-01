@@ -893,15 +893,13 @@ test.describe("the admin registrations", () => {
     await expect(rowOf(unlimited)).toContainText("0 · sin límite");
     await expect(rowOf(draft)).toContainText("Borrador: no está en el sitio");
     await expect(rowOf(draft)).toContainText("1 / 2");
-    await expect(rowOf(past)).toContainText("Cerrada");
-    await expect(page.getByRole("heading", { name: "Pasados" })).toBeVisible();
     await expect(page.getByRole("link", { name: new RegExp(none.title) })).toHaveCount(0);
     expect(problems).toEqual([]);
 
     // The numbers a visitor can read are the numbers the admin reads.
     const seats: { events: { slug: string; registered: number; capacity: number | null }[] } = await (await request.get("/api/public/events/seats", { headers: { "x-real-ip": nextIp() } })).json();
 
-    for (const event of [live, unlimited, past]) {
+    for (const event of [live, unlimited]) {
       const row = seats.events.find((entry) => entry.slug === event.slug)!;
 
       await expect(rowOf(event), event.slug).toContainText(row.capacity === null ? `${row.registered} · sin límite` : `${row.registered} / ${row.capacity}`);
@@ -913,6 +911,13 @@ test.describe("the admin registrations", () => {
     await expect(rowOf(live)).toHaveAttribute("aria-current", "true");
     await expect(page.getByRole("region", { name: "Lista de inscripciones" }).getByRole("row")).toHaveCount(4);
     await expect(page.getByText("3 / 6").first()).toBeVisible();
+
+    // The past events wait behind their own filter, with the same numbers.
+    await page.getByRole("link", { name: /^Pasados/ }).click();
+    await expect(page).toHaveURL(/\/admin\/registrations\?cuando=pasados$/);
+    await expect(rowOf(past)).toContainText("Cerrada");
+    const pastSeats = seats.events.find((entry) => entry.slug === past.slug)!;
+    await expect(rowOf(past)).toContainText(pastSeats.capacity === null ? `${pastSeats.registered} · sin límite` : `${pastSeats.registered} / ${pastSeats.capacity}`);
   });
 
   test("on a phone the events come first, an event opens its people with a way back, and nothing scrolls sideways", async ({ page }) => {

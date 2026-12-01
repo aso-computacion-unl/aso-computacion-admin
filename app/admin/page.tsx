@@ -34,7 +34,6 @@ async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
-const ACTIVITY_SHOWN = 6;
 const TODAY = new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "America/Guayaquil" });
 
 const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
@@ -56,11 +55,12 @@ function statusLine({ openReports, full, scheduled, readable }: { openReports: n
   );
 }
 
-export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ acceso?: string | string[] }> }) {
+export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ acceso?: string | string[]; actividad?: string | string[] }> }) {
   // Before the reads below, which swallow their own failures: a lost session must redirect, not show dashes.
   const actor = await requirePageSession();
   const isAdmin = actor.role === "ADMIN";
-  const restricted = (await searchParams).acceso === "restringido";
+  const params = await searchParams;
+  const restricted = params.acceso === "restringido";
   const now = new Date();
 
   const [events, news, reports, overview, eventCounts, newsCounts, faqCounts, deployStatus, activityByDay, audit, sessions, trash, suspended] = await Promise.all([
@@ -89,7 +89,7 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
   const newest = audit?.items[0];
   const lastChange: LastChange | null = newest ? { hash: shortId(newest.id), summary: newest.summary, elapsed: formatElapsed(newest.at, now) } : null;
   const activity: ActivityEntry[] | null = audit
-    ? audit.items.slice(0, ACTIVITY_SHOWN).map((entry) => ({
+    ? audit.items.map((entry) => ({
         id: entry.id,
         when: formatElapsed(entry.at, now),
         what: entityTypeLabel(entry.entityType),
@@ -98,23 +98,34 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
         summary: entry.summary,
       }))
     : null;
+  // The change log is a narrow secondary column beside the drafts, with or without drafts; an editor has no log.
+  const draftsSpan = isAdmin ? "lg:col-span-8" : "lg:col-span-12";
   // The emergency access has no person to greet.
   const firstName = actor.kind === "break_glass" ? undefined : actor.name.trim().split(/\s+/)[0];
 
   return (
     <div className="grid gap-8">
-      <PageHeader
-        title={firstName ? `Hola, ${firstName}` : "Hola"}
-        status={`${TODAY.format(now)} · Loja`}
-        description={statusLine({
-          openReports: openReports ?? 0,
-          full: (upcoming ?? []).filter((row) => row.state === "full").length,
-          scheduled,
-          readable: reports !== undefined && overview !== undefined && agenda !== null,
-        })}
-        // An unreadable log shows no map rather than sixteen empty weeks.
-        action={activityByDay ? <ActivityMap days={activityByDay.days} own={activityByDay.scope === "own"} /> : null}
-      />
+      {/* The greeting and the map share a baseline and a hairline under them: one band, not two loose pieces. */}
+      <div className="border-b border-border pb-5 md:[&>header]:items-end">
+        <PageHeader
+          title={firstName ? `Hola, ${firstName}` : "Hola"}
+          status={`${TODAY.format(now)} · Loja`}
+          description={statusLine({
+            openReports: openReports ?? 0,
+            full: (upcoming ?? []).filter((row) => row.state === "full").length,
+            scheduled,
+            readable: reports !== undefined && overview !== undefined && agenda !== null,
+          })}
+          // An unreadable log shows no map rather than sixteen empty weeks; a log with no change, one line instead of grey squares.
+          action={
+            activityByDay === undefined ? null : activityByDay.total > 0 ? (
+              <ActivityMap days={activityByDay.days} own={activityByDay.scope === "own"} />
+            ) : (
+              <p className="font-mono text-xs text-mist">{`Sin cambios ${activityByDay.scope === "own" ? "tuyos" : "del equipo"} en 16 semanas · el mapa se llena con cada cambio guardado`}</p>
+            )
+          }
+        />
+      </div>
 
       {restricted ? (
         <p role="status" className="border-l-2 border-dashed border-signal pl-4 text-mist">
@@ -124,17 +135,17 @@ export default async function AdminHomePage({ searchParams }: { searchParams: Pr
 
       <Tier id="tier-attention" title="Necesita atención">
         <div className={TIER_GRID}>
-          <div className="min-w-0 lg:col-span-5 min-[1600px]:col-span-4">
+          <div className="min-w-0 lg:col-span-5">
             <QuickActions openReports={openReports} lastDraft={agenda?.drafts[0] ?? null} lastChange={lastChange} />
           </div>
-          <UpcomingRegistrations rows={upcoming} className="lg:col-span-7 min-[1600px]:col-span-8" />
+          <UpcomingRegistrations rows={upcoming} className="lg:col-span-7" />
         </div>
       </Tier>
 
       <Tier id="tier-work" title="Tu trabajo">
         <div className={TIER_GRID}>
-          <Drafts drafts={agenda?.drafts ?? null} total={agenda?.draftsTotal ?? 0} scheduled={scheduled} className={isAdmin ? "lg:col-span-6" : "lg:col-span-12"} />
-          {isAdmin ? <RecentActivity entries={activity} className="lg:col-span-6" /> : null}
+          <Drafts drafts={agenda?.drafts ?? null} total={agenda?.draftsTotal ?? 0} scheduled={scheduled} className={draftsSpan} />
+          {isAdmin ? <RecentActivity entries={activity} page={Number(params.actividad)} className="lg:col-span-4" /> : null}
         </div>
       </Tier>
 

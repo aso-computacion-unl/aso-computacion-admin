@@ -5,6 +5,7 @@ import type { RegistrationOverviewRow } from "@/application";
 import { formatEventDate } from "@/interface/admin/events/event-timeline";
 import type { DeployStatusDescription } from "@/interface/admin/deploy-status-label";
 import type { PendingDraft } from "@/interface/admin/home-agenda";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { closing, MODE_LABELS, NOT_PUBLIC_LABELS, seatsSpoken, STATE_LABELS } from "../registrations/_components/registration-format";
@@ -22,8 +23,8 @@ export function Tier({ id, title, children }: { id: string; title: string; child
   );
 }
 
-/** The 12-column frame of a tier from 1024px; one column below it. */
-export const TIER_GRID = "grid gap-4 lg:grid-cols-12 lg:gap-6";
+/** The 12-column frame of a tier from 1024px; one column below it. Each card keeps its own height, never its neighbour's. */
+export const TIER_GRID = "grid items-start gap-4 lg:grid-cols-12 lg:gap-6";
 
 const CARD = "grid min-w-0 content-start gap-3 rounded-card bg-card p-5 ring-1 ring-paper-ring ring-inset";
 
@@ -39,10 +40,25 @@ function Card({ id, title, aside, className, children }: { id: string; title: st
   );
 }
 
+/** An empty card is one line: what it will hold and its next step, instead of a box with one grey sentence. */
+function EmptyLine({ id, title, actions, className, children }: { id: string; title: string; actions: ReactNode; className?: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-card bg-card px-5 py-4 ring-1 ring-paper-ring ring-inset", className)}>
+      <div className="grid min-w-0 flex-[1_1_22rem] gap-0.5">
+        <SectionTitle id={id}>{title}</SectionTitle>
+        <p className="max-w-[68ch] text-sm text-mist">{children}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4.5 gap-y-2">{actions}</div>
+    </section>
+  );
+}
+
 const LINK = "text-sm font-semibold text-sky underline underline-offset-4 hover:text-sky-bright focus-visible:outline-2 focus-visible:outline-sky";
 const TITLE_LINK = "font-bold wrap-anywhere hover:underline focus-visible:outline-2 focus-visible:outline-sky";
 const ROW = "border-b border-paper-ring px-1 py-2.5 last:border-b-0";
 const META = "font-mono text-[0.8125rem] text-mist";
+const LINE_LINK = "inline-flex min-h-11 items-center gap-2";
+const KBD = "grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold text-foreground";
 const CHIP = "inline-flex items-center rounded-full px-2.5 text-xs leading-5 font-semibold whitespace-nowrap";
 
 const STATE_CHIPS: Record<RegistrationOverviewRow["state"], string> = {
@@ -70,12 +86,27 @@ export function UpcomingRegistrations({ rows, className }: { rows: readonly Regi
       </Link>
     );
 
+  if (rows?.length === 0) {
+    return (
+      <EmptyLine
+        id="home-registrations"
+        title="Inscripciones próximas"
+        actions={
+          <Button asChild variant="line" size="sm">
+            <Link href="/admin/registrations/new">Crear inscripción</Link>
+          </Button>
+        }
+        className={className}
+      >
+        No hay eventos próximos con inscripción. Cuando un evento pida cupo, aquí verá inscritos, cupos y cierre.
+      </EmptyLine>
+    );
+  }
+
   return (
     <Card id="home-registrations" title="Inscripciones próximas" aside={aside} className={className}>
       {rows === null ? (
         <p className="py-3 text-mist">No pudimos leer las inscripciones. Intente de nuevo en un momento.</p>
-      ) : rows.length === 0 ? (
-        <p className="py-3 text-mist">No hay eventos próximos con inscripción.</p>
       ) : (
         <ul>
           {rows.slice(0, ROWS_SHOWN).map((row) => {
@@ -84,11 +115,7 @@ export function UpcomingRegistrations({ rows, className }: { rows: readonly Regi
             return (
               <li
                 key={row.id}
-                className={cn(
-                  ROW,
-                  "grid min-h-16 grid-cols-[minmax(0,1fr)_minmax(7.5rem,42%)] items-center gap-x-6 gap-y-0.5",
-                  "sm:grid-cols-[6rem_minmax(0,1fr)_12.5rem] min-[1600px]:grid-cols-[7rem_minmax(0,1fr)_10.5rem_16rem]",
-                )}
+                className={cn(ROW, "grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]")}
               >
                 <span className={META}>{formatEventDate(row.date, row.datePrecision)}</span>
                 <span className="grid min-w-0 gap-0.5 max-sm:col-start-1">
@@ -96,18 +123,16 @@ export function UpcomingRegistrations({ rows, className }: { rows: readonly Regi
                     {row.title}
                   </Link>
                   <span className="text-[0.8125rem] text-mist">
-                    {MODE_LABELS[row.mode]}
-                    {row.publication === "live" ? null : ` · ${NOT_PUBLIC_LABELS[row.publication].toLowerCase()}`}
+                    {`${MODE_LABELS[row.mode]}${row.publication === "live" ? "" : ` · ${NOT_PUBLIC_LABELS[row.publication].toLowerCase()}`} · cierra ${closing(row)}`}
                   </span>
                 </span>
-                <span className={cn(META, "hidden min-[1600px]:block")}>cierra {closing(row)}</span>
-                <span className="grid gap-1.5 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1">
-                  <span className="flex items-center justify-between gap-2 text-sm">
+                <span className="grid gap-1.5 max-sm:col-start-2 max-sm:row-span-2 max-sm:row-start-1 sm:w-54">
+                  <span className="flex items-center gap-2.5 text-sm whitespace-nowrap">
                     <b aria-hidden="true" className="tabular-nums">
                       {row.capacity === null ? `${row.registered} ${row.registered === 1 ? "inscrito" : "inscritos"}` : `${row.registered} / ${row.capacity}`}
                     </b>
                     <span className="sr-only">{seatsSpoken(row)}</span>
-                    <span className={cn(CHIP, STATE_CHIPS[row.state])}>{STATE_LABELS[row.state]}</span>
+                    <span className={cn(CHIP, "ml-auto", STATE_CHIPS[row.state])}>{STATE_LABELS[row.state]}</span>
                   </span>
                   {fill !== null ? (
                     <span aria-hidden="true" className="relative h-1.5 overflow-hidden rounded-full bg-foreground/14">
@@ -126,6 +151,28 @@ export function UpcomingRegistrations({ rows, className }: { rows: readonly Regi
 
 /** «Borradores»: what is half done, the last edited first; a scheduled one says so instead of offering to continue. */
 export function Drafts({ drafts, total, scheduled, className }: { drafts: readonly PendingDraft[] | null; total: number; scheduled: number; className?: string }) {
+  if (drafts?.length === 0) {
+    return (
+      <EmptyLine
+        id="home-drafts"
+        title="Borradores"
+        actions={
+          <>
+            <Link href="/admin/events/new" className={cn(LINK, LINE_LINK)}>
+              Nuevo evento <kbd className={KBD}>E</kbd>
+            </Link>
+            <Link href="/admin/news/new" className={cn(LINK, LINE_LINK)}>
+              Nueva novedad <kbd className={KBD}>N</kbd>
+            </Link>
+          </>
+        }
+        className={className}
+      >
+        No hay borradores. Lo que guarde sin publicar queda aquí para continuarlo.
+      </EmptyLine>
+    );
+  }
+
   return (
     <Card
       id="home-drafts"
@@ -135,8 +182,6 @@ export function Drafts({ drafts, total, scheduled, className }: { drafts: readon
     >
       {drafts === null ? (
         <p className="py-3 text-mist">No pudimos leer los borradores. Intente de nuevo en un momento.</p>
-      ) : drafts.length === 0 ? (
-        <p className="py-3 text-mist">No hay borradores.</p>
       ) : (
         <ul>
           {drafts.map((draft) => (
@@ -171,38 +216,99 @@ export interface ActivityEntry {
   summary: string;
 }
 
-/** «Actividad reciente» (administrators): the newest entries of the change log. */
-export function RecentActivity({ entries, className }: { entries: readonly ActivityEntry[] | null; className?: string }) {
+const ACTIVITY_PAGE_SIZE = 3;
+const ACTIVITY_PATH = "/admin";
+const activityHref = (page: number) => (page === 1 ? ACTIVITY_PATH : `${ACTIVITY_PATH}?actividad=${page}`);
+const SMALL_LINK = cn(LINK, "text-[0.8125rem]");
+const PAGE_STEP = cn(
+  "inline-grid size-10 place-items-center rounded-full text-mist shadow-[inset_0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out",
+  "hover:bg-foreground/8 hover:text-foreground focus-visible:outline-2 focus-visible:outline-sky aria-disabled:pointer-events-none aria-disabled:opacity-40",
+);
+
+function Chevron({ back = false }: { back?: boolean }) {
   return (
-    <Card
-      id="home-activity"
-      title="Actividad reciente"
-      aside={
-        <Link href="/admin/registro" className={LINK}>
-          Historial completo
-        </Link>
-      }
-      className={className}
-    >
-      {entries === null ? (
-        <p className="py-3 text-mist">No pudimos leer el historial. Intente de nuevo en un momento.</p>
-      ) : entries.length === 0 ? (
-        <p className="py-3 text-mist">Todavía no hay cambios registrados.</p>
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={cn("size-4", back && "-scale-x-100")} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+/** One step of the activity pager: a link, or a dimmed stand-in at either end. */
+function PageStep({ target, label, back = false }: { target: number | null; label: string; back?: boolean }) {
+  return target === null ? (
+    <span role="link" aria-disabled="true" aria-label={label} className={PAGE_STEP}>
+      <Chevron back={back} />
+    </span>
+  ) : (
+    <Link href={activityHref(target)} scroll={false} aria-label={label} className={PAGE_STEP}>
+      <Chevron back={back} />
+    </Link>
+  );
+}
+
+/**
+ * «Actividad reciente» (administrators): secondary, so a quiet column beside the drafts rather than a card. It shows
+ * three changes of the newest read at a time; the page (`?actividad=`) lives in the URL so Back returns to it.
+ */
+export function RecentActivity({ entries, page, className }: { entries: readonly ActivityEntry[] | null; page: number; className?: string }) {
+  const pageCount = Math.max(1, Math.ceil((entries?.length ?? 0) / ACTIVITY_PAGE_SIZE));
+  // A page past the end (a stale link) shows the last one; anything that is not a page number, the first.
+  const current = Number.isInteger(page) && page >= 1 ? Math.min(page, pageCount) : 1;
+  const first = (current - 1) * ACTIVITY_PAGE_SIZE;
+  const shown = entries?.slice(first, first + ACTIVITY_PAGE_SIZE) ?? [];
+
+  return (
+    <section aria-labelledby="home-activity" className={cn("grid min-w-0 content-start gap-3 border-border max-lg:border-t max-lg:pt-4 lg:border-l lg:py-0.5 lg:pl-6", className)}>
+      {entries?.length === 0 ? (
+        <>
+          <SectionTitle id="home-activity" variant="label">
+            Actividad reciente
+          </SectionTitle>
+          <p className="max-w-[68ch] text-sm text-mist">
+            Sin cambios todavía. Lo que se guarde aparece aquí con quién lo hizo ·{" "}
+            <Link href="/admin/registro" className={SMALL_LINK}>
+              Historial completo
+            </Link>
+          </p>
+        </>
       ) : (
-        <ul>
-          {entries.map((entry) => (
-            <li key={entry.id} className={cn(ROW, "grid min-h-14 content-center gap-0.5")}>
-              <span className={META}>
-                {entry.when} · {entry.what}
+        <>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <SectionTitle id="home-activity" variant="label">
+              Actividad reciente
+            </SectionTitle>
+            <Link href="/admin/registro" className={SMALL_LINK}>
+              Historial completo
+            </Link>
+          </div>
+          {entries === null ? (
+            <p className="text-sm text-mist">No pudimos leer el historial. Intente de nuevo en un momento.</p>
+          ) : (
+            <ol className="grid gap-3">
+              {shown.map((entry) => (
+                <li key={entry.id} className="grid min-w-0 gap-0.5">
+                  <span className="font-mono text-xs text-mist">
+                    {entry.when} · {entry.what}
+                  </span>
+                  <span className="line-clamp-2 text-sm wrap-anywhere">
+                    <b className={entry.emergency ? "text-on-tint-red" : undefined}>{entry.who}</b> · {entry.summary}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          {entries && pageCount > 1 ? (
+            <nav aria-label="Páginas de la actividad" className="flex items-center gap-1.5">
+              <PageStep target={current > 1 ? current - 1 : null} label="Cambios más recientes" back />
+              <span className="min-w-[11ch] text-center font-mono text-xs text-mist tabular-nums">
+                {`${first + 1}–${first + shown.length} de ${entries.length}`}
               </span>
-              <span className="wrap-anywhere">
-                <b className={entry.emergency ? "text-on-tint-red" : undefined}>{entry.who}</b> · {entry.summary}
-              </span>
-            </li>
-          ))}
-        </ul>
+              <PageStep target={current < pageCount ? current + 1 : null} label="Cambios anteriores" />
+            </nav>
+          ) : null}
+        </>
       )}
-    </Card>
+    </section>
   );
 }
 
@@ -261,9 +367,9 @@ export function StatusStrip({ deploy, published, account }: { deploy: DeployStat
           Publicado en el sitio
         </h3>
         <p className={VALUES}>
-          <Value href="/admin/events" value={published.events} label="eventos" />
-          <Value href="/admin/news" value={published.news} label="novedades" />
-          <Value href="/admin/faqs" value={published.faqs} label="preguntas" />
+          <Value href="/admin/events" value={published.events} label={published.events === 1 ? "evento" : "eventos"} />
+          <Value href="/admin/news" value={published.news} label={published.news === 1 ? "novedad" : "novedades"} />
+          <Value href="/admin/faqs" value={published.faqs} label={published.faqs === 1 ? "pregunta" : "preguntas"} />
         </p>
       </section>
       {account ? (

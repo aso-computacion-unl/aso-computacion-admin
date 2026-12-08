@@ -28,7 +28,8 @@ interface ThreadQuestionProps {
  */
 export function ThreadQuestion({ wrap, category, thread, status, replyCount, now, actions }: ThreadQuestionProps) {
   return (
-    <section aria-labelledby="hilo-titulo" className="thread-band bg-deep text-foreground">
+    // The band runs up behind the floating pill header (4.75rem: its offset and height), as in the artboard.
+    <section aria-labelledby="hilo-titulo" className="thread-band -mt-19 bg-deep pt-19 text-foreground">
       <div className={`${wrap} pt-4 pb-[clamp(3rem,5vw,5rem)] lg:pt-7`}>
         <Link href={category.href} className="mb-3 inline-flex min-h-11 items-center gap-2 font-mono text-sm font-medium tracking-[0.1em] uppercase underline-offset-[6px] hover:underline">
           <Icon name="left" className="size-4.5" />

@@ -11,6 +11,7 @@ import { AuthorSeal } from "../../_components/author-seal";
 import { BestAnswerButton } from "../../_components/best-answer-button";
 import { BestAnswerPointer, BestAnswerSheet } from "../../_components/best-answer";
 import { EditPost } from "../../_components/edit-post";
+import { FORUM_WRAP } from "../../_components/forum-wrap";
 import { HiddenPostCard } from "../../_components/hidden-post-card";
 import { PostCard } from "../../_components/post-card";
 import { ReactionButton } from "../../_components/reaction-button";
@@ -25,8 +26,6 @@ const threadPath = (id: string) => `/foro/hilo/${encodeURIComponent(id)}`;
 // The title and the page share one read per request.
 const loadThread = cache((id: string) => orNotFound(getForumThread(id, threadPath(id))));
 
-// The page fills the width under the top bar (`data-wide`): the band runs edge to edge and everything sits in this column.
-const WRAP = "mx-auto w-full max-w-[90rem] px-[clamp(1.25rem,4.4vw,4rem)]";
 // The block around the reply form: the pill leads to it and hides while it is on screen.
 const REPLY_ID = "responder";
 
@@ -72,7 +71,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
   return (
     <div data-wide className="pb-16">
       <ThreadQuestion
-        wrap={WRAP}
+        wrap={FORUM_WRAP}
         category={{ name: category.name, href: feedHref({ category: category.slug }) }}
         thread={thread}
         status={status}
@@ -88,12 +87,12 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
       />
 
       {best ? (
-        <div className={`${WRAP} pt-[clamp(2.5rem,4.4vw,4rem)]`}>
+        <div className={`${FORUM_WRAP} pt-[clamp(2.5rem,4.4vw,4rem)]`}>
           <BestAnswerSheet post={bestPost} now={now} actions={bestPost ? replyActions(bestPost) : undefined} />
         </div>
       ) : null}
 
-      <section aria-labelledby="conversacion" className={`${WRAP} pt-[clamp(3rem,5vw,5rem)]`}>
+      <section aria-labelledby="conversacion" className={`${FORUM_WRAP} pt-[clamp(3rem,5vw,5rem)]`}>
         <h2 id="conversacion" className="mb-3.5 font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase">
           La conversación · {shownReplies} {shownReplies === 1 ? "respuesta" : "respuestas"}
         </h2>

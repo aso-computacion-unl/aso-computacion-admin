@@ -20,7 +20,7 @@ interface ForumRailProps {
 export function ForumRail({ filter, counts, categories, category }: ForumRailProps) {
   return (
     <div className="hidden gap-8 self-start border-r border-border bg-muted px-3 py-8 lg:sticky lg:top-14 lg:grid lg:max-h-[calc(100dvh-3.5rem)] lg:min-h-[calc(100dvh-3.5rem)] lg:content-start lg:overflow-y-auto">
-      <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category, filter: target })} counts={counts} orientation="vertical" />
+      <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category, filter: target })} counts={counts} />
       <CategoryRail categories={categories} active={category} filter={filter} />
     </div>
   );

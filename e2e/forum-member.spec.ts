@@ -328,8 +328,13 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   const memberCtx = await memberContext(browser);
   const member = await memberCtx.newPage();
 
+  // S12: each category is an entry of the index, named with its number, its count and what it is for; on this phone the
+  // index is folded into the «Categoría» row.
+  const index = member.getByRole("navigation", { name: "Categoría" });
+
   await member.goto("/foro");
-  await expect(member.getByRole("link", { name: "Eventos del e2e", exact: true })).toBeVisible();
+  await member.locator("summary", { hasText: "Categoría" }).click();
+  await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toBeVisible();
 
   // Renaming shows in the forum too.
   await admin.getByRole("link", { name: "Editar: Eventos del e2e" }).click();
@@ -337,8 +342,9 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   await admin.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(admin.locator('[data-slot="form-feedback"]').getByText("Cambios guardados.")).toBeVisible();
   await member.reload();
-  await expect(member.getByRole("link", { name: "Eventos y charlas", exact: true })).toBeVisible();
-  await expect(member.getByRole("link", { name: "Eventos del e2e", exact: true })).toHaveCount(0);
+  await member.locator("summary", { hasText: "Categoría" }).click();
+  await expect(index.getByRole("link", { name: /Eventos y charlas/ })).toBeVisible();
+  await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toHaveCount(0);
 
   // A category that still has threads stays; an empty one goes.
   await admin.goto("/admin/foro/categorias");

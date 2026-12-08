@@ -34,7 +34,7 @@ export default async function ForumLayout({ children }: { children: ReactNode })
 
       {/*
         * A reading column by default (threads, events, the new-thread form). A page marks what it needs inside:
-        * `data-wide` for the list with its side rail and `data-bleed` for the sign-in; both fill the width under the
+        * `data-wide` for the list and a thread and `data-bleed` for the sign-in; both fill the width under the
         * header and set their own spacing.
         */}
       <main

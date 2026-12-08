@@ -31,7 +31,7 @@ export function NewThreadMenu({ categories, currentSlug, variant = "primary", al
 
   if (direct) {
     return (
-      <Button asChild variant={variant} className="w-full md:w-auto">
+      <Button asChild variant={variant} className="w-full text-center whitespace-normal md:w-auto">
         <Link href={newThreadHref(direct)}>
           <Icon name="plus" />
           {label}

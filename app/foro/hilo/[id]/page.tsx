@@ -88,7 +88,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
 
       {best ? (
         <div className={`${FORUM_WRAP} pt-[clamp(2.5rem,4.4vw,4rem)]`}>
-          <BestAnswerSheet post={bestPost} now={now} actions={bestPost ? replyActions(bestPost) : undefined} />
+          <BestAnswerSheet key={best.id} post={bestPost} now={now} actions={bestPost ? replyActions(bestPost) : undefined} />
         </div>
       ) : null}
 

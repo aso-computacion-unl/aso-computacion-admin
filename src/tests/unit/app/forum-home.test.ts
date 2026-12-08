@@ -63,7 +63,7 @@ describe("/foro with a suspended account (D1)", () => {
 
     expect(text).toContain("Su cuenta del foro está suspendida");
     expect(text).toContain("escriba a la directiva de ASO");
-    expect(html).not.toContain("Su carrera se resuelve");
+    expect(html).not.toContain("armar equipo");
     expect(html).not.toContain("Programación");
     expect(html).not.toContain("Hilo secreto de prueba");
     expect(html).not.toContain("Daniela");
@@ -84,7 +84,7 @@ describe("/foro with a suspended account (D1)", () => {
 
     cookiesMock.mockResolvedValue(cookieJar({}));
     expect(textOf(await renderHome())).not.toContain("suspendida");
-    expect(textOf(await renderHome())).toContain("Su carrera se resuelve aquí");
+    expect(textOf(await renderHome(), " ")).toContain("Preguntar, proponer, armar equipo");
 
     cookiesMock.mockResolvedValue(cookieJar({ [AUTH_COOKIE_NAME]: await signInAs("ADMIN") }));
     expect(textOf(await renderHome())).not.toContain("suspendida");
@@ -119,24 +119,36 @@ describe("/foro as a visitor", () => {
     expect(html).not.toContain('role="alert"');
   });
 
-  it("draws the Google button from the shared style, not from colours of its own, and the title in the shared title face", async () => {
+  it("draws the official Google button from the shared style, with the landing's arrow, and the title in masked lines (S13)", async () => {
     const html = await renderHome();
-    const button = html.match(/<a [^>]*href="\/foro\/auth\/google\/start"[^>]*>/)?.[0] ?? "";
+    const button = html.match(/<a [^>]*href="\/foro\/auth\/google\/start"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
     const title = html.match(/<h1[^>]*id="gate-title"[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? "";
 
     expect(button).toContain('class="google-button');
-    expect(button).not.toMatch(/#[0-9a-f]{3,6}|bg-white|border-white|rgb\(/i);
-    expect(title).toContain("font-display");
-    expect(textOf(title)).toBe("Su carrera se resuelve aquí");
+    expect(button.match(/<a [^>]*>/)?.[0]).not.toMatch(/#[0-9a-f]{3,6}|bg-white|border-white|rgb\(/i);
+    expect(button).toMatch(/<span aria-hidden="true"[^>]*>→<\/span>/);
+    expect(title).toMatch(/class="[^"]*\bfont-display\b[^"]*\buppercase\b/);
+    expect(title.match(/class="forum-mask/g)).toHaveLength(3);
+    expect(textOf(title, " ").replace(/\s+/g, " ")).toBe("Preguntar, proponer, armar equipo");
   });
 
-  it("gives three reasons to enter as tiles, in the order Preguntar, Proponer, Armar equipo", async () => {
-    const html = await renderHome();
-    const tiles = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1] ?? "");
+  it("opens with the meta strip: where it is, who may enter and an ink tab (S13)", async () => {
+    const strip = (await renderHome()).match(/<div data-slot="meta-strip"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? "";
 
-    expect(tiles.map((tile) => textOf(tile))).toEqual(["PreguntarDudas de materias", "ProponerTalleres y charlas", "Armar equipoPara el próximo evento"]);
-    for (const tile of tiles) expect(tile).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(textOf(strip, " ")).toBe("El foro de Computación Solo cuentas @unl.edu.ec Entre estudiantes");
+    expect(strip).toMatch(/<p class="[^"]*\bbg-action\b[^"]*">Entre estudiantes<\/p>/);
+  });
+
+  it("gives three reasons to enter as an index 01–03 under an ink rule, in the order Preguntar, Proponer, Armar equipo (S13)", async () => {
+    const html = await renderHome();
+    const index = html.match(/<ol [^>]*>[\s\S]*?<\/ol>/)?.[0] ?? "";
+    const reasons = [...index.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1] ?? "");
+
+    expect(index).toMatch(/<ol class="[^"]*\bborder-t-2\b[^"]*\bborder-foreground\b/);
+    expect(reasons.map((reason) => textOf(reason, " "))).toEqual(["01 Preguntar Dudas de materias", "02 Proponer Talleres y charlas", "03 Armar equipo Para el próximo evento"]);
+    for (const reason of reasons) expect(reason).toMatch(/<svg[^>]*aria-hidden="true"/);
     expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html.match(/<h2/g)).toHaveLength(3);
     expect(html).toContain("data-bleed");
   });
 
@@ -147,7 +159,7 @@ describe("/foro as a visitor", () => {
     expect(textOf(html)).toContain("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.");
   });
 
-  it("shows no sample threads and no git branch, and says little: 40 words at most", async () => {
+  it("shows no sample threads and no git branch, and says little: the artboard's 47 words, index numbers and arrow included", async () => {
     const html = await renderHome();
     const text = textOf(html, " ");
 
@@ -156,7 +168,7 @@ describe("/foro as a visitor", () => {
     }
     expect(html).not.toContain("inert");
     expect(html).not.toContain('class="branch"');
-    expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(40);
+    expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(47);
   });
 
   it("passes the path the visitor came for to the sign-in as next", async () => {

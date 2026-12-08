@@ -92,7 +92,7 @@ test("D1 / F10: a suspended member is told so instead of the sign-in, and still 
   await page.goto("/foro");
   await expect(page.getByRole("heading", { level: 1, name: "Su cuenta del foro está suspendida" })).toBeVisible();
   await expect(page.getByText("escriba a la directiva de ASO")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Su carrera se resuelve/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Entrar con otra cuenta de Google" })).toBeVisible();
   // Nothing of the forum: no list, no categories, no thread titles, no way to start a thread.
   await expect(page.locator("body")).not.toContainText(CATEGORY.name);
@@ -122,7 +122,7 @@ test("D1 / F1: a visitor and an active member never see the suspension notice", 
   const visitorPage = await visitor.newPage();
 
   await visitorPage.goto("/foro");
-  await expect(visitorPage.getByRole("heading", { name: /Su carrera se resuelve/ })).toBeVisible();
+  await expect(visitorPage.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toBeVisible();
   await expect(visitorPage.getByText("suspendida")).toHaveCount(0);
 
   // The cookie of a session that already expired is a visitor's too: the notice is for a live signed cookie only.
@@ -130,7 +130,7 @@ test("D1 / F1: a visitor and an active member never see the suspension notice", 
   const expiredPage = await expired.newPage();
 
   await expiredPage.goto("/foro");
-  await expect(expiredPage.getByRole("heading", { name: /Su carrera se resuelve/ })).toBeVisible();
+  await expect(expiredPage.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toBeVisible();
   await expect(expiredPage.getByText("suspendida")).toHaveCount(0);
 
   const active = await contextFor(browser, "ux-reader");
@@ -238,7 +238,7 @@ test("D5 / F7: a session that ends while writing a reply keeps the text, and the
   await expect(signIn).toHaveAttribute("href", `/foro?next=${encodeURIComponent(path)}`);
   await signIn.click();
   await expect(page).toHaveURL(`${BASE_URL}/foro?next=${encodeURIComponent(path)}`);
-  await expect(page.getByRole("heading", { name: /Su carrera se resuelve/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Entrar con Google" })).toHaveAttribute("href", `/foro/auth/google/start?next=${encodeURIComponent(path)}`);
 
   // Signing in again (the same member, a live session) brings them to the thread, where the text is waiting.

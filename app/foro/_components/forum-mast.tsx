@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { ForumMetaStrip } from "./forum-meta-strip";
 import { FORUM_WRAP } from "./forum-wrap";
 
 interface ForumMastProps {
@@ -20,18 +21,14 @@ interface ForumMastProps {
 export function ForumMast({ place, threadCount, categoryCount, title, lede, bar }: ForumMastProps) {
   return (
     <section aria-labelledby="foro-titulo" className={`${FORUM_WRAP} pt-[clamp(1.5rem,2.6vw,2.5rem)]`}>
-      <div data-slot="meta-strip" className="flex items-stretch border-t-2 border-b border-t-foreground border-b-border font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase sm:text-sm md:whitespace-nowrap">
-        <p className="flex min-h-11 min-w-0 items-center gap-2.5 pr-4 sm:pr-5">
-          <span aria-hidden="true" className="size-2 shrink-0 bg-sky" />
-          <span className="min-w-0 wrap-anywhere">{place}</span>
-        </p>
-        <p className="hidden min-h-11 items-center border-l border-border px-5 md:flex">Solo cuentas @unl.edu.ec</p>
-        <p className="ml-auto flex min-h-11 items-center bg-action px-3.5 text-on-action sm:px-5">
+      <ForumMetaStrip
+        place={place}
+        tab={
           <span>
             <b className="font-bold">{threadCount}</b> {threadCount === 1 ? "hilo" : "hilos"} · <b className="font-bold">{categoryCount}</b> {categoryCount === 1 ? "categoría" : "categorías"}
           </span>
-        </p>
-      </div>
+        }
+      />
 
       <div className="grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-3 py-[clamp(1.375rem,2.4vw,2.125rem)] md:grid-cols-[auto_minmax(0,1fr)] md:items-end">
         <h1 id="foro-titulo" className="forum-mask font-display text-[clamp(3rem,7vw,7rem)] leading-[0.92] font-[860] tracking-[-0.045em] uppercase wrap-anywhere">

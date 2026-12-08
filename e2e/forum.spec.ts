@@ -15,8 +15,11 @@ test("a visitor at /foro sees the sign-in and none of the forum, on a phone too"
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/foro");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Su carrera se resuelve aquí" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Preguntar, proponer, armar equipo" })).toBeVisible();
   for (const reason of ["Preguntar", "Proponer", "Armar equipo"]) await expect(page.getByRole("heading", { level: 2, name: reason })).toBeVisible();
+  // S13: the landing's meta strip and the reasons as an index, still nothing of the forum.
+  await expect(page.getByText("Entre estudiantes")).toBeVisible();
+  await expect(page.getByRole("list").filter({ hasText: "01" }).getByRole("listitem")).toHaveCount(3);
   await expect(page.getByText("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.")).toBeVisible();
   await expect(page.getByText("Hilos de ejemplo")).toHaveCount(0);
   const signIn = page.getByRole("link", { name: "Entrar con Google" });
@@ -65,7 +68,7 @@ test("F1: every failed sign-in code is told in its own words and the button offe
   for (const [code, message] of LANDING_ERRORS) {
     await page.goto(`/foro?error=${code}`);
 
-    await expect(page.getByRole("heading", { level: 1, name: "Su carrera se resuelve aquí" }), code).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Preguntar, proponer, armar equipo" }), code).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: message }), code).toBeVisible();
     await expect(page.getByRole("link", { name: "Entrar de nuevo con Google" }), code).toHaveAttribute("href", "/foro/auth/google/start");
   }

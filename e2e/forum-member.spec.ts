@@ -105,25 +105,37 @@ test("every member screen fits a 375 px phone, and the Abiertos / Resueltos tabs
   await context.close();
 });
 
-test("D8 / F4: the forum is only the forum: no Inscripciones link in its rail, on a phone or on any of its pages, and /foro/eventos leads out to the registrations", async ({ browser }) => {
+test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, on a phone or wide, and /foro/eventos leads out to the registrations", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
   const noRegistrations = async (path: string) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Inscripciones/ }), path).toHaveCount(0);
+    // S12: the pill header carries the site's links (the landing's Inicio and Inscripciones); the forum itself has none.
+    await expect(page.getByRole("main").getByRole("link", { name: /Inscripciones/ }), path).toHaveCount(0);
     await expect(page.locator('a[href^="/inscripciones"], a[href^="/foro/eventos"]'), path).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Eventos", exact: true }), path).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Eventos" }), path).toHaveCount(0);
   };
 
-  // Wide: the rail holds the thread filters and the categories, nothing about events.
+  // Wide: the index holds the thread filters and the categories, nothing about events.
   await page.setViewportSize({ width: 1440, height: 900 });
   await noRegistrations("/foro");
   await expect(page.getByRole("navigation", { name: "Estado de los hilos" }).first()).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Categoría" }).first()).toBeVisible();
   await noRegistrations("/foro/hilo/t-open");
   await noRegistrations("/foro/c/programacion/nuevo");
+
+  // S12: every forum page sits under the same pill, with the site's links and «Foro» current.
+  for (const path of ["/foro", "/foro/hilo/t-open", "/foro/c/programacion/nuevo", "/foro/no-existe"]) {
+    await page.goto(path);
+    const site = page.getByRole("banner").getByRole("navigation", { name: "Sitio" });
+
+    await expect(site.getByRole("link", { name: "Inicio" }), path).toHaveAttribute("href", "https://aso-computacion-landing.pages.dev/");
+    await expect(site.getByRole("link", { name: "Inscripciones" }), path).toHaveAttribute("href", "https://aso-computacion-landing.pages.dev/#inscripciones");
+    await expect(site.getByRole("link", { name: "Foro" }), path).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("banner").getByRole("button", { name: /^Menú de cuenta/ }), path).toBeVisible();
+  }
 
   // Phone: the filters on top of the list carry no registrations row either.
   await page.setViewportSize({ width: 375, height: 812 });

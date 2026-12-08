@@ -3,11 +3,10 @@ import type { ReactNode } from "react";
 
 import { getForumMember } from "@/interface/forum/require-forum-member";
 
-import { AppTopBar } from "../_components/app-top-bar";
 import { IdentityChip } from "../_components/identity-chip";
-import { ThemeToggle } from "../_components/theme-toggle";
-
 import { SignOutButton } from "../_components/member-sign-out-button";
+
+import { ForumHeader } from "./_components/forum-header";
 import "./forum.css";
 
 export const metadata: Metadata = {
@@ -31,18 +30,12 @@ export default async function ForumLayout({ children }: { children: ReactNode })
         Saltar al contenido
       </a>
 
-      <AppTopBar productName="Foro" homeHref="/foro" homeLabel="Foro de ASO Computación, inicio">
-        {member ? (
-          <IdentityChip name={member.displayName} roleLabel={MEMBER_ROLE_LABEL} signOut={<SignOutButton />} />
-        ) : (
-          <ThemeToggle />
-        )}
-      </AppTopBar>
+      <ForumHeader account={member ? <IdentityChip name={member.displayName} roleLabel={MEMBER_ROLE_LABEL} signOut={<SignOutButton />} /> : null} />
 
       {/*
         * A reading column by default (threads, events, the new-thread form). A page marks what it needs inside:
         * `data-wide` for the list with its side rail and `data-bleed` for the sign-in; both fill the width under the
-        * top bar and set their own spacing.
+        * header and set their own spacing.
         */}
       <main
         id="main"

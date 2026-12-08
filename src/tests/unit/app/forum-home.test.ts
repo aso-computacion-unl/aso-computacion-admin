@@ -18,7 +18,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }),
 }));
 vi.mock("../../../../app/_components/brand-mark", () => ({ BrandIsotype: () => null, BrandLogo: () => null }));
-vi.mock("../../../../app/_components/theme-toggle", () => ({ ThemeToggle: () => null }));
 
 import ForumLayout from "../../../../app/foro/layout";
 import ForumHomePage from "../../../../app/foro/page";
@@ -477,6 +476,43 @@ describe("/foro as a member", () => {
 });
 
 describe("the forum layout", () => {
+  const header = (html: string) => html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+
+  it("puts every forum page under the landing's floating pill: the brand with «Foro», the site links and the theme toggle (S12)", async () => {
+    const pill = header(await renderLayout());
+    const site = pill.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const links = [...site.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], textOf(match[2] ?? "")]);
+
+    expect(pill).toMatch(/class="[^"]*\bsticky\b/);
+    expect(pill).toMatch(/class="[^"]*\brounded-full\b[^"]*\bbackdrop-blur/);
+    const brand = pill.match(/<a [^>]*aria-label="Foro de ASO Computación, inicio"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+
+    expect(brand).toContain('href="/foro"');
+    expect(textOf(brand, " ")).toBe("ASO Computación Foro");
+    expect(links).toEqual([
+      ["https://aso-computacion-landing.pages.dev/", "Inicio"],
+      ["https://aso-computacion-landing.pages.dev/#inscripciones", "Inscripciones"],
+      ["/foro", "Foro"],
+    ]);
+    expect(site).toMatch(/<a [^>]*href="\/foro"[^>]*aria-current="page"|<a [^>]*aria-current="page"[^>]*href="\/foro"/);
+    // The old flat bar is gone: one header, the pill.
+    expect(pill).not.toContain("h-14");
+  });
+
+  it("keeps the member's avatar menu in the pill, and only the theme toggle for a visitor", async () => {
+    const visitor = header(await renderLayout());
+
+    expect(visitor).toContain("data-theme-toggle");
+    expect(visitor).not.toContain("Menú de cuenta");
+
+    cookiesMock.mockResolvedValue((await forumMemberJar({ displayName: "Daniela P." })).jar);
+    const member = header(await renderLayout());
+
+    // Its own round button in the pill, besides the one inside the account menu.
+    expect(member.match(/data-theme-toggle/g)).toHaveLength(2);
+    expect(member).toContain("Menú de cuenta: Daniela P., Estudiante UNL");
+  });
+
   it("names the signed-in member and offers to sign out", async () => {
     cookiesMock.mockResolvedValue((await forumMemberJar({ displayName: "Daniela P." })).jar);
 

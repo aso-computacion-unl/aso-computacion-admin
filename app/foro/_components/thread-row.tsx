@@ -1,66 +1,68 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { Icon } from "@/components/icons";
 import type { ForumThreadListItemResult } from "@/application";
-import { threadStatus, type ThreadStatus } from "@/interface/forum/forum-display";
+import { threadStatus } from "@/interface/forum/forum-display";
 
 import { CategoryChip } from "./category-chip";
 import { PostTime } from "./post-time";
 import { ThreadStatusIcon } from "./thread-status-icon";
 
-// The status in words next to the icon: open and solved are said, never left to a colour.
-const STATUS_WORD: Record<ThreadStatus, string> = { open: "abierto", solved: "resuelto", locked: "cerrado por la moderación" };
-
 interface ThreadRowProps {
   thread: ForumThreadListItemResult;
   now: Date;
-  /** The category chip, on a list that mixes categories; a category's own page leaves it out. */
+  /** The category tag, on a list that mixes categories; a category's own list leaves it out. */
   category?: { slug: string; name: string } | null;
+  /** Its place in the list, for the rows' staggered entrance. */
+  index: number;
 }
 
 /**
- * One thread of a list: the whole row is the link, like an issue in a tracker. On phones the author, the activity and
- * the state share one line under the title; from lg up each has its own column, under the header of the list.
+ * One thread of the list (S12): a ruled row that is the whole link. `.thread-cols` (forum.css) lays it out: on a narrow
+ * list the title, then the author and the activity in one line under it, the reply count on the right; on a wide one
+ * each has its column, under the list's head.
  */
-export function ThreadRow({ thread, now, category }: ThreadRowProps) {
+export function ThreadRow({ thread, now, category, index }: ThreadRowProps) {
   const status = threadStatus(thread);
-  // A solved thread can also be locked; that is worth saying too.
-  const closed = status === "solved" && thread.locked ? ` · ${STATUS_WORD.locked}` : "";
+  const author = (
+    <>
+      {thread.authorName}
+      {thread.mine ? <span className="text-mist"> (usted)</span> : null}
+    </>
+  );
 
   return (
-    <li>
+    <li className="forum-settle" style={{ "--i": Math.min(index, 12) } as CSSProperties}>
       <Link
         href={`/foro/hilo/${thread.id}`}
-        className="thread-cols group gap-y-0.5 py-3.5 transition-colors hover:bg-card focus-visible:-outline-offset-3 xl:py-4 2xl:py-5"
+        className="group thread-cols border-b border-border py-4.5 transition-[background-color,padding] duration-200 hover:bg-card hover:px-3 focus-visible:-outline-offset-2 @2xl:min-h-23 @2xl:py-5"
       >
-        {/* On the history graph's line: the glyph covers it, in the colour of the row under it. */}
-        <span className="relative z-10 row-span-2 h-6 self-start rounded-full bg-background pt-0.5 transition-colors group-hover:bg-card">
-          <ThreadStatusIcon status={status} />
-        </span>
-        <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <strong className="font-semibold leading-[1.35] wrap-anywhere text-foreground xl:text-[1.0625rem]">{thread.title}</strong>
+        <ThreadStatusIcon status={status} />
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 [grid-area:t]">
+          <strong className="font-display text-xl leading-[1.18] font-[740] font-stretch-[110%] tracking-[-0.022em] wrap-anywhere decoration-sky decoration-2 underline-offset-5 group-hover:underline @2xl:text-[clamp(1.25rem,1.6vw,1.5rem)]">
+            {thread.title}
+          </strong>
           {category ? <CategoryChip category={category} /> : null}
+          {/* Closed by the moderation: said in words too; the glyph already says it when the thread is not solved. */}
+          {thread.locked ? (
+            <span aria-hidden={status === "locked" || undefined} className="inline-flex items-center gap-1.5 font-mono text-xs tracking-[0.1em] text-mist uppercase">
+              <Icon name="lock" className="size-3.5" />
+              Cerrado
+            </span>
+          ) : null}
         </span>
-        <span className="row-span-2 inline-flex items-center gap-1.5 self-center font-mono text-sm text-mist xl:col-start-5 xl:row-start-1 xl:justify-self-end">
-          <Icon name="msg" className="size-4" />
+        <span className="hidden min-w-0 truncate @2xl:block @2xl:[grid-area:a]">{author}</span>
+        <span className="hidden font-mono text-sm tracking-[0.04em] text-mist @2xl:block @2xl:[grid-area:w]">
+          <PostTime date={thread.lastActivityAt} now={now} />
+        </span>
+        <span className="inline-flex items-center justify-end gap-1.5 self-center font-mono text-xl tracking-[-0.04em] [grid-area:r] @2xl:text-[1.375rem]">
+          <Icon name="msg" className="size-4 text-mist" />
           {thread.replyCount}
           <span className="sr-only"> {thread.replyCount === 1 ? "respuesta" : "respuestas"}</span>
         </span>
-        <span className="col-start-2 text-[0.8125rem] text-mist xl:contents">
-          <span className="xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:self-center xl:truncate xl:text-sm">
-            {thread.authorName}
-            {thread.mine ? " (usted)" : null}
-          </span>
-          <span className="xl:hidden"> · </span>
-          <span className="xl:col-start-4 xl:row-span-2 xl:row-start-1 xl:self-center xl:text-sm">
-            <span className="xl:hidden">actividad </span>
-            <PostTime date={thread.lastActivityAt} now={now} />
-          </span>
-          <span className="xl:hidden"> · </span>
-          <span className="xl:col-start-2 xl:row-start-2">
-            {STATUS_WORD[status]}
-            {closed}
-          </span>
+        <span className="text-sm leading-snug text-mist [grid-area:m] @2xl:hidden">
+          {author} · actividad <PostTime date={thread.lastActivityAt} now={now} />
         </span>
       </Link>
     </li>

@@ -1,9 +1,7 @@
-import { categoryHue } from "@/interface/forum/forum-display";
-
-/** The category label of a thread row: a hue per category, always with the name as text, never colour alone. */
-export function CategoryChip({ category }: { category: { slug: string; name: string } }) {
+/** The category of a thread row on a list that mixes them: the landing's square mono label, in ink like every category. */
+export function CategoryChip({ category }: { category: { name: string } }) {
   return (
-    <span className="chip" data-hue={categoryHue(category.slug)}>
+    <span data-slot="category-tag" className="inline-flex items-center border border-border px-2 py-1.25 font-mono text-xs leading-none tracking-[0.1em] whitespace-nowrap text-mist uppercase">
       {category.name}
     </span>
   );

@@ -105,19 +105,20 @@ test("every member screen fits a 375 px phone, and the Abiertos / Resueltos tabs
   await context.close();
 });
 
-test("D8 / F4: the forum is only the forum: no Inscripciones link in its rail, on a phone or on any of its pages, and /foro/eventos leads out to the registrations", async ({ browser }) => {
+test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, on a phone or wide, and /foro/eventos leads out to the registrations", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
   const noRegistrations = async (path: string) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Inscripciones/ }), path).toHaveCount(0);
+    // S12: the pill header carries the site's links (the landing's Inicio and Inscripciones); the forum itself has none.
+    await expect(page.getByRole("main").getByRole("link", { name: /Inscripciones/ }), path).toHaveCount(0);
     await expect(page.locator('a[href^="/inscripciones"], a[href^="/foro/eventos"]'), path).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Eventos", exact: true }), path).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Eventos" }), path).toHaveCount(0);
   };
 
-  // Wide: the rail holds the thread filters and the categories, nothing about events.
+  // Wide: the index holds the thread filters and the categories, nothing about events.
   await page.setViewportSize({ width: 1440, height: 900 });
   await noRegistrations("/foro");
   await expect(page.getByRole("navigation", { name: "Estado de los hilos" }).first()).toBeVisible();
@@ -125,9 +126,28 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its rail, o
   await noRegistrations("/foro/hilo/t-open");
   await noRegistrations("/foro/c/programacion/nuevo");
 
+  // S12: every forum page sits under the same pill, with the site's links and «Foro» current.
+  for (const path of ["/foro", "/foro/hilo/t-open", "/foro/c/programacion/nuevo", "/foro/no-existe"]) {
+    await page.goto(path);
+    const site = page.getByRole("banner").getByRole("navigation", { name: "Sitio" });
+
+    await expect(site.getByRole("link", { name: "Inicio" }), path).toHaveAttribute("href", "https://aso-computacion-landing.pages.dev/");
+    await expect(site.getByRole("link", { name: "Inscripciones" }), path).toHaveAttribute("href", "https://aso-computacion-landing.pages.dev/#inscripciones");
+    await expect(site.getByRole("link", { name: "Foro" }), path).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("banner").getByRole("button", { name: /^Menú de cuenta/ }), path).toBeVisible();
+  }
+
   // Phone: the filters on top of the list carry no registrations row either.
   await page.setViewportSize({ width: 375, height: 812 });
   await noRegistrations("/foro");
+
+  // S12 (artboard 03): on a phone the index folds into one row that opens the same index.
+  const fold = page.locator("details").filter({ has: page.locator("summary", { hasText: "Categoría" }) });
+  await expect(fold.getByRole("link", { name: /Programación/ })).toBeHidden();
+  await fold.locator("summary").click();
+  await fold.getByRole("link", { name: /Programación/ }).click();
+  await expect(page).toHaveURL(/\/foro\?categoria=programacion$/);
+  await expect(page.locator("summary", { hasText: "Categoría" })).toContainText("Programación ·");
 
   // The old list address leaves the forum for the registrations, which are not a forum screen: no forum bar. The member
   // is named there by the registrations' own account menu (inscripciones-acceso S2), never as the forum.
@@ -193,6 +213,39 @@ test("a member edits their own thread and reply, which then read «editado», an
   await context.close();
 });
 
+test("S11: a solved thread lifts its best answer under the question, and the reply pill leads to the form and steps aside while it is on screen", async ({ browser }) => {
+  const context = await memberContext(browser);
+  const page = await context.newPage();
+
+  await page.goto("/foro/hilo/t-solved");
+  // The best answer sits in its sheet between the question and the conversation; its row there only points up.
+  const sheet = page.locator("#mejor");
+  await expect(sheet).toContainText("Guarde el siguiente antes de liberar.");
+  await expect(page.locator("#respuesta-r-best")).not.toContainText("Guarde el siguiente");
+  await page.locator("#respuesta-r-best").getByRole("link", { name: "Verla arriba ↑" }).click();
+  await expect(sheet).toBeInViewport();
+
+  // Here the form is on screen too, so the pill has stepped aside; back at the top it floats again.
+  const pill = page.getByRole("link", { name: /Responder a Mateo R\./ });
+  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(pill).toBeHidden();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(pill).toBeVisible();
+
+  // It is reachable by keyboard, lands the caret in the reply box, and leaves while the form is on screen.
+  await pill.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Su respuesta")).toBeFocused();
+  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(pill).toBeHidden();
+
+  // A locked thread takes no replies: no pill.
+  await page.goto("/foro/hilo/t-locked");
+  await expect(page.getByRole("link", { name: /Responder a/ })).toHaveCount(0);
+
+  await context.close();
+});
+
 test("a member reacts to a reply, marks the best answer of their thread and reports someone else's post", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
@@ -218,7 +271,7 @@ test("a member reacts to a reply, marks the best answer of their thread and repo
   await expect(page.getByRole("button", { name: "Reportar" })).toHaveCount(1);
   await page.getByRole("button", { name: "Marcar como mejor respuesta" }).click();
   await expect(page.getByRole("link", { name: "Resuelto" })).toBeVisible();
-  await expect(page.getByText("Mejor respuesta", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /^Mejor respuesta/ })).toBeVisible();
   await page.getByRole("button", { name: "Quitar de mejor respuesta" }).click();
   await expect(page.getByRole("button", { name: "Marcar como mejor respuesta" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Resuelto" })).toHaveCount(0);
@@ -275,8 +328,13 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   const memberCtx = await memberContext(browser);
   const member = await memberCtx.newPage();
 
+  // S12: each category is an entry of the index, named with its number, its count and what it is for; on this phone the
+  // index is folded into the «Categoría» row.
+  const index = member.getByRole("navigation", { name: "Categoría" });
+
   await member.goto("/foro");
-  await expect(member.getByRole("link", { name: "Eventos del e2e", exact: true })).toBeVisible();
+  await member.locator("summary", { hasText: "Categoría" }).click();
+  await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toBeVisible();
 
   // Renaming shows in the forum too.
   await admin.getByRole("link", { name: "Editar: Eventos del e2e" }).click();
@@ -284,8 +342,9 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   await admin.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(admin.locator('[data-slot="form-feedback"]').getByText("Cambios guardados.")).toBeVisible();
   await member.reload();
-  await expect(member.getByRole("link", { name: "Eventos y charlas", exact: true })).toBeVisible();
-  await expect(member.getByRole("link", { name: "Eventos del e2e", exact: true })).toHaveCount(0);
+  await member.locator("summary", { hasText: "Categoría" }).click();
+  await expect(index.getByRole("link", { name: /Eventos y charlas/ })).toBeVisible();
+  await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toHaveCount(0);
 
   // A category that still has threads stays; an empty one goes.
   await admin.goto("/admin/foro/categorias");

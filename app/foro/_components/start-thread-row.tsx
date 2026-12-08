@@ -7,15 +7,16 @@ interface StartThreadRowProps {
 }
 
 /**
- * The end of a thread list, where its branch line stops in an open node: the way to add one more. It lives inside
- * `.thread-graph` (forum.css) and outside the list itself, so the category panel of the button is not clipped.
+ * The end of a thread list (S12): the way to add one more, as the list's last ruled row with a dashed square where a
+ * thread's glyph would be. It sits outside the list itself, so the category panel of the button is not clipped.
  */
 export function StartThreadRow({ categories, currentSlug }: StartThreadRowProps) {
   return (
-    <div className="thread-graph-end flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border/50 py-5 pr-(--row-px) pl-[calc(var(--row-px)+2.25rem)] xl:pl-[calc(var(--row-px)+3rem)]">
+    <div data-slot="list-end" className="relative grid gap-3.5 border-b border-border py-6.5 md:flex md:flex-wrap md:items-center md:justify-between md:gap-x-6 md:pl-10.5">
+      <span aria-hidden="true" className="absolute top-[calc(50%-0.4375rem)] left-1.25 hidden size-3.5 border-2 border-dashed border-foreground md:block" />
       <div className="min-w-0">
         <p className="font-semibold text-foreground">¿No encuentra su duda?</p>
-        <p className="text-sm text-mist">Abra un hilo y otros estudiantes le responderán.</p>
+        <p className="text-mist">Abra un hilo y otros estudiantes le responderán.</p>
       </div>
       <NewThreadMenu categories={categories} currentSlug={currentSlug} variant="line" />
     </div>

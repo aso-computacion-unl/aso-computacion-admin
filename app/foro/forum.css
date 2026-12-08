@@ -1,201 +1,128 @@
 /*
- * The forum's conversation lane (prototype C): a thread reads as a history that continues the landing's
- * git graph, one commit per post. Geometry only; colours come from the brand tokens in globals.css and
- * everything else is Tailwind. One lane variable keeps the line and the nodes aligned at every width.
- *
- *   <ol class="lane"><li> <span node/> <article/> </li> ... </ol>
+ * The forum's list in the landing's grammar (S12): geometry and motion only; colours come from the brand tokens in
+ * globals.css and everything else is Tailwind.
  */
 @layer components {
-	.lane {
-		--lane: 2.25rem;
-		position: relative;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	@media (min-width: 40rem) {
-		.lane {
-			--lane: 2.75rem;
-		}
-	}
-
-	.lane > li {
-		position: relative;
-		display: grid;
-		grid-template-columns: var(--lane) minmax(0, 1fr);
-		padding-bottom: 1.5rem;
-	}
-
-	.lane > li:last-child {
-		padding-bottom: 0;
-	}
-
-	/* The line: full height per post, starting at the first node and ending at the last one. */
-	.lane > li::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: calc(var(--lane) / 2 - 1px);
-		width: 2px;
-		background: var(--color-sky);
-	}
-
-	.lane > li:first-child::before {
-		top: 1rem;
-	}
-
-	.lane > li:last-child::before {
-		bottom: auto;
-		height: 1rem;
-	}
-
 	/*
-	 * The thread list as a branch of the history graph: one line through the status glyphs, from the first thread
-	 * to the prompt that ends it. `--row-px` is the row's side padding; the glyph column is 1.5rem wide, so the line
-	 * sits 0.75rem past it. `.thread-cols` is the row's grid and the header's: from xl up the author, the activity and
-	 * the replies get a column each, the same widths in both.
+	 * A thread row and the head over the list share one grid. On a narrow list (the list is a container) the title
+	 * takes the line, the author and the activity go under it and the reply count sits on the right; from 42rem each
+	 * has its own column: glyph, title, author, activity, replies.
 	 */
-	.thread-graph {
-		--row-px: 0.75rem;
-		--rail-x: calc(var(--row-px) + 0.75rem - 1px);
-	}
-
-	@media (min-width: 40rem) {
-		.thread-graph {
-			--row-px: 1rem;
-		}
-	}
-
-	@media (min-width: 64rem) {
-		.thread-graph {
-			--row-px: 1.25rem;
-		}
-	}
-
 	.thread-cols {
 		display: grid;
 		grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-		column-gap: 0.75rem;
-		padding-inline: var(--row-px);
+		grid-template-areas:
+			"s t r"
+			". m r";
+		column-gap: 1rem;
+		row-gap: 0.25rem;
+		align-items: start;
 	}
 
-	@media (min-width: 80rem) {
+	@container (min-width: 42rem) {
 		.thread-cols {
-			grid-template-columns: 1.5rem minmax(0, 1fr) 10rem 8.5rem 4.5rem;
-			column-gap: 1.5rem;
+			grid-template-columns: 1.5rem minmax(0, 1fr) 11rem 7rem 3.5rem;
+			grid-template-areas: "s t a w r";
+			column-gap: 1.125rem;
+			align-items: center;
 		}
 	}
 
-	@media (min-width: 96rem) {
-		.thread-cols {
-			grid-template-columns: 1.5rem minmax(0, 1fr) 12rem 9.5rem 5rem;
-		}
+	/* A title rises out of its mask; a wrapped title wraps inside the one mask. */
+	.forum-mask {
+		overflow: hidden;
+		padding: 0.22em 0.1em 0.04em;
+		margin: -0.22em -0.1em 0;
 	}
 
-	.thread-graph > ul > li {
-		position: relative;
+	.forum-rise {
+		display: block;
+	}
+}
+
+/* Light motion: the title rises and the rows settle in. Nothing waits on it; without it the page is complete. */
+@media (prefers-reduced-motion: no-preference) {
+	.forum-rise {
+		animation: forum-rise 1s var(--ease-reveal) both;
+		animation-delay: calc(var(--i, 0) * 90ms);
 	}
 
-	.thread-graph > ul > li::before,
-	.thread-graph-end::before {
-		content: "";
-		position: absolute;
-		z-index: 1;
-		left: var(--rail-x);
-		top: 0;
-		bottom: 0;
-		width: 2px;
-		background: color-mix(in srgb, var(--color-sky) 60%, transparent);
-		pointer-events: none;
+	.forum-settle {
+		animation: forum-settle 0.7s var(--ease-reveal) both;
+		animation-delay: calc(160ms + var(--i, 0) * 60ms);
 	}
+}
 
-	.thread-graph > ul > li:first-child::before {
-		top: 1.5rem;
+@keyframes forum-rise {
+	from {
+		transform: translateY(112%);
 	}
+}
 
-	/* The line ends in the prompt's node, level with its first line. */
-	.thread-graph-end {
-		position: relative;
+@keyframes forum-settle {
+	from {
+		opacity: 0;
+		transform: translateY(0.875rem);
 	}
+}
 
-	.thread-graph-end::before {
-		bottom: auto;
-		height: 1.9375rem;
-	}
+/*
+ * The thread page (S11, artboard «B · Hilo primero»): the question sits on the navy band and the reply pill floats in
+ * the same navy, in both themes, like the landing's Forum section. Inside them the tokens take their dark values from
+ * design/system.md, so every shared control (buttons, fields, the editor of the opening post) reads as on the dark
+ * page. Tokens defined from other tokens at the root are restated here: they would keep the light result.
+ */
+.thread-band {
+	--color-background: #03224a;
+	--color-foreground: #fff;
+	--color-mist: #d9d9d9;
+	--color-muted-foreground: #d9d9d9;
+	--color-sky: #2bb2e4;
+	--color-sky-bright: #5cc6ee;
+	--color-sky-press: #1f9ccb;
+	--color-error: #ff9ba2;
+	--color-ok: #7fe0b0;
+	--color-action: #fff;
+	--color-on-action: #03224a;
+	--color-action-hover: color-mix(in srgb, #fff 86%, #053066);
+	--color-action-press: color-mix(in srgb, #fff 74%, #053066);
+	--color-primary: #fff;
+	--color-primary-foreground: #03224a;
+	--color-muted: #03224a;
+	--color-card: #083572;
+	--color-border: color-mix(in srgb, #2bb2e4 28%, transparent);
+	--color-input: color-mix(in srgb, #d9d9d9 50%, transparent);
+	color-scheme: dark;
+}
 
-	.thread-graph-end::after {
-		content: "";
-		position: absolute;
-		z-index: 1;
-		left: calc(var(--rail-x) - 0.4375rem + 1px);
-		top: 1.5rem;
-		width: 0.875rem;
-		height: 0.875rem;
-		border: 2px solid var(--color-sky);
-		border-radius: 999px;
-		background: var(--color-background);
-		pointer-events: none;
-	}
+/* While the pill floats, a focused control near the bottom of the screen scrolls clear of it. */
+html:has(.reply-pill:not([data-off])) {
+	scroll-padding-bottom: 6rem;
+}
 
-	/*
-	 * Category chips: one hue per category (`categoryHue` picks the slot), always with the name as text.
-	 * Row labels are spans; the filter above the list uses `data-size="lg"` links with a larger target and
-	 * `data-current` for the chosen one. Light values are the dark hues darkened until the text passes 4.5:1
-	 * on its own tint.
-	 */
-	.chip {
-		--hue: #5cc6ee;
-		display: inline-flex;
-		align-items: center;
-		min-height: 1.5rem;
-		padding: 0 0.6rem;
-		border: 1px solid color-mix(in srgb, var(--hue) 45%, transparent);
-		border-radius: 999px;
-		background: color-mix(in srgb, var(--hue) 14%, var(--color-navy));
-		color: var(--hue);
-		font-size: 0.75rem;
-		font-weight: 600;
-		white-space: nowrap;
-		text-decoration: none;
-	}
+/* The pill slides below the screen while the form is in view; `inert` already took it out of the tab order. */
+.reply-pill {
+	transform: translateX(-50%);
+	transition:
+		transform 0.45s var(--ease-reveal),
+		visibility 0s;
+}
 
-	.chip[data-hue="0"] { --hue: #bcd0ea; }
-	.chip[data-hue="1"] { --hue: #c8b6ff; }
-	.chip[data-hue="2"] { --hue: #f4c76b; }
-	.chip[data-hue="3"] { --hue: #ffa6c4; }
-	.chip[data-hue="4"] { --hue: #8fe3c4; }
+.reply-pill[data-off] {
+	transform: translate(-50%, 160%);
+	visibility: hidden;
+	transition:
+		transform 0.45s var(--ease-reveal),
+		visibility 0s linear 0.45s;
+}
 
-	:root[data-theme="light"] .chip { --hue: #085f87; }
-	:root[data-theme="light"] .chip[data-hue="0"] { --hue: #3a516f; }
-	:root[data-theme="light"] .chip[data-hue="1"] { --hue: #5b3fb5; }
-	:root[data-theme="light"] .chip[data-hue="2"] { --hue: #7a5000; }
-	:root[data-theme="light"] .chip[data-hue="3"] { --hue: #a3224f; }
-	:root[data-theme="light"] .chip[data-hue="4"] { --hue: #0a6b46; }
+.reply-pill:hover .reply-pill-go {
+	background: var(--color-action-hover);
+}
 
-	.chip[data-size="lg"] {
-		min-height: 2.25rem;
-		padding: 0 0.9rem;
-		font-size: 0.875rem;
-		transition: background-color 0.15s ease-out;
-	}
-
-	@media (pointer: coarse) {
-		.chip[data-size="lg"] {
-			min-height: 2.75rem;
-		}
-	}
-
-	.chip[data-size="lg"]:hover {
-		background: color-mix(in srgb, var(--hue) 24%, var(--color-navy));
-	}
-
-	.chip[data-current="true"] {
-		border-color: var(--hue);
-		background: color-mix(in srgb, var(--hue) 26%, var(--color-navy));
-		font-weight: 700;
-	}
+/* The pill's focus ring is drawn on the page around it: the light page's ink there, not the band's sky. */
+:root[data-theme="light"] .reply-pill:focus-visible {
+	outline-color: #0b2447;
 }
 
 /*

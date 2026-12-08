@@ -14,6 +14,8 @@ interface NewThreadMenuProps {
   variant?: "primary" | "line";
   /** Where the panel opens relative to the button. */
   align?: "end" | "center";
+  /** The words of the plain link to one category: «Nuevo hilo en <categoría>» at the top of a category's list. */
+  label?: string;
 }
 
 const newThreadHref = (slug: string) => `/foro/c/${slug}/nuevo`;
@@ -24,15 +26,15 @@ const newThreadHref = (slug: string) => `/foro/c/${slug}/nuevo`;
  * it is a plain link. The panel is always in the markup, hidden while closed (out of the tab order and the
  * accessibility tree); Escape, a click outside or tabbing away closes it.
  */
-export function NewThreadMenu({ categories, currentSlug, variant = "primary", align = "end" }: NewThreadMenuProps) {
+export function NewThreadMenu({ categories, currentSlug, variant = "primary", align = "end", label = "Nuevo hilo" }: NewThreadMenuProps) {
   const direct = currentSlug ?? (categories.length === 1 ? categories[0]?.slug : undefined);
 
   if (direct) {
     return (
-      <Button asChild variant={variant}>
+      <Button asChild variant={variant} className="w-full text-center whitespace-normal md:w-auto">
         <Link href={newThreadHref(direct)}>
           <Icon name="plus" />
-          Nuevo hilo
+          {label}
         </Link>
       </Button>
     );
@@ -75,7 +77,7 @@ function CategoryChoice({ categories, variant, align }: Required<Pick<NewThreadM
 
   return (
     <div ref={root} className="relative">
-      <Button ref={trigger} variant={variant} aria-haspopup="true" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((current) => !current)}>
+      <Button ref={trigger} variant={variant} className="w-full md:w-auto" aria-haspopup="true" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((current) => !current)}>
         <Icon name="plus" />
         Nuevo hilo
         <Icon name="chev" className={cn("size-4! transition-transform duration-150", open && "rotate-180")} />

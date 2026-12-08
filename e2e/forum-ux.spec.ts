@@ -190,7 +190,7 @@ test("D4 / F5: a hidden reply leaves a placeholder in its place and its content 
 
   await page.goto(`/foro/hilo/${THREAD.id}`);
 
-  const lane = page.locator("ol.lane");
+  const lane = page.getByRole("region", { name: /^La conversación/ });
 
   await expect(lane.getByText(PLACEHOLDER)).toHaveCount(1);
   await expect(lane.getByText("Primera respuesta visible UX")).toBeVisible();
@@ -201,7 +201,7 @@ test("D4 / F5: a hidden reply leaves a placeholder in its place and its content 
   expect(order.indexOf("Primera respuesta visible UX")).toBeLessThan(order.indexOf(PLACEHOLDER));
   expect(order.indexOf(PLACEHOLDER)).toBeLessThan(order.indexOf("Tercera respuesta visible UX"));
   // The count is of what can be read; the placeholder has no author, no reaction and no actions.
-  await expect(page.getByText("2 respuestas")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "La conversación · 2 respuestas" })).toBeVisible();
   await expect(page.locator("#respuesta-ux-r2")).toHaveText(PLACEHOLDER);
   await expect(page.locator("#respuesta-ux-r2").getByRole("button")).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(HIDDEN_TEXT);

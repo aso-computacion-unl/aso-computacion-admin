@@ -1,56 +1,8 @@
 /*
- * The forum's conversation lane (prototype C): a thread reads as a history that continues the landing's
- * git graph, one commit per post. Geometry only; colours come from the brand tokens in globals.css and
- * everything else is Tailwind. One lane variable keeps the line and the nodes aligned at every width.
- *
- *   <ol class="lane"><li> <span node/> <article/> </li> ... </ol>
+ * The forum's graph and chips: the thread list continues the landing's git graph. Geometry only; colours come from
+ * the brand tokens in globals.css and everything else is Tailwind.
  */
 @layer components {
-	.lane {
-		--lane: 2.25rem;
-		position: relative;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	@media (min-width: 40rem) {
-		.lane {
-			--lane: 2.75rem;
-		}
-	}
-
-	.lane > li {
-		position: relative;
-		display: grid;
-		grid-template-columns: var(--lane) minmax(0, 1fr);
-		padding-bottom: 1.5rem;
-	}
-
-	.lane > li:last-child {
-		padding-bottom: 0;
-	}
-
-	/* The line: full height per post, starting at the first node and ending at the last one. */
-	.lane > li::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		left: calc(var(--lane) / 2 - 1px);
-		width: 2px;
-		background: var(--color-sky);
-	}
-
-	.lane > li:first-child::before {
-		top: 1rem;
-	}
-
-	.lane > li:last-child::before {
-		bottom: auto;
-		height: 1rem;
-	}
-
 	/*
 	 * The thread list as a branch of the history graph: one line through the status glyphs, from the first thread
 	 * to the prompt that ends it. `--row-px` is the row's side padding; the glyph column is 1.5rem wide, so the line
@@ -196,6 +148,35 @@
 		background: color-mix(in srgb, var(--hue) 26%, var(--color-navy));
 		font-weight: 700;
 	}
+}
+
+/*
+ * The thread page (S11, artboard «B · Hilo primero»): the question sits on the navy band, in both themes, like the
+ * landing's Forum section. Inside it the tokens take their dark values from design/system.md, so every shared
+ * control (buttons, fields, the editor of the opening post) reads as on the dark page. Tokens defined from other
+ * tokens at the root are restated here: they would keep the light result.
+ */
+.thread-band {
+	--color-background: #03224a;
+	--color-foreground: #fff;
+	--color-mist: #d9d9d9;
+	--color-muted-foreground: #d9d9d9;
+	--color-sky: #2bb2e4;
+	--color-sky-bright: #5cc6ee;
+	--color-sky-press: #1f9ccb;
+	--color-error: #ff9ba2;
+	--color-ok: #7fe0b0;
+	--color-action: #fff;
+	--color-on-action: #03224a;
+	--color-action-hover: color-mix(in srgb, #fff 86%, #053066);
+	--color-action-press: color-mix(in srgb, #fff 74%, #053066);
+	--color-primary: #fff;
+	--color-primary-foreground: #03224a;
+	--color-muted: #03224a;
+	--color-card: #083572;
+	--color-border: color-mix(in srgb, #2bb2e4 28%, transparent);
+	--color-input: color-mix(in srgb, #d9d9d9 50%, transparent);
+	color-scheme: dark;
 }
 
 /*

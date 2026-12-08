@@ -30,7 +30,7 @@ export function ReplyForm({ threadId, memberId }: { threadId: string; memberId: 
   }, [state]);
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-3 rounded-xl border border-border bg-muted p-3 sm:p-4">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-3 border-2 border-foreground bg-muted px-4 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6">
       <ForumField id={`${id}-body`} label="Su respuesta" hint="Admite Markdown: **negrita**, *cursiva*, listas, enlaces y bloques de código." error={errors.body}>
         {(describedBy) => (
           <MarkdownEditor

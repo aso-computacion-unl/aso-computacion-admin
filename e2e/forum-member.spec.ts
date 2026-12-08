@@ -218,7 +218,7 @@ test("a member reacts to a reply, marks the best answer of their thread and repo
   await expect(page.getByRole("button", { name: "Reportar" })).toHaveCount(1);
   await page.getByRole("button", { name: "Marcar como mejor respuesta" }).click();
   await expect(page.getByRole("link", { name: "Resuelto" })).toBeVisible();
-  await expect(page.getByText("Mejor respuesta", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: /^Mejor respuesta/ })).toBeVisible();
   await page.getByRole("button", { name: "Quitar de mejor respuesta" }).click();
   await expect(page.getByRole("button", { name: "Marcar como mejor respuesta" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Resuelto" })).toHaveCount(0);

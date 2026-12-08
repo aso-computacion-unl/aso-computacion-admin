@@ -198,6 +198,26 @@ describe("a thread page", () => {
     });
   });
 
+  describe("the floating reply pill (S11)", () => {
+    it("invites a member who can reply to answer the author, leading to the reply form", async () => {
+      seedThread();
+
+      const html = await render("t1");
+
+      expect(html).toContain('id="responder"');
+      expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder a Mateo R\.(?:(?!<\/a>)[\s\S])*Escribir/);
+    });
+
+    it("is not offered on a locked thread, which takes no replies", async () => {
+      seedThread({ lockedAt: new Date() });
+
+      const html = await render("t1");
+
+      expect(html).not.toContain('href="#responder"');
+      expect(html).not.toContain("Responder a");
+    });
+  });
+
   it("ends an open thread with the reply form for this thread", async () => {
     seedThread();
 

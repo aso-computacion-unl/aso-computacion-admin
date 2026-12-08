@@ -151,10 +151,10 @@
 }
 
 /*
- * The thread page (S11, artboard «B · Hilo primero»): the question sits on the navy band, in both themes, like the
- * landing's Forum section. Inside it the tokens take their dark values from design/system.md, so every shared
- * control (buttons, fields, the editor of the opening post) reads as on the dark page. Tokens defined from other
- * tokens at the root are restated here: they would keep the light result.
+ * The thread page (S11, artboard «B · Hilo primero»): the question sits on the navy band and the reply pill floats in
+ * the same navy, in both themes, like the landing's Forum section. Inside them the tokens take their dark values from
+ * design/system.md, so every shared control (buttons, fields, the editor of the opening post) reads as on the dark
+ * page. Tokens defined from other tokens at the root are restated here: they would keep the light result.
  */
 .thread-band {
 	--color-background: #03224a;
@@ -177,6 +177,36 @@
 	--color-border: color-mix(in srgb, #2bb2e4 28%, transparent);
 	--color-input: color-mix(in srgb, #d9d9d9 50%, transparent);
 	color-scheme: dark;
+}
+
+/* While the pill floats, a focused control near the bottom of the screen scrolls clear of it. */
+html:has(.reply-pill:not([data-off])) {
+	scroll-padding-bottom: 6rem;
+}
+
+/* The pill slides below the screen while the form is in view; `inert` already took it out of the tab order. */
+.reply-pill {
+	transform: translateX(-50%);
+	transition:
+		transform 0.45s var(--ease-reveal),
+		visibility 0s;
+}
+
+.reply-pill[data-off] {
+	transform: translate(-50%, 160%);
+	visibility: hidden;
+	transition:
+		transform 0.45s var(--ease-reveal),
+		visibility 0s linear 0.45s;
+}
+
+.reply-pill:hover .reply-pill-go {
+	background: var(--color-action-hover);
+}
+
+/* The pill's focus ring is drawn on the page around it: the light page's ink there, not the band's sky. */
+:root[data-theme="light"] .reply-pill:focus-visible {
+	outline-color: #0b2447;
 }
 
 /*

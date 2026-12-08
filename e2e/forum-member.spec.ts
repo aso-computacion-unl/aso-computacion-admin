@@ -193,6 +193,39 @@ test("a member edits their own thread and reply, which then read «editado», an
   await context.close();
 });
 
+test("S11: a solved thread lifts its best answer under the question, and the reply pill leads to the form and steps aside while it is on screen", async ({ browser }) => {
+  const context = await memberContext(browser);
+  const page = await context.newPage();
+
+  await page.goto("/foro/hilo/t-solved");
+  // The best answer sits in its sheet between the question and the conversation; its row there only points up.
+  const sheet = page.locator("#mejor");
+  await expect(sheet).toContainText("Guarde el siguiente antes de liberar.");
+  await expect(page.locator("#respuesta-r-best")).not.toContainText("Guarde el siguiente");
+  await page.locator("#respuesta-r-best").getByRole("link", { name: "Verla arriba ↑" }).click();
+  await expect(sheet).toBeInViewport();
+
+  // Here the form is on screen too, so the pill has stepped aside; back at the top it floats again.
+  const pill = page.getByRole("link", { name: /Responder a Mateo R\./ });
+  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(pill).toBeHidden();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect(pill).toBeVisible();
+
+  // It is reachable by keyboard, lands the caret in the reply box, and leaves while the form is on screen.
+  await pill.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Su respuesta")).toBeFocused();
+  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(pill).toBeHidden();
+
+  // A locked thread takes no replies: no pill.
+  await page.goto("/foro/hilo/t-locked");
+  await expect(page.getByRole("link", { name: /Responder a/ })).toHaveCount(0);
+
+  await context.close();
+});
+
 test("a member reacts to a reply, marks the best answer of their thread and reports someone else's post", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();

@@ -15,6 +15,7 @@ import { HiddenPostCard } from "../../_components/hidden-post-card";
 import { PostCard } from "../../_components/post-card";
 import { ReactionButton } from "../../_components/reaction-button";
 import { ReplyForm } from "../../_components/reply-form";
+import { ReplyPill } from "../../_components/reply-pill";
 import { ReportButton } from "../../_components/report-button";
 import { ThreadQuestion } from "../../_components/thread-question";
 
@@ -26,6 +27,8 @@ const loadThread = cache((id: string) => orNotFound(getForumThread(id, threadPat
 
 // The page fills the width under the top bar (`data-wide`): the band runs edge to edge and everything sits in this column.
 const WRAP = "mx-auto w-full max-w-[90rem] px-[clamp(1.25rem,4.4vw,4rem)]";
+// The block around the reply form: the pill leads to it and hides while it is on screen.
+const REPLY_ID = "responder";
 
 interface ThreadPageProps {
   params: Promise<{ id: string }>;
@@ -110,7 +113,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
           <hr className="border-t-2 border-foreground" />
         )}
 
-        <div className="mt-[clamp(2.25rem,3.6vw,3.5rem)] grid scroll-mt-24 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:gap-x-5.5">
+        <div id={REPLY_ID} className="mt-[clamp(2.25rem,3.6vw,3.5rem)] grid scroll-mt-24 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:gap-x-5.5">
           <AuthorSeal icon={thread.locked ? "lock" : "reply"} dashed={!thread.locked} />
           {thread.locked ? (
             <div className="border border-border px-5 py-4 text-mist">
@@ -122,6 +125,8 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
           )}
         </div>
       </section>
+
+      {thread.locked ? null : <ReplyPill formId={REPLY_ID} authorName={thread.authorName} replyCount={shownReplies} />}
     </div>
   );
 }

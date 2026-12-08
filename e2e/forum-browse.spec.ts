@@ -86,7 +86,7 @@ async function memberContext(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
-test("F4: a category without threads, one without open threads and one without solved ones each say so and offer to start a thread", async ({ browser }) => {
+test("F4: a category without threads, one without open threads and one without solved ones each say so, with one way out", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
 
@@ -96,24 +96,27 @@ test("F4: a category without threads, one without open threads and one without s
 
     await expect(page.getByText(`Todavía no hay hilos en ${CATEGORIES.empty.name}.`), path).toBeVisible();
     await expect(page.getByText("Sea la primera persona en abrir uno."), path).toBeVisible();
-    // The header button and the one in the empty list both lead to the new-thread form of this category.
-    await expect(page.getByRole("link", { name: "Nuevo hilo" }), path).toHaveCount(2);
-    await expect(page.getByRole("link", { name: "Nuevo hilo" }).last(), path).toHaveAttribute("href", `/foro/c/${CATEGORIES.empty.slug}/nuevo`);
+    // S12 (artboard 05): starting a thread is offered once, at the top, named after the category.
+    await expect(page.getByRole("link", { name: "Nuevo hilo" }), path).toHaveCount(1);
+    await expect(page.getByRole("link", { name: `Nuevo hilo en ${CATEGORIES.empty.name}` }), path).toHaveAttribute("href", `/foro/c/${CATEGORIES.empty.slug}/nuevo`);
+    await expect(page.getByRole("link", { name: /^Ver \d/ }), path).toHaveCount(0);
   }
 
-  // Only a solved thread: the open tab is empty because they are all solved, the solved tab lists it.
+  // Only a solved thread: the open tab is empty because they are all solved, and its one way out is the solved tab.
   await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}`);
   await expect(page.getByText(`No hay hilos abiertos en ${CATEGORIES.solved.name}.`)).toBeVisible();
   await expect(page.getByText("Todos los hilos ya están resueltos.")).toBeVisible();
   await expect(page.getByRole("link", { name: /Hilo resuelto FB/ })).toHaveCount(0);
-  await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}&estado=resueltos`);
+  await page.getByRole("link", { name: "Ver 1 resuelto" }).click();
+  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.solved.slug}&estado=resueltos`);
   await expect(page.getByRole("link", { name: /Hilo resuelto FB/ })).toBeVisible();
 
-  // Only an open thread: the solved tab says a thread is solved by marking its best answer.
+  // Only an open thread: the solved tab says a thread is solved by marking its best answer, and leads to the open one.
   await page.goto(`/foro?categoria=${CATEGORIES.open.slug}&estado=resueltos`);
   await expect(page.getByText(`No hay hilos resueltos en ${CATEGORIES.open.name}.`)).toBeVisible();
   await expect(page.getByText("Un hilo queda resuelto cuando se marca su mejor respuesta.")).toBeVisible();
-  await page.goto(`/foro?categoria=${CATEGORIES.open.slug}`);
+  await page.getByRole("link", { name: "Ver 1 abierto" }).click();
+  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.open.slug}`);
   await expect(page.getByRole("link", { name: /Hilo abierto FB/ })).toBeVisible();
   // A hidden thread is neither listed nor counted.
   await expect(page.getByRole("link", { name: /Hilo oculto FB/ })).toHaveCount(0);

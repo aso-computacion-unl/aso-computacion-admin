@@ -330,17 +330,69 @@ describe("/foro as a member", () => {
     expect(one).not.toContain('href="/foro/c/materias/nuevo"');
   });
 
-  it("explains an empty tab in a line and offers Nuevo hilo, keeping the tabs", async () => {
+  it("says an empty tab with a big «0», the real reason and one way out: the other tab, counted (S12, artboard 05)", async () => {
+    seedForum();
+
+    const open = await renderQuery({ categoria: "materias", estado: "resueltos" });
+    const block = (html: string) => html.match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
+
+    // Materias has one open thread and one solved: empty only when the solved one is gone.
+    testForum.store.threads.delete("t-wsl");
+    const solvedOnly = await renderQuery({ categoria: "materias" });
+    const empty = block(solvedOnly);
+
+    expect(empty).toMatch(/<p aria-hidden="true" class="[^"]*\bfont-mono\b[^"]*">0<\/p>/);
+    expect(empty).toMatch(/<h2[^>]*>No hay hilos abiertos en Materias\.<\/h2>/);
+    expect(textOf(empty)).toContain("Todos los hilos ya están resueltos.");
+    expect(empty.match(/<a /g)).toHaveLength(1);
+    expect(empty).toMatch(/<a [^>]*href="\/foro\?categoria=materias&amp;estado=resueltos"[^>]*>Ver 1 resuelto/);
+    // «Nuevo hilo en Materias» only at the top, and the tabs stay.
+    expect(solvedOnly.match(/\/nuevo"/g)).toHaveLength(1);
+    expect(textOf(solvedOnly)).toContain("Nuevo hilo en Materias");
+    expect(solvedOnly).toContain("Estado de los hilos");
+    expect(solvedOnly).not.toContain('href="/foro/hilo/');
+    expect(solvedOnly).not.toContain("¿No encuentra su duda?");
+    expect(open).toContain('href="/foro/hilo/t-fault"');
+  });
+
+  it("offers the open threads from an empty Resueltos, in the plural when there are several", async () => {
     seedForum();
     testForum.store.threads.delete("t-fault");
 
-    const solved = await renderQuery({ estado: "resueltos" });
+    const empty = (await renderQuery({ estado: "resueltos" })).match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
 
-    expect(solved).toContain("No hay hilos resueltos.");
-    expect(solved).toContain("Nuevo hilo");
-    expect(solved).toContain("Estado de los hilos");
-    expect(solved).not.toContain('href="/foro/hilo/');
-    expect(solved).not.toContain("¿No encuentra su duda?");
+    expect(empty).toMatch(/<h2[^>]*>No hay hilos resueltos\.<\/h2>/);
+    expect(textOf(empty)).toContain("Un hilo queda resuelto cuando se marca su mejor respuesta.");
+    expect(empty).toMatch(/<a [^>]*href="\/foro"[^>]*>Ver 2 abiertos/);
+    expect(empty.match(/<a /g)).toHaveLength(1);
+  });
+
+  it("leaves an empty category with no way out but the «Nuevo hilo en <categoría>» at the top", async () => {
+    seedForum();
+
+    const html = await renderQuery({ categoria: "propuestas" });
+    const empty = html.match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
+
+    expect(empty).toMatch(/<h2[^>]*>Todavía no hay hilos en Propuestas\.<\/h2>/);
+    expect(textOf(empty)).toContain("Sea la primera persona en abrir uno.");
+    expect(empty).not.toContain("<a ");
+    expect(html.match(/href="\/foro\/c\/propuestas\/nuevo"/g)).toHaveLength(1);
+  });
+
+  it("folds the index on a phone into one «Categoría · <current> · N hilos» row that opens the same index (artboard 03)", async () => {
+    seedForum();
+
+    const all = await renderQuery({});
+    const one = await renderQuery({ categoria: "materias" });
+    const fold = (html: string) => html.match(/<details[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
+    const summary = (html: string) => textOf(fold(html).match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? "", " ");
+
+    expect(fold(all)).toMatch(/<details class="[^"]*\bmd:hidden\b/);
+    expect(summary(all)).toBe("Categoría Todas · 3 hilos");
+    expect(summary(one)).toBe("Categoría Materias · 2 hilos");
+    expect(fold(all)).toContain('<nav aria-label="Categoría"');
+    // Wider screens get the index open, without the fold.
+    expect(all).toMatch(/<div class="[^"]*\bhidden\b[^"]*\bmd:block\b[^"]*"><nav aria-label="Categoría"/);
   });
 
   it("says so when the forum has no threads yet, and still offers the first one", async () => {

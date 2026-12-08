@@ -141,6 +141,14 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, 
   await page.setViewportSize({ width: 375, height: 812 });
   await noRegistrations("/foro");
 
+  // S12 (artboard 03): on a phone the index folds into one row that opens the same index.
+  const fold = page.locator("details").filter({ has: page.locator("summary", { hasText: "Categoría" }) });
+  await expect(fold.getByRole("link", { name: /Programación/ })).toBeHidden();
+  await fold.locator("summary").click();
+  await fold.getByRole("link", { name: /Programación/ }).click();
+  await expect(page).toHaveURL(/\/foro\?categoria=programacion$/);
+  await expect(page.locator("summary", { hasText: "Categoría" })).toContainText("Programación ·");
+
   // The old list address leaves the forum for the registrations, which are not a forum screen: no forum bar. The member
   // is named there by the registrations' own account menu (inscripciones-acceso S2), never as the forum.
   await page.goto("/foro/eventos");

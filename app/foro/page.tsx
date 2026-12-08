@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { parseForumLandingError } from "@/interface/forum/forum-login-errors";
-import { parsePageParam, parseThreadFilter } from "@/interface/forum/forum-display";
+import { parsePageParam, parseThreadFilter, type ThreadFilter } from "@/interface/forum/forum-display";
 import { feedHref } from "@/interface/forum/forum-links";
 import { orNotFound } from "@/interface/forum/forum-page-errors";
 import { parseForumReturnPath } from "@/interface/forum/forum-return-path";
@@ -58,13 +61,18 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
   const { categories, category, items, counts, page, pageCount } = feed;
   const now = new Date();
   const threadCount = railCategories.reduce((sum, entry) => sum + entry.threadCount, 0);
+  // What the folded index of a phone names: the list's category, or every category, with its threads.
+  const inScope = category ? (railCategories.find((entry) => entry.slug === category.slug)?.threadCount ?? 0) : threadCount;
+  // An empty tab's one way out is the other tab, when it has threads.
+  const other = filter === "solved" ? "open" : "solved";
+  const otherTab = counts[other];
 
   if (categories.length === 0) {
     return (
       <div data-wide className="pb-16">
         <ForumMast place="El foro de Computación" threadCount={0} categoryCount={0} title="Hilos" />
         <div className={`${FORUM_WRAP} pt-8`}>
-          <div className="border-y border-border">
+          <div className="border-t-2 border-foreground">
             <ThreadListEmpty title="Todavía no hay categorías.">La directiva las irá creando. Vuelva pronto.</ThreadListEmpty>
           </div>
         </div>
@@ -103,10 +111,27 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
       {/* The index of categories (4/12) beside the threads (8/12); stacked on narrower screens. */}
       <div className={`${FORUM_WRAP} grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-8 pt-[clamp(2rem,3.4vw,3.25rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start`}>
         <section aria-labelledby="categorias-titulo" className="lg:sticky lg:top-24">
-          <h2 id="categorias-titulo" className="mb-3.5 font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase">
+          <h2 id="categorias-titulo" className="sr-only font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase md:not-sr-only md:mb-3.5 md:block">
             Categorías
           </h2>
-          <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
+          {/* A phone folds the index into one row that opens it (artboard 03); wider screens keep it open. */}
+          <details className="group md:hidden">
+            <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-b border-t-foreground border-b-border pr-1 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">
+                <span className="mb-0.5 block font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase">Categoría</span>
+                <strong className="font-display text-xl font-[760] font-stretch-[112%] tracking-[-0.02em] wrap-anywhere">
+                  {category?.name ?? "Todas"} · {inScope} {inScope === 1 ? "hilo" : "hilos"}
+                </strong>
+              </span>
+              <Icon name="chev" className="size-5 transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="[&_ol]:border-t-0">
+              <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
+            </div>
+          </details>
+          <div className="hidden md:block">
+            <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
+          </div>
         </section>
 
         <section aria-labelledby="lista-titulo" className="@container min-w-0">
@@ -120,11 +145,9 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
             <span className="justify-self-end [grid-area:r]">Resp.</span>
           </div>
           {items.length === 0 ? (
-            <div className="border-b border-border">
-              <ThreadListEmpty title={emptyTitle(filter, counts.open + counts.solved, category?.name)} action={<NewThreadMenu categories={categories} currentSlug={category?.slug} variant="line" align="center" />}>
-                {emptyHint(filter, counts.open + counts.solved)}
-              </ThreadListEmpty>
-            </div>
+            <ThreadListEmpty title={emptyTitle(filter, counts.open + counts.solved, category?.name)} action={otherTab > 0 ? <OtherTabLink filter={filter} count={otherTab} href={feedHref({ category: category?.slug, filter: other })} /> : null}>
+              {emptyHint(filter, counts.open + counts.solved)}
+            </ThreadListEmpty>
           ) : (
             <>
               <ul className="border-t-2 border-foreground @2xl:border-t-0">
@@ -143,6 +166,20 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
         <ForumHowItWorks />
       </div>
     </div>
+  );
+}
+
+/** «Ver 1 resuelto», «Ver 2 abiertos»: the way out of an empty tab. */
+function OtherTabLink({ filter, count, href }: { filter: ThreadFilter; count: number; href: string }) {
+  const word = filter === "solved" ? (count === 1 ? "abierto" : "abiertos") : count === 1 ? "resuelto" : "resueltos";
+
+  return (
+    <Button asChild variant="line">
+      <Link href={href}>
+        Ver {count} {word}
+        <Icon name="right" />
+      </Link>
+    </Button>
   );
 }
 

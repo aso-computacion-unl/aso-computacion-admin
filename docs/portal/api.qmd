@@ -39,7 +39,7 @@ Hay dos excepciones a esa forma:
 El valor de `error` **no** es uniforme entre grupos; cada uno tiene su propio vocabulario:
 
 - **Lectura pública, preview, cron, health y exportación:** frases en inglés (`"Too Many Requests"`, `"Service unavailable"`, `"Unauthorized"`, `"Forbidden"`, `"Not found"`, `"Internal error"`).
-- **Inscripción abierta:** códigos en minúsculas (`rate_limited`, `not_found`, `validation`, `captcha`, `unavailable`, …), que el formulario de la landing traduce a mensajes.
+- **Inscripción abierta:** códigos en minúsculas (`rate_limited`, `not_found`, `validation`, `captcha`, `unavailable`, …), que el formulario de la página del evento (`/inscripciones/<slug>`, en el panel) traduce a mensajes.
 - **Rutas de Google:** no devuelven JSON; redirigen (véase [Autenticación](#autenticación)).
 
 Un fallo del servidor nunca se refleja al cliente: se registra con `console.error`, se reporta con `reportError` y se responde un mensaje genérico (`503`, o `500` en la exportación y el cron).
@@ -81,7 +81,7 @@ Swagger UI carga `openapi.yaml` y trae activado el botón **Try it out**. Las so
 
 - **Funcionan** `GET /api/public/events/seats` (CORS abierto `*`) y los endpoints con lista de orígenes (`content`, `calendar.ics`, `registrations`) **solo si** el origen `https://aso-computacion-unl.github.io` figura en `PUBLIC_CORS_ORIGINS`; si no, el navegador bloquea la lectura de la respuesta.
 - **No se pueden llamar** desde otro origen: `preview` y `health` (sin cabeceras CORS), el cron (requiere el secreto), las cuatro rutas de Google (redirecciones de OAuth) y la exportación CSV (cookie de sesión de otro origen).
-- **`POST …/registrations` escribe datos reales.** Con `TURNSTILE_SECRET_KEY` configurada, sin un token válido de Turnstile (que solo emite el widget de la landing) la respuesta esperada es `400 captcha` o `503 unavailable`. Pero un token válido sí crea una inscripción, también en producción, y un servidor local sin `TURNSTILE_SECRET_KEY` fuera de producción omite la verificación, de modo que una solicitud válida **crea** la inscripción. Use solo datos de prueba.
+- **`POST …/registrations` escribe datos reales.** Con `TURNSTILE_SECRET_KEY` configurada, sin un token válido de Turnstile (que solo emite el widget de la página del evento en el panel) la respuesta esperada es `400 captcha` o `503 unavailable`. Pero un token válido sí crea una inscripción, también en producción, y un servidor local sin `TURNSTILE_SECRET_KEY` fuera de producción omite la verificación, de modo que una solicitud válida **crea** la inscripción. Use solo datos de prueba.
 :::
 
 ```{=html}
@@ -106,7 +106,7 @@ Los detalles de cada endpoint (parámetros, esquemas, ejemplos y códigos de est
 
 ### Público (`/api/public/*`)
 
-- Sin sesión. Los consumidores son la compilación de la landing y sus formularios.
+- Sin sesión. Los consumidores son la compilación de la landing, sus cupos en vivo y el formulario abierto de la página del evento en el panel (la landing no tiene formulario de inscripción).
 - `content`: el documento incluye la lista `sponsors` (patrocinadores y aliados publicados), que se añade al final del resto de claves; `preview` no la incluye. `Cache-Control: public, max-age=0, s-maxage=5, must-revalidate` y `ETag` fuerte calculado sin `generatedAt`; un `If-None-Match` coincidente devuelve `304`. El `s-maxage` debe mantenerse estrictamente menor que `DEPLOY_HOOK_DEBOUNCE_MS` (`src/infrastructure/deploy/deploy-hook.ts`); de lo contrario una compilación disparada por el *hook* podría leer una copia anterior a la edición. Los campos añadidos después de la primera versión son aditivos, y `version`/`schemaVersion` solo cambian ante un cambio incompatible.
 - `preview`: mismo documento que `content`, pero sin `sponsors` y con la clave `preview: true`, más borradores y contenido programado, con la cabecera `x-preview-token` (JWT HS256, 1 h, 24 h o 7 d). Sin CORS, `private, no-store`. Los tokens son sin estado y solo se invalidan rotando `PREVIEW_TOKEN_SECRET` (mínimo 32 caracteres y distinto de `ADMIN_SECRET`, `FORUM_SESSION_SECRET` y `CRON_SECRET`).
 - `seats`: solo conteos y slugs; CORS abierto; `s-maxage=5`.

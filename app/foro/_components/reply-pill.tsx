@@ -9,6 +9,8 @@ interface ReplyPillProps {
   formId: string;
   /** Who opened the thread: «Responder a …». */
   authorName: string;
+  /** The reader opened the thread: they are not asked to answer themselves, the pill says «Responder en el hilo». */
+  mine?: boolean;
   replyCount: number;
 }
 
@@ -17,7 +19,7 @@ interface ReplyPillProps {
  * and puts the caret in it; while the form is on screen it slides away and leaves the tab order (`inert`). Without
  * an IntersectionObserver it simply stays.
  */
-export function ReplyPill({ formId, authorName, replyCount }: ReplyPillProps) {
+export function ReplyPill({ formId, authorName, mine = false, replyCount }: ReplyPillProps) {
   const [off, setOff] = useState(false);
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function ReplyPill({ formId, authorName, replyCount }: ReplyPillProps) {
       <span className="hidden font-mono text-sm tracking-[0.1em] whitespace-nowrap text-mist uppercase sm:inline">
         {replyCount} {replyCount === 1 ? "respuesta" : "respuestas"}
       </span>
-      <b className="min-w-0 truncate text-[0.9375rem] font-bold font-stretch-[110%] sm:text-[1.0625rem]">Responder a {authorName}</b>
+      <b className="min-w-0 truncate text-[0.9375rem] font-bold font-stretch-[110%] sm:text-[1.0625rem]">{mine ? "Responder en el hilo" : `Responder a ${authorName}`}</b>
       <span className="reply-pill-go inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-action px-4.5 font-semibold text-on-action">
         <Icon name="down" className="size-4.5" />
         Escribir

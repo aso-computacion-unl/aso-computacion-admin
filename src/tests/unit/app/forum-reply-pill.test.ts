@@ -63,6 +63,14 @@ describe("the floating reply pill", () => {
     expect(pill(host).hasAttribute("inert")).toBe(false);
   });
 
+  it("says «Responder en el hilo» to the author of the thread, never «Responder a» themselves", async () => {
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Daniela P.", mine: true, replyCount: 1 }));
+
+    expect(pill(host).textContent).toContain("Responder en el hilo");
+    expect(pill(host).textContent).not.toContain("Responder a");
+    expect(pill(host).textContent).toContain("Escribir");
+  });
+
   it("hides, out of the tab order too, while the form is on screen, and comes back when it leaves", async () => {
     const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 1 }));
 

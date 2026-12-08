@@ -126,7 +126,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
         </div>
       </section>
 
-      {thread.locked ? null : <ReplyPill formId={REPLY_ID} authorName={thread.authorName} replyCount={shownReplies} />}
+      {thread.locked ? null : <ReplyPill formId={REPLY_ID} authorName={thread.authorName} mine={thread.mine} replyCount={shownReplies} />}
     </div>
   );
 }

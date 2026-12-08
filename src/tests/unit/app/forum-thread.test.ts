@@ -208,6 +208,15 @@ describe("a thread page", () => {
       expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder a Mateo R\.(?:(?!<\/a>)[\s\S])*Escribir/);
     });
 
+    it("does not ask the author to answer themselves: on their own thread it invites to reply in the thread", async () => {
+      seedThread({ authorId: viewerId });
+
+      const html = await render("t1");
+
+      expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder en el hilo(?:(?!<\/a>)[\s\S])*Escribir/);
+      expect(html).not.toContain("Responder a ");
+    });
+
     it("is not offered on a locked thread, which takes no replies", async () => {
       seedThread({ lockedAt: new Date() });
 

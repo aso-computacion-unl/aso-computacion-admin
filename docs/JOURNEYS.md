@@ -114,7 +114,7 @@ Conventions:
 
 - **Actor**: admin only (an editor is sent home). **Entry**: `/admin/foro/categorias`.
 - **Steps**: list with thread counts, create (goes last), edit (blank slug or description keeps the current value), delete.
-- Form errors and delete rules: to map in T4.
+- Form errors and delete rules: see "F12 categories" at the end of [Decisions](#decisions).
 
 ## Registrations
 

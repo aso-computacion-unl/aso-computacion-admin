@@ -300,7 +300,7 @@ Las vulnerabilidades se reportan en privado según [SECURITY.md](../../SECURITY.
 | RNF-16 | El sistema debe contar con redes de seguridad para las reconstrucciones perdidas: Cron diario del panel, reconstrucción diaria de la landing y reintento manual. | [ARQUITECTURA · How content flows](../ARQUITECTURA.md#how-content-flows) |
 | RNF-17 | El sistema debe permitir el acceso de emergencia documentado cuando Google no está disponible. | [DEPLOY · Emergency procedure](../DEPLOY.md#emergency-procedure-break-glass) |
 | RNF-18 | El sistema debe tolerar fallos del proveedor de imágenes: la limpieza de imágenes sin uso informa el problema en lugar de fallar, y un fallo al destruir un archivo no hace fallar la operación. | [Media library](../REFERENCIA.md#media-library), [Trash (soft delete)](../REFERENCIA.md#trash-soft-delete) |
-| RNF-19 | El sistema debe aplicar las migraciones de forma aditiva y manual (`prisma migrate deploy` con la conexión directa) antes de desplegar el código que las necesita. | [DEPLOY · Neon](../DEPLOY.md#1-neon-postgres), [DEPLOY · Operating notes](../DEPLOY.md) |
+| RNF-19 | El sistema debe aplicar las migraciones de forma aditiva (`prisma migrate deploy` con la conexión directa, desde el workflow `Migrate production database` cuando la CI pasa en `main`) antes de desplegar el código que las necesita. | [DEPLOY · Neon](../DEPLOY.md#1-neon-postgres), [DEPLOY · Operating notes](../DEPLOY.md) |
 
 ## 3.3 Rendimiento
 
@@ -380,7 +380,7 @@ Las vulnerabilidades se reportan en privado según [SECURITY.md](../../SECURITY.
 | RES-07 | La vista previa no incluye la clave `sponsors`; la landing la interpreta como lista vacía. | [ARQUITECTURA · Known limits](../ARQUITECTURA.md#known-limits) |
 | RES-08 | Las subidas admiten JPEG, PNG y WebP de hasta 5 MB; cada función del panel dura como máximo 30 s (`maxDuration`). | [Image uploads](../REFERENCIA.md#image-uploads), [DEPLOY · maxDuration](../DEPLOY.md#maxduration) |
 | RES-09 | Ni el panel ni la landing envían correos: las invitaciones se entregan copiando un enlace. | [DEPLOY · Inviting people](../DEPLOY.md#inviting-people) |
-| RES-10 | Las migraciones se aplican a mano, antes del código que las necesita. | [DEPLOY · Neon](../DEPLOY.md#1-neon-postgres) |
+| RES-10 | Las migraciones se aplican antes del código que las necesita: se mergean en su propio PR y el workflow `Migrate production database` las aplica. | [DEPLOY · Neon](../DEPLOY.md#1-neon-postgres) |
 
 ## 4.2 Supuestos
 

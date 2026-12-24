@@ -46,8 +46,9 @@ Conventions:
 
 - **Entry**: `/foro`, with `?estado=resueltos`, `?categoria=<slug>`, `?q=<text>`, `?pagina=N` (20 per page).
 - **Sees**: the rail (Abiertos / Resueltos counts and the categories) and the thread list. The forum is only the forum: no registrations page, no link to one, no "Eventos" group in the rail or on phones (D8).
-- **Search** (`?q=`): the field «Buscar hilos» beside the tabs, a plain GET form that works without scripts; «/» puts the caret in it. It finds the text as written (the whole phrase, any case, accents count) in a thread's title, its body or a visible reply; hidden threads and replies never match nor count. It combines with the tab and the category, which keep it when they change; a new search starts at page 1. The tab counts follow the search; the counts of the category index do not. Up to 80 characters; under 2 it is ignored. The list says «3 hilos para "punteros"» (both tabs) with «Quitar búsqueda».
-- **Search with no match**: "No hay hilos[ abiertos | resueltos] para "texto"[ en X]." with «Ver N resueltos/abiertos» if the other tab has matches, «Buscar en todas las categorías» inside a category, «Quitar búsqueda» and the row to start a thread.
+- **On a phone** (narrower than 768 px, or 500 px high or less) a signed-in student has a bottom bar on every forum page: «Hilos» (back to the list), «Buscar», «Nuevo» (F6; «Responder» in a thread that takes replies, F7) and «Cuenta» (F9). The header is then only the brand. The bar slides away while a field has the focus. If the categories cannot be read, or there are none, it has no «Nuevo». Wider screens have no bar; a visitor or a suspended member never has it and keeps the theme toggle in the header.
+- **Search** (`?q=`): the field «Buscar hilos» beside the tabs, a plain GET form that works without scripts; «/» puts the caret in it. On a phone «Buscar» in the bottom bar opens that field at the top of the screen, with the caret in it, from any forum page: on the list it keeps the category and the state, elsewhere it searches every open thread. Escape, a tap outside or tabbing away closes it. It finds the text as written (the whole phrase, any case, accents count) in a thread's title, its body or a visible reply; hidden threads and replies never match nor count. It combines with the tab and the category, which keep it when they change; a new search starts at page 1. The tab counts follow the search; the counts of the category index do not. Up to 80 characters; under 2 it is ignored. The list says «3 hilos para "punteros"» (both tabs) with «Quitar búsqueda».
+- **Search with no match**: "No hay hilos[ abiertos | resueltos] para "texto"[ en X]." with «Ver N resueltos/abiertos» if the other tab has matches, «Buscar en todas las categorías» inside a category, «Quitar búsqueda» and the row to start a thread (on a phone the row has no button: «Nuevo» is in the bottom bar).
 - **Empty states**: "Todavía no hay categorías." / "La directiva las irá creando. Vuelva pronto."; "Todavía no hay hilos[ en X]." / "Sea la primera persona en abrir uno."; "No hay hilos abiertos…" / "Todos los hilos ya están resueltos."; "No hay hilos resueltos…" / "Un hilo queda resuelto cuando se marca su mejor respuesta."
 - **Edges**: a page past the end shows the last page; unknown category → 404; `/foro/c/<slug>` → `/foro?categoria=<slug>` keeping filters; `/foro/<anything else>` → 404 inside the forum; a render error → "Algo salió mal" with "Reintentar" and "Volver al foro".
 
@@ -61,7 +62,7 @@ Conventions:
 
 ### F6. A student opens a thread
 
-- **Entry**: `/foro/c/<slug>/nuevo` (also from the "new thread" menu and row).
+- **Entry**: `/foro/c/<slug>/nuevo` (also from the "new thread" menu and row; on a phone, from «Nuevo» in the bottom bar, which asks for the category unless the list is narrowed to one or there is only one).
 - **Steps**: title (≤ 120), Markdown body (≤ 10 000) with live preview, publish.
 - **Expected**: lands on `/foro/hilo/<id>` with the new thread.
 - **A draft** (D5): title and text are also kept in this tab's `sessionStorage` while typing (one draft per category), given back when the form opens again (after signing in, the sign-in returns to `/foro/c/<slug>/nuevo`), and forgotten once the thread is published, on «Cerrar sesión» (even if the sign-out call fails) and when the tab closes. It is tied to the member who typed it: on a shared machine another student who signs in in the same tab finds the form empty, and the draft is dropped, not kept for the first member.
@@ -79,7 +80,7 @@ Conventions:
 
 ### F7. A student replies
 
-- **Entry**: the reply form at the bottom of a thread.
+- **Entry**: the reply form at the bottom of a thread. The floating pill «Responder a …» leads to it and puts the caret in it; on a phone, «Responder» in the bottom bar does. A locked thread has neither, and the bar keeps «Nuevo».
 - **Steps**: body (≤ 5 000), publish.
 - **Expected**: the box clears, "Respuesta publicada." and the reply appears.
 - **Errors**: as F6 (the throttle message, and the session-gone message with "Iniciar sesión" back to `/foro/hilo/<id>`), plus a locked thread (also if it is locked while writing): "Este hilo está cerrado: no admite respuestas ni cambios."
@@ -94,7 +95,7 @@ Conventions:
 
 ### F9. A student signs out
 
-- **Entry**: «Cerrar sesión» in the identity chip ("Estudiante UNL").
+- **Entry**: «Cerrar sesión» in the identity chip ("Estudiante UNL"), in the header; on a phone, in «Cuenta» of the bottom bar, with the theme, Inicio, Inscripciones and «Instalar la app».
 - **Expected**: session revoked, cookie cleared, back at the F1 gate. Works even when the session had already expired.
 
 ### F10. A student is suspended while signed in

@@ -93,6 +93,12 @@ describe("the floating reply pill", () => {
     expect(document.activeElement).toBe(form.querySelector("textarea"));
   });
 
+  it("is for wider screens: on a phone the bottom bar has «Responder»", async () => {
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 0 }));
+
+    expect(pill(host).classList).toContain("forum-wide-only");
+  });
+
   it("stays on screen where the browser has no IntersectionObserver", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
     const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 3 }));

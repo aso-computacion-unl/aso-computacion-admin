@@ -10,7 +10,7 @@ interface ThreadListEmptyProps {
 
 /**
  * An empty thread list (S12, artboard «categoría vacía»): the count as a big light «0», the real reason, and the
- * way out. Starting a thread stays at the top of the page.
+ * way out. Starting a thread stays at the top of the page, or in the bottom bar of a phone.
  */
 export function ThreadListEmpty({ title, children, action }: ThreadListEmptyProps) {
   return (

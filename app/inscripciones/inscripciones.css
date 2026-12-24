@@ -12,6 +12,11 @@
 	--color-border: color-mix(in srgb, var(--color-foreground) 24%, transparent);
 }
 
+/* The header floats over the page: a field focused from a script (the first one with an error) stops below it, label included. */
+html:has(#registration-main) {
+	scroll-padding-top: 7.5rem;
+}
+
 /*
  * The registration route's one idea is the landing's ticket at page scale: ink strokes on paper, a dashed perforation
  * and a stub where the visitor acts, which tears off once they are in. Only brand tokens, so both themes follow:

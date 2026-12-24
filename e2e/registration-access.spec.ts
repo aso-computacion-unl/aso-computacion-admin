@@ -3,6 +3,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { FORUM_SESSION_SECRET, plantForumMemberSession } from "./support/forum-session";
+import { openForm } from "./support/turnstile";
 
 /*
  * The public list `/inscripciones` as a long list (inscripciones-acceso): the header that stays in view, the month
@@ -49,6 +50,25 @@ test.afterAll(async () => {
 
 const row = (page: Page, event: Seeded) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name: event.title }) });
 const filter = (page: Page) => page.getByRole("navigation", { name: "Filtrar por mes" });
+
+test("the first field with an error is focused clear of the floating header", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openForm(page, marchOpen.slug);
+  await page.getByRole("button", { name: /Reservar mi cupo/ }).click();
+
+  const name = page.getByLabel("Nombre completo");
+
+  await expect(name).toBeFocused();
+
+  // The page may still be scrolling to it.
+  await expect
+    .poll(async () => {
+      const header = (await page.getByRole("banner").boundingBox())!;
+
+      return (await name.boundingBox())!.y - (header.y + header.height);
+    })
+    .toBeGreaterThanOrEqual(0);
+});
 
 test.describe("the list for a visitor", () => {
   test("S4 / S5: the month stubs filter the list, which groups its rows under a heading per month", async ({ page }) => {

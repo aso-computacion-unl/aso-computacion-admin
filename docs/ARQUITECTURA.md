@@ -218,7 +218,8 @@ flowchart TD
     known -->|yes| open
     redeem -->|refused| refuse
     redeem -->|ok| open["openSession: new Session row,<br/>admin_session cookie 24 h,<br/>the browser's previous session revoked"]
-    g -->|"no, or BREAK_GLASS_PASSWORD_LOGIN=1"| pw["Emergency password form"]
+    g -->|"not set at all, or BREAK_GLASS_PASSWORD_LOGIN=1"| pw["Emergency password form"]
+    g -->|"half set"| cfg["Configuration error with the missing names,<br/>no password form unless BREAK_GLASS_PASSWORD_LOGIN=1"]
     pw --> thr{"Throttle allows it?<br/>LoginAttempt, IP or known-device bucket"}
     thr -->|no| wait["Wait: 30 s doubling to 5 min"]
     thr -->|yes| cmp{"ADMIN_PASSWORD matches?"}
@@ -410,7 +411,7 @@ stateDiagram-v2
     Pending --> Pending: confirm refused as full or closed
     Pending --> Confirmed: confirm button within 48 h, seat free, not closed
     Pending --> Deleted: 48 h passed, daily cron
-    Pending --> Deleted: person cancels by email link
+    Pending --> Deleted: person cancels by email link, before registration closes
     Confirmed --> Confirmed: one reminder, 1 to 3 days before
     Confirmed --> Deleted: person cancels, before registration closes
     Confirmed --> Deleted: an ADMIN deletes it
@@ -421,7 +422,7 @@ stateDiagram-v2
 
 - A pending row takes no seat and is not counted, listed, exported or reminded (`EventRegistrationRepository` reads `confirmedAt IS NOT NULL`).
 - There is no "cancelled" state: cancelling deletes the row and frees the seat at once (D7). Each cancellation is audited without personal data (`event.registration_cancel`).
-- Each retention run that deletes rows writes one `event.registration_purge` entry with the count only. An undated event is never purged.
+- Each retention run that deletes rows writes one `event.registration_purge` entry with the count only. An undated event never reaches the 90-day purge, but its unconfirmed rows still go after 48 hours.
 
 Sources: `src/domain/event-registration.ts`, `src/domain/event-registration-retention.ts`, `src/infrastructure/registration/registration-confirm-token.ts`, `registration-cancel-token.ts`, `app/api/cron/scheduled-rebuild/route.ts`. Rules and answers: [Event registration](REFERENCIA.md#event-registration).
 
@@ -463,7 +464,7 @@ sequenceDiagram
     end
 ```
 
-A refusal before storing answers at once: `429`, `400 captcha`, `400 validation`, `503 email_unavailable`, `503 email_budget`, `409 duplicate | full | closed`. Sources: `app/api/public/events/[slug]/registrations/route.ts`, `.../confirm/route.ts`, `app/inscripciones/[slug]/`, `src/application/mail/`.
+A refusal before storing answers at once: `429`, `400 captcha`, `400 validation`, `503 email_unavailable`, `503 email_budget`, `409 duplicate | full | closed`. The two email answers can also come **after** the pending row is stored (Gmail refused the message, or a concurrent request took the last unit of the budget): the row stays pending and trying again refreshes it with a new link. Sources: `app/api/public/events/[slug]/registrations/route.ts`, `.../confirm/route.ts`, `app/inscripciones/[slug]/`, `src/application/mail/`.
 
 ### Reserving with a UNL account
 

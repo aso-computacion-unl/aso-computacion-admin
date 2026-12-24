@@ -33,7 +33,6 @@ interface MarkdownEditorProps {
 export function MarkdownEditor({ value, onChange, rows = 8, ...field }: MarkdownEditorProps) {
   const textarea = useRef<HTMLTextAreaElement>(null);
   const pendingSelection = useRef<{ start: number; end: number } | null>(null);
-  const full = value.length >= field.maxLength;
 
   // The new value is in the DOM once React commits it: restore focus and the selection before the browser
   // paints, so the very next keystroke already lands inside the inserted markup.
@@ -73,11 +72,11 @@ export function MarkdownEditor({ value, onChange, rows = 8, ...field }: Markdown
       </div>
       <Textarea ref={textarea} rows={rows} value={value} onChange={(event) => onChange(event.target.value)} className="font-mono text-[0.9rem] leading-[1.6] pointer-coarse:text-base" {...field} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.8125rem] leading-[1.4]">
-        {/* The browser cuts a long paste at the limit without a word. */}
+        {/* The browser cuts what is typed or pasted at the limit without a word; the toolbar can go past it, and the server refuses that text whole. */}
         <p role="status" className="font-semibold text-error">
-          {full ? "Llegó al límite: lo que pase de aquí no se guarda." : null}
+          {value.length > field.maxLength ? "Pasó el límite: acorte el texto para poder enviarlo." : value.length === field.maxLength ? "Llegó al límite: lo que pase de aquí no se guarda." : null}
         </p>
-        <span className="ml-auto font-mono text-xs text-mist" aria-hidden="true">
+        <span className="ml-auto font-mono text-xs text-mist">
           {value.length} / {field.maxLength}
         </span>
       </div>

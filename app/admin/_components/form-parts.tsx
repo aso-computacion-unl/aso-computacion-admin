@@ -67,7 +67,8 @@ export function Field({ label, hint, help, count, error, className, children }: 
               aria-expanded={helpOpen}
               aria-controls={`${id}-help`}
               onClick={() => setHelpOpen((open) => !open)}
-              className="grid size-6 place-items-center rounded-full border border-input text-xs leading-none font-bold text-mist hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky aria-expanded:bg-muted aria-expanded:text-foreground"
+              // On a touch screen the hit area grows to 40px without moving the row: mostly upwards, where the gap is, so it stops short of the control below.
+              className="relative grid size-6 place-items-center rounded-full border border-input text-xs leading-none font-bold text-mist hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky aria-expanded:bg-muted aria-expanded:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2.25 pointer-coarse:after:-top-3 pointer-coarse:after:-bottom-1.5"
             >
               ?
             </button>

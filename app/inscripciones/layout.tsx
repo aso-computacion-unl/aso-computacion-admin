@@ -32,7 +32,7 @@ export default async function RegistrationLayout({ children }: { children: React
         Saltar al contenido
       </a>
 
-      <SitePill section="Inscripciones" homeHref="/inscripciones" homeLabel="Inscripciones de ASO Computación, inicio" siteLinks={SITE_LINKS}>
+      <SitePill section="Inscripciones" homeHref="/inscripciones" homeLabel="ASO Computación Inscripciones, inicio" siteLinks={SITE_LINKS}>
         <RegistrationHeaderAccess member={access.member} loginAvailable={access.loginAvailable} />
       </SitePill>
 

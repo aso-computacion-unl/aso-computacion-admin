@@ -10,7 +10,7 @@ interface SitePillProps {
   /** The section this pill heads («Foro», «Inscripciones»): named after the brand and marked as the current place. */
   section: string;
   homeHref: string;
-  /** Accessible name of the brand link. */
+  /** Accessible name of the brand link; it must contain the text the link shows, «ASO Computación» and the section. */
   homeLabel: string;
   /** The rest of the public site (the landing), before the section. */
   siteLinks: ReadonlyArray<{ href: string; label: string }>;
@@ -31,7 +31,7 @@ export function SitePill({ section, homeHref, homeLabel, siteLinks, children }: 
           <BrandIsotype width={26} height={29} className="shrink-0" />
           <span className="min-w-0 truncate font-display text-base leading-none tracking-[-0.03em] uppercase sm:text-[1.1875rem]">
             ASO <span className="font-extralight font-stretch-[75%]">Computación</span>
-          </span>
+          </span>{" "}
           <span className="hidden shrink-0 border-l border-border pl-3 font-mono text-[0.8125rem] leading-none tracking-[0.1em] text-mist uppercase sm:inline">{section}</span>
         </Link>
         <nav aria-label="Sitio" className="flex shrink-0 items-center gap-1.5 sm:gap-2">

@@ -276,7 +276,7 @@ test.describe("D7 (T10b): a self-cancellation is audited without personal data",
 
       await expect(item).toBeVisible();
       await expect(item).toContainText("Sistema");
-      await expect(item).toContainText("Evento · event.registration_cancel");
+      await expect(item.getByTitle("event.registration_cancel")).toHaveText("Evento");
 
       const text = await admin.page.locator("body").innerText();
 

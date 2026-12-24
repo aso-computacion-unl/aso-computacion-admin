@@ -226,7 +226,11 @@ describe("acciones rápidas", () => {
     reads.reports.mockResolvedValue({ total: 9 });
     const html = await card();
 
-    expect(html).toContain('aria-label="Revisar 9 reportes del foro"');
+    // The link is named by what it shows, so voice control finds it by «Revisar el foro».
+    const link = html.match(/<a [^>]*href="\/admin\/foro\/reportes"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+
+    expect(link).not.toContain("aria-label");
+    expect(link.replace(/<[^>]*>/g, "")).toBe("Revisar el foro 9 reportes");
     expect(html.match(/bg-signal/g)).toHaveLength(1);
     expect(html).not.toMatch(/gradient/);
   });

@@ -26,8 +26,23 @@ describe("IdentityChip", () => {
     expect(html).toMatch(/<span title="Alejandro Emanuel Padilla Encalada"[^>]*>Alejandro Padilla<\/span>/);
   });
 
-  it("names the person in full inside the menu on every screen size, and in the button's accessible name", () => {
+  it("names the person in full inside the menu on every screen size", () => {
     expect(html).toMatch(/<span class="text-sm font-semibold wrap-anywhere">Alejandro Emanuel Padilla Encalada<\/span>/);
-    expect(html).toContain(`aria-label="Menú de cuenta: ${FULL}, Administrador"`);
+  });
+
+  it("names the button by the text it shows, which a phone hides only from sight", () => {
+    const button = html.match(/<button [^>]*aria-haspopup="true"[\s\S]*?<\/button>/)?.[0] ?? "";
+    const spoken = button.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]*>/g, "");
+
+    expect(button.match(/<button [^>]*>/)?.[0]).not.toContain("aria-label");
+    expect(spoken.trim()).toBe("Menú de cuenta: Alejandro Padilla Administrador");
+    expect(button).not.toMatch(/class="[^"]*(?<![\w-])hidden[^"]*"[^>]*>(Alejandro|Administrador)/);
+  });
+
+  it("names the emergency session by its label", () => {
+    const emergency = renderToStaticMarkup(createElement(IdentityChip, { roleLabel: "Emergencia", emergency: true, signOut: null }));
+    const button = emergency.match(/<button [^>]*aria-haspopup="true"[\s\S]*?<\/button>/)?.[0] ?? "";
+
+    expect(button.replace(/<[^>]*>/g, "").trim()).toBe("Menú de cuenta: Emergencia");
   });
 });

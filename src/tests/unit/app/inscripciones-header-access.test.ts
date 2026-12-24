@@ -64,7 +64,7 @@ describe("S2: a signed-in student sees who they are, with a menu", () => {
     const trigger = host.querySelector<HTMLButtonElement>("button[aria-expanded]")!;
 
     expect(enter(host)).toBeUndefined();
-    expect(trigger.getAttribute("aria-label")).toContain("María Cuenca");
+    expect(trigger.textContent).toContain("María Cuenca");
 
     await click(trigger);
 

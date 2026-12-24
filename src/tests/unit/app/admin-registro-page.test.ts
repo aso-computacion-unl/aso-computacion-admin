@@ -19,8 +19,8 @@ const entry = (overrides: Record<string, unknown>) => ({
   ...overrides,
 });
 
-const render = async (items: unknown[]) => {
-  read.mockResolvedValue({ items, total: items.length, page: 1, pageCount: 1, entityTypes: ["event", "preview"], filters: {}, users: [] });
+const render = async (items: unknown[], filters: { entityType?: string; actor?: string } = {}) => {
+  read.mockResolvedValue({ items, total: items.length, page: 1, pageCount: 1, entityTypes: ["event", "preview"], filters, users: [] });
 
   return renderToStaticMarkup(await AdminAuditPage({ searchParams: Promise.resolve({}) }));
 };
@@ -40,14 +40,26 @@ describe("the audit log rows", () => {
   it("shows a short id after the entity type for a record that has one", async () => {
     const html = await render([entry({})]);
 
-    expect(html).toContain("Evento · event.update");
-    expect(html).toContain("#9f3c2a71");
+    expect(html).toMatch(/>Evento<\/span><span title="9f3c2a71-[^"]+"> · #9f3c2a71</);
+  });
+
+  it("keeps the internal code out of the line, as the tooltip of the human label (U13)", async () => {
+    const html = await render([entry({})]);
+
+    expect(html).toContain('<span title="event.update">Evento</span>');
+    expect(html.replace(/<[^>]*>/g, "")).not.toContain("event.update");
+  });
+
+  it("shows the code for a type that has no human label", async () => {
+    const html = await render([entry({ action: "gadget.update", entityType: "gadget", entityId: null })]);
+
+    expect(html).toContain(">gadget.update</span>");
   });
 
   it("names a preview code row 'Vista previa' and shows no id: its entity id is the lifetime, not a record", async () => {
     const html = await render([entry({ action: "preview.token_create", entityType: "preview", entityId: "24h", summary: "Código de vista previa generado (24 horas)" })]);
 
-    expect(html).toContain("Vista previa · preview.token_create");
+    expect(html).toContain('<span title="preview.token_create">Vista previa</span>');
     expect(html).not.toContain("#24h");
     expect(html).not.toContain("preview ·");
   });
@@ -69,5 +81,26 @@ describe("the audit log layout", () => {
     expect(panel).toContain('name="actor"');
     expect(panel.match(/type="submit"/g)).toHaveLength(1);
     expect(html.indexOf('aria-label="Entradas del registro"')).toBeLessThan(html.indexOf("<aside"));
+  });
+
+  it("folds the one copy of the filter on a phone and says when nothing is filtered (U12)", async () => {
+    const html = await render([entry({})]);
+    const details = html.match(/<details[\s\S]*?<\/details>/)?.[0] ?? "";
+
+    expect(details).not.toMatch(/<details[^>]* open/);
+    expect(details).toMatch(/<summary[^>]*>.*Filtros.*Ninguno activo.*<\/summary>/);
+    expect(details).toContain('aria-label="Filtrar el registro"');
+    expect(html.match(/id="audit-type"/g)).toHaveLength(1);
+    expect(html.match(/id="audit-actor"/g)).toHaveLength(1);
+  });
+
+  it.each([
+    [{ entityType: "event" }, "1 activo"],
+    [{ entityType: "event", actor: "system" }, "2 activos"],
+  ])("opens the filter while one is active and counts them: %o", async (filters, count) => {
+    const html = await render([entry({})], filters);
+
+    expect(html).toMatch(/<details[^>]* open=""/);
+    expect(html.match(/<summary[\s\S]*?<\/summary>/)?.[0]).toContain(count);
   });
 });

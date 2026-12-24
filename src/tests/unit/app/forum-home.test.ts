@@ -585,10 +585,12 @@ describe("the forum layout", () => {
 
     expect(pill).toMatch(/class="[^"]*\bsticky\b/);
     expect(pill).toMatch(/class="[^"]*\brounded-full\b[^"]*\bbackdrop-blur/);
-    const brand = pill.match(/<a [^>]*aria-label="Foro de ASO Computación, inicio"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+    const brand = pill.match(/<a [^>]*aria-label="ASO Computación Foro, inicio"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
 
     expect(brand).toContain('href="/foro"');
     expect(textOf(brand, " ")).toBe("ASO Computación Foro");
+    // Read without the tags, the section stays a word of its own: the name above must contain this text.
+    expect(brand.replace(/<[^>]*>/g, "").trim()).toBe("ASO Computación Foro");
     expect(links).toEqual([
       ["https://aso-computacion-landing.pages.dev/", "Inicio"],
       ["https://aso-computacion-landing.pages.dev/#inscripciones", "Inscripciones"],
@@ -610,7 +612,7 @@ describe("the forum layout", () => {
 
     // Its own round button in the pill, besides the one inside the account menu.
     expect(member.match(/data-theme-toggle/g)).toHaveLength(2);
-    expect(member).toContain("Menú de cuenta: Daniela P., Estudiante UNL");
+    expect(member.replace(/<[^>]*>/g, "")).toMatch(/Menú de cuenta: \S*Daniela P\. Estudiante UNL/);
   });
 
   it("names the signed-in member and offers to sign out", async () => {

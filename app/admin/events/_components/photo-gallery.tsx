@@ -72,7 +72,7 @@ function PhotoItem({ eventId, photo, position, total }: PhotoItemProps) {
           maxLength={200}
           required
           onChange={(event) => setAlt(event.target.value)}
-          className="min-h-0 bg-navy px-2 py-1.5 text-sm"
+          className="min-h-0 bg-navy px-2 py-1.5 text-sm pointer-coarse:text-base"
         />
         {dirty || altAction.pending ? (
           <Button type="submit" variant="line" size="sm" busy={altAction.pending} aria-disabled={altAction.pending || undefined} className="justify-self-start">

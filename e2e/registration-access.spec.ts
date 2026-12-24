@@ -157,7 +157,7 @@ test.describe("the list for a visitor", () => {
 
     // The floating pill sticks 10px below the top edge.
     expect(box?.y).toBe(10);
-    await expect(page.getByRole("banner").getByRole("link", { name: "Inscripciones de ASO Computación, inicio" })).toBeInViewport();
+    await expect(page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toBeInViewport();
   });
 
   test("S8: the light theme repaints the page around the paper, with the project's tokens", async ({ page }) => {
@@ -235,7 +235,10 @@ test.describe("the list for a signed-in student", () => {
     const account = page.getByRole("banner").getByRole("button", { name: /María Cuenca/ });
 
     await expect(account).toBeVisible();
-    await expect(account).toHaveText("MC", { useInnerText: true });
+    await expect(account.getByText("MC", { exact: true })).toBeVisible();
+    // The name and the role still name the button for a screen reader, clipped to one pixel, so it is as wide as the initials.
+    expect((await account.getByText("Estudiante UNL").boundingBox())!.width).toBeLessThanOrEqual(1);
+    expect((await account.boundingBox())!.width).toBeLessThan(60);
 
     await account.click();
     await expect(page.getByText(member.email)).toBeVisible();

@@ -70,7 +70,7 @@ test("a visitor gets the forum 404 inside the forum layout, with status 404", as
     expect(response?.status(), path).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "No encontrado" }), path).toBeVisible();
     await expect(page.getByText("Esta página del foro no existe, ya no está disponible o la dirección cambió."), path).toBeVisible();
-    await expect(page.getByRole("link", { name: "Foro de ASO Computación, inicio" }), path).toBeVisible();
+    await expect(page.getByRole("link", { name: "ASO Computación Foro, inicio" }), path).toBeVisible();
     await expect(page.getByRole("link", { name: "Volver al foro" }), path).toHaveAttribute("href", "/foro");
     await expect(page.getByRole("heading", { name: "Página no encontrada" }), path).toHaveCount(0);
   }

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SEARCH_MAX_LENGTH } from "@/interface/admin/list-params";
@@ -46,8 +47,9 @@ export function ForumSearch({ category, filter, search }: ForumSearchProps) {
         />
         <ForumSearchShortcut fieldId={FIELD_ID} />
       </div>
-      <Button type="submit" variant="line" className="shrink-0">
-        Buscar
+      <Button type="submit" variant="line" className="shrink-0 max-md:size-11 max-md:p-0">
+        <Icon name="search" className="md:hidden" />
+        <span className="max-md:sr-only">Buscar</span>
       </Button>
     </form>
   );

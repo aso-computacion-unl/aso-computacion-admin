@@ -11,7 +11,7 @@ export function HiddenPostCard({ id }: { id: string }) {
   return (
     <li className={ROW}>
       <AuthorSeal icon="lock" />
-      <article id={id} className="min-w-0 scroll-mt-24 self-center border border-dashed border-border px-4 py-3 text-mist">
+      <article id={id} className="min-w-0 self-center border border-dashed border-border px-4 py-3 text-mist">
         <p>{HIDDEN_POST_TEXT}</p>
       </article>
     </li>

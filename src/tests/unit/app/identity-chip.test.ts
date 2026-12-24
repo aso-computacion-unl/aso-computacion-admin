@@ -57,6 +57,7 @@ describe("IdentityChip", () => {
     const slot = (name: string) => createElement("button", { type: "button" }, name);
     const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Estudiante UNL", install: slot("Instalar"), signOut: slot("Salir") }));
 
+    expect(menu).toContain("Modo oscuro");
     expect(menu.indexOf("Modo oscuro")).toBeLessThan(menu.indexOf("Instalar"));
     expect(menu.indexOf("Instalar")).toBeLessThan(menu.indexOf("Salir"));
   });

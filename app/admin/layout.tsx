@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { BREAK_GLASS_NOTICE, EMERGENCY_LABEL, ROLE_LABELS } from "@/interface/admin/role-labels";
 import { logout } from "@/interface/auth/actions";
 import { requirePageSession } from "@/interface/auth/require-page-session";
+import { ADMIN_APP } from "@/interface/pwa/app-metadata";
 
+import { ServiceWorker } from "../_components/service-worker";
 import { AdminThemeDefault } from "../_components/theme-toggle";
 
 import { PhoneTopBar, Rail, TabBar } from "./_components/admin-nav";
@@ -12,6 +15,8 @@ import { ProfileCard } from "./_components/profile-card";
 import { ToastProvider } from "./_components/toast";
 import { UnsavedChangesProvider } from "./_components/unsaved-changes";
 import "./timeline.css";
+
+export const metadata: Metadata = ADMIN_APP;
 
 // Every admin page checks the session in the database, so none of them can be prerendered.
 export const dynamic = "force-dynamic";
@@ -84,6 +89,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
         <TabBar role={actor.role} />
         {/* Ctrl K and the E/N/P shortcuts work on every admin page; inside the provider, so its links still ask before leaving unsaved changes. */}
         <CommandPalette role={actor.role} />
+        <ServiceWorker />
       </div>
     </UnsavedChangesProvider>
   );

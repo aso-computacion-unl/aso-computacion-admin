@@ -45,4 +45,12 @@ describe("IdentityChip", () => {
 
     expect(button.replace(/<[^>]*>/g, "").trim()).toBe("Menú de cuenta: Emergencia");
   });
+
+  it("puts the way to install the app, where the product has one, between the theme and the sign-out", () => {
+    const slot = (name: string) => createElement("button", { type: "button" }, name);
+    const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Estudiante UNL", install: slot("Instalar"), signOut: slot("Salir") }));
+
+    expect(menu.indexOf("Modo oscuro")).toBeLessThan(menu.indexOf("Instalar"));
+    expect(menu.indexOf("Instalar")).toBeLessThan(menu.indexOf("Salir"));
+  });
 });

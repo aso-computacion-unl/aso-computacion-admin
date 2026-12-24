@@ -30,6 +30,8 @@ interface IdentityChipProps {
   email?: string;
   /** Explains the session in the menu: the emergency access, or how long a member's session lasts. */
   notice?: string;
+  /** The way to install the product as an app, only where it is one (the forum); it renders nothing when the browser cannot. */
+  install?: ReactNode;
   /** The sign-out control, a form or a button, rendered by the caller because each product signs out its own way. */
   signOut: ReactNode;
 }
@@ -46,7 +48,7 @@ const PILL = "rounded-full px-2.5 py-0.5 text-xs leading-5 font-semibold whitesp
  * while closed, so it is out of the tab order and the accessibility tree until it opens. Opening moves the
  * focus into it; Escape, a click outside or tabbing away closes it, and Escape returns the focus to the chip.
  */
-export function IdentityChip({ name, roleLabel, emergency = false, email, notice, signOut }: IdentityChipProps) {
+export function IdentityChip({ name, roleLabel, emergency = false, email, notice, install, signOut }: IdentityChipProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -129,6 +131,7 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         </div>
         <div className="grid gap-0.5 border-t border-border pt-2">
           <ThemeToggle showLabel className="w-full justify-start" />
+          {install}
           {signOut}
         </div>
       </div>

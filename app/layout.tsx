@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
 
+import { ADMIN_APP } from "@/interface/pwa/app-metadata";
 import { THEME_COLOR, THEME_INIT_SCRIPT, THEME_KEY } from "@/interface/theme/theme";
 
 import { NavigationProgress } from "./_components/navigation-progress";
@@ -17,6 +18,8 @@ export const metadata: Metadata = {
   title: "ASO Computación — Admin",
   description: "Content administration for ASO Computación.",
   robots: { index: false, follow: false },
+  // Only the favicon: a page that is not part of an installable app links no manifest.
+  icons: { icon: ADMIN_APP.icons.icon },
 };
 
 export const viewport: Viewport = {

@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: SECURITY_HEADERS.map((header) => ({ ...header })),
       },
+      // The browser asks for the service worker again each time, so a new one is never held back by a cache.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },
 };

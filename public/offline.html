@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Sin conexión — ASO Computación</title>
+    <!-- Self-contained: it is shown when nothing else can be loaded. The colours are those of app/globals.css. -->
+    <style>
+      :root { color-scheme: dark; --page: #053066; --ink: #fff; --soft: #d9d9d9; --action: #fff; --on-action: #03224a; --focus: #2bb2e4; }
+      @media (prefers-color-scheme: light) {
+        :root { color-scheme: light; --page: #f4f7fb; --ink: #0b2447; --soft: #45556d; --action: #0b2447; --on-action: #fff; --focus: #0a6f9e; }
+      }
+      * { box-sizing: border-box; margin: 0; }
+      body {
+        display: grid; min-height: 100vh; min-height: 100dvh; place-items: center;
+        padding: max(1.5rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
+        background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif;
+      }
+      main { display: grid; gap: 1rem; justify-items: start; max-width: 26rem; }
+      h1 { font-size: 2rem; line-height: 1.1; }
+      p { color: var(--soft); }
+      a {
+        display: inline-flex; align-items: center; min-height: 3rem; margin-top: 0.5rem; padding: 0 1.5rem;
+        border-radius: 4px; background: var(--action); color: var(--on-action); font-weight: 700; text-decoration: none;
+      }
+      a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Sin conexión</h1>
+      <p>No se pudo cargar la página. Revise su conexión a internet e intente de nuevo.</p>
+      <!-- An empty href is the address that failed, so following it loads it again without a script. -->
+      <a href="">Reintentar</a>
+    </main>
+  </body>
+</html>

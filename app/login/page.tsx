@@ -6,11 +6,14 @@ import { login } from "@/interface/auth/actions";
 import { CONFIG_INCOMPLETE_MESSAGE, loginErrorMessage } from "@/interface/auth/login-errors";
 import { reportAuthConfigProblems } from "@/interface/auth/report-auth-config";
 import { PRIVACY_URL } from "@/interface/public/landing-site";
+import { ADMIN_APP } from "@/interface/pwa/app-metadata";
 import { THEME_COLOR, THEME_KEY } from "@/interface/theme/theme";
 
 import { AuthAlert } from "../_components/auth-alert";
 import { BrandLogo } from "../_components/brand-mark";
 import { GoogleButton } from "../_components/google-button";
+import { InstallApp } from "../_components/install-app";
+import { ServiceWorker } from "../_components/service-worker";
 import { AdminThemeDefault, ThemeToggle } from "../_components/theme-toggle";
 
 import { LoginForm } from "./_components/login-form";
@@ -18,6 +21,7 @@ import { LoginForm } from "./_components/login-form";
 export const metadata: Metadata = {
   title: "Acceso — ASO Computación",
   description: "Acceso administrativo para ASO Computación.",
+  ...ADMIN_APP,
 };
 
 // Which ways in exist depends on the environment, and `?error=` is per request.
@@ -75,8 +79,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </details>
         ) : null}
         {google || misconfigured ? null : <PasswordForm />}
+        <InstallApp />
         <a href={PRIVACY_URL} className="inline-flex min-h-11 items-center text-[0.9375rem] text-mist underline underline-offset-4 hover:text-foreground">Política de privacidad</a>
       </section>
+      <ServiceWorker />
     </main>
   );
 }

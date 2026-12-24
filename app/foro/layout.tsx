@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { getForumMember } from "@/interface/forum/require-forum-member";
+import { FORUM_APP } from "@/interface/pwa/app-metadata";
 
 import { IdentityChip } from "../_components/identity-chip";
+import { InstallApp } from "../_components/install-app";
 import { SignOutButton } from "../_components/member-sign-out-button";
+import { ServiceWorker } from "../_components/service-worker";
 
 import { ForumHeader } from "./_components/forum-header";
 import "./forum.css";
@@ -13,6 +16,7 @@ export const metadata: Metadata = {
   title: { default: "Foro — ASO Computación", template: "%s — Foro ASO" },
   description: "El foro de estudiantes de ASO Computación.",
   robots: { index: false, follow: false },
+  ...FORUM_APP,
 };
 
 // The header names the signed-in member and every page checks the session: none of it can be prerendered.
@@ -30,7 +34,7 @@ export default async function ForumLayout({ children }: { children: ReactNode })
         Saltar al contenido
       </a>
 
-      <ForumHeader account={member ? <IdentityChip name={member.displayName} roleLabel={MEMBER_ROLE_LABEL} signOut={<SignOutButton />} /> : null} />
+      <ForumHeader account={member ? <IdentityChip name={member.displayName} roleLabel={MEMBER_ROLE_LABEL} install={<InstallApp className="w-full justify-start" />} signOut={<SignOutButton />} /> : null} />
 
       {/*
         * A reading column by default (threads, events, the new-thread form). A page marks what it needs inside:
@@ -43,6 +47,7 @@ export default async function ForumLayout({ children }: { children: ReactNode })
       >
         {children}
       </main>
+      <ServiceWorker />
     </div>
   );
 }

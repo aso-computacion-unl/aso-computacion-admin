@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { Icon } from "@/components/icons";
 
+import { InstallApp } from "../../_components/install-app";
+
 import { CreateTiles, PaletteButton } from "./command-palette";
 import { SectionTitle } from "./section-title";
 
@@ -81,6 +83,9 @@ export function QuickActions({ openReports, lastDraft, lastChange }: QuickAction
           <span className="text-sky">{lastChange.hash}</span> {lastChange.summary} · {lastChange.elapsed}
         </p>
       ) : null}
+
+      {/* Here and not in the profile card: the card has no room for a fourth action on a phone, nor for the iPhone's steps. */}
+      <InstallApp className="justify-self-start" />
     </section>
   );
 }

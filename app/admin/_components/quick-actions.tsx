@@ -28,7 +28,7 @@ const TILE =
   "relative grid min-h-24 content-start gap-2.5 rounded-control bg-background p-3.5 ring-1 ring-input ring-inset transition-shadow duration-150 ease-out hover:ring-2 hover:ring-foreground focus-visible:outline-2 focus-visible:outline-sky";
 const ICON = "grid size-9 place-items-center rounded-control bg-tint-navy text-on-tint-navy";
 
-/** «Acciones rápidas»: the palette's command line, the three single-key creates, the forum queue and the draft to continue. */
+/** «Acciones rápidas»: the palette's command line, the three single-key creates, the forum queue and the draft to continue. The keys are named only where there is a keyboard to press (`pointer-coarse` hides them). */
 export function QuickActions({ openReports, lastDraft, lastChange }: QuickActionsProps) {
   const reports = openReports ?? 0;
 
@@ -36,14 +36,14 @@ export function QuickActions({ openReports, lastDraft, lastChange }: QuickAction
     <section aria-labelledby="quick-actions-title" className="grid min-w-0 content-start gap-3.5 rounded-card bg-card p-5 ring-1 ring-paper-ring ring-inset">
       <div className="flex items-baseline justify-between gap-3">
         <SectionTitle id="quick-actions-title">Acciones rápidas</SectionTitle>
-        <span className="text-[0.8125rem] whitespace-nowrap text-mist">o pulse la tecla</span>
+        <span className="text-[0.8125rem] whitespace-nowrap text-mist pointer-coarse:hidden">o pulse la tecla</span>
       </div>
 
       <PaletteButton className="flex min-h-12 w-full cursor-text items-center gap-2.5 rounded-control bg-field px-3.5 text-left font-mono text-sm text-mist ring-1 ring-input ring-inset hover:ring-foreground focus-visible:outline-2 focus-visible:outline-sky">
         <span className="text-sky-bright">$ aso</span>
         <span>buscar o crear…</span>
         <span aria-hidden="true" className="h-4.5 w-2 bg-sky motion-safe:animate-pulse" />
-        <kbd className="ml-auto grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 text-xs font-semibold text-foreground">Ctrl K</kbd>
+        <kbd className="ml-auto grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 text-xs font-semibold text-foreground pointer-coarse:hidden">Ctrl K</kbd>
       </PaletteButton>
 
       <ul className="grid grid-cols-2 gap-2">
@@ -84,7 +84,7 @@ export function QuickActions({ openReports, lastDraft, lastChange }: QuickAction
         </p>
       ) : null}
 
-      {/* Here and not in the profile card: the card has no room for a fourth action on a phone, nor for the iPhone's steps. */}
+      {/* Here and not in the rail's profile card, which has no room for a fourth action. */}
       <InstallApp className="justify-self-start" />
     </section>
   );

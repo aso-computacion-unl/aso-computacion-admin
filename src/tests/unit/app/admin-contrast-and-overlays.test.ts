@@ -183,7 +183,8 @@ describe("the phone's tab bar", () => {
 
     expect(html).toContain("bg-deep");
     expect(html).toContain("rounded-card");
-    expect(html).toContain("inset-x-3");
+    expect(html).toContain("left-[max(0.75rem,env(safe-area-inset-left))]");
+    expect(html).toContain("right-[max(0.75rem,env(safe-area-inset-right))]");
     expect(html).toContain("bottom-[calc(0.75rem+env(safe-area-inset-bottom))]");
     expect(html).toContain("lg:hidden");
   });

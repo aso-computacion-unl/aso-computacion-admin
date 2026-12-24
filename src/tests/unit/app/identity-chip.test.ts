@@ -53,4 +53,11 @@ describe("IdentityChip", () => {
     expect(menu.indexOf("Modo oscuro")).toBeLessThan(menu.indexOf("Instalar"));
     expect(menu.indexOf("Instalar")).toBeLessThan(menu.indexOf("Salir"));
   });
+
+  it("puts the account's own links, where the product has them, before the theme", () => {
+    const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Editor", links: createElement("a", { href: "/admin/sesiones" }, "Mis sesiones"), signOut: null }));
+
+    expect(menu).toContain("Mis sesiones");
+    expect(menu.indexOf("Mis sesiones")).toBeLessThan(menu.indexOf("Modo oscuro"));
+  });
 });

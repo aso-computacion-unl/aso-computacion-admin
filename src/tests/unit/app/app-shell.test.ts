@@ -47,9 +47,10 @@ const topBar = (html: string) => html.match(/<header[\s\S]*?<\/header>/)?.[0] ??
 const rail = (html: string) => html.match(/<aside[\s\S]*?<\/aside>/)?.[0] ?? "";
 const tabBar = (html: string) => html.match(/<nav[^>]*class="[^"]*fixed[^"]*"[\s\S]*?<\/nav>/)?.[0] ?? "";
 const railNav = (html: string) => rail(html).match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "";
-/** The session card: the rail's (desktop) or the row at the top of `main` (phone). */
+/** The session: the rail's card (desktop); on a phone, the button of the top bar and the menu it opens. */
 const railCard = (html: string) => rail(html).match(/<section[\s\S]*?<\/section>/)?.[0] ?? "";
-const phoneRow = (html: string) => html.match(/<main[\s\S]*?(<section[\s\S]*?<\/section>)/)?.[1] ?? "";
+const accountButton = (html: string) => topBar(html).match(/<button [^>]*aria-haspopup="true"[\s\S]*?<\/button>/)?.[0] ?? "";
+const accountMenu = (html: string) => topBar(html).split(accountButton(html))[1] ?? "";
 const linksOf = (html: string) => [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], match[2]?.replace(/<[^>]+>/g, "")]);
 const emergencyActor = () => actor({ kind: "break_glass", userId: null, name: "Acceso de emergencia" });
 
@@ -59,15 +60,16 @@ beforeEach(() => {
   cookiesMock.mockResolvedValue(cookieJar({}));
 });
 
-describe("the profile card", () => {
-  it("names an administrator, with the short role on the rail and the full one on the phone's row", async () => {
+describe("who is signed in: the rail's card and the phone's account menu", () => {
+  it("names an administrator, with the short role on the rail and the full one in the phone's menu", async () => {
     const html = await renderAdmin(actor());
 
     expect(railCard(html)).toContain('aria-label="Sesión: Ana Pérez, Administrador"');
     expect(railCard(html)).toContain(">AP<");
     expect(railCard(html)).toContain(">Admin<");
-    expect(phoneRow(html)).toContain("Ana Pérez");
-    expect(phoneRow(html)).toContain(">Administrador<");
+    expect(accountButton(html)).toContain(">AP<");
+    expect(accountMenu(html)).toContain("Ana Pérez");
+    expect(accountMenu(html)).toContain(">Administrador<");
   });
 
   it("names an editor and their role", async () => {
@@ -78,44 +80,49 @@ describe("the profile card", () => {
     expect(html).not.toContain("Administrador");
   });
 
-  it("offers «Mis sesiones», the theme and «Cerrar sesión» on the rail and on the phone's row", async () => {
+  it("offers «Mis sesiones», the theme and «Cerrar sesión», in that order, on the rail and in the phone's menu", async () => {
     const html = await renderAdmin(actor());
 
-    for (const card of [railCard(html), phoneRow(html)]) {
-      expect(card).toMatch(/<a [^>]*href="\/admin\/sesiones"[^>]*aria-label="Mis sesiones"|<a [^>]*aria-label="Mis sesiones"[^>]*href="\/admin\/sesiones"/);
-      expect(card).toContain("Modo claro");
-      expect(card).toMatch(/<button [^>]*type="submit"[\s\S]*Cerrar sesión/);
-      expect(card).not.toContain("bg-tint-red");
+    for (const place of [railCard(html), accountMenu(html)]) {
+      const order = ['href="/admin/sesiones"', "Modo claro", "Cerrar sesión"].map((text) => place.indexOf(text));
+
+      expect(place).toContain("Mis sesiones");
+      expect(order).not.toContain(-1);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+      expect(place).toMatch(/<button [^>]*type="submit"[\s\S]*Cerrar sesión/);
+      expect(place).not.toContain("bg-tint-red");
     }
   });
 
   it("turns the whole card tint-red in the emergency session, with «Emergencia» on signal, a danger sign-out and the notice", async () => {
     const html = await renderAdmin(emergencyActor());
 
-    for (const card of [railCard(html), phoneRow(html)]) {
-      expect(card.match(/<section[^>]*>/)?.[0]).toContain("bg-tint-red");
-      expect(card).toContain('aria-label="Sesión: acceso de emergencia"');
-      expect(card).toMatch(/class="[^"]*bg-signal[^"]*"[^>]*>Emergencia</);
-      expect(card).toMatch(/<button [^>]*class="[^"]*bg-destructive[^"]*"[\s\S]*Cerrar sesión/);
-      expect(card).toContain(BREAK_GLASS_NOTICE);
-      expect(card).not.toContain("Mis sesiones");
-      expect(card).not.toContain("Administrador");
+    const card = railCard(html);
+
+    expect(card.match(/<section[^>]*>/)?.[0]).toContain("bg-tint-red");
+    expect(card).toContain('aria-label="Sesión: acceso de emergencia"');
+    expect(card).toMatch(/class="[^"]*bg-signal[^"]*"[^>]*>Emergencia</);
+
+    for (const place of [card, accountMenu(html)]) {
+      expect(place).toMatch(/<button [^>]*class="[^"]*bg-destructive[^"]*"[\s\S]*Cerrar sesión/);
+      expect(place).toContain(BREAK_GLASS_NOTICE);
+      expect(place).not.toContain("Mis sesiones");
+      expect(place).not.toContain("Administrador");
     }
   });
 
-  it("puts nothing about the session in the top bar", async () => {
-    const bar = topBar(await renderAdmin(emergencyActor()));
+  it("marks the emergency session in red in the phone's top bar itself, before any menu opens", async () => {
+    const button = accountButton(await renderAdmin(emergencyActor()));
 
-    expect(bar).not.toContain("Acceso de emergencia");
-    expect(bar).not.toContain("Cerrar sesión");
-    expect(bar).not.toContain("Modo claro");
-    expect(bar).not.toContain("aria-haspopup");
+    expect(button).toMatch(/aria-hidden="true" class="[^"]*bg-destructive/);
+    expect(button.replace(/<[^>]*>/g, "").trim()).toBe("Menú de cuenta: Emergencia");
   });
 
-  it("shows the phone's row only below the desktop breakpoint", async () => {
-    const html = await renderAdmin(actor());
+  it("takes no room at the top of the page: the session is not repeated in main", async () => {
+    const main = (await renderAdmin(actor())).match(/<main[\s\S]*?<\/main>/)?.[0] ?? "";
 
-    expect(html).toMatch(/<main[^>]*>\s*<div class="[^"]*\blg:hidden\b[^"]*"><section/);
+    expect(main).toContain("contenido");
+    expect(main).not.toContain("Cerrar sesión");
   });
 });
 
@@ -150,6 +157,14 @@ describe("the navigation rail and the phone's tab bar", () => {
 
     expect(logo).toMatch(/aria-label="ASO Computación, inicio de la administración"/);
     expect(logo).toMatch(/<img alt=""[^>]*src="data:image\/svg\+xml[^"]*fill:%23ffffff/);
+  });
+
+  it("opens the palette from the rail on every page, with a tooltip that says so and its key", async () => {
+    const button = rail(await renderAdmin(actor())).match(/<button [^>]*aria-haspopup="dialog"[\s\S]*?<\/button>/)?.[0] ?? "";
+
+    expect(button).toContain('title="Buscar o crear (Ctrl K)"');
+    expect(button).toContain('aria-keyshortcuts="Control+K Meta+K"');
+    expect(button.replace(/<[^>]*>/g, "").trim()).toBe("Paleta de comandos");
   });
 
   it("floats the 88px rail 12px from the edges with the card radius, and fills the current area's pill", async () => {

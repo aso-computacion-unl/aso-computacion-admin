@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { THEME_COLOR, THEME_INIT_SCRIPT, THEME_KEY } from "@/interface/theme/theme";
 
+import { NavigationProgress } from "./_components/navigation-progress";
 import "./globals.css";
 
 /**
@@ -31,7 +32,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: ADMIN_LIGHT_DEFAULT_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Beside the page, never around it: a boundary around it would hold back the refresh after a server action. */}
+        <Suspense>
+          <NavigationProgress />
+        </Suspense>
+      </body>
     </html>
   );
 }

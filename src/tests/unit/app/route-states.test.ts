@@ -23,8 +23,8 @@ afterEach(() => {
 });
 
 describe("admin error boundary", () => {
-  function render(error: Error & { digest?: string }, reset = vi.fn()) {
-    return renderToStaticMarkup(createElement(AdminError, { error, reset }));
+  function render(error: Error & { digest?: string }, retry = vi.fn()) {
+    return renderToStaticMarkup(createElement(AdminError, { error, retry }));
   }
 
   it("offers a retry in Spanish and announces itself as an alert", () => {
@@ -55,16 +55,16 @@ describe("admin error boundary", () => {
     expect(render(new Error("boom"))).not.toContain("Código");
   });
 
-  it("calls reset when Reintentar is pressed", () => {
+  it("calls retry when Reintentar is pressed", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
-    const reset = vi.fn();
+    const retry = vi.fn();
 
-    const tree = AdminError({ error: new Error("boom"), reset });
+    const tree = AdminError({ error: new Error("boom"), retry });
     const button = findButton(tree);
 
     button.props.onClick?.();
 
-    expect(reset).toHaveBeenCalledTimes(1);
+    expect(retry).toHaveBeenCalledTimes(1);
   });
 });
 

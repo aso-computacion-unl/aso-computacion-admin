@@ -97,8 +97,7 @@ describe("a thread page", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("Segmentation fault al liberar memoria");
     expect(html).toContain("Mateo R.");
-    expect(html).toContain("abrió este hilo");
-    expect(html).toContain("Inició el hilo");
+    expect(html).toContain("inició el hilo");
     expect(html).toContain("<strong>al final</strong>");
     expect(html).toMatch(/href="\/foro\?categoria=programacion"[^>]*>.*Programación/);
     expect(html).toContain("0 respuestas");
@@ -149,6 +148,83 @@ describe("a thread page", () => {
 
     expect(html).not.toContain("Resuelto");
     expect(html).not.toContain("Mejor respuesta");
+  });
+
+  describe("the best answer, lifted out of the conversation (S11)", () => {
+    const BEST = "Guarde el siguiente antes de liberar";
+
+    function seedSolved() {
+      seedThread({ bestReplyId: "r1" });
+      testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: BEST, createdAt: minutesAgo(60) }));
+      testForum.store.replies.set("r2", makeForumReply({ id: "r2", threadId: "t1", authorId: "m2", body: "Otra idea", createdAt: minutesAgo(30) }));
+    }
+
+    it("sits in its own sheet right under the question, above the conversation, saying who chose it", async () => {
+      seedSolved();
+
+      const html = await render("t1");
+
+      expect(html).toContain("elegida por quien abrió el hilo");
+      expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf('id="mejor"'));
+      expect(html.indexOf('id="mejor"')).toBeLessThan(html.indexOf("La conversación"));
+      expect(html.indexOf(BEST)).toBeLessThan(html.indexOf("La conversación"));
+    });
+
+    it("is not repeated in the conversation: its row points up to the sheet instead", async () => {
+      seedSolved();
+
+      const html = await render("t1");
+      const row = html.slice(html.indexOf('id="respuesta-r1"'), html.indexOf('id="respuesta-r2"'));
+
+      expect(html.split(BEST)).toHaveLength(2);
+      expect(row).toContain("Es la mejor respuesta.");
+      expect(row).toMatch(/<a[^>]*href="#mejor"[^>]*>Verla arriba ↑<\/a>/);
+      expect(row).not.toContain("Me sirvió");
+      // The other reply keeps its place, its text and its controls.
+      expect(html.slice(html.indexOf('id="respuesta-r2"'))).toContain("Otra idea");
+      expect(html).toContain("La conversación · 2 respuestas");
+    });
+
+    it("has no sheet and no pointer while the thread is unresolved", async () => {
+      seedThread();
+      testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: BEST }));
+
+      const html = await render("t1");
+
+      expect(html).not.toContain('id="mejor"');
+      expect(html).not.toContain("Verla arriba");
+      expect(html).toContain("La conversación · 1 respuesta");
+      expect(html.slice(html.indexOf('id="respuesta-r1"'))).toContain(BEST);
+    });
+  });
+
+  describe("the floating reply pill (S11)", () => {
+    it("invites a member who can reply to answer the author, leading to the reply form", async () => {
+      seedThread();
+
+      const html = await render("t1");
+
+      expect(html).toContain('id="responder"');
+      expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder a Mateo R\.(?:(?!<\/a>)[\s\S])*Escribir/);
+    });
+
+    it("does not ask the author to answer themselves: on their own thread it invites to reply in the thread", async () => {
+      seedThread({ authorId: viewerId });
+
+      const html = await render("t1");
+
+      expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder en el hilo(?:(?!<\/a>)[\s\S])*Escribir/);
+      expect(html).not.toContain("Responder a ");
+    });
+
+    it("is not offered on a locked thread, which takes no replies", async () => {
+      seedThread({ lockedAt: new Date() });
+
+      const html = await render("t1");
+
+      expect(html).not.toContain('href="#responder"');
+      expect(html).not.toContain("Responder a");
+    });
   });
 
   it("ends an open thread with the reply form for this thread", async () => {

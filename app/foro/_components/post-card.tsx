@@ -1,63 +1,59 @@
 import type { ReactNode } from "react";
 
-import { Icon } from "@/components/icons";
-import { initialsOf } from "@/interface/forum/forum-display";
-import { cn } from "@/lib/utils";
-
+import { AuthorSeal } from "./author-seal";
 import { MarkdownBody } from "./markdown-body";
 import { PostTime } from "./post-time";
 
+/** One row of the conversation: the seal, then who wrote it and when, the text and the actions under it. */
+export const ROW = "grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 border-b border-border py-6 sm:gap-x-5.5";
+
+/** Who wrote a post and when, as the conversation's rows and the best-answer sheet show it. */
+export function PostByline({ authorName, mine, createdAt, editedAt, now }: { authorName: string; mine: boolean; createdAt: Date; editedAt: Date | null; now: Date }) {
+  return (
+    <>
+      <strong className="font-semibold">
+        {authorName}
+        {mine ? <span className="font-normal text-mist"> (usted)</span> : null}
+      </strong>
+      <span className="font-mono text-sm tracking-[0.04em] text-mist">
+        <PostTime date={createdAt} now={now} />
+        {editedAt ? (
+          <>
+            {" · editado "}
+            <PostTime date={editedAt} now={now} />
+          </>
+        ) : null}
+      </span>
+    </>
+  );
+}
+
 interface PostCardProps {
-  /** Set on a reply, used as the anchor of links to it. */
-  id?: string;
+  /** The anchor of links to the reply. */
+  id: string;
   authorName: string;
   mine: boolean;
-  /** "Inició el hilo" on the opening post. */
-  tag?: string;
   createdAt: Date;
   editedAt: Date | null;
   body: string;
   now: Date;
-  /** The thread's best answer: highlighted and labelled. */
-  best?: boolean;
-  /** Room for the actions of a later step (react, report, moderate). */
+  /** The actions the viewer may take on it (react, edit, choose, report). */
   footer?: ReactNode;
 }
 
-/** One post on the lane: a node with the author's initials and the card next to it. */
-export function PostCard({ id, authorName, mine, tag, createdAt, editedAt, body, now, best = false, footer }: PostCardProps) {
+/** A reply in the conversation. */
+export function PostCard({ id, authorName, mine, createdAt, editedAt, body, now, footer }: PostCardProps) {
   return (
-    <li>
-      <span aria-hidden="true" className="z-1 grid size-7 place-items-center justify-self-center rounded-full bg-card text-[0.6875rem] font-bold text-sky-bright shadow-[0_0_0_4px_var(--color-navy)] sm:size-8 sm:text-xs">
-        {initialsOf(authorName)}
-      </span>
-      <article id={id} className={cn("min-w-0 scroll-mt-20 overflow-hidden rounded-xl border bg-muted", best ? "border-sky" : "border-border")}>
-        <header className={cn("flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-border/60 px-3 py-2 text-sm sm:px-4", best ? "bg-sky/15" : "bg-background/40")}>
-          <strong className="font-semibold">
-            {authorName}
-            {mine ? <span className="font-normal text-mist"> (usted)</span> : null}
-          </strong>
-          {tag ? <span className="rounded border border-border px-1.5 text-xs text-sky-bright">{tag}</span> : null}
-          <span className="text-[0.8125rem] text-mist">
-            <PostTime date={createdAt} now={now} />
-            {editedAt ? (
-              <>
-                {" · editado "}
-                <PostTime date={editedAt} now={now} />
-              </>
-            ) : null}
-          </span>
-          {best ? (
-            <span className="ml-auto inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-sky-bright">
-              <Icon name="merge" className="size-4" />
-              Mejor respuesta
-            </span>
-          ) : null}
+    <li className={ROW}>
+      <AuthorSeal name={authorName} />
+      <article id={id} className="min-w-0 scroll-mt-24">
+        <header className="flex min-h-11 flex-wrap items-center gap-x-3.5 gap-y-1.5">
+          <PostByline authorName={authorName} mine={mine} createdAt={createdAt} editedAt={editedAt} now={now} />
         </header>
-        <div className="px-3 py-3.5 sm:px-4">
+        <div className="mt-1.5 max-w-[62ch] text-lg sm:text-xl sm:leading-[1.55]">
           <MarkdownBody source={body} />
         </div>
-        {footer ? <footer className="flex flex-wrap items-center gap-1 border-t border-border/60 px-2 py-1.5">{footer}</footer> : null}
+        {footer ? <footer className="mt-1.5 -ml-3 flex flex-wrap items-center gap-1">{footer}</footer> : null}
       </article>
     </li>
   );

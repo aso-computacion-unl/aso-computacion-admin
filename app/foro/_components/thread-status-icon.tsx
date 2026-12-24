@@ -1,20 +1,19 @@
 import { Icon } from "@/components/icons";
 import type { ThreadStatus } from "@/interface/forum/forum-display";
 
-const STATUS = {
-  open: { icon: "dot", label: "Abierto", tone: "text-ok" },
-  solved: { icon: "merge", label: "Resuelto", tone: "text-sky-bright" },
-  locked: { icon: "lock", label: "Cerrado", tone: "text-mist" },
-} as const;
+const LABEL = { open: "Abierto", solved: "Resuelto", locked: "Cerrado" } as const;
 
-/** The state glyph of a thread: shape and a hidden word, so it never relies on colour alone. */
+/**
+ * The state glyph of a thread, a shape and a hidden word, never colour alone: open is a hollow ink ring, solved a sky
+ * square framed in ink, closed by the moderation a lock.
+ */
 export function ThreadStatusIcon({ status }: { status: ThreadStatus }) {
-  const { icon, label, tone } = STATUS[status];
-
   return (
-    <span className={tone}>
-      <Icon name={icon} />
-      <span className="sr-only">{label}</span>
+    <span className="inline-grid size-6 place-items-center [grid-area:s]">
+      {status === "open" ? <i aria-hidden="true" className="block size-3.5 rounded-full border-2 border-foreground" /> : null}
+      {status === "solved" ? <i aria-hidden="true" className="block size-3.5 border-2 border-foreground bg-sky" /> : null}
+      {status === "locked" ? <Icon name="lock" className="size-4.5" /> : null}
+      <span className="sr-only">{LABEL[status]}</span>
     </span>
   );
 }

@@ -9,9 +9,9 @@ import { GoogleButton } from "../../_components/google-button";
  */
 export function SuspensionNotice({ next }: { next?: string }) {
   return (
-    // `data-bleed`: like the sign-in, it fills the width under the top bar.
+    // `data-bleed`: like the sign-in, it fills the width under the header.
     <div data-bleed>
-      <section aria-labelledby="suspension-title" className="flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center gap-6 px-6 py-8 min-[900px]:px-[clamp(1.5rem,5vw,6rem)]">
+      <section aria-labelledby="suspension-title" className="flex min-h-[calc(100dvh-4.75rem)] flex-col justify-center gap-6 px-6 py-8 min-[900px]:px-[clamp(1.5rem,5vw,6rem)]">
         <Icon name="alert" className="size-10 text-error" />
         <h1 id="suspension-title" className="font-display text-[clamp(2rem,8vw,3.5rem)] leading-[1.05] tracking-[-0.03em] text-balance">
           Su cuenta del foro está suspendida

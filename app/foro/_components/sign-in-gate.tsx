@@ -1,9 +1,12 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { FORUM_LANDING_ERROR_MESSAGES, type ForumLandingErrorCode } from "@/interface/forum/forum-login-errors";
 
 import { AuthAlert } from "../../_components/auth-alert";
 import { GoogleButton } from "../../_components/google-button";
+
+import { ForumMetaStrip } from "./forum-meta-strip";
+import { FORUM_WRAP } from "./forum-wrap";
 
 interface SignInGateProps {
   /** Why the last sign-in attempt failed (the `?error=` of the landing), if it did. */
@@ -12,7 +15,7 @@ interface SignInGateProps {
   next?: string;
 }
 
-// Authored on the icon set's 24px grid, but the set has no light bulb and the tiles want one stroke weight across all three.
+// Authored on the icon set's 24px grid, but the set has no light bulb and the index wants one stroke weight across all three.
 const REASONS: ReadonlyArray<{ word: string; hint: string; icon: ReactNode }> = [
   {
     word: "Preguntar",
@@ -43,24 +46,39 @@ const REASONS: ReadonlyArray<{ word: string; hint: string; icon: ReactNode }> = 
   },
 ];
 
-/** What a visitor sees at /foro: three reasons to come in and the one way in. Nothing of the forum shows before the sign-in. */
+/**
+ * What a visitor sees at /foro (S13, artboard «A · Índice editorial — Entrar»): the meta strip, «Preguntar, proponer,
+ * armar equipo» in masked lines, the one way in (Google's own button) and the three reasons as an index 01–03.
+ * Nothing of the forum shows before the sign-in.
+ */
 export function SignInGate({ problem, next }: SignInGateProps) {
   return (
-    // `data-bleed`: the forum layout lets the sign-in fill the width under the top bar.
+    // `data-bleed`: the forum layout lets the sign-in fill the width under the header.
     <div data-bleed>
       <section
         aria-labelledby="gate-title"
-        className="flex min-h-[calc(100dvh-3.5rem)] flex-col gap-8 px-6 py-8 min-[900px]:gap-[clamp(2rem,5vh,2.75rem)] min-[900px]:px-[clamp(1.5rem,5vw,6rem)] min-[900px]:py-[clamp(2rem,5vh,3.5rem)]"
+        className={`${FORUM_WRAP} grid pt-[clamp(1.25rem,2.2vw,2rem)] pb-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[auto_1fr] lg:gap-x-[clamp(1.25rem,4.4vw,4rem)]`}
       >
-        <div className="flex flex-col gap-8 min-[900px]:flex-row min-[900px]:items-end min-[900px]:justify-between min-[900px]:gap-12">
-          <h1
-            id="gate-title"
-            className="font-display text-[clamp(2.25rem,10.4vw,3rem)] leading-[1.02] tracking-[-0.03em] text-balance min-[900px]:max-w-[12ch] min-[900px]:text-[clamp(3rem,6.7vw,6rem)] min-[900px]:leading-[0.95]"
-          >
-            Su carrera se resuelve <span className="underline decoration-signal decoration-[0.09em] underline-offset-[0.1em]">aquí</span>
+        <ForumMetaStrip place="El foro de Computación" tab="Entre estudiantes" className="mb-[clamp(1.75rem,3vw,2.75rem)] lg:col-span-2" />
+
+        <div className="@container flex flex-col gap-[clamp(2.25rem,3.6vw,3.5rem)]">
+          <h1 id="gate-title" className="font-display text-[min(clamp(2.75rem,6.4vw,6.25rem),11.2cqi)] leading-[0.92] font-[860] tracking-[-0.045em] uppercase">
+            <span className="forum-mask block">
+              <span className="forum-rise">Preguntar,</span>
+            </span>{" "}
+            <span className="forum-mask block pl-[0.7em] font-extralight font-stretch-[75%] tracking-[-0.025em]">
+              <span className="forum-rise" style={{ "--i": 1 } as CSSProperties}>
+                proponer,
+              </span>
+            </span>{" "}
+            <span className="forum-mask block">
+              <span className="forum-rise" style={{ "--i": 2 } as CSSProperties}>
+                armar equipo
+              </span>
+            </span>
           </h1>
 
-          <div className="flex flex-col gap-4 min-[900px]:items-end min-[900px]:pb-2">
+          <div className="flex flex-col items-start gap-4 pb-2">
             {problem ? (
               <AuthAlert className="max-w-[36rem]">
                 <p>{FORUM_LANDING_ERROR_MESSAGES[problem]}</p>
@@ -68,42 +86,43 @@ export function SignInGate({ problem, next }: SignInGateProps) {
             ) : null}
             <GoogleButton
               href={next ? `/foro/auth/google/start?next=${encodeURIComponent(next)}` : "/foro/auth/google/start"}
-              className="min-h-16 w-full px-4 text-center text-[1.0625rem] font-extrabold min-[900px]:min-h-[4.5rem] min-[900px]:w-auto min-[900px]:px-10 min-[900px]:text-[1.4375rem] [&_svg]:size-[1.2em]"
+              className="group min-h-16 w-full max-w-[31.25rem] justify-start gap-4.5 rounded-none pr-7 pl-6 text-[1.1875rem] font-[650] tracking-[-0.015em] sm:min-h-19 sm:text-[1.375rem] [&_svg]:size-7"
             >
               {problem ? "Entrar de nuevo con Google" : "Entrar con Google"}
+              <span aria-hidden="true" className="ml-auto text-[1.625rem] font-normal transition-transform duration-300 group-hover:translate-x-1.5">
+                →
+              </span>
             </GoogleButton>
-            <p className="font-mono text-[0.9375rem] leading-snug text-mist min-[900px]:text-right">
+            <p className="max-w-[44ch] text-mist">
               Solo con su correo <strong className="font-semibold text-foreground">@unl.edu.ec</strong>. La primera vez se crea su cuenta.
             </p>
           </div>
         </div>
 
-        <ul className="grid gap-3 min-[900px]:min-h-[21rem] min-[900px]:flex-1 min-[900px]:grid-cols-3 min-[900px]:gap-5">
-          {REASONS.map((reason) => (
-            <li
-              key={reason.word}
-              className="flex items-center gap-4 rounded-lg border border-border bg-card px-5 py-4 min-[900px]:flex-col min-[900px]:items-start min-[900px]:justify-between min-[900px]:gap-6 min-[900px]:p-9"
-            >
+        <ol className="mt-14 self-end border-t-2 border-foreground lg:mt-0">
+          {REASONS.map((reason, index) => (
+            <li key={reason.word} className="forum-settle grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-border py-6" style={{ "--i": index + 2 } as CSSProperties}>
+              <span aria-hidden="true" className="font-mono text-[0.8125rem] tracking-[0.1em] text-mist">
+                0{index + 1}
+              </span>
+              <h2 className="font-display text-[clamp(2.5rem,3.8vw,3.75rem)] leading-[0.95] font-extralight font-stretch-[75%] tracking-[-0.025em] uppercase">{reason.word}</h2>
+              <p className="col-start-2 font-mono text-sm leading-tight font-medium tracking-[0.06em] text-mist uppercase">{reason.hint}</p>
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth={1.5}
+                strokeWidth={1.4}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
                 focusable="false"
-                className="size-10 shrink-0 text-sky min-[900px]:size-[clamp(4.5rem,6.7vw,6rem)]"
+                className="col-start-3 row-span-2 row-start-1 size-12"
               >
                 {reason.icon}
               </svg>
-              <div>
-                <h2 className="font-display text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] min-[900px]:text-[clamp(2.5rem,4.4vw,4rem)] min-[900px]:leading-[0.95]">{reason.word}</h2>
-                <p className="mt-1.5 font-mono text-base font-semibold text-mist min-[900px]:mt-3.5">{reason.hint}</p>
-              </div>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
     </div>
   );

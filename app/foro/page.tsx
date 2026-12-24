@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
+import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { parseForumLandingError } from "@/interface/forum/forum-login-errors";
 import { parsePageParam, parseThreadFilter, type ThreadFilter } from "@/interface/forum/forum-display";
 import { feedHref } from "@/interface/forum/forum-links";
@@ -9,10 +12,10 @@ import { getForumCategories, getForumFeed } from "@/interface/forum/forum-read";
 import { hasSuspendedForumSession } from "@/interface/forum/forum-suspension";
 import { getForumMember } from "@/interface/forum/require-forum-member";
 
-import { CategoryFilter } from "./_components/category-filter";
+import { CategoryRail } from "./_components/category-rail";
 import { ForumHowItWorks } from "./_components/forum-how-it-works";
-import { ForumRail } from "./_components/forum-rail";
-import { ForumShell } from "./_components/forum-shell";
+import { ForumMast } from "./_components/forum-mast";
+import { FORUM_WRAP } from "./_components/forum-wrap";
 import { NewThreadMenu } from "./_components/new-thread-menu";
 import { Pagination } from "./_components/pagination";
 import { SignInGate } from "./_components/sign-in-gate";
@@ -50,88 +53,133 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
 
   const filter = parseThreadFilter(estado);
   const categorySlug = typeof categoria === "string" && categoria !== "" ? categoria : undefined;
-  // The feed carries only the names; the rail also shows what each category is for and how many threads it has.
+  // The feed carries only the names; the index also shows what each category is for and how many threads it has.
   const [feed, railCategories] = await Promise.all([
     orNotFound(getForumFeed({ categorySlug, state: filter, page: parsePageParam(pagina) })),
     orNotFound(getForumCategories()),
   ]);
   const { categories, category, items, counts, page, pageCount } = feed;
   const now = new Date();
-  const hrefForFilter = (target: ThreadFilter) => feedHref({ category: category?.slug, filter: target });
+  const threadCount = railCategories.reduce((sum, entry) => sum + entry.threadCount, 0);
+  // What the folded index of a phone names: the list's category, or every category, with its threads.
+  const inScope = category ? (railCategories.find((entry) => entry.slug === category.slug)?.threadCount ?? 0) : threadCount;
+  // An empty tab's one way out is the other tab, when it has threads.
+  const other = filter === "solved" ? "open" : "solved";
+  const otherTab = counts[other];
 
   if (categories.length === 0) {
     return (
-      <div data-wide className="px-4 py-8 sm:px-6">
-        <h1 className="mb-5 text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-bold font-stretch-[106%] tracking-tight">Hilos</h1>
-        <div className="rounded-xl border border-border bg-muted">
-          <ThreadListEmpty title="Todavía no hay categorías.">La directiva las irá creando. Vuelva pronto.</ThreadListEmpty>
+      <div data-wide className="pb-16">
+        <ForumMast place="El foro de Computación" threadCount={0} categoryCount={0} title="Hilos" />
+        <div className={`${FORUM_WRAP} pt-8`}>
+          <div className="border-t-2 border-foreground">
+            <ThreadListEmpty title="Todavía no hay categorías.">La directiva las irá creando. Vuelva pronto.</ThreadListEmpty>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    // The list fills the width under the top bar: the rail of filters as tall as the screen, then the list and the guide on its side.
-    <ForumShell rail={<ForumRail filter={filter} counts={counts} categories={railCategories} category={category?.slug} />}>
-      <div className="mx-auto grid max-w-[100rem] gap-x-10 gap-y-12 2xl:min-h-[calc(100dvh-3.5rem-5rem)] 2xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="min-w-0">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 lg:mb-6">
-            <h1 className="min-w-0 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.15] font-bold font-stretch-[106%] tracking-tight">Hilos</h1>
-            <NewThreadMenu categories={categories} currentSlug={category?.slug} />
-          </div>
-
-          <div className="mb-4 overflow-hidden rounded-xl border border-border bg-muted lg:hidden">
-            <div className="border-b border-border px-2 py-1.5">
-              <ThreadFilterTabs active={filter} hrefFor={hrefForFilter} counts={counts} />
-            </div>
-            {categories.length > 1 ? (
-              <div className="px-3 py-2.5 sm:px-4">
-                <CategoryFilter categories={categories} active={category?.slug} filter={filter} />
-              </div>
-            ) : null}
-          </div>
-
-          {category?.description ? (
-            <p data-slot="category-description" className="mb-4 max-w-[65ch] text-mist wrap-anywhere">
-              {category.description}
+    <div data-wide className="pb-16">
+      <ForumMast
+        place={category ? `Foro · ${category.name}` : "El foro de Computación"}
+        threadCount={threadCount}
+        categoryCount={railCategories.length}
+        title={category?.name ?? "Hilos"}
+        lede={
+          category ? (
+            category.description ? (
+              <p data-slot="category-description" className="max-w-[40ch] pb-1.5 text-[clamp(1.125rem,1.5vw,1.3125rem)] text-mist wrap-anywhere">
+                {category.description}
+              </p>
+            ) : null
+          ) : (
+            <p className="max-w-[40ch] pb-1.5 text-[clamp(1.125rem,1.5vw,1.3125rem)] text-mist">
+              El foro de estudiantes de ASO Computación. <b className="font-semibold text-foreground">Pregunte, proponga, arme equipo.</b>
             </p>
-          ) : null}
+          )
+        }
+        bar={
+          <>
+            <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target })} counts={counts} />
+            <NewThreadMenu categories={categories} currentSlug={category?.slug} label={category ? `Nuevo hilo en ${category.name}` : undefined} />
+          </>
+        }
+      />
 
-          <div className="thread-graph">
-            {items.length === 0 ? (
-              <div className="rounded-xl border border-border bg-muted">
-                <ThreadListEmpty title={emptyTitle(filter, counts.open + counts.solved, category?.name)} action={<NewThreadMenu categories={categories} currentSlug={category?.slug} variant="line" align="center" />}>
-                  {emptyHint(filter, counts.open + counts.solved)}
-                </ThreadListEmpty>
-              </div>
-            ) : (
-              <>
-                <div aria-hidden="true" className="thread-cols hidden border-b border-border pb-2.5 text-xs font-semibold text-mist xl:grid">
-                  <span className="col-start-2">Hilo</span>
-                  <span>Autor</span>
-                  <span>Última actividad</span>
-                  <span className="justify-self-end">Respuestas</span>
-                </div>
-                <ul>
-                  {items.map((thread) => (
-                    <ThreadRow key={thread.id} thread={thread} now={now} category={category ? null : thread.category} />
-                  ))}
-                </ul>
-                <StartThreadRow categories={categories} currentSlug={category?.slug} />
-              </>
-            )}
+      {/* The index of categories (4/12) beside the threads (8/12); stacked on narrower screens. */}
+      <div className={`${FORUM_WRAP} grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-8 pt-[clamp(2rem,3.4vw,3.25rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start`}>
+        <section aria-labelledby="categorias-titulo" className="lg:sticky lg:top-24">
+          <h2 id="categorias-titulo" className="sr-only font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase md:not-sr-only md:mb-3.5 md:block">
+            Categorías
+          </h2>
+          {/* A phone folds the index into one row that opens it (artboard 03); wider screens keep it open. */}
+          <details className="group md:hidden">
+            <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-b border-t-foreground border-b-border pr-1 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">
+                <span className="mb-0.5 block font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase">Categoría</span>
+                <strong className="font-display text-xl font-[760] font-stretch-[112%] tracking-[-0.02em] wrap-anywhere">
+                  {category?.name ?? "Todas"} · {inScope} {inScope === 1 ? "hilo" : "hilos"}
+                </strong>
+              </span>
+              <Icon name="chev" className="size-5 transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="[&_ol]:border-t-0">
+              <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
+            </div>
+          </details>
+          <div className="hidden md:block">
+            <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
           </div>
+        </section>
+
+        <section aria-labelledby="lista-titulo" className="@container min-w-0">
+          <h2 id="lista-titulo" className="sr-only">
+            {filter === "solved" ? "Hilos resueltos" : "Hilos abiertos"}
+          </h2>
+          <div aria-hidden="true" className="thread-cols hidden min-h-11 items-center border-t-2 border-b border-t-foreground border-b-border font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase @2xl:grid">
+            <span className="[grid-area:t]">Hilo</span>
+            <span className="[grid-area:a]">Autor</span>
+            <span className="[grid-area:w]">Actividad</span>
+            <span className="justify-self-end [grid-area:r]">Resp.</span>
+          </div>
+          {items.length === 0 ? (
+            <ThreadListEmpty title={emptyTitle(filter, counts.open + counts.solved, category?.name)} action={otherTab > 0 ? <OtherTabLink filter={filter} count={otherTab} href={feedHref({ category: category?.slug, filter: other })} /> : null}>
+              {emptyHint(filter, counts.open + counts.solved)}
+            </ThreadListEmpty>
+          ) : (
+            <>
+              <ul className="border-t-2 border-foreground @2xl:border-t-0">
+                {items.map((thread, index) => (
+                  <ThreadRow key={thread.id} thread={thread} now={now} index={index} category={category ? null : thread.category} />
+                ))}
+              </ul>
+              <StartThreadRow categories={categories} currentSlug={category?.slug} />
+            </>
+          )}
           <Pagination page={page} pageCount={pageCount} hrefFor={(target) => feedHref({ category: category?.slug, filter, page: target })} />
-        </div>
-
-        {/* The column runs the height of the screen, with its divider; its guide stays in view while the list scrolls. */}
-        <div className="2xl:border-l 2xl:border-border 2xl:pl-10">
-          <div className="2xl:sticky 2xl:top-24">
-            <ForumHowItWorks />
-          </div>
-        </div>
+        </section>
       </div>
-    </ForumShell>
+
+      <div className={`${FORUM_WRAP} pt-[clamp(3.5rem,6vw,5.5rem)]`}>
+        <ForumHowItWorks />
+      </div>
+    </div>
+  );
+}
+
+/** «Ver 1 resuelto», «Ver 2 abiertos»: the way out of an empty tab. */
+function OtherTabLink({ filter, count, href }: { filter: ThreadFilter; count: number; href: string }) {
+  const word = filter === "solved" ? (count === 1 ? "abierto" : "abiertos") : count === 1 ? "resuelto" : "resueltos";
+
+  return (
+    <Button asChild variant="line">
+      <Link href={href}>
+        Ver {count} {word}
+        <Icon name="right" />
+      </Link>
+    </Button>
   );
 }
 

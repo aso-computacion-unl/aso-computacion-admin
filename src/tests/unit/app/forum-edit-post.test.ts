@@ -32,7 +32,7 @@ afterEach(async () => {
 
 describe("editing one's own post (D2)", () => {
   it("shows only an «Editar» button until it is opened", async () => {
-    const host = await mount(createElement(EditPost, { target: replyTarget }));
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     expect(buttonNamed(host, "Editar")).toBeDefined();
     expect(host.querySelector("form")).toBeNull();
@@ -40,7 +40,7 @@ describe("editing one's own post (D2)", () => {
 
   it("opens the reply with its current text and sends the new one through the reply edit action", async () => {
     editReplyMock.mockResolvedValue({ success: true, id: "r1" });
-    const host = await mount(createElement(EditPost, { target: replyTarget }));
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     expect(field<HTMLTextAreaElement>(host, 'textarea[name="body"]').value).toBe("Libere dos veces.");
@@ -57,7 +57,7 @@ describe("editing one's own post (D2)", () => {
 
   it("opens the thread with its title and text and sends both through the thread edit action", async () => {
     editThreadMock.mockResolvedValue({ success: true, id: "t1" });
-    const host = await mount(createElement(EditPost, { target: threadTarget }));
+    const host = await mount(createElement(EditPost, { target: threadTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     expect(field<HTMLInputElement>(host, 'input[name="title"]').value).toBe("Segmentation fault");
@@ -74,7 +74,7 @@ describe("editing one's own post (D2)", () => {
 
   it("closes and refreshes the thread once saved, so the post shows the new text and «editado»", async () => {
     editReplyMock.mockResolvedValue({ success: true, id: "r1" });
-    const host = await mount(createElement(EditPost, { target: replyTarget }));
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     await typeInto(field(host, 'textarea[name="body"]'), "Otro texto");
@@ -88,7 +88,7 @@ describe("editing one's own post (D2)", () => {
 
   it("keeps the form open with the text and says why when the edit is refused", async () => {
     editReplyMock.mockResolvedValue({ error: "Este hilo está cerrado y no admite más respuestas." });
-    const host = await mount(createElement(EditPost, { target: replyTarget }));
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     await typeInto(field(host, 'textarea[name="body"]'), "Otro texto");
@@ -102,7 +102,7 @@ describe("editing one's own post (D2)", () => {
 
   it("shows a field error from the server next to the field", async () => {
     editReplyMock.mockResolvedValue({ error: "Revise los campos marcados.", fieldErrors: { body: "Escriba la respuesta." } });
-    const host = await mount(createElement(EditPost, { target: replyTarget }));
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     await typeInto(field(host, 'textarea[name="body"]'), "");
@@ -112,17 +112,69 @@ describe("editing one's own post (D2)", () => {
     expect(host.textContent).toContain("Escriba la respuesta.");
   });
 
-  it("drops the changes on «Cancelar» and sends nothing", async () => {
-    const host = await mount(createElement(EditPost, { target: replyTarget }));
+  it("closes at once on «Cancelar» when nothing changed, and gives the focus back to «Editar»", async () => {
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
+
+    await click(buttonNamed(host, "Editar")!);
+    await click(buttonNamed(host, "Cancelar")!);
+
+    expect(host.querySelector("form")).toBeNull();
+    expect(document.activeElement).toBe(buttonNamed(host, "Editar"));
+  });
+
+  it("asks before dropping changes on «Cancelar»: «Seguir editando» keeps them, «Descartar» drops them", async () => {
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     await typeInto(field(host, 'textarea[name="body"]'), "Cambio que no quiero");
     await click(buttonNamed(host, "Cancelar")!);
+    expect(host.textContent).toContain("¿Descartar los cambios?");
+    expect(document.activeElement).toBe(buttonNamed(host, "Seguir editando"));
 
+    await click(buttonNamed(host, "Seguir editando")!);
+    expect(document.activeElement).toBe(field(host, 'textarea[name="body"]'));
+    expect(field<HTMLTextAreaElement>(host, 'textarea[name="body"]').value).toBe("Cambio que no quiero");
+
+    await click(buttonNamed(host, "Cancelar")!);
+    await click(buttonNamed(host, "Descartar")!);
     expect(host.querySelector("form")).toBeNull();
     expect(editReplyMock).not.toHaveBeenCalled();
+    expect(window.sessionStorage.length).toBe(0);
 
     await click(buttonNamed(host, "Editar")!);
     expect(field<HTMLTextAreaElement>(host, 'textarea[name="body"]').value).toBe("Libere dos veces.");
+  });
+
+  it("opens again with what was typed after an ended session, only for the member who typed it", async () => {
+    editThreadMock.mockResolvedValue({ error: "Inicie sesión para participar en el foro.", sessionExpired: true });
+    const host = await mount(createElement(EditPost, { target: threadTarget, memberId: "m1" }));
+
+    await click(buttonNamed(host, "Editar")!);
+    await typeInto(field(host, 'textarea[name="body"]'), "Texto corregido");
+    await click(field(host, 'button[type="submit"]'));
+    await settle();
+    expect(host.textContent).toContain("Lo que escribió se conserva");
+    await unmountAll();
+
+    const again = await mount(createElement(EditPost, { target: threadTarget, memberId: "m1" }));
+    expect(field<HTMLTextAreaElement>(again, 'textarea[name="body"]').value).toBe("Texto corregido");
+    await unmountAll();
+
+    const other = await mount(createElement(EditPost, { target: threadTarget, memberId: "m2" }));
+    expect(other.querySelector("form")).toBeNull();
+    expect(window.sessionStorage.length).toBe(0);
+  });
+
+  it("forgets the draft once saved", async () => {
+    editReplyMock.mockResolvedValue({ success: true, id: "r1" });
+    const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
+
+    await click(buttonNamed(host, "Editar")!);
+    await typeInto(field(host, 'textarea[name="body"]'), "Otro texto");
+    expect(window.sessionStorage.length).toBe(1);
+    await click(field(host, 'button[type="submit"]'));
+    await settle();
+
+    expect(window.sessionStorage.length).toBe(0);
   });
 });

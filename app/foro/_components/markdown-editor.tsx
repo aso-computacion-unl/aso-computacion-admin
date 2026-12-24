@@ -29,7 +29,7 @@ interface MarkdownEditorProps {
   "aria-invalid"?: true;
 }
 
-/** A textarea with the formatting buttons above it. The buttons edit the text and keep the selection. */
+/** A textarea with the formatting buttons above it and its length below. The buttons edit the text and keep the selection. */
 export function MarkdownEditor({ value, onChange, rows = 8, ...field }: MarkdownEditorProps) {
   const textarea = useRef<HTMLTextAreaElement>(null);
   const pendingSelection = useRef<{ start: number; end: number } | null>(null);
@@ -70,7 +70,16 @@ export function MarkdownEditor({ value, onChange, rows = 8, ...field }: Markdown
           </Button>
         ))}
       </div>
-      <Textarea ref={textarea} rows={rows} value={value} onChange={(event) => onChange(event.target.value)} className="font-mono text-[0.9rem] leading-[1.6]" {...field} />
+      <Textarea ref={textarea} rows={rows} value={value} onChange={(event) => onChange(event.target.value)} className="font-mono text-[0.9rem] leading-[1.6] pointer-coarse:text-base" {...field} />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.8125rem] leading-[1.4]">
+        {/* The browser cuts what is typed or pasted at the limit without a word; the toolbar can go past it, and the server refuses that text whole. */}
+        <p role="status" className="font-semibold text-error">
+          {value.length > field.maxLength ? "Pasó el límite: acorte el texto para poder enviarlo." : value.length === field.maxLength ? "Llegó al límite: lo que pase de aquí no se guarda." : null}
+        </p>
+        <span className="ml-auto font-mono text-xs text-mist">
+          {value.length} / {field.maxLength}
+        </span>
+      </div>
     </div>
   );
 }

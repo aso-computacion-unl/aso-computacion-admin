@@ -62,7 +62,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
     <>
       {replyReaction(reply.id)}
       {/* The server refuses edits and choices on a locked thread, so they are not offered there. */}
-      {reply.mine && !thread.locked ? <EditPost target={{ kind: "reply", id: reply.id, threadId: thread.id, body: reply.body }} /> : null}
+      {reply.mine && !thread.locked ? <EditPost target={{ kind: "reply", id: reply.id, threadId: thread.id, body: reply.body }} memberId={memberId} /> : null}
       {thread.mine && !thread.locked ? <BestAnswerButton threadId={thread.id} replyId={reply.id} isBest={reply.isBest} /> : null}
       {reply.mine ? null : <ReportButton target={{ kind: "reply", id: reply.id }} />}
     </>
@@ -80,7 +80,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
         actions={
           <>
             <ReactionButton key={`${reactions.thread.count}:${reactions.thread.mine}`} target={{ kind: "thread", id: thread.id }} count={reactions.thread.count} mine={reactions.thread.mine} />
-            {thread.mine && !thread.locked ? <EditPost target={{ kind: "thread", id: thread.id, threadId: thread.id, title: thread.title, body: thread.body }} /> : null}
+            {thread.mine && !thread.locked ? <EditPost target={{ kind: "thread", id: thread.id, threadId: thread.id, title: thread.title, body: thread.body }} memberId={memberId} /> : null}
             {thread.mine ? null : <ReportButton target={{ kind: "thread", id: thread.id }} />}
           </>
         }

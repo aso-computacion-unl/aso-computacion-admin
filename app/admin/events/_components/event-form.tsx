@@ -105,11 +105,11 @@ function CommitInput({ className, ...props }: ComponentProps<"input">) {
         className,
       )}
     >
-      <span aria-hidden="true" className="pl-3 font-mono text-sm text-sky select-none">
+      <span aria-hidden="true" className="pl-3 font-mono text-sm text-sky pointer-coarse:text-base select-none">
         $
       </span>
       <input
-        className="min-h-[calc(2.75rem-2px)] w-full min-w-0 bg-transparent px-2 py-2 font-mono text-sm text-sky outline-none placeholder:text-mist/80"
+        className="min-h-[calc(2.75rem-2px)] w-full min-w-0 bg-transparent px-2 py-2 font-mono text-sm text-sky outline-none pointer-coarse:text-base placeholder:text-mist/80"
         {...props}
       />
     </span>

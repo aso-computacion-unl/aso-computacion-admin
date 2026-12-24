@@ -169,7 +169,7 @@ test("F4 / F5: an unknown category, an unknown or hidden thread and any other ad
     await expect(page.getByText("Esta página del foro no existe, ya no está disponible o la dirección cambió."), path).toBeVisible();
     await expect(page.getByRole("link", { name: "Volver al foro" }), path).toHaveAttribute("href", "/foro");
     // Inside the forum's layout, and the hidden thread leaks nothing of itself.
-    await expect(page.getByRole("link", { name: "Foro de ASO Computación, inicio" }), path).toBeVisible();
+    await expect(page.getByRole("link", { name: "ASO Computación Foro, inicio" }), path).toBeVisible();
     await expect(page.getByText("Hilo oculto FB"), path).toHaveCount(0);
   }
 

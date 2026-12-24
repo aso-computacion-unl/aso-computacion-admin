@@ -228,7 +228,7 @@ test("S8 / R2: a UNL event says its registration is not available while the Goog
   // The registrations' own bar, not the forum's: no forum link, top bar or word around it.
   await expect(page.getByRole("link", { name: "Foro", exact: true })).toHaveCount(0);
   await expect(page.getByRole("banner")).not.toContainText(/foro/i);
-  await expect(page.getByRole("banner").getByRole("link", { name: "Inscripciones de ASO Computación, inicio" })).toHaveAttribute("href", "/inscripciones");
+  await expect(page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toHaveAttribute("href", "/inscripciones");
 });
 
 test("an event without registration says so and offers the calendar", async ({ page, request }) => {

@@ -89,6 +89,18 @@ describe("red text (WCAG AA 4.5:1)", () => {
   });
 });
 
+describe("the command line of the admin home", () => {
+  it("draws its prompt in a sky that reads on the filled field in both themes", () => {
+    // `--color-field` is a mix, not a hex: the same percentages as in globals.css.
+    const mix = (a: string, b: string, share: number) =>
+      `#${[1, 3, 5].map((start) => Math.round(parseInt(a.slice(start, start + 2), 16) * share + parseInt(b.slice(start, start + 2), 16) * (1 - share)).toString(16).padStart(2, "0")).join("")}`;
+    const prompt = read("app/admin/_components/quick-actions.tsx").match(/<span className="text-([\w-]+)">\$ aso<\/span>/)?.[1] ?? "";
+
+    expect(contrast(token(prompt, "light"), mix(token("navy-deep", "light"), token("mist", "light"), 0.9))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token(prompt, "dark"), mix(token("navy-deep", "dark"), token("navy-lift", "dark"), 0.7))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 /** Pairs of [text, surface] the admin draws from the editorial design: WCAG AA for text is 4.5:1. */
 const TEXT_PAIRS: Array<[string, string]> = [
   ["on-tint-red", "tint-red"],

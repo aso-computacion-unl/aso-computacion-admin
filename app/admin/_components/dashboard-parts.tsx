@@ -219,7 +219,8 @@ export interface ActivityEntry {
 const ACTIVITY_PAGE_SIZE = 3;
 const ACTIVITY_PATH = "/admin";
 const activityHref = (page: number) => (page === 1 ? ACTIVITY_PATH : `${ACTIVITY_PATH}?actividad=${page}`);
-const SMALL_LINK = cn(LINK, "text-[0.8125rem]");
+// 20px of text; on a touch screen the hit area reaches 12px above and below it without moving the line.
+const HISTORY_LINK = cn(LINK, "relative text-[0.8125rem] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3");
 const PAGE_STEP = cn(
   "inline-grid size-10 place-items-center rounded-full text-mist shadow-[inset_0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out",
   "hover:bg-foreground/8 hover:text-foreground focus-visible:outline-2 focus-visible:outline-sky aria-disabled:pointer-events-none aria-disabled:opacity-40",
@@ -266,7 +267,7 @@ export function RecentActivity({ entries, page, className }: { entries: readonly
           </SectionTitle>
           <p className="max-w-[68ch] text-sm text-mist">
             Sin cambios todavía. Lo que se guarde aparece aquí con quién lo hizo ·{" "}
-            <Link href="/admin/registro" className={SMALL_LINK}>
+            <Link href="/admin/registro" className={HISTORY_LINK}>
               Historial completo
             </Link>
           </p>
@@ -277,7 +278,7 @@ export function RecentActivity({ entries, page, className }: { entries: readonly
             <SectionTitle id="home-activity" variant="label">
               Actividad reciente
             </SectionTitle>
-            <Link href="/admin/registro" className={SMALL_LINK}>
+            <Link href="/admin/registro" className={HISTORY_LINK}>
               Historial completo
             </Link>
           </div>
@@ -328,7 +329,7 @@ function Value({ href, value, label }: { href: string; value: number | null; lab
   if (value === null) return null;
 
   return (
-    <Link href={href} className="hover:underline focus-visible:outline-2 focus-visible:outline-sky">
+    <Link href={href} className="hover:underline focus-visible:outline-2 focus-visible:outline-sky pointer-coarse:min-h-11 pointer-coarse:content-center">
       <b className="mr-1 font-display text-xl leading-tight">{value}</b>
       {label}
     </Link>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -18,10 +19,18 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ pagina?: string | string[]; tipo?: string | string[]; actor?: string | string[] }>;
 
+/** What the entry is about, in words; its internal code is only the tooltip, or the text when the type has no words. */
+function ActionLabel({ entityType, action }: { entityType: string; action: string }) {
+  const label = entityTypeLabel(entityType);
+
+  return <span title={action}>{label === entityType ? action : label}</span>;
+}
+
 export default async function AdminAuditPage({ searchParams }: { searchParams: SearchParams }) {
   const { items, total, page, pageCount, entityTypes, filters, users } = await getAuditLogPage(await searchParams);
   const names = new Map(users.map((user) => [user.id, user.name]));
-  const filtered = Boolean(filters.entityType || filters.actor);
+  const activeFilters = [filters.entityType, filters.actor].filter(Boolean).length;
+  const filtered = activeFilters > 0;
   const days = groupByDay(items, (entry) => entry.at, new Date());
 
   return (
@@ -60,7 +69,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
                             <span className="font-bold">{actorLabel(entry, names)}</span> · {entry.summary}
                           </p>
                           <p className="font-mono text-xs text-mist">
-                            {entityTypeLabel(entry.entityType)} · {entry.action}
+                            <ActionLabel entityType={entry.entityType} action={entry.action} />
                             {/* A preview code row keeps its lifetime ("24h") as the entity id, which is not a record to point at. */}
                             {entry.entityId && entry.entityType !== "preview" ? (
                               <span title={entry.entityId}>
@@ -100,9 +109,17 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
           ) : null}
         </div>
 
-        <aside aria-labelledby="filter-title" className="grid gap-4 rounded-card bg-card p-4 max-lg:order-first md:p-5 lg:sticky lg:top-22">
-          <SectionTitle id="filter-title">Filtrar</SectionTitle>
-            <form method="get" action="/admin/registro" className="grid gap-4" aria-label="Filtrar el registro">
+        <aside aria-labelledby="filter-title" className="grid gap-4 rounded-card bg-card px-4 py-2 max-lg:order-first md:px-5 lg:sticky lg:top-22 lg:py-5">
+          <SectionTitle id="filter-title" className="max-lg:hidden">Filtrar</SectionTitle>
+          {/* On a phone the filter folds, so the log comes first. From lg up its content always shows and the summary goes away; a
+              browser that cannot unfold it with CSS (`::details-content`) keeps the summary to open it. */}
+          <details open={filtered} className="group lg:details-content:[content-visibility:visible]">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky lg:supports-[selector(::details-content)]:hidden [&::-webkit-details-marker]:hidden">
+              <span className="font-bold">Filtros</span>
+              <span className="text-sm text-mist">{activeFilters === 0 ? "Ninguno activo" : pluralize(activeFilters, "activo", "activos")}</span>
+              <Icon name="chev" className="ml-auto size-4 transition-transform duration-150 group-open:rotate-180" />
+            </summary>
+            <form method="get" action="/admin/registro" className="grid gap-4 max-lg:pt-3 max-lg:pb-2" aria-label="Filtrar el registro">
               <div className="grid gap-1.5">
                 <Label htmlFor="audit-type">Tipo</Label>
                 <Select id="audit-type" name="tipo" defaultValue={filters.entityType ?? ""}>
@@ -138,6 +155,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
                 ) : null}
               </div>
             </form>
+          </details>
         </aside>
       </div>
     </div>

@@ -308,7 +308,7 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
             placeholder="buscar o crear…"
             autoComplete="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-mist/80"
+            className="min-w-0 flex-1 bg-transparent text-foreground outline-none pointer-coarse:text-base placeholder:text-mist/80"
           />
           <kbd className="rounded-[6px] bg-foreground/10 px-1.5 py-0.5 text-xs font-semibold">Esc</kbd>
         </label>

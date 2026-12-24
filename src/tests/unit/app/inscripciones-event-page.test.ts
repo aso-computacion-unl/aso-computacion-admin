@@ -515,7 +515,7 @@ describe("the registration layout", () => {
     const bar = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
 
     expect(bar).toMatch(/<a [^>]*href="\/inscripciones"[^>]*>[\s\S]*?Inscripciones<\/span><\/a>/);
-    expect(bar).toContain("Inscripciones de ASO Computación, inicio");
+    expect(bar).toContain("ASO Computación Inscripciones, inicio");
     expect(bar).not.toMatch(/foro/i);
   });
 

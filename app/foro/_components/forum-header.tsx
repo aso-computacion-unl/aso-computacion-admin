@@ -13,7 +13,7 @@ const SITE_LINKS = [
 /** The forum's header on every forum page (S12, artboard «A · Índice editorial»): the site pill with «Foro» current and, for a member, the account menu. */
 export function ForumHeader({ account }: { account?: ReactNode }) {
   return (
-    <SitePill section="Foro" homeHref="/foro" homeLabel="Foro de ASO Computación, inicio" siteLinks={SITE_LINKS}>
+    <SitePill section="Foro" homeHref="/foro" homeLabel="ASO Computación Foro, inicio" siteLinks={SITE_LINKS}>
       {account}
     </SitePill>
   );

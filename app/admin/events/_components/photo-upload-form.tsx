@@ -225,7 +225,7 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
                           disabled={item.status === "uploading"}
                           aria-invalid={altMissing ? true : undefined}
                           onChange={(event) => update(item.key, { alt: event.target.value })}
-                          className="min-h-0 bg-navy px-2 py-1.5 text-sm"
+                          className="min-h-0 bg-navy px-2 py-1.5 text-sm pointer-coarse:text-base"
                         />
                         {altMissing ? <FieldError>Describa la foto para quien no la pueda ver.</FieldError> : null}
                       </>

@@ -296,7 +296,7 @@ test.describe("the public registrations list", () => {
     // Its own bar, named for the registrations, whose brand leads to this list; nothing of the forum around it.
     const bar = page.getByRole("banner");
 
-    await expect(bar.getByRole("link", { name: "Inscripciones de ASO Computación, inicio" })).toHaveAttribute("href", "/inscripciones");
+    await expect(bar.getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toHaveAttribute("href", "/inscripciones");
     expect((await bar.textContent()) ?? "").not.toMatch(/foro/i);
     expect(await page.locator("a[href^='/foro']").count()).toBe(0);
     await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
@@ -334,8 +334,8 @@ test.describe("the public registrations list", () => {
     await page.getByRole("link", { name: unl.title }).click();
     await expect(page).toHaveURL(new RegExp(`/inscripciones/${unl.slug}$`));
     await expect(page.getByRole("heading", { level: 1, name: unl.title })).toBeVisible();
-    await expect(page.getByRole("banner").getByRole("link", { name: "Inscripciones de ASO Computación, inicio" })).toBeVisible();
-    await page.getByRole("banner").getByRole("link", { name: "Inscripciones de ASO Computación, inicio" }).click();
+    await expect(page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toBeVisible();
+    await page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" }).click();
     await expect(page).toHaveURL(/\/inscripciones$/);
     expect(problems).toEqual([]);
   });

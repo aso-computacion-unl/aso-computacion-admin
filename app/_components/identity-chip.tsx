@@ -40,7 +40,8 @@ export const IDENTITY_MENU_OPEN_ATTRIBUTE = "data-identity-menu-open";
 const PILL = "rounded-full px-2.5 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap";
 
 /**
- * Who is signed in, header-right in both products: avatar, name and role pill (avatar only on a phone).
+ * Who is signed in, header-right in both products: avatar, name and role pill (avatar only on a phone, where the
+ * rest is hidden from sight but still names the button).
  * It opens a disclosure with the theme toggle and the sign-out. The panel is always in the markup, hidden
  * while closed, so it is out of the tab order and the accessibility tree until it opens. Opening moves the
  * focus into it; Escape, a click outside or tabbing away closes it, and Escape returns the focus to the chip.
@@ -80,8 +81,6 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
     };
   }, [open]);
 
-  const accessibleName = emergency ? `Menú de cuenta: ${roleLabel}` : `Menú de cuenta: ${name}, ${roleLabel}`;
-
   return (
     <div ref={root} className="relative">
       <button
@@ -90,19 +89,19 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label={accessibleName}
         onClick={() => setOpen((current) => !current)}
         className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
       >
+        <span className="sr-only">Menú de cuenta: </span>
         <Avatar name={name} emergency={emergency} />
         {emergency ? (
-          <span className={cn(PILL, "hidden bg-destructive text-destructive-foreground sm:inline")}>{roleLabel}</span>
+          <span className={cn(PILL, "bg-destructive text-destructive-foreground max-sm:sr-only")}>{roleLabel}</span>
         ) : (
           <>
-            <span title={name} className="hidden max-w-48 truncate text-sm font-semibold sm:inline">
+            <span title={name} className="max-w-48 truncate text-sm font-semibold max-sm:sr-only">
               {chipName(name ?? "")}
-            </span>
-            <span className={cn(PILL, "hidden border border-border text-mist sm:inline")}>{roleLabel}</span>
+            </span>{" "}
+            <span className={cn(PILL, "border border-border text-mist max-sm:sr-only")}>{roleLabel}</span>
           </>
         )}
         <Icon name="chev" className={cn("hidden size-4 text-mist transition-transform duration-150 ease-out sm:block", open && "rotate-180")} />

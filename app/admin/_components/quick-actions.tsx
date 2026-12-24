@@ -38,7 +38,7 @@ export function QuickActions({ openReports, lastDraft, lastChange }: QuickAction
       </div>
 
       <PaletteButton className="flex min-h-12 w-full cursor-text items-center gap-2.5 rounded-control bg-field px-3.5 text-left font-mono text-sm text-mist ring-1 ring-input ring-inset hover:ring-foreground focus-visible:outline-2 focus-visible:outline-sky">
-        <span className="text-sky">$ aso</span>
+        <span className="text-sky-bright">$ aso</span>
         <span>buscar o crear…</span>
         <span aria-hidden="true" className="h-4.5 w-2 bg-sky motion-safe:animate-pulse" />
         <kbd className="ml-auto grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 text-xs font-semibold text-foreground">Ctrl K</kbd>
@@ -47,14 +47,15 @@ export function QuickActions({ openReports, lastDraft, lastChange }: QuickAction
       <ul className="grid grid-cols-2 gap-2">
         <CreateTiles tileClassName={TILE} iconClassName={ICON} />
         <li>
-          <Link href="/admin/foro/reportes" aria-label={reports > 0 ? `Revisar ${reports} ${reports === 1 ? "reporte" : "reportes"} del foro` : undefined} className={TILE}>
+          <Link href="/admin/foro/reportes" className={TILE}>
             <span aria-hidden="true" className={ICON}>
               <Icon name="msg" className="size-5" />
             </span>
-            <b className="text-[0.9375rem] leading-tight">Revisar el foro</b>
+            <b className="text-[0.9375rem] leading-tight">Revisar el foro</b>{" "}
             {reports > 0 ? (
-              <span aria-hidden="true" className="absolute top-3.5 right-3.5 h-6 min-w-6 rounded-full bg-signal px-1.75 text-center text-[0.8125rem] leading-6 font-bold text-white">
+              <span className="absolute top-3.5 right-3.5 h-6 min-w-6 rounded-full bg-signal px-1.75 text-center text-[0.8125rem] leading-6 font-bold text-white">
                 {reports}
+                <span className="sr-only">{reports === 1 ? " reporte" : " reportes"}</span>
               </span>
             ) : null}
           </Link>

@@ -132,6 +132,7 @@ describe("editing one's own post (D2)", () => {
     expect(document.activeElement).toBe(buttonNamed(host, "Seguir editando"));
 
     await click(buttonNamed(host, "Seguir editando")!);
+    expect(document.activeElement).toBe(field(host, 'textarea[name="body"]'));
     expect(field<HTMLTextAreaElement>(host, 'textarea[name="body"]').value).toBe("Cambio que no quiero");
 
     await click(buttonNamed(host, "Cancelar")!);

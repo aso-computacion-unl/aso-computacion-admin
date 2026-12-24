@@ -1,11 +1,12 @@
 import "server-only";
 
-import type { ForumReply as ForumReplyRow, ForumThread as ForumThreadRecord } from "@/generated/prisma/client";
+import type { ForumReply as ForumReplyRow, ForumThread as ForumThreadRecord, Prisma } from "@/generated/prisma/client";
 
 import type { ForumAddReplyOutcome, ForumBestAnswerOutcome, ForumEditOutcome, ForumPostRepository, ForumReplyRow as ReplyRow, ForumThreadRow, ForumThreadState } from "@/application/ports/forum.ports";
 import type { ForumReply, ForumThread } from "@/domain/forum";
 
 import { prisma } from "../prisma/client";
+import { searchWhere } from "./publication-filter";
 
 const toThread = (row: ForumThreadRecord): ForumThread => ({
   id: row.id,
@@ -39,6 +40,13 @@ const WITH_AUTHOR_NAME = {
   _count: { select: { replies: { where: { hiddenAt: null } } } },
 } as const;
 
+/** A hidden reply must not make its thread match: that would reveal what it says. */
+function threadSearchWhere(search: string | undefined): Prisma.ForumThreadWhereInput {
+  if (!search) return {};
+
+  return { OR: [searchWhere(search, ["title", "body"]), { replies: { some: { hiddenAt: null, ...searchWhere(search, ["body"]) } } }] };
+}
+
 export class ForumPostPrismaRepository implements ForumPostRepository {
   async create(thread: ForumThread): Promise<void> {
     await prisma.forumThread.create({ data: thread });
@@ -50,8 +58,8 @@ export class ForumPostPrismaRepository implements ForumPostRepository {
     return row && { thread: toThread(row), authorName: row.author.displayName, replyCount: row._count.replies };
   }
 
-  async listFeed(scope: { categoryId?: string; state: ForumThreadState }, page: { offset: number; limit: number }): Promise<{ items: ForumThreadRow[]; counts: Record<ForumThreadState, number> }> {
-    const base = { hiddenAt: null, ...(scope.categoryId === undefined ? {} : { categoryId: scope.categoryId }) };
+  async listFeed(scope: { categoryId?: string; state: ForumThreadState; search?: string }, page: { offset: number; limit: number }): Promise<{ items: ForumThreadRow[]; counts: Record<ForumThreadState, number> }> {
+    const base = { hiddenAt: null, ...(scope.categoryId === undefined ? {} : { categoryId: scope.categoryId }), ...threadSearchWhere(scope.search) };
     // A thread is solved while it has a best answer: setting and clearing the mark is what moves it between tabs.
     const open = { ...base, bestReplyId: null };
     const solved = { ...base, bestReplyId: { not: null } };

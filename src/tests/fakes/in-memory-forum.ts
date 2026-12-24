@@ -248,8 +248,11 @@ export class InMemoryForumPostRepository implements ForumPostRepository {
     return thread ? this.row(thread, await this.nameOf(thread.authorId)) : null;
   }
 
-  async listFeed(scope: { categoryId?: string; state: ForumThreadState }, page: { offset: number; limit: number }) {
-    const inScope = [...this.store.threads.values()].filter((thread) => !thread.hiddenAt && (scope.categoryId === undefined || thread.categoryId === scope.categoryId));
+  async listFeed(scope: { categoryId?: string; state: ForumThreadState; search?: string }, page: { offset: number; limit: number }) {
+    const text = (scope.search ?? "").toLowerCase();
+    const matches = (thread: ForumThread) =>
+      [thread.title, thread.body, ...[...this.store.replies.values()].filter((reply) => reply.threadId === thread.id && !reply.hiddenAt).map((reply) => reply.body)].some((written) => written.toLowerCase().includes(text));
+    const inScope = [...this.store.threads.values()].filter((thread) => !thread.hiddenAt && (scope.categoryId === undefined || thread.categoryId === scope.categoryId) && matches(thread));
     const solved = inScope.filter((thread) => thread.bestReplyId !== null);
     const open = inScope.filter((thread) => thread.bestReplyId === null);
     const listed = (scope.state === "solved" ? solved : open).sort((a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime());

@@ -10,6 +10,7 @@ import {
   InMemoryForumStore,
   makeForumCategory,
   makeForumMember,
+  makeForumReply,
   makeForumThread,
 } from "@/tests/fakes/in-memory-forum";
 
@@ -122,5 +123,40 @@ describe("ListForumFeedUseCase", () => {
     expect(last).toMatchObject({ page: 2, pageCount: 2 });
     expect(last.items).toHaveLength(3);
     expect(await execute({ page: Number.NaN })).toMatchObject({ page: 1 });
+  });
+});
+
+describe("ListForumFeedUseCase with a search", () => {
+  const ids = async (input: Parameters<typeof execute>[0]) => (await execute(input)).items.map((item) => item.id);
+
+  beforeEach(() => {
+    store.threads.set("title", makeForumThread({ id: "title", categoryId: "c1", title: "Punteros en C", lastActivityAt: at(50) }));
+    store.threads.set("body", makeForumThread({ id: "body", categoryId: "c2", title: "Duda", body: "No entiendo los PUNTEROS", lastActivityAt: at(49) }));
+    store.threads.set("reply", makeForumThread({ id: "reply", categoryId: "c2", title: "Otra duda", bestReplyId: "r-visible", lastActivityAt: at(48) }));
+    store.replies.set("r-visible", makeForumReply({ id: "r-visible", threadId: "reply", body: "Revise los punteros" }));
+  });
+
+  it("matches the title, the body or a visible reply, ignoring case, and counts each tab with the search", async () => {
+    const open = await execute({ search: "punteros" });
+
+    expect(open.items.map((item) => item.id)).toEqual(["title", "body"]);
+    expect(open).toMatchObject({ counts: { open: 2, solved: 1 }, total: 2 });
+    expect(await ids({ search: "PunTeros", state: "solved" })).toEqual(["reply"]);
+  });
+
+  it("combines with the category", async () => {
+    expect(await execute({ search: "punteros", categorySlug: "materias" })).toMatchObject({ items: [{ id: "body" }], counts: { open: 1, solved: 1 } });
+  });
+
+  it("never matches nor counts a hidden thread or a hidden reply", async () => {
+    store.threads.set("hidden", makeForumThread({ id: "hidden", categoryId: "c1", title: "secreto", hiddenAt: at(1) }));
+    store.replies.set("r-in-hidden", makeForumReply({ id: "r-in-hidden", threadId: "hidden", body: "secreto" }));
+    store.replies.set("r-hidden", makeForumReply({ id: "r-hidden", threadId: "title", body: "secreto", hiddenAt: at(1) }));
+
+    expect(await execute({ search: "secreto" })).toMatchObject({ items: [], counts: { open: 0, solved: 0 }, total: 0 });
+  });
+
+  it("clamps a page past the end of the results", async () => {
+    expect(await execute({ search: "punteros", page: 9 })).toMatchObject({ page: 1, pageCount: 1, items: [{ id: "title" }, { id: "body" }] });
   });
 });

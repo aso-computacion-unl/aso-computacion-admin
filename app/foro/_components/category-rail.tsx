@@ -9,6 +9,8 @@ interface CategoryRailProps {
   active: string | undefined;
   /** The tab stays when the category changes. */
   filter: ThreadFilter;
+  /** So does the search. */
+  search: string;
 }
 
 /**
@@ -16,7 +18,7 @@ interface CategoryRailProps {
  * for and its count as a light mono figure. The current one is filled, ruled in ink on its edge and loses its number
  * for a sky square. Categories have no colour of their own: ink only.
  */
-export function CategoryRail({ categories, active, filter }: CategoryRailProps) {
+export function CategoryRail({ categories, active, filter, search }: CategoryRailProps) {
   const total = categories.reduce((sum, category) => sum + category.threadCount, 0);
   const entries = [{ slug: undefined, name: "Todas", description: null, threadCount: total }, ...categories];
 
@@ -29,7 +31,7 @@ export function CategoryRail({ categories, active, filter }: CategoryRailProps) 
           return (
             <li key={entry.slug ?? ""}>
               <Link
-                href={feedHref({ category: entry.slug, filter })}
+                href={feedHref({ category: entry.slug, filter, search })}
                 aria-current={current ? "page" : undefined}
                 className="grid min-h-17 grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1 border-b border-border py-3.5 pr-3.5 transition-[background-color,padding] duration-200 hover:bg-card hover:pl-2.5 focus-visible:-outline-offset-2 aria-[current=page]:bg-card aria-[current=page]:pl-2.5 aria-[current=page]:shadow-[inset_4px_0_0_var(--color-foreground)]"
               >

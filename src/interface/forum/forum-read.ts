@@ -20,8 +20,8 @@ export async function getForumCategories(returnTo?: string) {
   return getForumServices().listCategories.execute();
 }
 
-/** One page of the home list: the open or solved threads of every category, or of one. `page` out of range is clamped. */
-export async function getForumFeed(options: { categorySlug?: string; state: ThreadFilter; page: number }, returnTo?: string) {
+/** One page of the home list: the open or solved threads of every category, or of one, that match the search if there is one. `page` out of range is clamped. */
+export async function getForumFeed(options: { categorySlug?: string; state: ThreadFilter; search?: string; page: number }, returnTo?: string) {
   const member = await requireForumPageMember(returnTo);
   return getForumServices().listFeed.execute({ ...options, viewerId: member.memberId });
 }

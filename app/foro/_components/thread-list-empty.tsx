@@ -4,13 +4,13 @@ interface ThreadListEmptyProps {
   title: string;
   /** Why it is empty, in a line. */
   children: ReactNode;
-  /** The one way out, when there is one. */
+  /** The way out, when there is one; an empty search has several. */
   action?: ReactNode;
 }
 
 /**
- * An empty thread list (S12, artboard «categoría vacía»): the count as a big light «0», the real reason, and at most
- * one way out. Starting a thread stays at the top of the page.
+ * An empty thread list (S12, artboard «categoría vacía»): the count as a big light «0», the real reason, and the
+ * way out. Starting a thread stays at the top of the page.
  */
 export function ThreadListEmpty({ title, children, action }: ThreadListEmptyProps) {
   return (

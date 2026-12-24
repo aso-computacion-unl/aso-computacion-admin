@@ -44,8 +44,10 @@ Conventions:
 
 ### F4. A student browses threads
 
-- **Entry**: `/foro`, with `?estado=resueltos`, `?categoria=<slug>`, `?pagina=N` (20 per page).
+- **Entry**: `/foro`, with `?estado=resueltos`, `?categoria=<slug>`, `?q=<text>`, `?pagina=N` (20 per page).
 - **Sees**: the rail (Abiertos / Resueltos counts and the categories) and the thread list. The forum is only the forum: no registrations page, no link to one, no "Eventos" group in the rail or on phones (D8).
+- **Search** (`?q=`): the field «Buscar hilos» beside the tabs, a plain GET form that works without scripts; «/» puts the caret in it. It finds the text as written (the whole phrase, any case, accents count) in a thread's title, its body or a visible reply; hidden threads and replies never match nor count. It combines with the tab and the category, which keep it when they change; a new search starts at page 1. The tab counts follow the search; the counts of the category index do not. Up to 80 characters; under 2 it is ignored. The list says «3 hilos para "punteros"» (both tabs) with «Quitar búsqueda».
+- **Search with no match**: "No hay hilos[ abiertos | resueltos] para "texto"[ en X]." with «Ver N resueltos/abiertos» if the other tab has matches, «Buscar en todas las categorías» inside a category, «Quitar búsqueda» and the row to start a thread.
 - **Empty states**: "Todavía no hay categorías." / "La directiva las irá creando. Vuelva pronto."; "Todavía no hay hilos[ en X]." / "Sea la primera persona en abrir uno."; "No hay hilos abiertos…" / "Todos los hilos ya están resueltos."; "No hay hilos resueltos…" / "Un hilo queda resuelto cuando se marca su mejor respuesta."
 - **Edges**: a page past the end shows the last page; unknown category → 404; `/foro/c/<slug>` → `/foro?categoria=<slug>` keeping filters; `/foro/<anything else>` → 404 inside the forum; a render error → "Algo salió mal" with "Reintentar" and "Volver al foro".
 

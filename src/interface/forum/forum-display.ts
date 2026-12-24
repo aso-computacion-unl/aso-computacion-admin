@@ -1,3 +1,5 @@
+import { parseSearch } from "@/interface/admin/list-params";
+
 // Small presentation rules for the forum pages: kept out of the components so they can be tested on their own.
 
 const FORUM_TIME_ZONE = "America/Guayaquil";
@@ -96,4 +98,14 @@ export function parsePageParam(raw: string | string[] | undefined): number {
   if (typeof raw !== "string" || !/^\d{1,9}$/.test(raw)) return 1;
 
   return Math.max(1, Number(raw));
+}
+
+/** One letter is in nearly every thread: it narrows nothing and costs a read of every text. */
+export const FORUM_SEARCH_MIN_LENGTH = 2;
+
+/** The `?q=` query, cleaned and capped like the admin lists' search; under the minimum there is no search. */
+export function parseForumSearch(raw: string | string[] | undefined): string {
+  const search = parseSearch(raw);
+
+  return search.length < FORUM_SEARCH_MIN_LENGTH ? "" : search;
 }

@@ -7,6 +7,7 @@ import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession } from "./suppo
  * F4 / F5 (docs/JOURNEYS.md): browsing the thread list at its edges, through the browser as a signed-in member.
  *   - the four empty states of a category (no threads at all, none open, none solved) and their way out;
  *   - paging: 20 threads a page, and a page past the end shows the last one;
+ *   - searching: titles and visible replies, with the tab and the category, and the ways out of an empty search;
  *   - an unknown category, an unknown or hidden thread and any other /foro address are a 404 inside the forum.
  * (The empty states of the whole forum, "Todavía no hay categorías.", need a database with no category at all, which
  * a shared e2e database never is; they are covered by the unit test of the forum home page.)
@@ -153,6 +154,47 @@ test("F4: the list shows 20 threads a page, the next page holds the rest, and a 
     await page.goto(`${base}&pagina=${odd}`);
     await expect(page.getByText("Página 1 de 2"), odd).toBeVisible();
   }
+
+  await context.close();
+});
+
+test("F4: a search finds titles and visible replies, keeps the category and the tab, and an empty one says how to go on", async ({ browser }) => {
+  const context = await memberContext(browser);
+  const page = await context.newPage();
+  const field = page.getByRole("searchbox", { name: "Buscar hilos" });
+
+  // «/» leads to the field (pressed until the page is hydrated); Enter searches inside the category, from the first page.
+  await page.goto(`/foro?categoria=${CATEGORIES.long.slug}&pagina=2`);
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(field).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await expect(field).toHaveValue("");
+  await field.fill("larga 0");
+  await field.press("Enter");
+  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.long.slug}&q=larga+0`);
+  await expect(page.getByRole("heading", { name: '9 hilos para "larga 0"' })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Larga 09/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Larga 10/ })).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Quitar búsqueda" }).click();
+  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.long.slug}`);
+  await expect(field).toHaveValue("");
+
+  // A match in a reply of a solved thread: the open tab leads to it and keeps the search.
+  await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}&q=la+respuesta`);
+  await expect(page.getByText(`No hay hilos abiertos para "la respuesta" en ${CATEGORIES.solved.name}.`)).toBeVisible();
+  await page.getByRole("link", { name: "Ver 1 resuelto" }).click();
+  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.solved.slug}&estado=resueltos&q=la+respuesta`);
+  await expect(page.getByRole("link", { name: /Hilo resuelto FB/ })).toBeVisible();
+
+  // A hidden thread is not found, not even as a count.
+  await page.goto(`/foro?categoria=${CATEGORIES.open.slug}&q=oculto+fb`);
+  await expect(page.getByText(`No hay hilos para "oculto fb" en ${CATEGORIES.open.name}.`)).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Ver \d/ })).toHaveCount(0);
+  await page.getByRole("link", { name: "Buscar en todas las categorías" }).click();
+  await expect(page).toHaveURL("/foro?q=oculto+fb");
+  await expect(page.getByText('No hay hilos para "oculto fb".')).toBeVisible();
 
   await context.close();
 });

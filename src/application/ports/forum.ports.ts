@@ -81,9 +81,10 @@ export interface ForumPostRepository {
   findThread(id: string): Promise<ForumThreadRow | null>;
   /**
    * Not hidden threads of one category, or of every category when `categoryId` is omitted, in the given state,
-   * most recent activity first. `counts` are the visible threads of the same scope in each state, whichever is listed.
+   * most recent activity first. `search` keeps the threads whose title, body or some visible reply contains that text,
+   * ignoring case (accents count); a hidden reply never makes its thread match. `counts` are the visible threads of the same scope in each state, whichever is listed.
    */
-  listFeed(scope: { categoryId?: string; state: ForumThreadState }, page: { offset: number; limit: number }): Promise<{ items: ForumThreadRow[]; counts: Record<ForumThreadState, number> }>;
+  listFeed(scope: { categoryId?: string; state: ForumThreadState; search?: string }, page: { offset: number; limit: number }): Promise<{ items: ForumThreadRow[]; counts: Record<ForumThreadState, number> }>;
   /**
    * Sets the title and body and stamps `editedAt` and `updatedAt` with `at`, atomically with the check that
    * the thread is the author's, not hidden and not locked: a moderator's lock or hide that landed after

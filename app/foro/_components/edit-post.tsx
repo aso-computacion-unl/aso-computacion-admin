@@ -136,7 +136,16 @@ function EditForm({ target, memberId, onClose }: { target: EditTarget; memberId:
           <p id={`${id}-discard`} className="mr-auto text-sm font-semibold max-sm:w-full">
             ¿Descartar los cambios?
           </p>
-          <Button type="button" variant="quiet" autoFocus onClick={() => setConfirming(false)}>
+          <Button
+            type="button"
+            variant="quiet"
+            autoFocus
+            onClick={() => {
+              setConfirming(false);
+              // This button goes away with the question: the focus returns to the text.
+              document.getElementById(`${id}-body`)?.focus();
+            }}
+          >
             Seguir editando
           </Button>
           <Button type="button" variant="danger" onClick={discard}>

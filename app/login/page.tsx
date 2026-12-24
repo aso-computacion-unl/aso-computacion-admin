@@ -5,6 +5,7 @@ import { loginAvailability } from "@/infrastructure/auth/auth-config";
 import { login } from "@/interface/auth/actions";
 import { CONFIG_INCOMPLETE_MESSAGE, loginErrorMessage } from "@/interface/auth/login-errors";
 import { reportAuthConfigProblems } from "@/interface/auth/report-auth-config";
+import { PRIVACY_URL } from "@/interface/public/landing-site";
 import { THEME_COLOR, THEME_KEY } from "@/interface/theme/theme";
 
 import { AuthAlert } from "../_components/auth-alert";
@@ -74,6 +75,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </details>
         ) : null}
         {google || misconfigured ? null : <PasswordForm />}
+        <a href={PRIVACY_URL} className="inline-flex min-h-11 items-center text-[0.9375rem] text-mist underline underline-offset-4 hover:text-foreground">Política de privacidad</a>
       </section>
     </main>
   );

@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 
 interface ForumErrorProps {
   error: Error & { digest?: string };
-  reset: () => void;
+  /** Asks the server for the page again; `reset` would only draw the same failed answer. */
+  retry: () => void;
 }
 
-export default function ForumError({ error, reset }: ForumErrorProps) {
+export default function ForumError({ error, retry }: ForumErrorProps) {
   // The digest ties this screen to the server log; the message and stack are never shown.
   useEffect(() => {
     console.error("Forum route error", error.digest);
@@ -29,7 +30,7 @@ export default function ForumError({ error, reset }: ForumErrorProps) {
       <p className="text-mist">No pudimos cargar esta página. Lo que ya publicó no se perdió. Intente nuevamente en unos segundos.</p>
       {error.digest ? <p className="font-mono text-[0.8125rem] text-mist">Código: {error.digest}</p> : null}
       <div className="flex flex-wrap justify-center gap-3">
-        <Button onClick={reset}>Reintentar</Button>
+        <Button onClick={retry}>Reintentar</Button>
         <Button asChild variant="line">
           <Link href="/foro">Volver al foro</Link>
         </Button>

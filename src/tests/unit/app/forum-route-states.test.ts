@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("the forum error boundary", () => {
-  const render = (error: Error & { digest?: string }, reset = vi.fn()) => renderToStaticMarkup(createElement(ForumError, { error, reset }));
+  const render = (error: Error & { digest?: string }, retry = vi.fn()) => renderToStaticMarkup(createElement(ForumError, { error, retry }));
 
   it("announces itself as an alert, offers a retry and a way back, and shows the digest as a reference", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);

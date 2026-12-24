@@ -26,7 +26,8 @@ const PRIVACY_NOTE = "Usamos sus datos solo para esta actividad y los eliminamos
 const MISSING_CHECK = "No pudimos comprobar que usted es una persona. Complete la verificación e inténtelo de nuevo.";
 const SEMESTERS = Array.from({ length: 12 }, (_, index) => String(index + 1));
 
-type Phase = { name: "form" } | { name: "check_email"; email: string } | { name: "ended"; message: string };
+/** `correcting`: back from "check your email" to fix a mistyped address. */
+type Phase = { name: "form"; correcting?: true } | { name: "check_email"; email: string } | { name: "ended"; message: string };
 
 interface OpenRegistrationFormProps {
   slug: string;
@@ -75,7 +76,8 @@ export function OpenRegistrationForm({ slug, siteKey, closedMessage }: OpenRegis
 
   useEffect(() => {
     if (phase.name !== "form") doneBox.current?.focus();
-  }, [phase]);
+    else if (phase.correcting) document.getElementById(`${id}-email`)?.focus();
+  }, [phase, id]);
 
   function say(message: string, about: "check" | "answer" = "answer") {
     setNotice((previous) => ({ message, about, shown: (previous?.shown ?? 0) + 1 }));
@@ -140,6 +142,12 @@ export function OpenRegistrationForm({ slug, siteKey, closedMessage }: OpenRegis
             Le enviamos un enlace a <strong>{phase.email}</strong>. Su cupo se reserva cuando lo abra y pulse <strong>«Confirmar mi cupo»</strong>; el enlace vale 48 horas. Si no lo ve, busque en la carpeta de correo no deseado.
           </p>
         </div>
+        {/* The values are still here and the form mounts a new captcha, so only the address is typed again. */}
+        {closedMessage ? null : (
+          <button type="button" className="stub-link justify-self-start" onClick={() => setPhase({ name: "form", correcting: true })}>
+            ¿Correo equivocado? Corregirlo
+          </button>
+        )}
         <StubStep>Paso 2 de 2 · abra el enlace del correo</StubStep>
       </div>
     );

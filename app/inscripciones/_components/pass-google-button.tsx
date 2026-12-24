@@ -36,7 +36,7 @@ export function PassGoogleButton({ href, children }: { href: string; children: R
 
   return (
     <div ref={box} className="pass-google" aria-busy={opening || undefined}>
-      <GoogleButton href={href} className="min-h-14 w-full px-5 text-[1.0625rem]">{opening ? "Abriendo Google…" : children}</GoogleButton>
+      <GoogleButton href={href} className="min-h-16 w-full rounded-none px-5 text-[1.1875rem]">{opening ? "Abriendo Google…" : children}</GoogleButton>
     </div>
   );
 }

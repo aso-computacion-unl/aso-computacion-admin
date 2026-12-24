@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { Icon } from "@/components/icons";
 import { registerForEvent } from "@/interface/forum/event-registration";
 
 import { PassGoogleButton } from "../_components/pass-google-button";
@@ -38,7 +39,8 @@ export function RegisterButton({ slug, signInHref }: RegisterButtonProps) {
         {isPending ? null : <ArrowGlyph />}
       </button>
       {error ? (
-        <p role="alert" className="ticket-error">
+        <p role="alert" className="stub-alert">
+          <Icon name="alert" className="size-4" />
           {error.message}
         </p>
       ) : null}

@@ -5,7 +5,7 @@ import type { ForumLoginErrorCode } from "@/interface/forum/forum-login-errors";
 
 import { LOGIN_PROBLEM_MESSAGES, registrationSignInHref } from "../_components/login-problems";
 import { PassGoogleButton } from "../_components/pass-google-button";
-import { CalendarLink, StubDone } from "../_components/ticket-parts";
+import { CalendarLink, OpenRegistrationsLink, PrivacyLink, StubDone, StubHead, StubStep } from "../_components/ticket-parts";
 import { CancelOwnRegistration } from "./cancel-own-registration";
 import { EventTicket } from "./event-ticket";
 import { OpenRegistrationForm } from "./open-registration-form";
@@ -35,9 +35,9 @@ export function RegistrationView({ page, slug, problem }: RegistrationViewProps)
     return (
       <EventTicket event={page.event} mode="none">
         <div className="stub-row">
+          <StubHead strong="Pase" light="libre" />
           <div>
-            <p className="stub-legend">Pase libre</p>
-            <h2 className="stub-title">No necesita inscribirse: solo llegue.</h2>
+            <p className="stub-line">No necesita inscribirse: solo llegue.</p>
             {page.calendarHref ? <p className="stub-text">Guarde la fecha en su calendario para no olvidarla.</p> : null}
           </div>
           {page.calendarHref ? (
@@ -92,11 +92,15 @@ export function RegistrationView({ page, slug, problem }: RegistrationViewProps)
           {status.state === "closed" ? null : <CancelOwnRegistration slug={slug} signInHref={loginAvailable ? signIn : null} />}
         </>
       ) : status.state !== "open" ? (
-        <p role="status" className="stub-closed">
-          {CLOSED_MESSAGES[status.state]}
-        </p>
+        <div className="stub-row">
+          <p role="status" className="stub-closed">
+            {CLOSED_MESSAGES[status.state]}
+          </p>
+          <OpenRegistrationsLink />
+        </div>
       ) : member ? (
         <div className="stub-row">
+          <StubHead strong="Reserve" light="su cupo" />
           <div>
             <p className="stub-legend">Entrada</p>
             <p className="stub-line">
@@ -111,8 +115,10 @@ export function RegistrationView({ page, slug, problem }: RegistrationViewProps)
               )}
             </p>
             <p className="stub-text">Con su cuenta institucional. Solo se guardan su nombre y su correo.</p>
+            <PrivacyLink />
           </div>
           <RegisterButton slug={slug} signInHref={loginAvailable ? signIn : null} />
+          <StubStep>Paso 2 de 2 · un clic y listo</StubStep>
         </div>
       ) : !loginAvailable ? (
         <p role="status" className="stub-closed">
@@ -120,11 +126,12 @@ export function RegistrationView({ page, slug, problem }: RegistrationViewProps)
         </p>
       ) : (
         <div className="stub-row">
+          <StubHead strong="Reserve" light="su cupo" />
           <div>
             <p className="stub-legend">Entrada</p>
             {problem ? (
-              <p role="alert" className="ticket-error">
-                <Icon name="alert" />
+              <p role="alert" className="stub-alert">
+                <Icon name="alert" className="size-4" />
                 {LOGIN_PROBLEM_MESSAGES[problem]}
               </p>
             ) : null}
@@ -134,6 +141,7 @@ export function RegistrationView({ page, slug, problem }: RegistrationViewProps)
             <p className="stub-text">Al entrar volverá a esta página para confirmarla.</p>
           </div>
           <PassGoogleButton href={signIn}>{problem ? "Intentar de nuevo" : "Entrar con Google"}</PassGoogleButton>
+          <StubStep>Paso 1 de 2 · después reserve con un clic</StubStep>
         </div>
       )}
     </EventTicket>

@@ -27,6 +27,8 @@ const open = (over: Record<string, unknown> = {}, extra: Record<string, unknown>
 const none = (extra: Record<string, unknown> = {}) => ({ kind: "none", event, calendarHref: "/api/public/events/taller-docker/calendar.ics", ...extra });
 const member = { memberId: "m1", sessionId: "s1", displayName: "Ana Pérez", email: "ana.perez@unl.edu.ec" };
 
+const PRIVACY_LINK = /<a [^>]*href="https:\/\/aso-computacion-landing\.pages\.dev\/privacidad\/"[^>]*>Política de privacidad/;
+
 const render = async (query: { error?: string | string[] } = {}) =>
   renderToStaticMarkup(await EventRegistrationPage({ params: Promise.resolve({ slug: "taller-docker" }), searchParams: Promise.resolve(query) }));
 
@@ -107,7 +109,7 @@ describe("the event registration page", () => {
     expect(stub).toContain("nov 2026");
     expect(stub).toContain("15:00");
     expect(html).toMatch(/<time datetime="2026-11-20">vie 20 nov 2026<\/time>/i);
-    expect(html).toMatch(/<ul class="ticket-facts">[\s\S]*15:00[\s\S]*Laboratorio 2/);
+    expect(html).toMatch(/<dl class="ticket-facts">[\s\S]*<dt>Hora<\/dt><dd>15:00<\/dd>[\s\S]*<dt>Lugar<\/dt><dd>Laboratorio 2<\/dd>/);
     expect(html).toContain("cierra el 18 nov 2026, 18:00 (hora de Ecuador)");
   });
 
@@ -120,7 +122,6 @@ describe("the event registration page", () => {
     expect(html).not.toContain("ticket-time");
     expect(html).not.toContain("cupos");
     expect(html).not.toContain("ticket-seats");
-    expect(html).toContain('data-seats="none"');
     expect(html).toContain("ticket-day");
   });
 
@@ -322,6 +323,43 @@ describe("the event registration page", () => {
     });
   });
 
+  it("links the privacy policy where the member reserves with their account's data", async () => {
+    pageMock.mockResolvedValue(unl(member));
+
+    expect((await render()).match(/<section class="ticket-stub"[\s\S]*<\/section>/)?.[0]).toMatch(PRIVACY_LINK);
+  });
+
+  it("heads the ticket with a strip: the state, who can register and, in its ink tab, the closing time or the seats taken", async () => {
+    const strip = async () => ((await render()).match(/<div class="ticket-strip">[\s\S]*?<\/div>/)?.[0] ?? "").replace(/<[^>]+>/g, "|").split("|").filter(Boolean);
+    const deadline = new Date("2026-11-18T23:00:00Z");
+
+    pageMock.mockResolvedValue(unl(null, { deadline }));
+    expect(await strip()).toEqual(["Inscripciones abiertas", "Cuenta UNL", "Cierra 18 nov 2026, 18:00"]);
+
+    pageMock.mockResolvedValue(open());
+    expect(await strip()).toEqual(["Inscripciones abiertas", "Abierto al público"]);
+
+    pageMock.mockResolvedValue(open({ state: "full", capacity: 2, registered: 2, deadline }));
+    expect(await strip()).toEqual(["Cupos agotados", "Abierto al público", "2 de 2 inscritos"]);
+
+    pageMock.mockResolvedValue(open({ state: "closed", capacity: 2, registered: 1, deadline }));
+    expect(await strip()).toEqual(["Inscripciones cerradas", "Abierto al público", "Cerró el 18 nov 2026, 18:00"]);
+
+    pageMock.mockResolvedValue(none());
+    expect(await strip()).toEqual(["Evento", "Entrada libre", "vie 20 nov 2026 · 15:00"]);
+  });
+
+  it.each([
+    ["full", "a UNL event", () => unl(null, { state: "full" })],
+    ["closed", "a UNL event", () => unl(null, { state: "closed" })],
+    ["full", "an open event", () => open({ state: "full" })],
+    ["closed", "an open event", () => open({ state: "closed" })],
+  ])("offers the open registrations from the stub once registration is %s for %s", async (_state, _label, build) => {
+    pageMock.mockResolvedValue(build());
+
+    expect((await render()).match(/<section class="ticket-stub"[\s\S]*<\/section>/)?.[0]).toMatch(/<a [^>]*href="\/inscripciones"[^>]*>Ver las inscripciones abiertas/);
+  });
+
   it("is a 404 for an unknown or non-public event", async () => {
     pageMock.mockResolvedValue(null);
 
@@ -423,7 +461,7 @@ describe("an event without registration", () => {
 
     expect(html).toContain('data-mode="none"');
     expect(html).toContain("Taller de Docker");
-    expect(html).toMatch(/<p class="ticket-chip">Entrada libre<\/p>/);
+    expect(html).toMatch(/<p class="ticket-left">Entrada libre<\/p>/);
     expect(stub).toContain("No necesita inscribirse: solo llegue.");
     expect(stub).toMatch(/<a [^>]*href="\/api\/public\/events\/taller-docker\/calendar\.ics"[^>]*>(?:(?!<\/a>).)*Añadir al calendario/);
     expect(html).not.toContain("<form");
@@ -479,6 +517,16 @@ describe("the registration layout", () => {
     expect(bar).toMatch(/<a [^>]*href="\/inscripciones"[^>]*>[\s\S]*?Inscripciones<\/span><\/a>/);
     expect(bar).toContain("Inscripciones de ASO Computación, inicio");
     expect(bar).not.toMatch(/foro/i);
+  });
+
+  it("wears the landing's floating pill: back to the site's home, Inscripciones as the current place, and one theme toggle", async () => {
+    const bar = (await layout()).match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    const site = bar.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
+
+    expect(bar).toMatch(/class="[^"]*\brounded-full\b[^"]*\bbackdrop-blur/);
+    expect(site).toMatch(/<a href="https:\/\/aso-computacion-landing\.pages\.dev\/"[^>]*>Inicio<\/a>/);
+    expect(site).toMatch(/<a [^>]*aria-current="page"[^>]*>Inscripciones<\/a>/);
+    expect(bar.match(/data-theme-toggle/g)).toHaveLength(1);
   });
 
   it("has no forum rail, no forum name and no link into the forum", async () => {

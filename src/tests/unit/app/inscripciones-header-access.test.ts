@@ -41,24 +41,20 @@ describe("S1: the header of the list offers an optional UNL access to a visitor"
     expect(link.getAttribute("href")).toBe(SIGN_IN);
     expect(link.textContent?.replace(/\s+/g, " ").trim()).toBe("Entrar @unl.edu.ec");
     expect(link.querySelector("svg")).not.toBeNull();
-    // The visitor still gets the theme toggle beside it.
-    expect(host.querySelector('[data-theme-toggle]')).not.toBeNull();
   });
 
   it("is not offered when the sign-in is not configured on this server", async () => {
     const host = await mount(createElement(RegistrationHeaderAccess, { member: null, loginAvailable: false }));
 
     expect(enter(host)).toBeUndefined();
-    expect(host.querySelector('[data-theme-toggle]')).not.toBeNull();
   });
 
-  it("stays on the list: the event's page keeps the bar it had, since it owns its own sign-in", async () => {
+  it("stays on the list: the event's page does not offer it, since it owns its own sign-in", async () => {
     pathnameMock.mockReturnValue("/inscripciones/taller-docker");
 
     const host = await mount(createElement(RegistrationHeaderAccess, { member: null, loginAvailable: true }));
 
     expect(enter(host)).toBeUndefined();
-    expect(host.querySelector('[data-theme-toggle]')).not.toBeNull();
   });
 });
 
@@ -127,5 +123,16 @@ describe("the registration layout's bar", () => {
     const host = await mount(await RegistrationLayout({ children: "contenido" }));
 
     expect(enter(host.querySelector("header")!)?.getAttribute("href")).toBe(SIGN_IN);
+    expect(host.querySelector("header [data-theme-toggle]")).not.toBeNull();
+  });
+
+  it("keeps the theme toggle on every page, with or without an access to offer", async () => {
+    accessMock.mockResolvedValue({ member: null, loginAvailable: false });
+    pathnameMock.mockReturnValue("/inscripciones/taller-docker");
+
+    const host = await mount(await RegistrationLayout({ children: "contenido" }));
+
+    expect(enter(host)).toBeUndefined();
+    expect(host.querySelector("header [data-theme-toggle]")).not.toBeNull();
   });
 });

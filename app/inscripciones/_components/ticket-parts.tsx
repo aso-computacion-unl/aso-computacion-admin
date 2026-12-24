@@ -1,4 +1,7 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+
+import { PRIVACY_URL } from "@/interface/public/landing-site";
 
 /** The calendar glyph of the pass's buttons (the shared icon set has none), drawn on the same 22px grid as the arrow. */
 export function CalendarGlyph() {
@@ -31,10 +34,48 @@ export function CheckMark() {
 /** "Añadir al calendario": the event's public `.ics`. */
 export function CalendarLink({ href }: { href: string }) {
   return (
-    <a href={href} className="ticket-calendar">
-      <CalendarGlyph />
+    <a href={href} className="ticket-cta">
       Añadir al calendario
+      <CalendarGlyph />
     </a>
+  );
+}
+
+/** The stub's title in the landing's two weights: «Reserve / su cupo». */
+export function StubHead({ strong, light }: { strong: string; light: string }) {
+  return (
+    <h2 className="stub-head">
+      {strong} <span>{light}</span>
+    </h2>
+  );
+}
+
+/** Where the person is in a registration that takes two steps. */
+export function StubStep({ children }: { children: ReactNode }) {
+  return (
+    <p className="stub-step">
+      <i aria-hidden="true" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+/** The site's privacy policy, beside the data it is about. In another tab: what the person already typed stays here. */
+export function PrivacyLink() {
+  return (
+    <a href={PRIVACY_URL} target="_blank" rel="noopener" className="stub-link">
+      Política de privacidad <span className="sr-only">(se abre en otra pestaña)</span>
+    </a>
+  );
+}
+
+/** The way out of an event that takes no more registrations. */
+export function OpenRegistrationsLink() {
+  return (
+    <Link href="/inscripciones" className="ticket-cta">
+      Ver las inscripciones abiertas
+      <ArrowGlyph />
+    </Link>
   );
 }
 

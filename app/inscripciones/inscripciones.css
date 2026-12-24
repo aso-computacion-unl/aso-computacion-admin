@@ -12,40 +12,487 @@
 	--color-border: color-mix(in srgb, var(--color-foreground) 24%, transparent);
 }
 
+/* The header floats over the page: a field focused from a script (the first one with an error) stops below it, label included. */
+html:has(#registration-main) {
+	scroll-padding-top: 7.5rem;
+}
+
 /*
- * The registration route's one idea is the paper pass: a white sheet with a red tear-off, in both themes (it is a
- * physical object, so it does not repaint with the theme). Three pieces share it:
- *
- *   .ticket    the event: date stub, title and seats on paper, then a perforation and the navy tear-off with the
- *              action that depends on the mode (form, one-click confirm, free entry).
- *   .reg-card  the event in the public list (`/inscripciones`): a compact row of the same paper, with its action.
- *   .reg-stub  a month of the list's filter: a paper stub, torn off in red while pressed.
- *
- * Only the notches follow the theme: they cut the sheet with the page's own background.
+ * The registration route's one idea is the landing's ticket at page scale: ink strokes on paper, a dashed perforation
+ * and a stub where the visitor acts, which tears off once they are in. Only brand tokens, so both themes follow:
+ * `muted` is the paper, `foreground` the ink, `mist` the soft ink, `card` the tracks and hovers. No red: an error is
+ * ink with an icon and words.
  */
 @layer components {
-	.ticket,
-	.reg-card,
-	.reg-stub {
-		--paper: #ffffff;
-		--on-paper: var(--color-deep);
-		--paper-soft: #33507a;
-		--paper-edge: #9fb3cc;
-		--paper-red: #8c2730;
-		--paper-track: #e3e9f1;
-		--on-signal: #ffffff;
-		/* The tear-off is navy in both themes: its text colours are fixed, not the theme's mist and error. */
-		--tear: var(--color-deep);
-		--tear-ink: #d9d9d9;
-		--tear-error: #ff9ba2;
-		--tear-ok: #7fe0b0;
-		--tear-sky: #2bb2e4;
-		--tear-sky-hover: #5cc6ee;
-		--cut: var(--color-background);
+	/* ---------- The event's page: the way back, the strip and the ticket ---------- */
+
+	.ticket-back {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-height: 2.75rem;
+		margin-bottom: 0.5rem;
+		font-weight: 600;
+		text-decoration: none;
 	}
 
-	/* ---------- The Google button of the tear-off (`PassGoogleButton`) ---------- */
+	.ticket-back:hover {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.375rem;
+	}
 
+	/* The landing's meta strip: mono cells between an ink rule and a hairline, the last one an ink tab. */
+	.ticket-strip {
+		display: flex;
+		align-items: stretch;
+		margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
+		border-top: 2px solid var(--color-foreground);
+		border-bottom: 1px solid var(--color-border);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.ticket-strip > p {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0.25rem 0.75rem;
+	}
+
+	.ticket-strip > .ticket-kicker {
+		padding-left: 0;
+	}
+
+	.ticket-kicker > i,
+	.stub-step > i {
+		flex: none;
+		width: 0.5rem;
+		height: 0.5rem;
+		background: var(--color-sky);
+	}
+
+	.ticket-kicker[data-tone="off"] > i {
+		border: 1.5px solid var(--color-mist);
+		background: none;
+	}
+
+	.ticket-strip > .ticket-strip-mode {
+		display: none;
+		border-left: 1px solid var(--color-border);
+	}
+
+	.ticket-strip > .ticket-strip-tab {
+		margin-left: auto;
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	/* Phone: the event above, the perforation across and the stub below. */
+	.ticket {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ticket-top {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		border: 2px solid var(--color-foreground);
+		border-bottom: 0;
+		background: var(--color-muted);
+	}
+
+	.ticket-date {
+		display: grid;
+		grid-template-areas:
+			"day mon"
+			"day dow"
+			"day time";
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-rows: 1fr auto auto;
+		align-items: end;
+		gap: 0.25rem 1rem;
+		padding: 1.25rem;
+		border-bottom: 1px solid var(--color-border);
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.ticket-day {
+		grid-area: day;
+		font-size: 5.5rem;
+		font-weight: 300;
+		line-height: 1;
+		letter-spacing: -0.07em;
+		color: var(--color-foreground);
+	}
+
+	.ticket-mon {
+		grid-area: mon;
+		font-family: var(--font-display);
+		font-size: 1.5rem;
+		font-weight: 860;
+		font-stretch: 125%;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		color: var(--color-foreground);
+	}
+
+	.ticket-dow {
+		grid-area: dow;
+	}
+
+	.ticket-time {
+		grid-area: time;
+		overflow-wrap: anywhere;
+	}
+
+	/* A container: the title is sized by the column it has, not by the screen. */
+	.ticket-event {
+		display: flex;
+		flex-direction: column;
+		container-type: inline-size;
+		padding: 1.25rem;
+	}
+
+	.ticket-num {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.ticket-title {
+		margin: 0.75rem 0 1rem;
+		font-size: clamp(1.875rem, 11cqi, 3.75rem);
+		font-weight: 820;
+		font-stretch: 118%;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+
+	.ticket-desc {
+		max-width: 52ch;
+		font-size: 1.0625rem;
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+
+	.ticket-facts {
+		display: grid;
+		gap: 0.75rem;
+		margin: 1.375rem 0 0;
+	}
+
+	.ticket-facts > div {
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr);
+		gap: 0.75rem;
+		align-items: baseline;
+	}
+
+	.ticket-facts dt {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.ticket-facts dd {
+		margin: 0;
+		font-weight: 650;
+		overflow-wrap: anywhere;
+	}
+
+	/* The seats close the event's side: the count in display type, an ink meter and the summary with the deadline. */
+	.ticket-seats {
+		display: grid;
+		gap: 0.75rem;
+		margin-top: auto;
+		padding-top: 1.5rem;
+	}
+
+	.ticket-left {
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--color-border);
+		font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+		font-weight: 860;
+		font-stretch: 118%;
+		line-height: 1;
+		letter-spacing: -0.035em;
+	}
+
+	.ticket-meter {
+		height: 0.625rem;
+		background: var(--color-card);
+	}
+
+	.ticket-meter > i {
+		display: block;
+		height: 100%;
+		border-right: 4px solid var(--color-sky);
+		background: var(--color-foreground);
+	}
+
+	.ticket-seats small {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		line-height: 1.45;
+		color: var(--color-mist);
+	}
+
+	/* The event's side of the perforation; the stub has its own dashed edge over it, so both stay when it tears off. */
+	.ticket-perf {
+		border-top: 2px dashed var(--color-foreground);
+	}
+
+	.ticket-stub {
+		margin-top: -2px;
+		padding: 1.5rem 1rem 1.75rem;
+		border: 2px solid var(--color-foreground);
+		border-top-style: dashed;
+		background: var(--color-muted);
+		transform-origin: 100% 0%;
+		transition:
+			transform 0.7s var(--ease-reveal),
+			box-shadow 0.7s var(--ease-reveal);
+	}
+
+	/* Torn off: the check mark says the person is in (or that their request went out), and the stub is theirs. */
+	.ticket:has(.stub-okmark) .ticket-stub {
+		transform: translateY(0.875rem) rotate(-2deg);
+		box-shadow: 0 30px 50px -34px rgb(3 34 74 / 0.55);
+	}
+
+	/* ---------- The stub: what the visitor can do about the event ---------- */
+
+	/* The columns may shrink below their content: Cloudflare's 300px check must not widen a narrow phone's stub. */
+	.stub-row,
+	.stub-form,
+	.stub-done,
+	.stub-go {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.375rem;
+	}
+
+	.stub-head {
+		font-size: clamp(1.875rem, 2.6vw, 2.375rem);
+		font-weight: 860;
+		font-stretch: 125%;
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+		text-transform: uppercase;
+	}
+
+	.stub-head > span {
+		display: block;
+		font-weight: 240;
+		font-stretch: 75%;
+		letter-spacing: -0.025em;
+	}
+
+	.stub-legend {
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1.35;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.stub-fields {
+		display: grid;
+		gap: 1.125rem;
+	}
+
+	.stub-pair {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 8rem;
+		gap: 0.75rem;
+		align-items: start;
+	}
+
+	.stub-field {
+		display: grid;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.ticket-label {
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	.ticket-input {
+		display: block;
+		width: 100%;
+		height: 3.5rem;
+		padding: 0 1rem;
+		border: 1.5px solid var(--color-input);
+		border-radius: 0;
+		background-color: var(--color-muted);
+		color: var(--color-foreground);
+		font-size: 1.125rem;
+		line-height: 1.2;
+		appearance: none;
+	}
+
+	.ticket-input:hover {
+		border-color: var(--color-foreground);
+	}
+
+	select.ticket-input {
+		padding-right: 2.25rem;
+		background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+		background-position:
+			calc(100% - 1.375rem) 50%,
+			calc(100% - 1rem) 50%;
+		background-size: 0.375rem 0.375rem;
+		background-repeat: no-repeat;
+		cursor: pointer;
+	}
+
+	.ticket-input[aria-invalid="true"] {
+		padding-left: 1.375rem;
+		border: 2px solid var(--color-foreground);
+		box-shadow: inset 6px 0 0 var(--color-foreground);
+	}
+
+	.ticket-error {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	.ticket-error svg,
+	.stub-alert svg {
+		flex: none;
+		margin-top: 0.1875rem;
+	}
+
+	/* An alert is an ink box with an icon: the words carry the meaning, not a colour. */
+	.stub-alert {
+		display: flex;
+		gap: 0.75rem;
+		padding: 0.875rem 1rem;
+		border: 2px solid var(--color-foreground);
+		border-left-width: 8px;
+		font-weight: 500;
+		line-height: 1.45;
+	}
+
+	.stub-legend + .stub-alert,
+	.stub-text + .stub-alert,
+	.stub-alert + .stub-line,
+	.stub-legend + .stub-line {
+		margin-top: 0.875rem;
+	}
+
+	.stub-go {
+		gap: 0.875rem;
+	}
+
+	.stub-note {
+		font-size: 0.9375rem;
+		line-height: 1.45;
+		color: var(--color-mist);
+	}
+
+	.stub-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.25rem;
+	}
+
+	.stub-link:hover {
+		text-decoration-thickness: 2px;
+	}
+
+	.stub-step {
+		display: flex;
+		align-items: baseline;
+		gap: 0.625rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.4;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--color-mist);
+	}
+
+	.ticket-cta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		width: 100%;
+		min-height: 4rem;
+		padding: 0.5rem 1.375rem;
+		border: 0;
+		background: var(--color-action);
+		color: var(--color-on-action);
+		font-size: 1.1875rem;
+		font-weight: 650;
+		line-height: 1.15;
+		letter-spacing: -0.01em;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+		transition: background-color 0.15s ease-out;
+	}
+
+	.ticket-cta:hover {
+		background: var(--color-action-hover);
+	}
+
+	.ticket-cta:active {
+		background: var(--color-action-press);
+	}
+
+	.ticket-cta svg {
+		flex: none;
+		transition: transform 0.35s var(--ease-reveal);
+	}
+
+	.ticket-cta:hover svg {
+		transform: translateX(5px);
+	}
+
+	.ticket-cta[aria-disabled="true"] {
+		cursor: progress;
+		opacity: 0.75;
+	}
+
+	/* Google's own button keeps its colours; the stub squares it and drops its shadow (`PassGoogleButton`). */
 	.pass-google {
 		display: grid;
 	}
@@ -61,523 +508,95 @@
 		pointer-events: none;
 	}
 
-	/* ---------- The event ticket ---------- */
-
-	.ticket-kicker {
-		display: flex;
-		align-items: center;
-		gap: 0.875rem;
-		margin-bottom: 1.25rem;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--color-sky);
-	}
-
-	.ticket-kicker > i {
-		width: 0.625rem;
-		height: 0.625rem;
-		border-radius: 50%;
-		background: var(--color-ok);
-	}
-
-	.ticket-kicker[data-tone="off"] > i {
-		background: var(--color-mist);
-	}
-
-	.ticket {
-		position: relative;
-		box-shadow: 0 28px 48px -36px rgb(1 13 31 / 0.7);
-	}
-
-	.ticket-top {
-		position: relative;
-		display: grid;
-		background: var(--paper);
-		color: var(--on-paper);
-	}
-
-	/* Phone: the date is a red band across the top (day, then weekday, month and hour). */
-	.ticket-date {
-		display: grid;
-		grid-template-areas:
-			"day dow"
-			"day mon"
-			"day time";
-		grid-template-columns: auto 1fr;
-		align-items: center;
-		column-gap: 0.875rem;
-		padding: 0.875rem 1.125rem;
-		background: var(--color-signal);
-		color: var(--on-signal);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 700;
-		line-height: 1.35;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
-
-	/* Free entry is told apart at a glance: the date stub is blue, not the red of the events that ask for a seat. */
-	.ticket[data-mode="none"] .ticket-date {
-		background: #0f6fa6;
-	}
-
-	.ticket-day {
-		grid-area: day;
-		font-family: var(--font-sans);
-		font-size: 4rem;
-		font-weight: 900;
-		font-stretch: 100%;
-		line-height: 0.8;
-		letter-spacing: -0.07em;
-	}
-
-	.ticket-dow {
-		grid-area: dow;
-	}
-
-	.ticket-mon {
-		grid-area: mon;
-	}
-
-	.ticket-time {
-		grid-area: time;
-		font-size: 1.25rem;
-		letter-spacing: 0;
-	}
-
-	.ticket-event {
-		display: grid;
-		align-content: center;
-		gap: 0.625rem;
-		min-width: 0;
-		padding: 1rem 1.125rem 0.5rem;
-	}
-
-	/* The date as text for assistive technology; the red stub already says it to the eye. */
-	.ticket-num {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.ticket-title {
-		font-size: clamp(1.875rem, 1.2rem + 3.4vw, 3.75rem);
-		font-weight: 900;
-		font-stretch: 106%;
-		line-height: 1;
-		letter-spacing: -0.045em;
-		text-wrap: balance;
-		overflow-wrap: anywhere;
-	}
-
-	.ticket-desc {
-		max-width: 60ch;
-		white-space: pre-line;
-		overflow-wrap: anywhere;
-	}
-
-	.ticket-facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem 1.375rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		line-height: 1.35;
-		color: var(--paper-soft);
-	}
-
-	.ticket-facts b {
-		font-weight: 700;
-		color: var(--on-paper);
-	}
-
-	/* On a phone the hour is in the band: here it stays only for assistive technology. */
-	.ticket-fact-time {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.ticket-seats {
-		display: grid;
-		align-content: center;
-		gap: 0.5rem;
-		padding: 0.5rem 1.125rem 1.125rem;
-	}
-
-	.ticket-left {
-		font-size: 1.25rem;
-		font-weight: 900;
-		line-height: 1;
-		letter-spacing: -0.03em;
-		color: var(--paper-red);
-	}
-
-	.ticket-meter {
-		height: 0.5rem;
-		background: var(--paper-track);
-	}
-
-	.ticket-meter > i {
-		display: block;
-		height: 100%;
-		background: var(--color-signal);
-	}
-
-	.ticket-seats small {
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		line-height: 1.4;
-		color: var(--paper-soft);
-	}
-
-	.ticket-chip {
-		justify-self: start;
-		padding: 0.75rem 0.875rem;
-		border: 2px solid var(--on-paper);
-		background: #e6f6fc;
-		color: var(--on-paper);
-		font-family: var(--font-mono);
-		font-size: 0.9375rem;
-		font-weight: 700;
-		line-height: 1;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-
-	.ticket-perf {
-		position: relative;
-		height: 0;
-		border-top: 3px dashed var(--paper-edge);
-		background: var(--paper);
-	}
-
-	.ticket-perf::before,
-	.ticket-perf::after {
-		content: "";
-		position: absolute;
-		top: -0.8125rem;
-		width: 1.5rem;
-		height: 1.5rem;
-		border-radius: 50%;
-		background: var(--cut);
-	}
-
-	.ticket-perf::before {
-		left: -0.75rem;
-	}
-
-	.ticket-perf::after {
-		right: -0.75rem;
-	}
-
-	/* The tear-off: what the visitor can do about the event. */
-	.ticket-stub {
-		padding: 1.25rem 1.125rem 1.5rem;
-		background: var(--tear);
-		color: #ffffff;
-	}
-
-	.ticket-stub a:focus-visible,
-	.ticket-stub button:focus-visible,
-	.ticket-input:focus-visible,
-	.stub-done:focus-visible {
-		outline: 3px solid var(--tear-sky);
-		outline-offset: 3px;
-	}
-
-	.stub-legend {
-		margin-bottom: 1.125rem;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--tear-ink);
-	}
-
-	.stub-form {
-		display: grid;
-	}
-
-	.stub-fields {
-		display: grid;
-		gap: 0.75rem;
-		align-items: start;
-	}
-
-	.stub-pair {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 5.75rem;
-		gap: 0.625rem;
-		align-items: start;
-	}
-
-	.stub-field {
-		display: grid;
-		gap: 0.375rem;
-		min-width: 0;
-	}
-
-	.ticket-label {
-		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		font-weight: 600;
-		line-height: 1;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--tear-ink);
-	}
-
-	.ticket-input {
-		display: block;
-		width: 100%;
-		height: 3.25rem;
-		padding: 0 0.875rem;
-		border: 2px solid #ffffff;
-		border-radius: 0;
-		background-color: #ffffff;
-		color: var(--on-paper);
-		font-size: 1.0625rem;
-		font-weight: 500;
-		line-height: 1;
-		appearance: none;
-	}
-
-	select.ticket-input {
-		padding-right: 2rem;
-		background-image: linear-gradient(45deg, transparent 50%, var(--on-paper) 50%), linear-gradient(135deg, var(--on-paper) 50%, transparent 50%);
-		background-position:
-			calc(100% - 1.25rem) 1.375rem,
-			calc(100% - 0.875rem) 1.375rem;
-		background-size: 0.375rem 0.375rem;
-		background-repeat: no-repeat;
-		cursor: pointer;
-	}
-
-	.ticket-input[aria-invalid="true"] {
-		border-color: var(--tear-error);
-		box-shadow: 0 0 0 2px var(--tear-error);
-	}
-
-	.ticket-error {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.375rem;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		line-height: 1.3;
-		color: var(--tear-error);
-	}
-
-	.ticket-error svg {
-		flex: none;
-		width: 0.875rem;
-		height: 0.875rem;
-		margin-top: 0.0625rem;
-	}
-
-	.stub-go {
-		display: flex;
-		flex-direction: column;
-		gap: 0.875rem;
-		margin-top: 1.25rem;
-	}
-
-	.stub-note {
-		font-size: 0.8125rem;
-		line-height: 1.45;
-		color: var(--tear-ink);
-	}
-
-	.stub-alert {
-		display: flex;
-		gap: 0.5rem;
-		padding: 0.75rem;
-		border: 1px solid var(--tear-error);
-		background: rgb(183 53 62 / 0.25);
-		font-size: 0.875rem;
-		outline: none;
-	}
-
-	.stub-alert svg {
-		flex: none;
-		width: 1rem;
-		height: 1rem;
-		margin-top: 0.125rem;
-		color: var(--tear-error);
-	}
-
-	.ticket-cta {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.75rem;
-		width: 100%;
-		min-height: 3.75rem;
-		border: 0;
-		background: var(--color-signal);
-		color: var(--on-signal);
-		font-size: 1.25rem;
-		font-weight: 900;
-		line-height: 1;
-		letter-spacing: -0.01em;
-		cursor: pointer;
-	}
-
-	.ticket-cta:hover {
-		background: var(--color-signal-press);
-	}
-
-	.ticket-cta svg {
-		width: 1.25rem;
-		height: 1.25rem;
-		transition: transform 0.15s ease;
-	}
-
-	.ticket-cta:hover svg {
-		transform: translateX(4px);
-	}
-
-	.ticket-cta[aria-disabled="true"] {
-		cursor: progress;
-		opacity: 0.75;
-	}
-
-	.ticket-calendar {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.625rem;
-		min-height: 3.5rem;
-		padding: 0 1.375rem;
-		background: var(--tear-sky);
-		color: var(--color-deep);
-		font-size: 1.125rem;
-		font-weight: 800;
-		line-height: 1;
-		text-decoration: none;
-	}
-
-	.ticket-calendar:hover {
-		background: var(--tear-sky-hover);
-	}
-
-	.stub-row {
-		display: grid;
-		gap: 1.25rem;
-	}
-
-	/* Why there is nothing to fill in: full, closed, or not available right now. */
-	.stub-closed {
-		font-size: 1.375rem;
-		font-weight: 800;
-		line-height: 1.2;
-		letter-spacing: -0.02em;
-	}
-
-	/* The sign-in's one line, quieter than the confirmations. */
+	/* One sentence: why there is nothing to fill in, or what the next press does. */
+	.stub-closed,
 	.stub-line {
 		font-size: 1.375rem;
-		font-weight: 800;
+		font-weight: 700;
 		line-height: 1.2;
 		letter-spacing: -0.02em;
+		overflow-wrap: anywhere;
 	}
 
 	.stub-title {
-		font-size: 1.75rem;
-		font-weight: 900;
-		line-height: 1.02;
+		font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+		font-weight: 820;
+		font-stretch: 118%;
+		line-height: 1;
 		letter-spacing: -0.035em;
 	}
 
 	.stub-text {
-		margin-top: 0.625rem;
-		line-height: 1.45;
-		color: var(--tear-ink);
+		max-width: 44ch;
+		margin-top: 0.75rem;
+		color: var(--color-mist);
+		overflow-wrap: anywhere;
 	}
 
 	.stub-text strong {
-		color: #ffffff;
-	}
-
-	.stub-done {
-		display: grid;
-		gap: 1rem;
-		outline: none;
+		color: var(--color-foreground);
 	}
 
 	.stub-okmark {
 		display: grid;
 		place-items: center;
-		width: 3.25rem;
-		height: 3.25rem;
-		border-radius: 50%;
-		background: var(--tear-ok);
-		color: var(--color-deep);
+		width: 3.5rem;
+		height: 3.5rem;
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
 	.stub-okmark svg {
-		width: 1.75rem;
-		height: 1.75rem;
+		width: 1.875rem;
+		height: 1.875rem;
 	}
 
 	.stub-actions {
 		display: grid;
-		gap: 0.625rem;
+		gap: 0.875rem;
 	}
 
 	/* The student's own way to let a seat go: quieter than the reserve button, and it asks before it acts. */
 	.stub-cancel {
 		display: grid;
-		justify-items: start;
 		gap: 0.75rem;
-		margin-top: 1.25rem;
-		padding-top: 1rem;
-		border-top: 1px solid rgb(255 255 255 / 0.25);
+		margin-top: 1.375rem;
+		padding-top: 1.125rem;
+		border-top: 1px solid var(--color-border);
+	}
+
+	.stub-cancel .stub-text {
+		margin-top: 0;
 	}
 
 	.stub-cancel-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.625rem;
+		display: grid;
+		gap: 0.75rem;
 	}
 
 	.stub-cancel-button {
-		min-height: 2.75rem;
-		padding: 0 1.125rem;
-		border: 2px solid currentColor;
-		background: transparent;
-		color: var(--tear-ink);
-		font-size: 1rem;
-		font-weight: 800;
-		line-height: 1;
+		min-height: 3.5rem;
+		padding: 0.5rem 1.375rem;
+		border: 2px solid var(--color-foreground);
+		background: none;
+		font-size: 1.0625rem;
+		font-weight: 600;
+		line-height: 1.15;
 		cursor: pointer;
 	}
 
 	.stub-cancel-button:hover:not(:disabled) {
-		background: rgb(255 255 255 / 0.12);
+		background: var(--color-card);
 	}
 
 	.stub-cancel-button[data-danger] {
-		border-color: var(--tear-error);
-		color: #ffffff;
-		background: var(--tear-error);
+		border-color: var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
+	}
+
+	.stub-cancel-button[data-danger]:hover {
+		background: var(--color-action-hover);
 	}
 
 	.stub-cancel-button[aria-disabled="true"],
@@ -586,221 +605,126 @@
 		opacity: 0.75;
 	}
 
-	@media (min-width: 64rem) {
-		.ticket-top {
-			grid-template-columns: 13.5rem minmax(0, 1fr) 18rem;
+	@media (min-width: 48rem) {
+		.ticket-strip {
+			font-size: 0.875rem;
+			letter-spacing: 0.1em;
 		}
 
-		.ticket-top[data-seats="none"] {
-			grid-template-columns: 13.5rem minmax(0, 1fr);
+		.ticket-strip > p {
+			padding: 0 1.25rem;
+		}
+
+		/* The date beside the event, in a column of its own. */
+		.ticket-top {
+			grid-template-columns: auto minmax(0, 1fr);
 		}
 
 		.ticket-date {
 			grid-template-areas:
-				"dow"
 				"day"
-				"mon";
-			grid-template-columns: 1fr;
-			place-content: center;
-			row-gap: 0.75rem;
-			padding: 1.75rem 0;
-			position: relative;
-			font-size: 0.9375rem;
-			letter-spacing: 0.14em;
-			text-align: center;
-		}
-
-		.ticket-date::after {
-			content: "";
-			position: absolute;
-			top: 0.875rem;
-			right: -1px;
-			bottom: 0.875rem;
-			border-right: 3px dashed var(--paper);
-		}
-
-		.ticket-dow {
-			font-size: 0.875rem;
-			letter-spacing: 0.2em;
+				"mon"
+				"dow"
+				"time";
+			grid-template-columns: auto;
+			grid-template-rows: none;
+			align-content: end;
+			gap: 0.5rem;
+			min-width: 13rem;
+			border-right: 1px solid var(--color-border);
+			border-bottom: 0;
 		}
 
 		.ticket-day {
-			font-size: 9.25rem;
+			font-size: clamp(6rem, 9vw, 8.75rem);
 		}
 
 		.ticket-mon {
-			margin-top: 0.25rem;
+			font-size: clamp(1.5rem, 2.1vw, 2rem);
 		}
 
+		/* A long hour wraps instead of widening the column. */
 		.ticket-time {
-			display: none;
+			max-width: 9rem;
 		}
 
-		.ticket-event {
-			gap: 1rem;
-			padding: 3rem 2.5rem;
+		.ticket-date,
+		.ticket-event,
+		.ticket-stub {
+			padding: clamp(1.5rem, 2.6vw, 2.5rem);
 		}
 
-		.ticket-num {
-			position: static;
-			width: auto;
-			height: auto;
-			overflow: visible;
-			clip-path: none;
-			font-family: var(--font-mono);
-			font-size: 0.75rem;
-			font-weight: 600;
-			line-height: 1;
-			letter-spacing: 0.16em;
-			text-transform: uppercase;
-			color: var(--paper-soft);
+		.ticket-desc {
+			font-size: 1.1875rem;
 		}
 
 		.ticket-facts {
-			font-size: 0.9375rem;
+			grid-template-columns: repeat(2, auto);
+			justify-content: start;
+			gap: 0.5rem 2.5rem;
+			margin-top: 1.75rem;
 		}
 
-		.ticket-fact-time {
-			position: static;
-			width: auto;
-			height: auto;
-			overflow: visible;
-			clip-path: none;
+		.ticket-facts > div {
+			display: block;
 		}
 
 		.ticket-seats {
-			gap: 0.75rem;
-			padding: 3rem 2.25rem 3rem 0.5rem;
-		}
-
-		.ticket-left {
-			font-size: 1.875rem;
-		}
-
-		.ticket-meter {
-			height: 0.625rem;
-		}
-
-		.ticket-seats small {
-			font-size: 0.875rem;
-		}
-
-		.ticket-perf::before,
-		.ticket-perf::after {
-			top: -1.0625rem;
-			width: 2rem;
-			height: 2rem;
-		}
-
-		.ticket-perf::before {
-			left: -1rem;
-		}
-
-		.ticket-perf::after {
-			right: -1rem;
-		}
-
-		.ticket-stub {
-			padding: 2.75rem 2.5rem;
-		}
-
-		.stub-fields {
-			grid-template-columns: 1fr 1.1fr 1.35fr;
-			gap: 1.25rem;
-		}
-
-		.stub-pair {
-			grid-template-columns: minmax(0, 1fr) 6.5rem;
-			gap: 0.75rem;
-		}
-
-		.stub-field {
-			gap: 0.5rem;
-		}
-
-		.ticket-label {
-			font-size: 0.75rem;
-		}
-
-		.ticket-input {
-			height: 3.75rem;
-			padding: 0 1rem;
-			font-size: 1.125rem;
-		}
-
-		select.ticket-input {
-			padding-right: 2.25rem;
-			background-position:
-				calc(100% - 1.375rem) 1.5rem,
-				calc(100% - 1rem) 1.5rem;
-		}
-
-		.stub-go {
-			flex-flow: row wrap;
-			align-items: center;
-			gap: 1.5rem;
-			margin-top: 2rem;
-		}
-
-		.stub-note {
-			flex: 1 1 14rem;
-			font-size: 0.875rem;
-		}
-
-		.stub-alert {
-			flex: 1 0 100%;
+			padding-top: 2rem;
 		}
 
 		.ticket-cta {
-			flex: 0 0 22.5rem;
-			width: 22.5rem;
-			min-height: 4.25rem;
-			font-size: 1.375rem;
-		}
-
-		.stub-row {
-			grid-template-columns: minmax(0, 1fr) 22.5rem;
-			align-items: center;
-			gap: 3.5rem;
-		}
-
-		.stub-title {
-			font-size: 2.5rem;
-		}
-
-		.stub-done {
-			grid-template-columns: auto minmax(0, 1fr) 20rem;
-			align-items: center;
-			gap: 1.75rem;
-		}
-
-		.stub-okmark {
-			width: 4rem;
-			height: 4rem;
-		}
-
-		.ticket-calendar {
-			min-height: 3.75rem;
+			min-height: 4.5rem;
+			padding: 0.5rem 1.75rem;
+			font-size: 1.3125rem;
 		}
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.ticket-cta svg {
-			transition: none;
+	/* The stub at the ticket's right, behind a vertical perforation; never narrower than Cloudflare's 300px check. */
+	@media (min-width: 64rem) {
+		.ticket-strip > .ticket-strip-mode {
+			display: flex;
+		}
+
+		.ticket {
+			grid-template-columns: minmax(0, 1fr) auto clamp(23.5rem, 33vw, 30rem);
+		}
+
+		.ticket-top {
+			border-right: 0;
+			border-bottom: 2px solid var(--color-foreground);
+		}
+
+		.ticket-perf {
+			border-top: 0;
+			border-left: 2px dashed var(--color-foreground);
+		}
+
+		.ticket-stub {
+			margin-top: 0;
+			margin-left: -2px;
+			border-top-style: solid;
+			border-left-style: dashed;
+			transform-origin: 0% 100%;
+		}
+
+		.ticket:has(.stub-okmark) .ticket-stub {
+			align-self: start;
+			transform: translate(0.875rem, 0.375rem) rotate(2.2deg);
 		}
 	}
 
 	/* ---------- The public list of registrations ---------- */
 
-	/* The optional UNL access in the list's top bar (S1): an outlined button with Google's mark and the address it takes. */
+	/* The optional UNL access in the list's pill (S1): Google's mark and the address it takes, on the toggle's fill. */
 	.reg-enter {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.625rem;
-		min-height: 2.75rem;
-		padding: 0 1rem;
-		border: 1px solid var(--color-input);
-		border-radius: 0.25rem;
+		min-height: 3rem;
+		padding: 0 1.125rem;
+		border-radius: 999px;
+		background: var(--color-card);
 		color: var(--color-foreground);
 		font-size: 0.9375rem;
 		font-weight: 600;
@@ -810,7 +734,7 @@
 	}
 
 	.reg-enter:hover {
-		background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+		background: color-mix(in srgb, var(--color-foreground) 12%, var(--color-card));
 	}
 
 	.reg-enter-mark {
@@ -827,18 +751,19 @@
 	}
 
 	.reg-title {
-		font-size: clamp(2.25rem, 1.4rem + 4vw, 3.25rem);
-		font-weight: 900;
-		font-stretch: 106%;
-		line-height: 1;
+		font-size: clamp(1.75rem, 9vw, 6.5rem);
+		font-weight: 860;
+		font-stretch: 125%;
+		line-height: 0.92;
 		letter-spacing: -0.045em;
-		text-wrap: balance;
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
 	}
 
 	/* One sentence pair that reads whole: no narrow measure that cuts it into a stray second line (S7). */
 	.reg-lead {
-		margin: 0.875rem 0 0;
-		font-size: 1.0625rem;
+		margin: 1.25rem 0 0;
+		font-size: 1.125rem;
 		color: var(--color-mist);
 		line-height: 1.45;
 		text-wrap: pretty;
@@ -846,10 +771,10 @@
 
 	.reg-problem {
 		margin-top: 1.25rem;
-		padding: 0.75rem 1rem;
-		border-left: 3px solid var(--color-error);
-		background: color-mix(in srgb, var(--color-error) 12%, transparent);
-		color: var(--color-foreground);
+		padding: 0.875rem 1rem;
+		border: 2px solid var(--color-foreground);
+		border-left-width: 8px;
+		font-weight: 500;
 	}
 
 	/* The month filter (S4): a row of paper stubs, each with its own dashed perforation. */
@@ -867,10 +792,9 @@
 		row-gap: 0.375rem;
 		min-height: 4rem;
 		padding: 0.5rem 1.25rem 0.5rem 1.625rem;
-		border: 0;
-		background: var(--paper);
-		color: var(--color-deep);
-		box-shadow: 0 0 0 1px var(--color-border);
+		border: 2px solid var(--color-foreground);
+		background: var(--color-muted);
+		color: var(--color-foreground);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -878,50 +802,37 @@
 	.reg-stub::before {
 		content: "";
 		position: absolute;
-		top: 0.5rem;
-		bottom: 0.5rem;
+		top: 0.375rem;
+		bottom: 0.375rem;
 		left: 0.625rem;
-		border-left: 2px dashed var(--paper-edge);
+		border-left: 2px dashed currentColor;
 	}
 
 	.reg-stub-name {
-		font-size: 1.375rem;
-		font-weight: 900;
+		font-size: 1.25rem;
+		font-weight: 820;
+		font-stretch: 118%;
 		line-height: 1;
 		letter-spacing: -0.03em;
 	}
 
 	.reg-stub-count {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 0.8125rem;
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: 0.06em;
-		color: var(--paper-soft);
 	}
 
 	.reg-stub:hover {
-		background: #eef3f9;
+		background: var(--color-card);
 	}
 
-	.reg-stub:focus-visible {
-		outline: 3px solid var(--color-sky);
-		outline-offset: 3px;
-	}
-
-	/* Pressed: torn off in red (the lift and the tilt come only with motion allowed, below). */
+	/* Pressed: torn off in ink (the lift and the tilt come only with motion allowed, below). */
 	.reg-stub[aria-pressed="true"] {
-		background: var(--color-signal);
-		color: var(--on-signal);
-		box-shadow: none;
-	}
-
-	.reg-stub[aria-pressed="true"] .reg-stub-count {
-		color: var(--on-signal);
-	}
-
-	.reg-stub[aria-pressed="true"]::before {
-		border-left-color: var(--on-signal);
+		border-color: var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
 	.reg-showing {
@@ -934,36 +845,34 @@
 
 	/* A month of the long list (S5): its heading, then its rows. */
 	.reg-month-title {
-		margin-top: 2rem;
-		padding-bottom: 0.625rem;
-		border-bottom: 1px solid var(--color-border);
+		margin-top: 2.25rem;
+		padding-bottom: 0.75rem;
 		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 700;
+		font-size: 0.875rem;
+		font-weight: 500;
 		line-height: 1;
-		letter-spacing: 0.2em;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--color-mist);
 	}
 
 	.reg-list {
 		display: grid;
-		gap: 0.625rem;
-		margin: 0.875rem 0 0;
+		gap: 0.75rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	/* Phone: the date beside the title and facts, the action across the row under both. */
+	/* A small ticket. Phone: the date beside the title and facts, the action across the row under both. */
 	.reg-card {
 		display: grid;
 		grid-template-columns: 4rem minmax(0, 1fr);
 		gap: 0.75rem 1rem;
 		align-items: center;
 		padding: 1rem;
-		background: var(--paper);
-		color: var(--on-paper);
-		box-shadow: 0 22px 40px -32px rgb(1 13 31 / 0.7);
+		border: 2px solid var(--color-foreground);
+		background: var(--color-muted);
 	}
 
 	.reg-card-date {
@@ -971,33 +880,33 @@
 		gap: 0.25rem;
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		font-weight: 700;
+		font-weight: 500;
 		line-height: 1.3;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--paper-soft);
+		color: var(--color-mist);
 	}
 
 	.reg-card-day {
-		font-family: var(--font-sans);
-		font-size: 1.75rem;
-		font-weight: 900;
+		font-size: 2.25rem;
+		font-weight: 300;
 		line-height: 1;
-		letter-spacing: -0.04em;
-		color: var(--on-paper);
+		letter-spacing: -0.07em;
+		color: var(--color-foreground);
 	}
 
 	.reg-card-body {
 		display: grid;
-		gap: 0.25rem;
+		gap: 0.375rem;
 		min-width: 0;
 	}
 
 	.reg-card-title {
-		font-size: 1.1875rem;
-		font-weight: 800;
-		line-height: 1.2;
-		letter-spacing: -0.02em;
+		font-size: 1.25rem;
+		font-weight: 820;
+		font-stretch: 118%;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
 		overflow-wrap: anywhere;
 	}
 
@@ -1008,12 +917,8 @@
 
 	.reg-card-link:hover {
 		text-decoration: underline;
+		text-decoration-thickness: 2px;
 		text-underline-offset: 0.2em;
-	}
-
-	.reg-card-link:focus-visible {
-		outline: 3px solid var(--color-sky);
-		outline-offset: 3px;
 	}
 
 	.reg-card-when {
@@ -1021,30 +926,31 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.25rem 0.75rem;
-		font-size: 0.875rem;
+		font-size: 0.9375rem;
 		line-height: 1.4;
-		color: var(--paper-soft);
+		color: var(--color-mist);
 	}
 
-	/* Who can register (S5): open to everyone in pale sky, a UNL account in navy. */
+	/* Who can register (S5): open to everyone outlined, a UNL account in solid ink. */
 	.reg-card-mode {
 		display: inline-flex;
 		align-items: center;
 		min-height: 1.5rem;
 		padding: 0 0.5rem;
-		background: #e3f4fb;
-		color: #0b4f6c;
+		border: 1px solid var(--color-foreground);
+		color: var(--color-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		font-weight: 700;
+		font-size: 0.75rem;
+		font-weight: 500;
 		line-height: 1;
-		letter-spacing: 0.12em;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
 
 	.reg-card[data-mode="unl"] .reg-card-mode {
-		background: var(--color-deep);
-		color: #ffffff;
+		border-color: var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
 	.reg-card-desc {
@@ -1053,47 +959,39 @@
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 1;
 		line-clamp: 1;
-		font-size: 0.875rem;
+		font-size: 0.9375rem;
 		line-height: 1.45;
-		color: var(--paper-soft);
+		color: var(--color-mist);
 	}
 
-	/* The row's action (S6): red to register, outlined navy while a UNL event still asks to sign in. */
+	/* The row's action (S6): solid ink to register, outlined while a UNL event still asks to sign in. */
 	.reg-card-go {
 		grid-column: 1 / -1;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 2.75rem;
+		min-height: 3rem;
 		padding: 0 1.125rem;
-		border: 1px solid var(--color-signal);
-		border-radius: 0.25rem;
-		background: var(--color-signal);
-		color: var(--on-signal);
-		font-size: 0.9375rem;
-		font-weight: 700;
+		border: 2px solid var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
+		font-size: 1rem;
+		font-weight: 600;
 		text-decoration: none;
 		transition: background-color 0.15s ease-out;
 	}
 
 	.reg-card-go:hover {
-		border-color: var(--color-signal-press);
-		background: var(--color-signal-press);
+		background: var(--color-action-hover);
 	}
 
 	.reg-card-go[data-tone="quiet"] {
-		border-color: var(--color-deep);
-		background: var(--paper);
-		color: var(--color-deep);
+		background: none;
+		color: var(--color-foreground);
 	}
 
 	.reg-card-go[data-tone="quiet"]:hover {
-		background: #eef3f9;
-	}
-
-	.reg-card-go:focus-visible {
-		outline: 3px solid var(--color-deep);
-		outline-offset: 3px;
+		background: var(--color-card);
 	}
 
 	.reg-empty {
@@ -1101,21 +999,23 @@
 		gap: 0.5rem;
 		justify-items: start;
 		margin-top: 2rem;
-		padding: 2rem 1.5rem;
-		border: 2px dashed var(--color-border);
+		padding: clamp(1.5rem, 2.6vw, 2.5rem);
+		border: 2px dashed var(--color-foreground);
+		background: var(--color-muted);
 		color: var(--color-mist);
 	}
 
 	.reg-empty-title {
-		font-size: 1.5rem;
-		font-weight: 900;
-		line-height: 1.1;
-		letter-spacing: -0.03em;
+		font-size: 1.75rem;
+		font-weight: 820;
+		font-stretch: 118%;
+		line-height: 1;
+		letter-spacing: -0.035em;
 		color: var(--color-foreground);
 	}
 
 	@media (max-width: 39.999rem) {
-		/* Phone (artboard 02): the access keeps only "Entrar", the address stays in the menu. */
+		/* Phone: the access keeps only "Entrar", the address stays in the menu. */
 		.reg-enter {
 			padding: 0 0.75rem;
 		}

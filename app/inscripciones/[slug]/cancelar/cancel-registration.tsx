@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { cancelOutcomeMessage, submitCancellation, type CancelMessage } from "@/interface/event-registration/cancel-registration";
 
-import { ArrowGlyph } from "../../_components/ticket-parts";
+import { ArrowGlyph, StubHead } from "../../_components/ticket-parts";
 import { CancelResult } from "./cancel-result";
 
 interface CancelRegistrationProps {
@@ -57,8 +57,8 @@ export function CancelRegistration({ slug, token, eventHref }: CancelRegistratio
 
   return (
     <div className="stub-row">
+      <StubHead strong="Cancelar" light="inscripción" />
       <div>
-        <p className="stub-legend">Cancelar inscripción</p>
         <p className="stub-line">¿Ya no puede asistir?</p>
         <p className="stub-text">Al cancelar se libera su cupo y se borran sus datos de este evento.</p>
         {message ? (

@@ -3,6 +3,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { FORUM_SESSION_SECRET, plantForumMemberSession } from "./support/forum-session";
+import { openForm } from "./support/turnstile";
 
 /*
  * The public list `/inscripciones` as a long list (inscripciones-acceso): the header that stays in view, the month
@@ -50,6 +51,25 @@ test.afterAll(async () => {
 const row = (page: Page, event: Seeded) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name: event.title }) });
 const filter = (page: Page) => page.getByRole("navigation", { name: "Filtrar por mes" });
 
+test("the first field with an error is focused clear of the floating header", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openForm(page, marchOpen.slug);
+  await page.getByRole("button", { name: /Reservar mi cupo/ }).click();
+
+  const name = page.getByLabel("Nombre completo");
+
+  await expect(name).toBeFocused();
+
+  // The page may still be scrolling to it.
+  await expect
+    .poll(async () => {
+      const header = (await page.getByRole("banner").boundingBox())!;
+
+      return (await name.boundingBox())!.y - (header.y + header.height);
+    })
+    .toBeGreaterThanOrEqual(0);
+});
+
 test.describe("the list for a visitor", () => {
   test("S4 / S5: the month stubs filter the list, which groups its rows under a heading per month", async ({ page }) => {
     await page.goto("/inscripciones");
@@ -81,8 +101,8 @@ test.describe("the list for a visitor", () => {
     await expect(page.getByRole("link", { name: april.title })).toBeHidden();
     await expect(page.getByRole("heading", { level: 2, name: "Enero 2098" })).toBeHidden();
 
-    // Pressed, the stub is torn off in red and lifted.
-    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(183, 53, 62)");
+    // Pressed, the stub is torn off in ink (the light theme's action colour) and lifted.
+    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(11, 36, 71)");
     expect(await march.evaluate((element) => getComputedStyle(element).transform)).not.toBe("none");
 
     await all.click();
@@ -135,7 +155,8 @@ test.describe("the list for a visitor", () => {
 
     const box = await page.getByRole("banner").boundingBox();
 
-    expect(box?.y).toBe(0);
+    // The floating pill sticks 10px below the top edge.
+    expect(box?.y).toBe(10);
     await expect(page.getByRole("banner").getByRole("link", { name: "Inscripciones de ASO Computación, inicio" })).toBeInViewport();
   });
 
@@ -150,7 +171,7 @@ test.describe("the list for a visitor", () => {
     // The month heading takes the light theme's mist; the stubs and rows stay paper.
     expect(await color(".reg-month-title", "color")).toBe("rgb(69, 85, 109)");
     expect(await color(".reg-stub[aria-pressed='false']", "backgroundColor")).toBe("rgb(255, 255, 255)");
-    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(183, 53, 62)");
+    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(11, 36, 71)");
     expect(await color(".reg-card", "backgroundColor")).toBe("rgb(255, 255, 255)");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });

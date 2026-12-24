@@ -47,10 +47,12 @@ export default async function RegistrationsListPage({ searchParams }: { searchPa
 
   return (
     <>
-      <p className="ticket-kicker" data-tone={events.length === 0 ? "off" : undefined}>
-        <i aria-hidden="true" />
-        {kicker}
-      </p>
+      <div className="ticket-strip">
+        <p className="ticket-kicker" data-tone={events.length === 0 ? "off" : undefined}>
+          <i aria-hidden="true" />
+          {kicker}
+        </p>
+      </div>
       <h1 className="reg-title">Inscripciones</h1>
       <p className="reg-lead">{signedIn ? `${LEAD} Con su cuenta UNL se inscribe con un clic.` : `${LEAD} Reserve su cupo en un minuto.`}</p>
 

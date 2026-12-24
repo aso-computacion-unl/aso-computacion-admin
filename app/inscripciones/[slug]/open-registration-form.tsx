@@ -19,7 +19,7 @@ import {
 } from "@/interface/event-registration/open-registration";
 
 import { RegistrationField } from "../_components/registration-field";
-import { ArrowGlyph, CheckMark } from "../_components/ticket-parts";
+import { ArrowGlyph, CheckMark, OpenRegistrationsLink, PrivacyLink, StubHead, StubStep } from "../_components/ticket-parts";
 import { TurnstileWidget } from "./turnstile-widget";
 
 const PRIVACY_NOTE = "Usamos sus datos solo para esta actividad y los eliminamos 90 días después de que termine. Le enviaremos un correo para confirmar su dirección.";
@@ -140,22 +140,32 @@ export function OpenRegistrationForm({ slug, siteKey, closedMessage }: OpenRegis
             Le enviamos un enlace a <strong>{phase.email}</strong>. Su cupo se reserva cuando lo abra y pulse <strong>«Confirmar mi cupo»</strong>; el enlace vale 48 horas. Si no lo ve, busque en la carpeta de correo no deseado.
           </p>
         </div>
+        <StubStep>Paso 2 de 2 · abra el enlace del correo</StubStep>
       </div>
     );
   }
 
-  if (phase.name === "form" && closedMessage) return <p role="status" className="stub-closed">{closedMessage}</p>;
+  if (phase.name === "form" && closedMessage) {
+    return (
+      <div className="stub-row">
+        <p role="status" className="stub-closed">{closedMessage}</p>
+        <OpenRegistrationsLink />
+      </div>
+    );
+  }
 
   if (phase.name === "ended") {
     return (
       <div ref={doneBox} role="status" tabIndex={-1} className="stub-done">
         <p className="stub-closed">{phase.message}</p>
+        <OpenRegistrationsLink />
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate aria-busy={pending || undefined} className="stub-form">
+      <StubHead strong="Reserve" light="su cupo" />
       <p className="stub-legend">Su nombre en el boleto</p>
       <div className="stub-fields">
         <RegistrationField id={fieldId("name")} label="Nombre completo" error={errors.name}>
@@ -277,12 +287,16 @@ export function OpenRegistrationForm({ slug, siteKey, closedMessage }: OpenRegis
           </div>
         ) : null}
 
-        <p className="stub-note">{PRIVACY_NOTE}</p>
+        <div>
+          <p className="stub-note">{PRIVACY_NOTE}</p>
+          <PrivacyLink />
+        </div>
 
         <button type="submit" className="ticket-cta" aria-disabled={pending || undefined}>
           {pending ? "Enviando…" : "Reservar mi cupo"}
           {pending ? null : <ArrowGlyph />}
         </button>
+        <StubStep>Paso 1 de 2 · después confirme en su correo</StubStep>
       </div>
     </form>
   );

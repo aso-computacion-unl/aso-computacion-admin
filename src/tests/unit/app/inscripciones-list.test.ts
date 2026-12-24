@@ -136,6 +136,13 @@ describe("D8: /inscripciones is a public list of the events taking registrations
     }
   });
 
+  it("opens with the same strip as the event's ticket, a hollow marker while nothing is open", async () => {
+    expect(await render()).toMatch(/<div class="ticket-strip"><p class="ticket-kicker" data-tone="off">/);
+
+    await addTestEvent({ title: "Taller de Docker", registrationMode: "unl", date: "2099-11-28" });
+    expect(await render()).toMatch(/<div class="ticket-strip"><p class="ticket-kicker">/);
+  });
+
   it("counts the open events in its kicker, in the singular for one", async () => {
     await addTestEvent({ title: "Taller de Docker", registrationMode: "unl", date: "2099-11-28" });
     expect(await render()).toContain("1 evento con inscripción abierta");

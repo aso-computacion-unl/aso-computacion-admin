@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 
+import { Icon } from "@/components/icons";
 import { cancelEventRegistration } from "@/interface/event-registration/cancel-registration-action";
 
 import { PassGoogleButton } from "../_components/pass-google-button";
@@ -54,7 +55,8 @@ export function CancelOwnRegistration({ slug, signInHref }: CancelOwnRegistratio
         </button>
       )}
       {error ? (
-        <p role="alert" className="ticket-error">
+        <p role="alert" className="stub-alert">
+          <Icon name="alert" className="size-4" />
           {error.message}
         </p>
       ) : null}

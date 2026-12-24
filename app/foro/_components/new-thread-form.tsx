@@ -6,6 +6,7 @@ import { useEffect, useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { feedHref } from "@/interface/forum/forum-links";
 import { createForumThread } from "@/interface/forum/forum-posting";
 
@@ -70,7 +71,7 @@ export function NewThreadForm({ categorySlug, memberId }: { categorySlug: string
             />
           )}
         </ForumField>
-        <section aria-labelledby={`${id}-preview`} className="grid min-w-0 content-start gap-1.5">
+        <section aria-labelledby={`${id}-preview`} className={cn("grid min-w-0 content-start gap-1.5", !values.body.trim() && "max-lg:hidden")}>
           <h2 id={`${id}-preview`} className="text-sm leading-[1.3] font-[650]">
             Vista previa
           </h2>
@@ -83,9 +84,6 @@ export function NewThreadForm({ categorySlug, memberId }: { categorySlug: string
       <SubmitError result={state} returnTo={`/foro/c/${encodeURIComponent(categorySlug)}/nuevo`} />
 
       <div className="flex flex-wrap items-center justify-end gap-3">
-        <span className="mr-auto font-mono text-xs text-mist" aria-hidden="true">
-          {values.body.length} / {BODY_MAX}
-        </span>
         <Button asChild variant="line">
           <Link href={feedHref({ category: categorySlug })}>Cancelar</Link>
         </Button>

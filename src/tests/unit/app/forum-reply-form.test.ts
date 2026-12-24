@@ -66,6 +66,17 @@ describe("the reply form", () => {
     expect(routerMock.refresh).not.toHaveBeenCalled();
   });
 
+  it("counts the characters and says when the limit is reached, where the browser cuts a paste", async () => {
+    const host = await mount(createElement(ReplyForm, { threadId: "thread-1", memberId: "m1" }));
+
+    await typeInto(field(host, 'textarea[name="body"]'), "a".repeat(4999));
+    expect(host.textContent).toContain("4999 / 5000");
+    expect(field(host, '[role="status"]').textContent).toBe("");
+
+    await typeInto(field(host, 'textarea[name="body"]'), "a".repeat(5000));
+    expect(field(host, '[role="status"]').textContent).toContain("Llegó al límite");
+  });
+
   it("shows the body error under the field", async () => {
     replyMock.mockResolvedValue({ fieldErrors: { body: "El texto es obligatorio." } });
     const host = await mount(createElement(ReplyForm, { threadId: "thread-1", memberId: "m1" }));

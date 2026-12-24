@@ -85,6 +85,7 @@ describe("the new-thread form", () => {
     expect(title.getAttribute("aria-invalid")).toBe("true");
     expect(document.getElementById(title.getAttribute("aria-describedby")!)?.textContent).toContain("obligatorio");
     expect(title.value).toBe("¿Cómo depuro un use-after-free?");
+    expect(document.activeElement).toBe(title);
     expect(field<HTMLTextAreaElement>(host, 'textarea[name="body"]').value).toBe("Tengo un **use-after-free**.");
     expect(routerMock.push).not.toHaveBeenCalled();
   });

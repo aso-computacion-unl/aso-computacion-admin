@@ -10,6 +10,7 @@ const PREFIX = "forum-draft:";
 
 export const threadDraftKey = (categorySlug: string) => `${PREFIX}thread:${categorySlug}`;
 export const replyDraftKey = (threadId: string) => `${PREFIX}reply:${threadId}`;
+export const editDraftKey = (kind: "thread" | "reply", id: string) => `${PREFIX}edit-${kind}:${id}`;
 
 /** The values `memberId` saved, only when they are exactly the fields the form has; a draft of another member, or with no member to give it to, is dropped. */
 export function readDraft<V extends Record<string, string>>(key: string, fields: ReadonlyArray<keyof V & string>, memberId: string | null): V | null {

@@ -26,6 +26,7 @@ export function useForumForm<V extends Record<string, string>>(action: ForumActi
   const memberId = draft?.memberId ?? null;
   const [values, setValues] = useState<V>(initialValues);
   const current = useRef(initialValues);
+  const form = useRef<HTMLFormElement | null>(null);
   const [state, formAction, pending] = useActionState<ForumActionResult | null, FormData>(async (previous, formData) => {
     try {
       return await action(previous, formData);
@@ -51,6 +52,11 @@ export function useForumForm<V extends Record<string, string>>(action: ForumActi
     if (state?.success && draftKey) clearDraft(draftKey);
   }, [state, draftKey]);
 
+  // The button that sent the form can be far below the refused field, off screen on a phone.
+  useEffect(() => {
+    if (state?.fieldErrors) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state]);
+
   function setValue(key: keyof V & string, value: string) {
     current.current = { ...current.current, [key]: value };
     setValues(current.current);
@@ -65,6 +71,8 @@ export function useForumForm<V extends Record<string, string>>(action: ForumActi
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
+
+    form.current = event.currentTarget;
 
     startTransition(() => formAction(toFormData(values)));
   }

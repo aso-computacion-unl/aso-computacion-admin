@@ -69,6 +69,25 @@ describe("the forum report queue page", () => {
     expect(html).toContain("Publicado por Beto");
   });
 
+  it("folds the full text of a long post under «Ver el texto completo», and offers no disclosure for a short one", async () => {
+    const ending = "FIN DEL TEXTO";
+
+    testForum.store.threads.set("t1", makeForumThread({ id: "t1", authorId: "m1", title: "Largo", body: `${"palabra ".repeat(60)}${ending}` }));
+    testForum.store.reports.set("p1", makeForumReport({ id: "p1", reporterId: "m2", threadId: "t1" }));
+
+    const long = await render();
+    const details = long.match(/<details[\s\S]*?<\/details>/)?.[0] ?? "";
+
+    expect(details).toMatch(/<summary[^>]*>Ver el texto completo/);
+    expect(details).toContain(ending);
+    expect(long.slice(0, long.indexOf("<details"))).toContain("…</blockquote>");
+    expect(long.slice(0, long.indexOf("<details"))).not.toContain(ending);
+
+    testForum.store.threads.set("t1", makeForumThread({ id: "t1", authorId: "m1", body: "Corto" }));
+
+    expect(await render()).not.toContain("Ver el texto completo");
+  });
+
   it("shows only the first of several, with its position and a link to the next one", async () => {
     addReports(3);
 
@@ -200,6 +219,25 @@ describe("the forum report queue page", () => {
     expect(closed).not.toContain("Marcar como resuelto");
     expect(closed).not.toContain("Ignorar");
     expect(closed).not.toContain(" de 2");
+  });
+
+  it("lets a closed report be checked: the full text, who wrote it, who reported it and why, folded per row and without an email", async () => {
+    const body = `${"palabra ".repeat(60)}FIN DEL TEXTO`;
+
+    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body, hiddenAt: new Date() }));
+    testForum.store.reports.set("p1", makeForumReport({ id: "p1", reporterId: "m1", threadId: null, replyId: "r1", reason: "Es spam", status: "RESOLVED", resolvedAt: new Date(), resolvedBy: "u1" }));
+
+    const closed = await render({ estado: "cerrados" });
+    const details = closed.match(/<details[\s\S]*?<\/details>/)?.[0] ?? "";
+
+    expect(details).toMatch(/<summary[^>]*>Ver lo reportado/);
+    expect(details).toContain(body);
+    expect(details).toContain("Publicado por Beto");
+    expect(details).toContain("reportado por Ana");
+    expect(details).toContain("Es spam");
+    expect(details).toContain("Respuesta");
+    expect(details).toContain("Oculto");
+    expect(closed).not.toMatch(/@unl|googleSub/);
   });
 
   it("says nothing was closed yet when the closed list is empty", async () => {

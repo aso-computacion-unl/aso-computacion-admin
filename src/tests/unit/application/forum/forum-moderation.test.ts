@@ -163,15 +163,18 @@ describe("ListForumReportsUseCase", () => {
     expect(await listReports().execute({ status: "open", page: requested })).toMatchObject({ page: 1, total: 1, items: [{ id: "only" }] });
   });
 
-  it("cuts a long post to an excerpt and paginates, keeping a page past the end in range", async () => {
-    store.threads.set("t1", makeForumThread({ id: "t1", categoryId: "c1", authorId: "m1", body: "x".repeat(1000) }));
+  it("cuts a long post to an excerpt next to its full text, and paginates, keeping a page past the end in range", async () => {
+    const body = "x".repeat(1000);
+
+    store.threads.set("t1", makeForumThread({ id: "t1", categoryId: "c1", authorId: "m1", body }));
     for (let index = 0; index < FORUM_REPORTS_PAGE_SIZE + 1; index += 1) open(`p${index}`, index);
 
     const first = await listReports().execute({ status: "open", page: 1 });
     const beyond = await listReports().execute({ status: "open", page: 99 });
 
     expect(first.items).toHaveLength(FORUM_REPORTS_PAGE_SIZE);
-    expect(first.items[0]?.target.excerpt.length).toBeLessThanOrEqual(281);
+    expect(first.items[0]?.target.excerpt).toBe(`${"x".repeat(280)}…`);
+    expect(first.items[0]?.target.body).toBe(body);
     expect(first).toMatchObject({ total: FORUM_REPORTS_PAGE_SIZE + 1, pageCount: 2 });
     expect(beyond).toMatchObject({ page: 2, items: [{ id: `p${FORUM_REPORTS_PAGE_SIZE}` }] });
   });

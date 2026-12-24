@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { FORUM_REPORTS_PAGE_SIZE, type ForumReportItemResult } from "@/application";
 import { Icon } from "@/components/icons";
@@ -26,39 +27,86 @@ const OUTCOME_LABELS = { RESOLVED: "Resuelto", DISMISSED: "Descartado", OPEN: "A
 
 const LINK = "inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-sky underline-offset-4 hover:underline";
 
+const QUOTE = "border-l-2 border-dashed border-sky pl-4 text-base whitespace-pre-wrap wrap-anywhere";
+const META = "font-mono text-[0.8125rem] text-mist wrap-anywhere";
+
+/** The closed summary row of a native disclosure on this page. */
+function DisclosureSummary({ children }: { children: ReactNode }) {
+  return (
+    <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control text-sm font-semibold text-sky focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky [&::-webkit-details-marker]:hidden">
+      {children}
+      <Icon name="chev" className="size-4 transition-transform duration-150 group-open:rotate-180" />
+    </summary>
+  );
+}
+
+/** What was reported and the state it is in now: the kind of post and whatever the moderation did to it or its author. */
+function TargetStamps({ target }: { target: ForumReportItemResult["target"] }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Stamp>{target.kind === "thread" ? "Hilo" : "Respuesta"}</Stamp>
+      {target.hidden ? <Stamp>Oculto</Stamp> : null}
+      {target.locked ? <Stamp>Hilo cerrado</Stamp> : null}
+      {target.authorSuspended ? <Stamp>Autor suspendido</Stamp> : null}
+    </div>
+  );
+}
+
+function Byline({ report }: { report: ForumReportItemResult }) {
+  return (
+    <p className={META}>
+      Publicado por {report.target.authorName} · reportado por {report.reporterName} el {WHEN.format(report.createdAt)}
+    </p>
+  );
+}
+
+function Reason({ children }: { children: string }) {
+  return (
+    <p className="text-sm wrap-anywhere">
+      <span className="font-bold">Motivo: </span>
+      {children}
+    </p>
+  );
+}
+
+/** The quoted text: short at first, and the whole of it (instead of the short one) once its disclosure is open. */
+function ReportedText({ target }: { target: ForumReportItemResult["target"] }) {
+  if (target.excerpt === target.body) return <blockquote className={QUOTE}>{target.body}</blockquote>;
+
+  return (
+    <div className="group/text grid gap-2">
+      <blockquote className={cn(QUOTE, "group-has-[details[open]]/text:hidden")}>{target.excerpt}</blockquote>
+      <details className="group">
+        <DisclosureSummary>Ver el texto completo</DisclosureSummary>
+        <blockquote className={cn(QUOTE, "mt-2")}>{target.body}</blockquote>
+      </details>
+    </div>
+  );
+}
+
 /** The one report in view: where it is, the quoted text, who wrote and who reported it, and what it says now. The decision lives in the side panel. */
 function ReportCard({ report }: { report: ForumReportItemResult }) {
   const { target } = report;
 
   return (
     <Panel aria-labelledby={`report-${report.id}`} className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Stamp>{target.kind === "thread" ? "Hilo" : "Respuesta"}</Stamp>
-        {target.hidden ? <Stamp>Oculto</Stamp> : null}
-        {target.locked ? <Stamp>Hilo cerrado</Stamp> : null}
-        {target.authorSuspended ? <Stamp>Autor suspendido</Stamp> : null}
-      </div>
+      <TargetStamps target={target} />
 
       <div className="grid gap-1">
         <h2 id={`report-${report.id}`} className="text-lg font-bold font-stretch-[112%] wrap-anywhere">
           {target.threadTitle}
         </h2>
-        <p className="font-mono text-[0.8125rem] text-mist wrap-anywhere">
-          Publicado por {target.authorName} · reportado por {report.reporterName} el {WHEN.format(report.createdAt)}
-        </p>
+        <Byline report={report} />
       </div>
 
-      <blockquote className="border-l-2 border-dashed border-sky pl-4 text-base whitespace-pre-wrap wrap-anywhere">{target.excerpt}</blockquote>
+      <ReportedText target={target} />
 
-      <p className="text-sm wrap-anywhere">
-        <span className="font-bold">Motivo: </span>
-        {report.reason}
-      </p>
+      <Reason>{report.reason}</Reason>
     </Panel>
   );
 }
 
-/** A closed report as one compact row: what it was about, how it ended and when. */
+/** A closed report as one compact row: what it was about, how it ended and when. What was reported is folded under it, to check the decision. */
 function ClosedRow({ report }: { report: ForumReportItemResult }) {
   return (
     <li className="grid gap-1 rounded-card bg-card p-4">
@@ -66,10 +114,21 @@ function ClosedRow({ report }: { report: ForumReportItemResult }) {
         <Stamp>{OUTCOME_LABELS[report.status]}</Stamp>
         <span className="font-bold wrap-anywhere">{report.target.threadTitle}</span>
       </p>
-      <p className="font-mono text-[0.8125rem] text-mist wrap-anywhere">
+      <p className={META}>
         Cerrado {report.resolvedAt ? `el ${WHEN.format(report.resolvedAt)}` : ""}
         {report.resolutionNote ? ` · Nota: ${report.resolutionNote}` : ""}
       </p>
+      <details className="group">
+        <DisclosureSummary>
+          Ver lo reportado<span className="sr-only">: {report.target.threadTitle}</span>
+        </DisclosureSummary>
+        <div className="mt-2 grid gap-3">
+          <TargetStamps target={report.target} />
+          <Byline report={report} />
+          <blockquote className={QUOTE}>{report.target.body}</blockquote>
+          <Reason>{report.reason}</Reason>
+        </div>
+      </details>
     </li>
   );
 }

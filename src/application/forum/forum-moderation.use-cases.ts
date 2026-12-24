@@ -84,6 +84,7 @@ function toReportItem({ report, reporterName, post }: ForumReportRow): ForumRepo
       replyId: report.replyId,
       threadTitle: post.threadTitle,
       excerpt: post.body.length > EXCERPT_LENGTH ? `${post.body.slice(0, EXCERPT_LENGTH)}…` : post.body,
+      body: post.body,
       authorId: post.authorId,
       authorName: post.authorName,
       authorSuspended: post.authorSuspended,

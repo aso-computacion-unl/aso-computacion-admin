@@ -9,7 +9,7 @@ export interface ForumReportedPost {
   /** The thread itself, or the thread the reply belongs to: where the post lives. */
   threadId: string;
   threadTitle: string;
-  /** The post's own text as written; the use case cuts it to an excerpt. */
+  /** The post's own text as written; the use case adds a short excerpt of it. */
   body: string;
   authorId: string;
   authorName: string;

@@ -217,6 +217,9 @@ test("S11: a solved thread lifts its best answer under the question, and the rep
   const context = await memberContext(browser);
   const page = await context.newPage();
 
+  // The pill is for wide screens: a phone has «Responder» in its bottom bar (forum-tab-bar.spec.ts).
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   await page.goto("/foro/hilo/t-solved");
   // The best answer sits in its sheet between the question and the conversation; its row there only points up.
   const sheet = page.locator("#mejor");
@@ -386,6 +389,8 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   await page.getByRole("button", { name: "Responder" }).click();
   await expect(page.getByLabel("Su respuesta")).toHaveAttribute("aria-invalid", "true");
 
+  // The refused reply took the caret back to its field, and the phone's bottom bar waits for the writer to leave it.
+  await page.getByRole("heading", { level: 1 }).click();
   await page.getByRole("button", { name: /^Menú de cuenta: Daniela P\./ }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page.getByRole("link", { name: "Entrar con Google" })).toBeVisible();

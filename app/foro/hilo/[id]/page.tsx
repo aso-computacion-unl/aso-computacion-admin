@@ -17,6 +17,7 @@ import { PostCard } from "../../_components/post-card";
 import { ReactionButton } from "../../_components/reaction-button";
 import { ReplyForm } from "../../_components/reply-form";
 import { ReplyPill } from "../../_components/reply-pill";
+import { REPLY_ID } from "../../_components/reply-target";
 import { ReportButton } from "../../_components/report-button";
 import { ThreadQuestion } from "../../_components/thread-question";
 
@@ -25,9 +26,6 @@ const threadPath = (id: string) => `/foro/hilo/${encodeURIComponent(id)}`;
 
 // The title and the page share one read per request.
 const loadThread = cache((id: string) => orNotFound(getForumThread(id, threadPath(id))));
-
-// The block around the reply form: the pill leads to it and hides while it is on screen.
-const REPLY_ID = "responder";
 
 interface ThreadPageProps {
   params: Promise<{ id: string }>;

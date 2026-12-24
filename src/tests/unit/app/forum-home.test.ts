@@ -15,7 +15,9 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(() => {
     throw new Error("REDIRECT");
   }),
+  usePathname: () => "/foro",
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("../../../../app/_components/brand-mark", () => ({ BrandIsotype: () => null, BrandLogo: () => null }));
 
@@ -99,10 +101,13 @@ describe("/foro with a suspended account (D1)", () => {
     expect(html).toContain("Programación");
   });
 
-  it("keeps the identity chip out of the top bar, like for any visitor", async () => {
+  it("keeps the identity chip out of the top bar, like for any visitor, and has no bottom bar", async () => {
     await suspendedJar();
 
-    expect(await renderLayout()).not.toContain("Daniela");
+    const html = await renderLayout();
+
+    expect(html).not.toContain("Daniela");
+    expect(html).not.toContain("forum-tab-bar");
   });
 });
 
@@ -346,23 +351,19 @@ describe("/foro as a member", () => {
     expect(one).not.toContain('href="/foro/c/materias/nuevo"');
   });
 
-  it("offers «Nuevo hilo» once on a phone: it floats, and the end of the list or an empty search takes turns with it", async () => {
+  it("leaves «Nuevo hilo» and the search to the bottom bar on a phone: the list's own are for wider screens", async () => {
     seedForum();
 
-    const dock = (html: string) => html.match(/<div data-slot="new-thread" class="([^"]*)">/)?.[1];
     const end = (html: string) => html.match(/<div data-slot="list-end"[\s\S]*?<\/section>/)?.[0] ?? "";
-    const list = await renderQuery({});
-    const emptySearch = await renderQuery({ q: "nada de nada" });
-    const emptyCategory = await renderQuery({ categoria: "propuestas" });
 
-    expect(dock(list)).toBe("new-thread-dock");
-    expect(end(list)).toMatch(/<div class="forum-wide-only"><div class="relative"><button/);
-    // The empty search offers it in the page, so nothing floats; an empty category has only the floating one.
-    expect(dock(emptySearch)).toBe("forum-wide-only");
-    expect(end(emptySearch)).toContain("Nuevo hilo");
-    expect(end(emptySearch)).not.toContain("forum-wide-only");
-    expect(dock(emptyCategory)).toBe("new-thread-dock");
-    expect(emptyCategory).not.toContain('data-slot="list-end"');
+    for (const query of [{}, { q: "nada de nada" }, { categoria: "propuestas" }]) {
+      const html = await renderQuery(query);
+
+      expect(html).toContain('<div data-slot="new-thread" class="forum-wide-only">');
+      expect(html).toMatch(/<form role="search"[^>]* class="[^"]*\bforum-wide-only\b/);
+    }
+
+    for (const query of [{}, { q: "nada de nada" }]) expect(end(await renderQuery(query))).toMatch(/<div class="forum-wide-only"><div class="relative"><button/);
   });
 
   it("says an empty tab with a big «0», the real reason and one way out: the other tab, counted (S12, artboard 05)", async () => {
@@ -779,5 +780,52 @@ describe("the forum layout", () => {
     expect(main).toContain("max-w-[62rem]");
     expect(main).toContain("has-[[data-wide]]:max-w-none");
     expect(main).toContain("has-[[data-bleed]]:max-w-none");
+  });
+
+  describe("the bottom bar of a phone", () => {
+    const bar = (html: string) => html.match(/<nav [^>]*class="forum-tab-bar[\s\S]*?<\/nav>/)?.[0] ?? "";
+    const signIn = async () => cookiesMock.mockResolvedValue((await forumMemberJar({ displayName: "Daniela P." })).jar);
+
+    it("comes after the page for a member, and a visitor has none", async () => {
+      testForum.store.categories.set("c1", makeForumCategory({ id: "c1", slug: "materias", name: "Materias", description: "Dudas de clase" }));
+      expect(bar(await renderLayout())).toBe("");
+
+      await signIn();
+      const html = await renderLayout();
+
+      expect(html.indexOf("forum-tab-bar")).toBeGreaterThan(html.indexOf("</main>"));
+      expect(bar(html)).toContain('href="/foro/c/materias/nuevo"');
+    });
+
+    it("holds the account: named as in the header, showing «Cuenta», with the same menu opening upwards in the page's ink", async () => {
+      await signIn();
+      const html = bar(await renderLayout());
+      const account = html.slice(html.lastIndexOf("<li"));
+      const button = account.match(/<button [^>]*aria-haspopup="true"[\s\S]*?<\/button>/)?.[0] ?? "";
+      const menu = account.slice(account.indexOf(button) + button.length);
+
+      expect(textOf(button.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""))).toBe("Menú de cuenta: Daniela P. Estudiante UNL");
+      expect(button).toMatch(/<span aria-hidden="true">Cuenta<\/span>/);
+      expect(menu.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toMatch(/class="[^"]*\bforum-tab-panel\b[^"]*\btext-foreground\b/);
+      const order = ["Daniela P.", "Modo claro", ">Inicio<", ">Inscripciones<", "Cerrar sesión"].map((text) => menu.replace(/<\/svg>/g, "</svg>>").replace(/<\/a>/g, "<</a>").indexOf(text));
+      expect(order).not.toContain(-1);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    });
+
+    it("leaves only the brand in the header of a phone: the header's account is for wider screens", async () => {
+      await signIn();
+
+      expect(header(await renderLayout())).toMatch(/<div class="forum-wide-only"><div class="relative"><button [^>]*aria-haspopup="true"/);
+    });
+
+    it("loses only «Nuevo» when the categories cannot be read: nothing would catch an error of the layout", async () => {
+      await signIn();
+      vi.spyOn(testForum.categories, "list").mockRejectedValueOnce(new Error("database down"));
+      const html = await renderLayout();
+
+      expect(html).toContain("contenido");
+      expect(bar(html)).toContain("Buscar");
+      expect(bar(html)).not.toContain("Nuevo");
+    });
   });
 });

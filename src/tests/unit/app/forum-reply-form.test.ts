@@ -71,10 +71,17 @@ describe("the reply form", () => {
 
     await typeInto(field(host, 'textarea[name="body"]'), "a".repeat(4999));
     expect(host.textContent).toContain("4999 / 5000");
+    expect([...host.querySelectorAll('[aria-hidden="true"]')].some((element) => element.textContent?.includes("4999"))).toBe(false);
     expect(field(host, '[role="status"]').textContent).toBe("");
 
     await typeInto(field(host, 'textarea[name="body"]'), "a".repeat(5000));
     expect(field(host, '[role="status"]').textContent).toContain("Llegó al límite");
+
+    // The toolbar can go past the limit, and the server refuses that text whole: nothing is cut.
+    field<HTMLTextAreaElement>(host, 'textarea[name="body"]').setSelectionRange(0, 1);
+    await click(field(host, 'button[aria-label="Negrita"]'));
+    expect(host.textContent).toContain("5004 / 5000");
+    expect(field(host, '[role="status"]').textContent).toBe("Pasó el límite: acorte el texto para poder enviarlo.");
   });
 
   it("shows the body error under the field", async () => {

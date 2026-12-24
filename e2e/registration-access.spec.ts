@@ -135,7 +135,8 @@ test.describe("the list for a visitor", () => {
 
     const box = await page.getByRole("banner").boundingBox();
 
-    expect(box?.y).toBe(0);
+    // The floating pill sticks 10px below the top edge.
+    expect(box?.y).toBe(10);
     await expect(page.getByRole("banner").getByRole("link", { name: "Inscripciones de ASO Computación, inicio" })).toBeInViewport();
   });
 

@@ -792,15 +792,15 @@
 
 	/* ---------- The public list of registrations ---------- */
 
-	/* The optional UNL access in the list's top bar (S1): an outlined button with Google's mark and the address it takes. */
+	/* The optional UNL access in the list's pill (S1): Google's mark and the address it takes, on the toggle's fill. */
 	.reg-enter {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.625rem;
-		min-height: 2.75rem;
-		padding: 0 1rem;
-		border: 1px solid var(--color-input);
-		border-radius: 0.25rem;
+		min-height: 3rem;
+		padding: 0 1.125rem;
+		border-radius: 999px;
+		background: var(--color-card);
 		color: var(--color-foreground);
 		font-size: 0.9375rem;
 		font-weight: 600;
@@ -810,7 +810,7 @@
 	}
 
 	.reg-enter:hover {
-		background: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+		background: color-mix(in srgb, var(--color-foreground) 12%, var(--color-card));
 	}
 
 	.reg-enter-mark {
@@ -1115,7 +1115,7 @@
 	}
 
 	@media (max-width: 39.999rem) {
-		/* Phone (artboard 02): the access keeps only "Entrar", the address stays in the menu. */
+		/* Phone: the access keeps only "Entrar", the address stays in the menu. */
 		.reg-enter {
 			padding: 0 0.75rem;
 		}

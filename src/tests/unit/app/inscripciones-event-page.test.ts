@@ -481,6 +481,16 @@ describe("the registration layout", () => {
     expect(bar).not.toMatch(/foro/i);
   });
 
+  it("wears the landing's floating pill: back to the site's home, Inscripciones as the current place, and one theme toggle", async () => {
+    const bar = (await layout()).match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    const site = bar.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
+
+    expect(bar).toMatch(/class="[^"]*\brounded-full\b[^"]*\bbackdrop-blur/);
+    expect(site).toMatch(/<a href="https:\/\/aso-computacion-landing\.pages\.dev\/"[^>]*>Inicio<\/a>/);
+    expect(site).toMatch(/<a [^>]*aria-current="page"[^>]*>Inscripciones<\/a>/);
+    expect(bar.match(/data-theme-toggle/g)).toHaveLength(1);
+  });
+
   it("has no forum rail, no forum name and no link into the forum", async () => {
     const html = await layout();
 

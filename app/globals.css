@@ -175,9 +175,10 @@
 	}
 
 	/* A form's sticky ActionBar (form-parts.tsx, about 6rem) sits above the phone tab bar; on a wide screen it sits alone at
-	   the bottom. Keep the field the keyboard or a scroll lands on above both instead of behind them. */
+	   the bottom. Keep the field the keyboard or a scroll lands on above both instead of behind them, with
+	   1rem to spare: Chromium's smooth scroll stops up to 12px short. */
 	html:has([data-slot="action-bar"]) {
-		scroll-padding-bottom: calc(var(--tab-bar-space) + 6rem + env(safe-area-inset-bottom));
+		scroll-padding-bottom: calc(var(--tab-bar-space) + 7rem + env(safe-area-inset-bottom));
 
 		/* The ActionBar does not stick there: only the tab bar covers the page. */
 		@variant phone-landscape {

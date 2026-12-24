@@ -192,7 +192,18 @@ Protegen la seguridad del panel y la privacidad de la directiva. Un PR que las r
   1. Sumar a las personas nuevas a la organización de GitHub y quitar a quienes salen.
   2. En el panel, en **Usuarios**: invitar a las personas nuevas (un administrador genera un enlace de un solo uso, que vence a los 7 días) y desactivar a quienes salen; en **Sesiones** se puede cerrar una sesión abierta al instante.
   3. Rotar `ADMIN_PASSWORD` en Vercel: es la contraseña de emergencia, y las personas que la conocían salen de la directiva. Rotarla no cierra las sesiones de nadie (cada sesión es una fila revocable, ver `docs/DEPLOY.md`); rotar `ADMIN_SECRET` sí cierra todas, también la suya.
-  4. Revisar quién tiene acceso a Vercel, Neon, Cloudinary, Cloudflare (Pages y Turnstile) y al proyecto de Google Cloud del acceso con Google.
+  4. Traspasar las cuentas de los servicios. Cada una debe tener como dueña a la directiva vigente, no a una sola persona, y al menos dos personas con acceso; sume a quienes entran **antes** de quitar a quienes salen:
+
+     | Servicio | Para qué se usa | Qué hacer |
+     |---|---|---|
+     | Gmail de la asociación | Envía los correos de inscripción; revise si además es la recuperación de otras cuentas | Traspasarla primero: cambiar la contraseña, el teléfono y el correo de recuperación. Revocar la contraseña de aplicación, crear otra y actualizar `MAIL_GMAIL_APP_PASSWORD` en Vercel (sin ella, el formulario abierto responde 503) |
+     | GitHub (organización) | Código, CI y migraciones | Dos propietarios de la directiva vigente |
+     | Vercel | Panel y foro, variables de entorno | Miembros del proyecto |
+     | Neon | Base de datos | Miembros del proyecto; hacer un respaldo antes del traspaso ([guía](docs/DEPLOY.md#10-backups-and-restore)) |
+     | Cloudinary | Imágenes | Usuarios de la cuenta |
+     | Cloudflare | Sitio público (Pages) y Turnstile | Miembros de la cuenta |
+     | Google Cloud | Acceso con Google del panel y del foro | Propietarios del proyecto en IAM |
+     | Sentry | Avisos de errores | Miembros de la organización |
 
 ## Seguridad
 

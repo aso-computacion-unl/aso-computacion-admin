@@ -23,7 +23,7 @@ info:
 
     Solo funcionan desde el navegador los endpoints con CORS abierto. Las rutas de OAuth (redirecciones), el cron
     y la exportación con cookie no se pueden llamar desde otro origen. Probar `POST …/registrations` contra
-    producción sin un token válido de Cloudflare Turnstile (que solo emite el widget de la landing) no crea una
+    producción sin un token válido de Cloudflare Turnstile (que solo emite el widget de la página del evento) no crea una
     inscripción; pero un token válido sí la crea, y un servidor local sin `TURNSTILE_SECRET_KEY` fuera de
     producción omite la verificación y **crea** la inscripción. Es una escritura real: use solo datos de prueba.
   license:
@@ -36,7 +36,7 @@ servers:
     description: Desarrollo local
 tags:
   - name: Público
-    description: Endpoints `/api/public/*`. Sin sesión; consumidos por la compilación de la landing y sus formularios.
+    description: Endpoints `/api/public/*`. Sin sesión; consumidos por la compilación de la landing, sus cupos en vivo y el formulario de la página del evento en el panel.
   - name: Operación
     description: Salud del servicio y tareas programadas.
   - name: Autenticación
@@ -294,7 +294,7 @@ paths:
         - **Caché:** `no-store` siempre.
 
         > **Esta operación escribe datos reales.** Sin un token válido (que solo emite el widget de Turnstile de la
-        > landing) y con `TURNSTILE_SECRET_KEY` configurada, la respuesta esperada es `400 captcha` (o `503
+        > página del evento) y con `TURNSTILE_SECRET_KEY` configurada, la respuesta esperada es `400 captcha` (o `503
         > unavailable`). Un token válido sí crea la inscripción, también en producción, y un servidor local sin
         > `TURNSTILE_SECRET_KEY` fuera de producción omite la verificación, así que una solicitud válida la crea.
         > Use solo datos de prueba.
@@ -1063,7 +1063,7 @@ components:
       examples: [taller-git]
     RegistrationError:
       type: object
-      description: Error de la inscripción abierta; `error` es un código que el formulario de la landing traduce a un mensaje.
+      description: Error de la inscripción abierta; `error` es un código que el formulario de la página del evento traduce a un mensaje.
       required: [error]
       properties:
         error:
@@ -1196,7 +1196,7 @@ components:
         mode:
           type: string
           enum: [unl, open]
-          description: "`unl`: la persona va a `url` e inicia sesión con su cuenta @unl.edu.ec. `open`: la landing muestra su formulario y lo envía a `endpoint`."
+          description: "`unl`: la persona va a `url` e inicia sesión con su cuenta @unl.edu.ec. `open`: el formulario está en la página del evento del panel (`/inscripciones/<slug>`) y se envía a `endpoint`; la landing enlaza a esa página."
         capacity:
           type: [integer, "null"]
           description: "`null` es ilimitado."

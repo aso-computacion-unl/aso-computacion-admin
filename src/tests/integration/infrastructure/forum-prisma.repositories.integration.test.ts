@@ -195,6 +195,48 @@ describe("ForumPostPrismaRepository (integration)", () => {
     expect(narrowed.counts).toEqual({ open: 1, solved: 0 });
   });
 
+  it("searches the title, the body and the visible replies ignoring case, in both counts, and never finds hidden posts", async () => {
+    await seed();
+    await categories.create(makeForumCategory({ id: "c2", slug: "materias", sortOrder: 2 }));
+    await posts.create(makeForumThread({ id: "title", categoryId: "c1", authorId: "ana", title: "Punteros en C", lastActivityAt: later(4) }));
+    await posts.create(makeForumThread({ id: "body", categoryId: "c2", authorId: "ana", body: "Los PUNTEROS y la memoria", lastActivityAt: later(3) }));
+    await posts.create(makeForumThread({ id: "reply", categoryId: "c2", authorId: "ana", lastActivityAt: later(2) }));
+    await posts.addReply(makeForumReply({ id: "r1", threadId: "reply", authorId: "beto", body: "Revise los punteros", createdAt: later(2) }));
+    // A second matching reply must not list or count its thread twice.
+    await posts.addReply(makeForumReply({ id: "r2", threadId: "reply", authorId: "beto", body: "Más punteros", createdAt: later(2) }));
+    await prisma.forumThread.update({ where: { id: "reply" }, data: { bestReplyId: "r1" } });
+    await posts.create(makeForumThread({ id: "hidden", categoryId: "c1", authorId: "ana", title: "punteros secreto", hiddenAt: T0 }));
+    await prisma.forumReply.create({ data: makeForumReply({ id: "in-hidden", threadId: "hidden", authorId: "beto", body: "secreto" }) });
+    await prisma.forumReply.create({ data: makeForumReply({ id: "hidden-reply", threadId: "title", authorId: "beto", body: "secreto", hiddenAt: T0 }) });
+
+    const find = async (search: string, scope: { categoryId?: string; state?: "open" | "solved" } = {}) => {
+      const { items, counts } = await posts.listFeed({ state: "open", ...scope, search }, { offset: 0, limit: 20 });
+
+      return { ids: items.map((row) => row.thread.id), counts };
+    };
+
+    expect(await find("punteros")).toEqual({ ids: ["title", "body"], counts: { open: 2, solved: 1 } });
+    expect(await find("PUNTEROS", { state: "solved" })).toEqual({ ids: ["reply"], counts: { open: 2, solved: 1 } });
+    expect(await find("punteros", { categoryId: "c2" })).toEqual({ ids: ["body"], counts: { open: 1, solved: 1 } });
+    expect(await find("secreto")).toEqual({ ids: [], counts: { open: 0, solved: 0 } });
+  });
+
+  it("takes %, _ and a backslash in a search as plain text, in threads and in replies", async () => {
+    await seed();
+    await posts.create(makeForumThread({ id: "plain", categoryId: "c1", authorId: "ana", title: "Nada especial", lastActivityAt: later(3) }));
+    await posts.create(makeForumThread({ id: "signs", categoryId: "c1", authorId: "ana", title: "Uso 100% de CPU en mi_programa", lastActivityAt: later(2) }));
+    await posts.create(makeForumThread({ id: "path", categoryId: "c1", authorId: "ana", lastActivityAt: later(1) }));
+    await posts.addReply(makeForumReply({ id: "r1", threadId: "path", authorId: "beto", body: "Está en C:\\temp", createdAt: later(1) }));
+
+    const find = async (search: string) => (await posts.listFeed({ state: "open", search }, { offset: 0, limit: 20 })).items.map((row) => row.thread.id);
+
+    expect(await find("0%")).toEqual(["signs"]);
+    expect(await find("i_p")).toEqual(["signs"]);
+    expect(await find("N_da")).toEqual([]);
+    expect(await find("N%l")).toEqual([]);
+    expect(await find("C:\\t")).toEqual(["path"]);
+  });
+
   it("adds a reply, moves the thread's activity and lists replies oldest first, the hidden ones too (the thread leaves a placeholder for them) but not counted", async () => {
     await seed();
     await posts.create(makeForumThread({ id: "t1", categoryId: "c1", authorId: "ana" }));

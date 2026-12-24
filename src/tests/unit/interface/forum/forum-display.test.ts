@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { formatAbsoluteTime, formatRelativeTime, initialsOf, parsePageParam, parseThreadFilter, threadStatus } from "@/interface/forum/forum-display";
+import { SEARCH_MAX_LENGTH } from "@/interface/admin/list-params";
+import { formatAbsoluteTime, formatRelativeTime, initialsOf, parseForumSearch, parsePageParam, parseThreadFilter, threadStatus } from "@/interface/forum/forum-display";
 import { ADVERSARIAL_LENGTH, expectLinear } from "@/tests/support/linear-time";
 
 const NOW = new Date("2026-10-26T15:00:00Z");
@@ -144,5 +145,20 @@ describe("parsePageParam", () => {
     ["99999999999999999999", 1],
   ])("%j -> %i", (raw, expected) => {
     expect(parsePageParam(raw)).toBe(expected);
+  });
+});
+
+describe("parseForumSearch", () => {
+  it("trims, collapses spaces and drops control characters", () => {
+    expect(parseForumSearch("  lista \n enlazada\u0000 ")).toBe("lista enlazada");
+  });
+
+  it("is no search under two characters, when missing or repeated", () => {
+    for (const raw of [undefined, "", " a ", ["punteros", "otra"]]) expect(parseForumSearch(raw)).toBe("");
+    expect(parseForumSearch("C#")).toBe("C#");
+  });
+
+  it("caps the length", () => {
+    expect(parseForumSearch("a".repeat(5000))).toHaveLength(SEARCH_MAX_LENGTH);
   });
 });

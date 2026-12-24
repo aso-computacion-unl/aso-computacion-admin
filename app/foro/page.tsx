@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { parseForumLandingError } from "@/interface/forum/forum-login-errors";
-import { parsePageParam, parseThreadFilter, type ThreadFilter } from "@/interface/forum/forum-display";
+import { parseForumSearch, parsePageParam, parseThreadFilter, type ThreadFilter } from "@/interface/forum/forum-display";
 import { feedHref } from "@/interface/forum/forum-links";
 import { orNotFound } from "@/interface/forum/forum-page-errors";
 import { parseForumReturnPath } from "@/interface/forum/forum-return-path";
@@ -15,6 +15,7 @@ import { getForumMember } from "@/interface/forum/require-forum-member";
 import { CategoryRail } from "./_components/category-rail";
 import { ForumHowItWorks } from "./_components/forum-how-it-works";
 import { ForumMast } from "./_components/forum-mast";
+import { ForumSearch } from "./_components/forum-search";
 import { FORUM_WRAP } from "./_components/forum-wrap";
 import { NewThreadMenu } from "./_components/new-thread-menu";
 import { Pagination } from "./_components/pagination";
@@ -33,11 +34,11 @@ export const dynamic = "force-dynamic";
 type Param = string | string[] | undefined;
 
 interface ForumHomePageProps {
-  searchParams: Promise<{ error?: Param; next?: Param; estado?: Param; categoria?: Param; pagina?: Param }>;
+  searchParams: Promise<{ error?: Param; next?: Param; estado?: Param; categoria?: Param; pagina?: Param; q?: Param }>;
 }
 
 export default async function ForumHomePage({ searchParams }: ForumHomePageProps) {
-  const [member, { error, next, estado, categoria, pagina }] = await Promise.all([getForumMember(), searchParams]);
+  const [member, { error, next, estado, categoria, pagina, q }] = await Promise.all([getForumMember(), searchParams]);
 
   // Not `getForumFeed` first: it sends a visitor to /foro, which is this page.
   if (!member) {
@@ -53,9 +54,10 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
 
   const filter = parseThreadFilter(estado);
   const categorySlug = typeof categoria === "string" && categoria !== "" ? categoria : undefined;
+  const search = parseForumSearch(q);
   // The feed carries only the names; the index also shows what each category is for and how many threads it has.
   const [feed, railCategories] = await Promise.all([
-    orNotFound(getForumFeed({ categorySlug, state: filter, page: parsePageParam(pagina) })),
+    orNotFound(getForumFeed({ categorySlug, state: filter, search, page: parsePageParam(pagina) })),
     orNotFound(getForumCategories()),
   ]);
   const { categories, category, items, counts, page, pageCount } = feed;
@@ -102,7 +104,8 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
         }
         bar={
           <>
-            <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target })} counts={counts} />
+            <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target, search })} counts={counts} />
+            <ForumSearch category={category?.slug} filter={filter} search={search} />
             <NewThreadMenu categories={categories} currentSlug={category?.slug} label={category ? `Nuevo hilo en ${category.name}` : undefined} />
           </>
         }
@@ -126,25 +129,63 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
               <Icon name="chev" className="size-5 transition-transform duration-200 group-open:rotate-180" />
             </summary>
             <div className="[&_ol]:border-t-0">
-              <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
+              <CategoryRail categories={railCategories} active={category?.slug} filter={filter} search={search} />
             </div>
           </details>
           <div className="hidden md:block">
-            <CategoryRail categories={railCategories} active={category?.slug} filter={filter} />
+            <CategoryRail categories={railCategories} active={category?.slug} filter={filter} search={search} />
           </div>
         </section>
 
         <section aria-labelledby="lista-titulo" className="@container min-w-0">
-          <h2 id="lista-titulo" className="sr-only">
-            {filter === "solved" ? "Hilos resueltos" : "Hilos abiertos"}
-          </h2>
+          {search !== "" && items.length > 0 ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6">
+              <div className="min-w-0">
+                <h2 id="lista-titulo" className="font-display text-xl font-[760] font-stretch-[112%] tracking-[-0.02em] wrap-anywhere">
+                  {counts.open + counts.solved} {counts.open + counts.solved === 1 ? "hilo" : "hilos"} para &quot;{search}&quot;
+                </h2>
+                <p className="text-mist">
+                  {counts.open} {stateWord("open", counts.open)}, {counts.solved} {stateWord("solved", counts.solved)}
+                </p>
+              </div>
+              <Link href={feedHref({ category: category?.slug, filter })} className="inline-flex min-h-11 items-center text-mist underline underline-offset-4 hover:text-foreground">
+                Quitar búsqueda
+              </Link>
+            </div>
+          ) : (
+            <h2 id="lista-titulo" className="sr-only">
+              {filter === "solved" ? "Hilos resueltos" : "Hilos abiertos"}
+            </h2>
+          )}
           <div aria-hidden="true" className="thread-cols hidden min-h-11 items-center border-t-2 border-b border-t-foreground border-b-border font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase @2xl:grid">
             <span className="[grid-area:t]">Hilo</span>
             <span className="[grid-area:a]">Autor</span>
             <span className="[grid-area:w]">Actividad</span>
             <span className="justify-self-end [grid-area:r]">Resp.</span>
           </div>
-          {items.length === 0 ? (
+          {items.length === 0 && search !== "" ? (
+            <>
+              <ThreadListEmpty
+                title={emptySearchTitle(filter, otherTab, search, category?.name)}
+                action={
+                  <>
+                    {otherTab > 0 ? <OtherTabLink filter={filter} count={otherTab} href={feedHref({ category: category?.slug, filter: other, search })} /> : null}
+                    {category ? (
+                      <Button asChild variant="line" className="text-center whitespace-normal">
+                        <Link href={feedHref({ filter, search })}>Buscar en todas las categorías</Link>
+                      </Button>
+                    ) : null}
+                    <Button asChild variant="line">
+                      <Link href={feedHref({ category: category?.slug, filter })}>Quitar búsqueda</Link>
+                    </Button>
+                  </>
+                }
+              >
+                Pruebe con menos palabras y revise las tildes: la búsqueda las distingue.
+              </ThreadListEmpty>
+              <StartThreadRow categories={categories} currentSlug={category?.slug} />
+            </>
+          ) : items.length === 0 ? (
             <ThreadListEmpty title={emptyTitle(filter, counts.open + counts.solved, category?.name)} action={otherTab > 0 ? <OtherTabLink filter={filter} count={otherTab} href={feedHref({ category: category?.slug, filter: other })} /> : null}>
               {emptyHint(filter, counts.open + counts.solved)}
             </ThreadListEmpty>
@@ -158,7 +199,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
               <StartThreadRow categories={categories} currentSlug={category?.slug} />
             </>
           )}
-          <Pagination page={page} pageCount={pageCount} hrefFor={(target) => feedHref({ category: category?.slug, filter, page: target })} />
+          <Pagination page={page} pageCount={pageCount} hrefFor={(target) => feedHref({ category: category?.slug, filter, search, page: target })} />
         </section>
       </div>
 
@@ -169,14 +210,18 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
   );
 }
 
+function stateWord(state: ThreadFilter, count: number): string {
+  const word = state === "solved" ? "resuelto" : "abierto";
+
+  return count === 1 ? word : `${word}s`;
+}
+
 /** «Ver 1 resuelto», «Ver 2 abiertos»: the way out of an empty tab. */
 function OtherTabLink({ filter, count, href }: { filter: ThreadFilter; count: number; href: string }) {
-  const word = filter === "solved" ? (count === 1 ? "abierto" : "abiertos") : count === 1 ? "resuelto" : "resueltos";
-
   return (
     <Button asChild variant="line">
       <Link href={href}>
-        Ver {count} {word}
+        Ver {count} {stateWord(filter === "solved" ? "open" : "solved", count)}
         <Icon name="right" />
       </Link>
     </Button>
@@ -189,6 +234,13 @@ function emptyTitle(filter: "open" | "solved", threadsInScope: number, categoryN
   if (threadsInScope === 0) return `Todavía no hay hilos${where}.`;
 
   return `${filter === "solved" ? "No hay hilos resueltos" : "No hay hilos abiertos"}${where}.`;
+}
+
+/** Names the tab only when the other one has matches: otherwise there are none of either. */
+function emptySearchTitle(filter: ThreadFilter, inOtherTab: number, search: string, categoryName: string | undefined): string {
+  const threads = inOtherTab === 0 ? "hilos" : filter === "solved" ? "hilos resueltos" : "hilos abiertos";
+
+  return `No hay ${threads} para "${search}"${categoryName ? ` en ${categoryName}` : ""}.`;
 }
 
 function emptyHint(filter: "open" | "solved", threadsInScope: number): string {

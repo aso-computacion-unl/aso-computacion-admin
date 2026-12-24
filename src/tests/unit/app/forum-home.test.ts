@@ -23,14 +23,14 @@ import ForumLayout from "../../../../app/foro/layout";
 import ForumHomePage from "../../../../app/foro/page";
 import { FORUM_LANDING_ERROR_MESSAGES, FORUM_LANDING_ERRORS } from "@/interface/forum/forum-login-errors";
 import { FORUM_THREADS_PAGE_SIZE } from "@/application/forum/forum-threads.use-cases";
-import { makeForumCategory, makeForumMember, makeForumThread } from "@/tests/fakes/in-memory-forum";
+import { makeForumCategory, makeForumMember, makeForumReply, makeForumThread } from "@/tests/fakes/in-memory-forum";
 import { cookieJar, forumMemberJar, stubForumSecrets } from "@/tests/support/forum-page";
 import { signInAs } from "@/tests/support/test-auth";
 import { addTestEvent } from "@/tests/support/test-event-registration";
 import { testForum } from "@/tests/support/test-forum";
 import { AUTH_COOKIE_NAME } from "@/infrastructure/auth/session-jwt";
 
-type HomeQuery = { error?: string; next?: string | string[]; estado?: string; categoria?: string; pagina?: string };
+type HomeQuery = { error?: string; next?: string | string[]; estado?: string; categoria?: string; pagina?: string; q?: string | string[] };
 
 const renderQuery = async (query: HomeQuery) => renderToStaticMarkup(await ForumHomePage({ searchParams: Promise.resolve(query) }));
 const textOf = (html: string, glue = "") => html.replace(/<[^>]+>/g, glue).replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
@@ -572,6 +572,109 @@ describe("/foro as a member", () => {
     for (const record of testForum.sessions.sessions.values()) record.revokedAt = new Date();
 
     expect(await renderHome()).toContain("Entrar con Google");
+  });
+});
+
+describe("/foro with a search", () => {
+  const search = (html: string) => html.match(/<form [^>]*role="search"[\s\S]*?<\/form>/)?.[0] ?? "";
+  const listHeading = (html: string) => textOf(html.match(/<h2 id="lista-titulo"[\s\S]*?<\/h2>/)?.[0] ?? "").replace(/&quot;/g, '"');
+  const empty = (html: string) => html.match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
+
+  beforeEach(async () => {
+    cookiesMock.mockResolvedValue((await forumMemberJar()).jar);
+    seedForum();
+    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t-fault", authorId: "m2", body: "Con WSL2 se ve en valgrind" }));
+  });
+
+  it("has a labelled search field that is a plain GET form carrying the category and the tab, but not the page", async () => {
+    const form = search(await renderQuery({ categoria: "materias", estado: "resueltos", pagina: "2", q: "wsl2" }));
+    const field = form.match(/<input [^>]*type="search"[^>]*>/)?.[0] ?? "";
+
+    expect(form).toMatch(/<form [^>]*method="get"[^>]*action="\/foro"|<form [^>]*action="\/foro"[^>]*method="get"/);
+    expect(form).toMatch(/type="hidden" name="categoria" value="materias"/);
+    expect(form).toMatch(/type="hidden" name="estado" value="resueltos"/);
+    expect(form).not.toContain("pagina");
+    expect(field).toContain('name="q"');
+    expect(field).toContain('value="wsl2"');
+    expect(field).toMatch(/enterkeyhint="search"/i);
+    expect(form).toContain(`<label for="${field.match(/ id="([^"]+)"/)?.[1]}"`);
+    expect(search(await renderQuery({}))).not.toContain('type="hidden"');
+  });
+
+  it("lists what matches in a title, a body or a reply, says how many for what, and counts the tabs with the search", async () => {
+    const open = await renderQuery({ q: "wsl2" });
+    const solved = await renderQuery({ q: "wsl2", estado: "resueltos" });
+
+    expect(listHeading(open)).toBe('2 hilos para "wsl2"');
+    expect(open).toMatch(/Abiertos<span[^>]*>1<\/span>/);
+    expect(open).toMatch(/Resueltos<span[^>]*>1<\/span>/);
+    expect(open).toContain('href="/foro/hilo/t-wsl"');
+    expect(open).not.toContain('href="/foro/hilo/t-idea"');
+    expect(solved).toContain('href="/foro/hilo/t-fault"');
+    expect(listHeading(await renderQuery({ q: "hackatón" }))).toBe('1 hilo para "hackatón"');
+  });
+
+  it("keeps the search when the tab or the category changes, and drops only it with «Quitar búsqueda»", async () => {
+    const html = await renderQuery({ q: "wsl2", categoria: "materias", estado: "resueltos" });
+
+    expect(html).toContain('href="/foro?categoria=materias&amp;q=wsl2"');
+    expect(html).toContain('href="/foro?categoria=general&amp;estado=resueltos&amp;q=wsl2"');
+    expect(html).toMatch(/<a [^>]*href="\/foro\?categoria=materias&amp;estado=resueltos"[^>]*>Quitar búsqueda<\/a>/);
+  });
+
+  it("keeps the search in the pagination", async () => {
+    for (let index = 0; index < FORUM_THREADS_PAGE_SIZE + 2; index += 1) {
+      testForum.store.threads.set(`bulk-${index}`, makeForumThread({ id: `bulk-${index}`, categoryId: "c3", title: `Propuesta ${index}` }));
+    }
+
+    expect(await renderQuery({ q: "propuesta" })).toContain('href="/foro?q=propuesta&amp;pagina=2"');
+    expect(await renderQuery({ q: "propuesta", pagina: "2" })).toMatch(/<a [^>]*href="\/foro\?q=propuesta"[^>]*>[\s\S]{0,300}?Anterior/);
+  });
+
+  it("offers, when the tab has no match, the other tab, every category, clearing and a new thread", async () => {
+    testForum.store.threads.delete("t-wsl");
+
+    const html = await renderQuery({ q: "wsl2", categoria: "materias" });
+    const block = empty(html);
+
+    expect(textOf(block).replace(/&quot;/g, '"')).toContain('No hay hilos abiertos para "wsl2" en Materias.');
+    expect(block).toMatch(/<a [^>]*href="\/foro\?categoria=materias&amp;estado=resueltos&amp;q=wsl2"[^>]*>Ver 1 resuelto/);
+    expect(block).toMatch(/<a [^>]*href="\/foro\?q=wsl2"[^>]*>Buscar en todas las categorías/);
+    expect(block).toMatch(/<a [^>]*href="\/foro\?categoria=materias"[^>]*>Quitar búsqueda/);
+    expect(block).toContain("¿No encuentra su duda?");
+    expect(block).toContain('href="/foro/c/materias/nuevo"');
+  });
+
+  it("leaves out the ways that lead nowhere when nothing matches in the whole forum, and never hints at hidden posts", async () => {
+    testForum.store.replies.set("r-hidden", makeForumReply({ id: "r-hidden", threadId: "t-wsl", body: "moderación", hiddenAt: minutesAgo(1) }));
+
+    const html = await renderQuery({ q: "moderación" });
+    const block = empty(html);
+
+    expect(textOf(block).replace(/&quot;/g, '"')).toContain('No hay hilos para "moderación".');
+    expect(block).not.toMatch(/Ver \d/);
+    expect(block).not.toContain("todas las categorías");
+    expect(block).toMatch(/<a [^>]*href="\/foro"[^>]*>Quitar búsqueda/);
+    expect(html).toMatch(/Abiertos<span[^>]*>0<\/span>/);
+    expect(html).not.toContain("Hilo oculto");
+  });
+
+  it("ignores a search under two characters and escapes what it echoes", async () => {
+    const short = await renderQuery({ q: " a " });
+
+    expect(short).not.toContain("Quitar búsqueda");
+    expect(short).toContain('href="/foro/hilo/t-idea"');
+    expect(await renderQuery({ q: "<script>x" })).not.toContain("<script>x");
+  });
+
+  it("shows a visitor the sign-in and nothing of the search", async () => {
+    cookiesMock.mockResolvedValue(cookieJar({}));
+
+    const html = await renderQuery({ q: "wsl2" });
+
+    expect(html).toContain("Entrar con Google");
+    expect(html).not.toContain('role="search"');
+    expect(html).not.toContain("wsl2");
   });
 });
 

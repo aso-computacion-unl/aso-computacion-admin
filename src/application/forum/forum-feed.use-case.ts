@@ -26,7 +26,7 @@ export interface ForumFeedPage {
   category: ForumFeedSelectedCategory | null;
   state: ForumThreadState;
   items: ForumFeedItemResult[];
-  /** Visible threads of the same scope per tab, so both tab counts stay true on any page. */
+  /** Visible threads of the same scope (category and search) per tab, so both tab counts stay true on any page. */
   counts: Record<ForumThreadState, number>;
   total: number;
   page: number;
@@ -40,7 +40,7 @@ export class ListForumFeedUseCase {
     private readonly posts: ForumPostRepository,
   ) {}
 
-  async execute(input: { categorySlug?: string; state: ForumThreadState; page: number; viewerId: string }): Promise<ForumFeedPage> {
+  async execute(input: { categorySlug?: string; state: ForumThreadState; search?: string; page: number; viewerId: string }): Promise<ForumFeedPage> {
     const all = (await this.categories.list()).map(({ category }) => category);
     const selected = input.categorySlug === undefined ? null : (all.find((category) => category.slug === input.categorySlug) ?? null);
 
@@ -48,7 +48,7 @@ export class ListForumFeedUseCase {
       throw new NotFoundError("Forum category not found");
     }
 
-    const scope = { categoryId: selected?.id, state: input.state };
+    const scope = { categoryId: selected?.id, state: input.state, search: input.search };
     const requested = Number.isInteger(input.page) && input.page >= 1 ? input.page : 1;
     const first = await this.posts.listFeed(scope, { offset: (requested - 1) * FORUM_THREADS_PAGE_SIZE, limit: FORUM_THREADS_PAGE_SIZE });
     const total = first.counts[input.state];

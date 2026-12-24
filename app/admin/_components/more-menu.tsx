@@ -59,6 +59,10 @@ export function MoreMenu({ items, current, tabClassName }: MoreMenuProps) {
         setOpen(false);
         button.current?.focus();
       }}
+      // The keyboard moved on: an open menu would cover what now has the focus. (A click outside is handled above.)
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
     >
       <button
         ref={button}

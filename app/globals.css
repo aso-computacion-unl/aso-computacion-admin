@@ -7,6 +7,9 @@
 @source not "../design";
 @source not "../.impeccable";
 
+/* A phone held sideways: the admin's bars take less height there (admin-nav.tsx, form-parts.tsx). */
+@custom-variant phone-landscape (@media (width < 64rem) and (height < 31.25rem) and (orientation: landscape));
+
 /*
  * Theme roles: `html[data-theme]` is set before paint (see the root layout). Dark is the brand look and
  * the default; the `light` block below repaints the same roles, so components only pick a role
@@ -161,10 +164,34 @@
 		-webkit-text-size-adjust: 100%;
 	}
 
-	/* A form's sticky ActionBar (form-parts.tsx) sits above the phone tab bar, together about 10.5rem; on a wide screen it
-	   sits alone at the bottom. Keep the field the keyboard or a scroll lands on above both instead of behind them. */
+	/* The height the admin's phone tab bar takes at the foot of the screen, its gap included and the safe area apart: what
+	   sticks above it, the page's end and the scroll padding below all measure from here. */
+	html {
+		--tab-bar-space: 5rem;
+
+		@variant phone-landscape {
+			--tab-bar-space: 3.5rem;
+		}
+	}
+
+	/* A form's sticky ActionBar (form-parts.tsx, about 6rem) sits above the phone tab bar; on a wide screen it sits alone at
+	   the bottom. Keep the field the keyboard or a scroll lands on above both instead of behind them. */
 	html:has([data-slot="action-bar"]) {
-		scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+		scroll-padding-bottom: calc(var(--tab-bar-space) + 6rem + env(safe-area-inset-bottom));
+
+		/* The ActionBar does not stick there: only the tab bar covers the page. */
+		@variant phone-landscape {
+			scroll-padding-bottom: calc(var(--tab-bar-space) + 1rem + env(safe-area-inset-bottom));
+		}
+
+		/* A short upright phone has no room for both bars: the form's wins, and the page has its own way back. */
+		@media (height <= 37.5rem) and (orientation: portrait) {
+			--tab-bar-space: 0rem;
+
+			& [data-slot="tab-bar"] {
+				display: none;
+			}
+		}
 
 		@media (width >= 64rem) {
 			scroll-padding-bottom: 6.5rem;

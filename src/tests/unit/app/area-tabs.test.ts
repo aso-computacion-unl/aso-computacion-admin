@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AreaTabs } from "../../../../app/admin/_components/area-tabs";
 import { AJUSTES_TABS, CONTENIDO_MORE, CONTENIDO_TABS } from "../../../../app/admin/_components/nav-items";
@@ -93,6 +93,19 @@ describe("the Contenido tabs", () => {
 });
 
 describe("the 'Más' menu", () => {
+  it("closes when the keyboard leaves it, so it does not cover what has the focus", async () => {
+    const host = await mount(createElement(AreaTabs, { area: "contenido", current: "/admin/events" }));
+    const menu = host.querySelector("[data-slot='more-menu']") as HTMLElement;
+    const create = [...host.querySelectorAll("a")].find((a) => a.textContent?.trim() === "Crear")!;
+
+    await click(host.querySelector("button[aria-haspopup]")!);
+    await act(async () => menu.querySelector("a")!.focus());
+    expect(menu.hidden).toBe(false);
+
+    await act(async () => create.focus());
+    expect(menu.hidden).toBe(true);
+  });
+
   it("is closed at first and opens and closes from its button", async () => {
     const host = await mount(createElement(AreaTabs, { area: "contenido", current: "/admin/events" }));
     const button = host.querySelector("button[aria-haspopup]") as HTMLButtonElement;
@@ -175,5 +188,24 @@ describe("the strip on a phone", () => {
 
     expect(strip.className).toContain("overflow-x-auto");
     expect(strip.className).toContain("min-w-0");
+  });
+
+  it("starts scrolled to the current tab, so a tab past the edge is in sight", async () => {
+    // jsdom has no layout: a 200px strip, and the current tab 100px wide at 400px.
+    const sizes = { clientWidth: 200, offsetWidth: 100, offsetLeft: 400 } as const;
+    const spies = Object.entries(sizes).map(([name, value]) => vi.spyOn(HTMLElement.prototype, name as "clientWidth", "get").mockReturnValue(value as never));
+
+    const host = await mount(createElement(AreaTabs, { area: "ajustes", current: "/admin/papelera", role: "ADMIN" }));
+
+    for (const spy of spies) spy.mockRestore();
+    expect(host.querySelector("[data-slot='tab-strip']")!.scrollLeft).toBe(350);
+  });
+
+  it("shows «+ Crear» as its icon alone on a narrow phone, keeping its name", () => {
+    const host = parse(html({ area: "contenido", current: "/admin/events" }));
+    const create = [...host.querySelectorAll("a")].find((a) => a.getAttribute("href") === "/admin/events/new")!;
+
+    expect(create.textContent?.trim()).toBe("Crear");
+    expect(create.querySelector("span")?.className).toContain("max-[25rem]:sr-only");
   });
 });

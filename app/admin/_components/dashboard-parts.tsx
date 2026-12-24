@@ -58,7 +58,7 @@ const TITLE_LINK = "font-bold wrap-anywhere hover:underline focus-visible:outlin
 const ROW = "border-b border-paper-ring px-1 py-2.5 last:border-b-0";
 const META = "font-mono text-[0.8125rem] text-mist";
 const LINE_LINK = "inline-flex min-h-11 items-center gap-2";
-const KBD = "grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold text-foreground";
+const KBD = "grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold text-foreground pointer-coarse:hidden";
 const CHIP = "inline-flex items-center rounded-full px-2.5 text-xs leading-5 font-semibold whitespace-nowrap";
 
 const STATE_CHIPS: Record<RegistrationOverviewRow["state"], string> = {

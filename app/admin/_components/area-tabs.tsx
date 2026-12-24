@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 import { MoreMenu } from "./more-menu";
 import { AJUSTES_TABS, CONTENIDO_MORE, CONTENIDO_TABS, visibleTo, type TabItem } from "./nav-items";
+import { TabStrip } from "./tab-strip";
 import { GuardedLink } from "./unsaved-changes";
 
 type AreaTabsProps =
@@ -24,13 +25,14 @@ const TAB = cn(
   "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-input px-3.5 text-sm font-semibold whitespace-nowrap text-mist",
   "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
   "aria-[current=page]:border-action aria-[current=page]:bg-action aria-[current=page]:text-on-action",
+  // The strip clips what is more than 4px outside a tab: the 2px ring must start closer than the usual 3px.
+  "focus-visible:outline-offset-1",
 );
 
 /**
  * The tab strip at the top of the pages of an area: Contenido (the types of the landing, with "+ Crear" for the
- * current one) and Ajustes. The strip scrolls sideways inside its own box on a phone, so it never widens the page
- * (`relative`: the lock's screen-reader text is absolutely placed, and would otherwise widen the page past the strip).
- * Its links ask before they leave unsaved changes behind (`GuardedLink`).
+ * current one, only the «+» on a narrow phone so the tabs keep the room) and Ajustes. The strip scrolls sideways inside
+ * its own box on a phone (`TabStrip`), so it never widens the page. Its links ask before they leave unsaved changes behind (`GuardedLink`).
  */
 export function AreaTabs(props: AreaTabsProps) {
   const { current } = props;
@@ -40,7 +42,7 @@ export function AreaTabs(props: AreaTabsProps) {
 
   return (
     <div data-slot="area-tabs" className="mb-6 flex items-center gap-3">
-      <div data-slot="tab-strip" className="relative -mx-1 min-w-0 flex-1 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <TabStrip current={current}>
         <nav aria-label={contenido ? "Tipo de contenido" : "Ajustes"}>
           <ul className="flex w-max gap-2">
             {tabs.map((tab) => (
@@ -51,12 +53,12 @@ export function AreaTabs(props: AreaTabsProps) {
             {contenido ? <MoreMenu items={CONTENIDO_MORE} current={current} tabClassName={TAB} /> : null}
           </ul>
         </nav>
-      </div>
+      </TabStrip>
       {create ? (
-        <Button asChild className="shrink-0">
+        <Button asChild className="shrink-0 max-[25rem]:w-11 max-[25rem]:px-0">
           <GuardedLink href={create}>
             <Icon name="plus" />
-            Crear
+            <span className="max-[25rem]:sr-only">Crear</span>
           </GuardedLink>
         </Button>
       ) : null}

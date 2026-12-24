@@ -44,7 +44,7 @@ describe("the board page", () => {
 
     expect(html).toContain('aria-label="Tipo de contenido"');
     expect(html).toMatch(/<a[^>]*href="\/admin\/board"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/admin\/board"/);
-    expect(html.match(/Crear<\/a>/g)).toHaveLength(1);
+    expect(html.match(/Crear<\/span><\/a>/g)).toHaveLength(1);
   });
 });
 

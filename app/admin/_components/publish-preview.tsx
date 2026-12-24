@@ -162,7 +162,7 @@ export function PublishPreview<V extends { [K in keyof V]: string | boolean }>({
   }
 
   return createPortal(
-    <div ref={root} data-area="admin" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={handleKeyDown} className="fixed inset-0 z-50 flex flex-col bg-muted outline-none">
+    <div ref={root} data-area="admin" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={handleKeyDown} className="fixed inset-0 z-50 flex flex-col bg-muted pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] outline-none">
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-[3px] border-foreground bg-card px-4 py-3 md:px-8">
         <h2 id={titleId} className="font-display text-2xl leading-none md:text-3xl">
           Así queda

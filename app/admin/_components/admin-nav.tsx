@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { BrandIsotype } from "../../_components/brand-mark";
 import isotype from "@/components/brand/isotype.svg";
@@ -60,6 +61,8 @@ export function Rail({ role }: { role: Role }) {
                 "group flex w-22 flex-col items-center gap-1 rounded-card py-1 text-xs leading-none font-bold tracking-tight whitespace-nowrap text-white/80",
                 "hover:text-white aria-[current=page]:text-white",
                 FOCUS,
+                // Inside the item: it is as wide as the rail, which scrolls and would clip an outer ring.
+                "focus-visible:-outline-offset-2",
               )}
             >
               <span className={cn(PILL, "h-8 w-14")}>
@@ -76,7 +79,8 @@ export function Rail({ role }: { role: Role }) {
 
 /**
  * Bottom tab bar (phone): the rail turned into a floating bar 12px from the edges, with the same pill, Inicio and
- * the four areas one tap away at thumb height.
+ * the four areas one tap away at thumb height. On a phone held sideways, where height is scarce, it is one 48px row
+ * with the label beside its icon. The room it takes is `--tab-bar-space` (globals.css): change both together.
  */
 export function TabBar({ role }: { role: Role }) {
   const items = useNavItems(role);
@@ -84,7 +88,12 @@ export function TabBar({ role }: { role: Role }) {
   return (
     <nav
       aria-label="Áreas"
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 rounded-card bg-deep p-1.5 text-white shadow-[0_0_0_1px_var(--color-border)] lg:hidden"
+      data-slot="tab-bar"
+      className={cn(
+        "fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] z-40",
+        "rounded-card bg-deep p-1.5 text-white shadow-[0_0_0_1px_var(--color-border)] lg:hidden",
+        "phone-landscape:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] phone-landscape:p-0.5",
+      )}
     >
       <ul className="grid grid-cols-5">
         {items.map(({ item, current }) => (
@@ -94,12 +103,12 @@ export function TabBar({ role }: { role: Role }) {
               aria-current={current ? "page" : undefined}
               className={cn(
                 "group flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.6875rem] leading-none font-bold tracking-tight whitespace-nowrap text-white/80 no-underline",
-                "aria-[current=page]:text-white",
+                "aria-[current=page]:text-white phone-landscape:min-h-11 phone-landscape:flex-row phone-landscape:gap-1.5",
                 FOCUS,
                 "focus-visible:-outline-offset-2",
               )}
             >
-              <span className={cn(PILL, "h-7.5 w-13")}>
+              <span className={cn(PILL, "h-7.5 w-13 phone-landscape:w-9")}>
                 <Icon name={item.icon} className="size-5" />
               </span>
               {item.short ? (
@@ -118,13 +127,16 @@ export function TabBar({ role }: { role: Role }) {
   );
 }
 
-/** Top bar (phone only): the isotype, which is the way to Inicio, and the name of the area the page belongs to. Nothing about the session. */
-export function PhoneTopBar() {
+/**
+ * Top bar (phone only): the isotype, which is the way to Inicio, the name of the area the page belongs to, and the
+ * account menu. It sticks under the status bar, except on a phone held sideways, where it scrolls away with the page.
+ */
+export function PhoneTopBar({ account }: { account: ReactNode }) {
   const pathname = usePathname();
   const title = pathname === HOME_NAV.href ? HOME_NAV.label : (activeArea(pathname)?.label ?? "Admin ASO");
 
   return (
-    <header className="sticky top-0 z-30 flex h-15 items-center gap-3 bg-background px-4 shadow-[0_1px_0_var(--color-border)] sm:px-6 lg:hidden">
+    <header className="sticky top-0 z-30 flex h-[calc(3.75rem+env(safe-area-inset-top))] items-center gap-3 bg-background px-4 pt-[env(safe-area-inset-top)] shadow-[0_1px_0_var(--color-border)] sm:px-6 lg:hidden phone-landscape:relative">
       <GuardedLink
         href="/admin"
         aria-label="ASO Computación, inicio de la administración"
@@ -133,6 +145,7 @@ export function PhoneTopBar() {
         <BrandIsotype width={22} height={25} />
       </GuardedLink>
       <span className="min-w-0 flex-1 truncate text-[1.0625rem] font-bold">{title}</span>
+      {account}
     </header>
   );
 }

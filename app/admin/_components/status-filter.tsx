@@ -23,18 +23,21 @@ interface StatusFilterProps {
   search?: string;
 }
 
-/** A segmented control as wide as its three options, so it shares one row with the search. */
+/**
+ * A segmented control as wide as its three options, so it shares one row with the search. On the narrowest phones
+ * (320px) its cells tighten, and with long counts the last one wraps, instead of widening the page.
+ */
 export function StatusFilter({ path, current, counts, search = "" }: StatusFilterProps) {
   return (
-    <nav aria-label="Filtrar por estado" className="mt-6">
-      <ul className="inline-flex max-w-full gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px]">
+    <nav aria-label="Filtrar por estado" className="mt-6 max-w-full">
+      <ul className="inline-flex max-w-full flex-wrap gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px]">
         {STATUS_FILTERS.map((filter) => (
           <li key={filter}>
             <Link
               href={listHref(path, { filter, search })}
               aria-current={filter === current ? "true" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-mist sm:px-4",
+                "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-mist max-[24rem]:gap-1.5 max-[24rem]:px-1.5 sm:px-4",
                 "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
                 "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground",
                 "aria-[current=true]:bg-action aria-[current=true]:text-on-action",

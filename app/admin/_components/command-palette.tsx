@@ -139,10 +139,10 @@ export function openCommandPalette() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
-/** The `$ aso buscar o crear…` line: a button that opens the palette, as Ctrl K does. */
-export function PaletteButton({ className, children }: { className?: string; children: ReactNode }) {
+/** A button that opens the palette, as Ctrl K does: the home's `$ aso buscar o crear…` line and the rail's magnifier. */
+export function PaletteButton({ title, className, children }: { title?: string; className?: string; children: ReactNode }) {
   return (
-    <button type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={openCommandPalette} className={className}>
+    <button type="button" title={title} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={openCommandPalette} className={className}>
       {children}
     </button>
   );
@@ -157,7 +157,7 @@ export function CreateTiles({ tileClassName, iconClassName }: { tileClassName: s
           <Icon name={action.icon} className="size-5" />
         </span>
         <b className="text-[0.9375rem] leading-tight">{action.label}</b>
-        <kbd aria-hidden="true" className="absolute top-3.5 right-3.5 grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold">
+        <kbd aria-hidden="true" className="absolute top-3.5 right-3.5 grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold pointer-coarse:hidden">
           {action.shortcut}
         </kbd>
       </GuardedLink>

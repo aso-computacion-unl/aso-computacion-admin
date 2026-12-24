@@ -2,7 +2,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
 
 /*
- * S8: on a phone (390) no admin screen scrolls sideways. One pass over every screen the relayout touched, the edit
+ * S8: on a phone (390, and 320, the narrowest supported) no admin screen scrolls sideways. One pass over every screen the relayout touched, the edit
  * pages included (an event with registration and a news item, seeded and removed here); Ajustes opens «Editar».
  */
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
@@ -88,7 +88,11 @@ test("no admin screen scrolls sideways on a phone", async ({ page }) => {
     await page.goto(path, { waitUntil: "networkidle" });
     if (path === "/admin/settings") await page.getByRole("button", { name: "Editar" }).click();
 
-    const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
-    expect.soft(width.scroll, `${path} scrolls sideways`).toBeLessThanOrEqual(width.client);
+    for (const size of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+      await page.setViewportSize(size);
+      const width = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+      expect.soft(width.scroll, `${path} scrolls sideways at ${size.width}px`).toBeLessThanOrEqual(width.client);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
   }
 });

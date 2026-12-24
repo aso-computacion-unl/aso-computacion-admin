@@ -223,18 +223,49 @@ describe("the phone top bar's logo", () => {
   });
 });
 
-/** A button of the session card: the rail's (desktop) or the row at the top of the page (phone). */
-const cardButton = (host: HTMLElement, card: "aside" | "main", text: string) =>
-  [...host.querySelectorAll<HTMLButtonElement>(`${card} section button`)].find((button) => button.textContent?.includes(text))!;
+/** A button of the session: the rail's card (desktop) or the menu of the top bar (phone). */
+const cardButton = (host: HTMLElement, card: "aside section" | "header [id]", text: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>(`${card} button`)].find((button) => button.textContent?.includes(text))!;
+
+describe("the phone's account menu", () => {
+  it("closes when the question takes the focus, and 'Seguir editando' gives it back to the button that opens the menu", async () => {
+    const host = await mountAdmin();
+
+    await makeDirty(host);
+    await click(chip(host));
+    await click(menuButton(host, "Cerrar sesión"));
+    expect(chip(host).getAttribute("aria-expanded")).toBe("false");
+
+    await click(dialogButton("Seguir editando"));
+    expect(logout).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(chip(host));
+  });
+
+  it("closes when a link of it is followed: the layout stays mounted, so nothing else would", async () => {
+    const host = await mountAdmin();
+
+    await click(chip(host));
+    await click(host.querySelector('header [id] a[href="/admin/sesiones"]')!);
+
+    expect(visits).toEqual(["/admin/sesiones"]);
+    expect(chip(host).getAttribute("aria-expanded")).toBe("false");
+  });
+});
 
 describe.each([
-  ["rail", "aside"],
-  ["phone row", "main"],
-] as const)("the profile card (%s)", (_name, card) => {
+  ["the rail's card", "aside section"],
+  ["the phone's account menu", "header [id]"],
+] as const)("the session's actions (%s)", (_name, card) => {
+  // The phone's actions exist only while its menu is open.
+  const openMenu = async (host: HTMLElement) => {
+    if (card === "header [id]") await click(chip(host));
+  };
+
   it("asks before 'Cerrar sesión' signs out while a form holds unsaved changes, and signs out on 'Salir sin guardar'", async () => {
     const host = await mountAdmin();
 
     await makeDirty(host);
+    await openMenu(host);
     await click(cardButton(host, card, "Cerrar sesión"));
 
     expect(dialogs()).toHaveLength(1);
@@ -246,23 +277,25 @@ describe.each([
     expect(title(host).value).toBe("Hola mundo");
   });
 
-  it("stays signed in with 'Seguir editando' and gives the focus back to 'Cerrar sesión'", async () => {
+  it("stays signed in with 'Seguir editando' and gives the focus back to 'Cerrar sesión', or to its menu's button", async () => {
     const host = await mountAdmin();
     const signOut = cardButton(host, card, "Cerrar sesión");
 
     await makeDirty(host);
+    await openMenu(host);
     await act(async () => signOut.focus());
     await click(signOut);
     await click(dialogButton("Seguir editando"));
 
     expect(dialog()).toBeNull();
     expect(logout).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(signOut);
+    expect(document.activeElement).toBe(card === "header [id]" ? chip(host) : signOut);
   });
 
   it("signs out without asking while nothing has changed", async () => {
     const host = await mountAdmin();
 
+    await openMenu(host);
     await click(cardButton(host, card, "Cerrar sesión"));
 
     expect(dialog()).toBeNull();
@@ -274,6 +307,7 @@ describe.each([
     const before = document.documentElement.dataset.theme;
 
     await makeDirty(host);
+    await openMenu(host);
     await click(cardButton(host, card, "Modo"));
 
     expect(dialog()).toBeNull();
@@ -284,7 +318,8 @@ describe.each([
     const host = await mountAdmin();
 
     await makeDirty(host);
-    await click(host.querySelector<HTMLAnchorElement>(`${card} section a[aria-label="Mis sesiones"]`)!);
+    await openMenu(host);
+    await click(host.querySelector<HTMLAnchorElement>(`${card} a[href="/admin/sesiones"]`)!);
 
     expect(visits).toEqual([]);
     expect(dialogs()).toHaveLength(1);

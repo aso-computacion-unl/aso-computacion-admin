@@ -168,11 +168,12 @@ function AutosaveLine({ autosave }: { autosave: AutosaveStatus }) {
 
 /**
  * The save bar stays at the bottom of the screen (above the tab bar on a phone) so the
- * button is always one tap away, however long the form is.
+ * button is always one tap away, however long the form is. On a phone held sideways it would
+ * cover a third of the screen, so there it waits at the end of the form.
  */
 export function ActionBar({ status, className, children }: { status: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <div data-slot="action-bar" className={cn("sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-5 -mx-4 mt-4 grid gap-3 bg-muted px-4 py-3.5 shadow-[0_-1px_0_var(--color-border)] md:-mx-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6 md:px-5 lg:bottom-0 lg:-mb-5 lg:rounded-b-card", className)}>
+    <div data-slot="action-bar" className={cn("sticky bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] z-5 phone-landscape:static -mx-4 mt-4 grid gap-3 bg-muted px-4 py-3.5 shadow-[0_-1px_0_var(--color-border)] md:-mx-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6 md:px-5 lg:bottom-0 lg:-mb-5 lg:rounded-b-card", className)}>
       {status}
       <div className="flex flex-wrap justify-end gap-2 [&>*]:flex-1 md:[&>*]:flex-none">{children}</div>
     </div>

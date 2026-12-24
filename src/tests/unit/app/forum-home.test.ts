@@ -342,8 +342,27 @@ describe("/foro as a member", () => {
 
     for (const slug of ["general", "materias", "propuestas"]) expect(all).toContain(`href="/foro/c/${slug}/nuevo"`);
     expect(all).toContain('aria-haspopup="true"');
-    expect(one).toMatch(/<a [^>]*href="\/foro\/c\/propuestas\/nuevo"[^>]*>[\s\S]*?Nuevo hilo en Propuestas<\/a>/);
+    expect(one).toMatch(/<a [^>]*href="\/foro\/c\/propuestas\/nuevo"[^>]*>[\s\S]*?Nuevo hilo<span[^>]*> en Propuestas<\/span><\/span><\/a>/);
     expect(one).not.toContain('href="/foro/c/materias/nuevo"');
+  });
+
+  it("offers «Nuevo hilo» once on a phone: it floats, and the end of the list or an empty search takes turns with it", async () => {
+    seedForum();
+
+    const dock = (html: string) => html.match(/<div data-slot="new-thread" class="([^"]*)">/)?.[1];
+    const end = (html: string) => html.match(/<div data-slot="list-end"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const list = await renderQuery({});
+    const emptySearch = await renderQuery({ q: "nada de nada" });
+    const emptyCategory = await renderQuery({ categoria: "propuestas" });
+
+    expect(dock(list)).toBe("new-thread-dock");
+    expect(end(list)).toMatch(/<div class="forum-wide-only"><div class="relative"><button/);
+    // The empty search offers it in the page, so nothing floats; an empty category has only the floating one.
+    expect(dock(emptySearch)).toBe("forum-wide-only");
+    expect(end(emptySearch)).toContain("Nuevo hilo");
+    expect(end(emptySearch)).not.toContain("forum-wide-only");
+    expect(dock(emptyCategory)).toBe("new-thread-dock");
+    expect(emptyCategory).not.toContain('data-slot="list-end"');
   });
 
   it("says an empty tab with a big «0», the real reason and one way out: the other tab, counted (S12, artboard 05)", async () => {
@@ -403,12 +422,12 @@ describe("/foro as a member", () => {
     const fold = (html: string) => html.match(/<details[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
     const summary = (html: string) => textOf(fold(html).match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? "", " ");
 
-    expect(fold(all)).toMatch(/<details class="[^"]*\bmd:hidden\b/);
+    expect(fold(all)).toMatch(/<details class="[^"]*\bforum-phone-only\b/);
     expect(summary(all)).toBe("Categoría Todas · 3 hilos");
     expect(summary(one)).toBe("Categoría Materias · 2 hilos");
     expect(fold(all)).toContain('<nav aria-label="Categoría"');
     // Wider screens get the index open, without the fold.
-    expect(all).toMatch(/<div class="[^"]*\bhidden\b[^"]*\bmd:block\b[^"]*"><nav aria-label="Categoría"/);
+    expect(all).toContain('<div class="forum-wide-only"><nav aria-label="Categoría"');
   });
 
   it("says so when the forum has no threads yet, and still offers the first one", async () => {
@@ -599,6 +618,8 @@ describe("/foro with a search", () => {
     expect(field).toMatch(/enterkeyhint="search"/i);
     expect(form).toContain(`<label for="${field.match(/ id="([^"]+)"/)?.[1]}"`);
     expect(search(await renderQuery({}))).not.toContain('type="hidden"');
+    // An icon on a phone, the word from there up: named «Buscar» either way.
+    expect(textOf(form.match(/<button[\s\S]*?<\/button>/)?.[0] ?? "")).toBe("Buscar");
   });
 
   it("lists what matches in a title, a body or a reply, says how many for what, and counts the tabs with the search", async () => {
@@ -716,6 +737,21 @@ describe("the forum layout", () => {
     // Its own round button in the pill, besides the one inside the account menu.
     expect(member.match(/data-theme-toggle/g)).toHaveLength(2);
     expect(member.replace(/<[^>]*>/g, "")).toMatch(/Menú de cuenta: \S*Daniela P\. Estudiante UNL/);
+  });
+
+  it("offers the public site in the account menu where the pill has no room for its links: the installed forum has no address bar", async () => {
+    cookiesMock.mockResolvedValue((await forumMemberJar()).jar);
+
+    const pill = header(await renderLayout());
+    const menu = pill.slice(pill.indexOf("Menú de cuenta"));
+    const links = [...menu.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => [match[1]?.match(/href="([^"]+)"/)?.[1], textOf(match[2] ?? "")]);
+
+    expect(links).toEqual([
+      ["https://aso-computacion-landing.pages.dev/", "Inicio"],
+      ["https://aso-computacion-landing.pages.dev/#inscripciones", "Inscripciones"],
+    ]);
+    // From lg the pill itself lists them.
+    expect(menu.match(/<a [^>]*class="[^"]*\blg:hidden\b/g)).toHaveLength(2);
   });
 
   it("names the signed-in member and offers to sign out", async () => {

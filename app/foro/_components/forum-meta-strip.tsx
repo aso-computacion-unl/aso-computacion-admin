@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 interface ForumMetaStripProps {
   /** The first cell: where in the forum the page is. */
-  place: string;
+  place: ReactNode;
   /** The ink tab at the end of the strip. */
   tab: ReactNode;
   className?: string;

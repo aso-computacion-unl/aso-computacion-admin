@@ -20,7 +20,7 @@ export interface BestAnswerPost {
  */
 export function BestAnswerSheet({ post, now, actions }: { post: BestAnswerPost | null; now: Date; actions?: ReactNode }) {
   return (
-    <article id="mejor" aria-labelledby="mejor-titulo" className="scroll-mt-24 border-2 border-foreground">
+    <article id="mejor" aria-labelledby="mejor-titulo" className="border-2 border-foreground">
       <h2 id="mejor-titulo" className="-mt-0.5 -ml-0.5 flex w-fit max-w-[calc(100%+4px)] items-center gap-2 bg-action px-3.5 py-2.5 font-mono text-[0.8125rem] leading-[1.3] font-medium tracking-[0.1em] text-on-action uppercase">
         <span aria-hidden="true" className="size-2 shrink-0 bg-sky" />
         Mejor respuesta · elegida por quien abrió el hilo
@@ -52,7 +52,7 @@ export function BestAnswerPointer({ id, post, now }: { id: string; post: BestAns
   return (
     <li className={ROW}>
       {post ? <AuthorSeal name={post.authorName} /> : <AuthorSeal icon="lock" />}
-      <article id={id} className="min-w-0 scroll-mt-24">
+      <article id={id} className="min-w-0">
         {post ? (
           <header className="flex min-h-11 flex-wrap items-center gap-x-3.5 gap-y-1.5">
             <PostByline authorName={post.authorName} mine={post.mine} createdAt={post.createdAt} editedAt={post.editedAt} now={now} />

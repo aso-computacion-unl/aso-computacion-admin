@@ -746,18 +746,19 @@
 	}
 
 	.reg-title {
-		font-size: clamp(2.25rem, 1.4rem + 4vw, 3.25rem);
-		font-weight: 900;
-		font-stretch: 106%;
-		line-height: 1;
+		font-size: clamp(1.75rem, 9vw, 6.5rem);
+		font-weight: 860;
+		font-stretch: 125%;
+		line-height: 0.92;
 		letter-spacing: -0.045em;
-		text-wrap: balance;
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
 	}
 
 	/* One sentence pair that reads whole: no narrow measure that cuts it into a stray second line (S7). */
 	.reg-lead {
-		margin: 0.875rem 0 0;
-		font-size: 1.0625rem;
+		margin: 1.25rem 0 0;
+		font-size: 1.125rem;
 		color: var(--color-mist);
 		line-height: 1.45;
 		text-wrap: pretty;
@@ -765,20 +766,10 @@
 
 	.reg-problem {
 		margin-top: 1.25rem;
-		padding: 0.75rem 1rem;
-		border-left: 3px solid var(--color-error);
-		background: color-mix(in srgb, var(--color-error) 12%, transparent);
-		color: var(--color-foreground);
-	}
-
-	/* The list's own paper, the same in both themes. */
-	.reg-card,
-	.reg-stub {
-		--paper: #ffffff;
-		--on-paper: var(--color-deep);
-		--paper-soft: #33507a;
-		--paper-edge: #9fb3cc;
-		--on-signal: #ffffff;
+		padding: 0.875rem 1rem;
+		border: 2px solid var(--color-foreground);
+		border-left-width: 8px;
+		font-weight: 500;
 	}
 
 	/* The month filter (S4): a row of paper stubs, each with its own dashed perforation. */
@@ -796,10 +787,9 @@
 		row-gap: 0.375rem;
 		min-height: 4rem;
 		padding: 0.5rem 1.25rem 0.5rem 1.625rem;
-		border: 0;
-		background: var(--paper);
-		color: var(--color-deep);
-		box-shadow: 0 0 0 1px var(--color-border);
+		border: 2px solid var(--color-foreground);
+		background: var(--color-muted);
+		color: var(--color-foreground);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -807,50 +797,37 @@
 	.reg-stub::before {
 		content: "";
 		position: absolute;
-		top: 0.5rem;
-		bottom: 0.5rem;
+		top: 0.375rem;
+		bottom: 0.375rem;
 		left: 0.625rem;
-		border-left: 2px dashed var(--paper-edge);
+		border-left: 2px dashed currentColor;
 	}
 
 	.reg-stub-name {
-		font-size: 1.375rem;
-		font-weight: 900;
+		font-size: 1.25rem;
+		font-weight: 820;
+		font-stretch: 118%;
 		line-height: 1;
 		letter-spacing: -0.03em;
 	}
 
 	.reg-stub-count {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: 0.8125rem;
 		font-weight: 500;
 		line-height: 1;
 		letter-spacing: 0.06em;
-		color: var(--paper-soft);
 	}
 
 	.reg-stub:hover {
-		background: #eef3f9;
+		background: var(--color-card);
 	}
 
-	.reg-stub:focus-visible {
-		outline: 3px solid var(--color-sky);
-		outline-offset: 3px;
-	}
-
-	/* Pressed: torn off in red (the lift and the tilt come only with motion allowed, below). */
+	/* Pressed: torn off in ink (the lift and the tilt come only with motion allowed, below). */
 	.reg-stub[aria-pressed="true"] {
-		background: var(--color-signal);
-		color: var(--on-signal);
-		box-shadow: none;
-	}
-
-	.reg-stub[aria-pressed="true"] .reg-stub-count {
-		color: var(--on-signal);
-	}
-
-	.reg-stub[aria-pressed="true"]::before {
-		border-left-color: var(--on-signal);
+		border-color: var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
 	.reg-showing {
@@ -863,36 +840,34 @@
 
 	/* A month of the long list (S5): its heading, then its rows. */
 	.reg-month-title {
-		margin-top: 2rem;
-		padding-bottom: 0.625rem;
-		border-bottom: 1px solid var(--color-border);
+		margin-top: 2.25rem;
+		padding-bottom: 0.75rem;
 		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 700;
+		font-size: 0.875rem;
+		font-weight: 500;
 		line-height: 1;
-		letter-spacing: 0.2em;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--color-mist);
 	}
 
 	.reg-list {
 		display: grid;
-		gap: 0.625rem;
-		margin: 0.875rem 0 0;
+		gap: 0.75rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
-	/* Phone: the date beside the title and facts, the action across the row under both. */
+	/* A small ticket. Phone: the date beside the title and facts, the action across the row under both. */
 	.reg-card {
 		display: grid;
 		grid-template-columns: 4rem minmax(0, 1fr);
 		gap: 0.75rem 1rem;
 		align-items: center;
 		padding: 1rem;
-		background: var(--paper);
-		color: var(--on-paper);
-		box-shadow: 0 22px 40px -32px rgb(1 13 31 / 0.7);
+		border: 2px solid var(--color-foreground);
+		background: var(--color-muted);
 	}
 
 	.reg-card-date {
@@ -900,33 +875,33 @@
 		gap: 0.25rem;
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		font-weight: 700;
+		font-weight: 500;
 		line-height: 1.3;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: var(--paper-soft);
+		color: var(--color-mist);
 	}
 
 	.reg-card-day {
-		font-family: var(--font-sans);
-		font-size: 1.75rem;
-		font-weight: 900;
+		font-size: 2.25rem;
+		font-weight: 300;
 		line-height: 1;
-		letter-spacing: -0.04em;
-		color: var(--on-paper);
+		letter-spacing: -0.07em;
+		color: var(--color-foreground);
 	}
 
 	.reg-card-body {
 		display: grid;
-		gap: 0.25rem;
+		gap: 0.375rem;
 		min-width: 0;
 	}
 
 	.reg-card-title {
-		font-size: 1.1875rem;
-		font-weight: 800;
-		line-height: 1.2;
-		letter-spacing: -0.02em;
+		font-size: 1.25rem;
+		font-weight: 820;
+		font-stretch: 118%;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
 		overflow-wrap: anywhere;
 	}
 
@@ -937,12 +912,8 @@
 
 	.reg-card-link:hover {
 		text-decoration: underline;
+		text-decoration-thickness: 2px;
 		text-underline-offset: 0.2em;
-	}
-
-	.reg-card-link:focus-visible {
-		outline: 3px solid var(--color-sky);
-		outline-offset: 3px;
 	}
 
 	.reg-card-when {
@@ -950,30 +921,31 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.25rem 0.75rem;
-		font-size: 0.875rem;
+		font-size: 0.9375rem;
 		line-height: 1.4;
-		color: var(--paper-soft);
+		color: var(--color-mist);
 	}
 
-	/* Who can register (S5): open to everyone in pale sky, a UNL account in navy. */
+	/* Who can register (S5): open to everyone outlined, a UNL account in solid ink. */
 	.reg-card-mode {
 		display: inline-flex;
 		align-items: center;
 		min-height: 1.5rem;
 		padding: 0 0.5rem;
-		background: #e3f4fb;
-		color: #0b4f6c;
+		border: 1px solid var(--color-foreground);
+		color: var(--color-foreground);
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
-		font-weight: 700;
+		font-size: 0.75rem;
+		font-weight: 500;
 		line-height: 1;
-		letter-spacing: 0.12em;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
 	}
 
 	.reg-card[data-mode="unl"] .reg-card-mode {
-		background: var(--color-deep);
-		color: #ffffff;
+		border-color: var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
 	}
 
 	.reg-card-desc {
@@ -982,47 +954,39 @@
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 1;
 		line-clamp: 1;
-		font-size: 0.875rem;
+		font-size: 0.9375rem;
 		line-height: 1.45;
-		color: var(--paper-soft);
+		color: var(--color-mist);
 	}
 
-	/* The row's action (S6): red to register, outlined navy while a UNL event still asks to sign in. */
+	/* The row's action (S6): solid ink to register, outlined while a UNL event still asks to sign in. */
 	.reg-card-go {
 		grid-column: 1 / -1;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 2.75rem;
+		min-height: 3rem;
 		padding: 0 1.125rem;
-		border: 1px solid var(--color-signal);
-		border-radius: 0.25rem;
-		background: var(--color-signal);
-		color: var(--on-signal);
-		font-size: 0.9375rem;
-		font-weight: 700;
+		border: 2px solid var(--color-action);
+		background: var(--color-action);
+		color: var(--color-on-action);
+		font-size: 1rem;
+		font-weight: 600;
 		text-decoration: none;
 		transition: background-color 0.15s ease-out;
 	}
 
 	.reg-card-go:hover {
-		border-color: var(--color-signal-press);
-		background: var(--color-signal-press);
+		background: var(--color-action-hover);
 	}
 
 	.reg-card-go[data-tone="quiet"] {
-		border-color: var(--color-deep);
-		background: var(--paper);
-		color: var(--color-deep);
+		background: none;
+		color: var(--color-foreground);
 	}
 
 	.reg-card-go[data-tone="quiet"]:hover {
-		background: #eef3f9;
-	}
-
-	.reg-card-go:focus-visible {
-		outline: 3px solid var(--color-deep);
-		outline-offset: 3px;
+		background: var(--color-card);
 	}
 
 	.reg-empty {
@@ -1030,16 +994,18 @@
 		gap: 0.5rem;
 		justify-items: start;
 		margin-top: 2rem;
-		padding: 2rem 1.5rem;
-		border: 2px dashed var(--color-border);
+		padding: clamp(1.5rem, 2.6vw, 2.5rem);
+		border: 2px dashed var(--color-foreground);
+		background: var(--color-muted);
 		color: var(--color-mist);
 	}
 
 	.reg-empty-title {
-		font-size: 1.5rem;
-		font-weight: 900;
-		line-height: 1.1;
-		letter-spacing: -0.03em;
+		font-size: 1.75rem;
+		font-weight: 820;
+		font-stretch: 118%;
+		line-height: 1;
+		letter-spacing: -0.035em;
 		color: var(--color-foreground);
 	}
 

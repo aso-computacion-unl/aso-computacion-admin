@@ -81,8 +81,8 @@ test.describe("the list for a visitor", () => {
     await expect(page.getByRole("link", { name: april.title })).toBeHidden();
     await expect(page.getByRole("heading", { level: 2, name: "Enero 2098" })).toBeHidden();
 
-    // Pressed, the stub is torn off in red and lifted.
-    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(183, 53, 62)");
+    // Pressed, the stub is torn off in ink (the light theme's action colour) and lifted.
+    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(11, 36, 71)");
     expect(await march.evaluate((element) => getComputedStyle(element).transform)).not.toBe("none");
 
     await all.click();
@@ -151,7 +151,7 @@ test.describe("the list for a visitor", () => {
     // The month heading takes the light theme's mist; the stubs and rows stay paper.
     expect(await color(".reg-month-title", "color")).toBe("rgb(69, 85, 109)");
     expect(await color(".reg-stub[aria-pressed='false']", "backgroundColor")).toBe("rgb(255, 255, 255)");
-    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(183, 53, 62)");
+    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(11, 36, 71)");
     expect(await color(".reg-card", "backgroundColor")).toBe("rgb(255, 255, 255)");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { confirmOutcomeMessage, submitConfirmation, type ConfirmMessage } from "@/interface/event-registration/confirm-registration";
 
-import { ArrowGlyph } from "../../_components/ticket-parts";
+import { ArrowGlyph, StubHead, StubStep } from "../../_components/ticket-parts";
 import { ConfirmResult } from "./confirm-result";
 
 interface ConfirmRegistrationProps {
@@ -58,8 +58,8 @@ export function ConfirmRegistration({ slug, token, calendarHref, formHref }: Con
 
   return (
     <div className="stub-row">
+      <StubHead strong="Un último" light="paso" />
       <div>
-        <p className="stub-legend">Un último paso</p>
         <p className="stub-line">Su cupo se reserva al confirmar.</p>
         <p className="stub-text">Pulse el botón para confirmar su correo y reservar su cupo en este evento.</p>
         {message ? (
@@ -76,6 +76,7 @@ export function ConfirmRegistration({ slug, token, calendarHref, formHref }: Con
           {pending ? "Confirmando…" : "Confirmar mi cupo"}
           {pending ? null : <ArrowGlyph />}
         </button>
+        <StubStep>Paso 2 de 2 · desde el enlace del correo</StubStep>
       </div>
     </div>
   );

@@ -83,6 +83,14 @@ describe("the open registration form", () => {
     expect(host.querySelector('[data-testid="widget"]')).toBeNull();
   });
 
+  it("links the privacy policy beside the data it asks for, in another tab so that what was typed stays", async () => {
+    const host = await open();
+    const link = [...host.querySelectorAll<HTMLAnchorElement>("form a")].find((entry) => entry.textContent?.startsWith("Política de privacidad"));
+
+    expect(link?.href).toBe("https://aso-computacion-landing.pages.dev/privacidad/");
+    expect(link?.target).toBe("_blank");
+  });
+
   it("flags every empty field, puts the focus on the first and sends nothing", async () => {
     const host = await open();
 

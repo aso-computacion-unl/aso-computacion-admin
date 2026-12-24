@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { OpenRegistrationEvent } from "@/interface/forum/event-registration-read";
 import { ticketDate } from "@/interface/event-registration/event-ticket";
 
-/** Who can register, as a tag on the row (S5). */
-const MODE_LABELS = { unl: "Cuenta UNL", open: "Abierto al público" } as const satisfies Record<OpenRegistrationEvent["mode"], string>;
+/** Who can register, as a tag on the row (S5) and in the ticket's strip. */
+export const MODE_LABELS = { unl: "Cuenta UNL", open: "Abierto al público" } as const satisfies Record<OpenRegistrationEvent["mode"], string>;
 
 function seatsText(seatsLeft: number | null): string {
   if (seatsLeft === null) return "Sin límite de cupos";

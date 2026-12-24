@@ -418,3 +418,40 @@ Run this with the **direct** connection string. Assets of items already deleted 
 - [ ] Optional, for scheduled content (section 6a): `CRON_SECRET` set, and `vercel.json`'s schedule matches the Vercel plan (daily on Hobby, `*/15 * * * *` only on Pro). Optional, for previews: `PREVIEW_TOKEN_SECRET` set.
 - [ ] Optional: Sentry project created and `SENTRY_DSN` + `NEXT_PUBLIC_SENTRY_DSN` set (section 7).
 - [ ] Plan's `maxDuration` limit checked against the `30` in `app/admin/layout.tsx`.
+
+## 10. Backups and restore
+
+What each service keeps on its own, and what only a copy of yours covers:
+
+| Data | Where | What protects it |
+| --- | --- | --- |
+| Content, accounts, registrations, forum | Neon | The trash (section 8) for a deleted item; Neon's [history window](https://neon.com/docs/introduction/restore-window) for everything else: **6 hours on the Free plan**, up to 7 days on Launch. Past the window, only a dump you made |
+| Images | Cloudinary | Nothing: an image deleted for good cannot be recovered. Keep the originals outside (the association's Drive, for instance) |
+| Code and docs | GitHub | Every clone is a full copy |
+| Environment variables | Vercel | Nothing: Sensitive values cannot be read back. Keep them in the association's password manager |
+
+**Make a dump** before a risky migration and once a month. It needs `pg_dump` of the same major version as the database or
+newer, and the **direct** string (no `-pooler`):
+
+```bash
+pg_dump -Fc -d '<direct connection string>' -f "aso-$(date +%F).dump"
+pg_restore --list "aso-$(date +%F).dump" | head   # the file is readable and lists the tables
+```
+
+A dump holds personal data (names, emails, registrations). Keep it in a private place, never in the repository, and delete the
+ones older than 90 days: the privacy policy promises that registrations are erased 90 days after the activity, and an old dump
+would keep them.
+
+**Go back a few hours** (something was deleted or overwritten by mistake, inside the history window): in Neon, **Restore** the
+production branch to a moment before the mistake. It takes the whole database back, so registrations and posts made after that
+moment are lost; to recover only some rows, create a branch from that past moment and copy them from there.
+
+**Restore from a dump** (the project was lost, or the window has passed):
+
+1. Create a new Neon project with an empty database and copy its two strings (section 1).
+2. `pg_restore --no-owner -d '<new direct string>' aso-YYYY-MM-DD.dump`
+3. `DATABASE_URL='<new direct string>' npx prisma migrate deploy`, for any migration newer than the dump.
+4. Set `DATABASE_URL` (pooled) in Vercel and `MIGRATE_DATABASE_URL` (direct) in GitHub to the new strings, and redeploy.
+5. Check `GET /api/health`, sign in, open **Inscripciones** and `/api/public/content`.
+
+Rehearse steps 1 to 3 once with a throwaway Neon project, so the first restore is not the day of the emergency.

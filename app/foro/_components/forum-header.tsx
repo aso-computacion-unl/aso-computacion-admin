@@ -1,14 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LANDING_URL } from "@/interface/public/landing-site";
+
 import { BrandIsotype } from "../../_components/brand-mark";
 import { ThemeToggle } from "../../_components/theme-toggle";
 
 // The public site the forum belongs to (the landing): the pill leads back to its home and its registrations section.
-const SITE = "https://aso-computacion-landing.pages.dev";
 const SITE_LINKS = [
-  { href: `${SITE}/`, label: "Inicio" },
-  { href: `${SITE}/#inscripciones`, label: "Inscripciones" },
+  { href: `${LANDING_URL}/`, label: "Inicio" },
+  { href: `${LANDING_URL}/#inscripciones`, label: "Inscripciones" },
 ];
 
 const LINK = "relative inline-flex min-h-11 items-center rounded-full px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors";

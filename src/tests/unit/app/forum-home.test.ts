@@ -159,7 +159,11 @@ describe("/foro as a visitor", () => {
     expect(textOf(html)).toContain("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.");
   });
 
-  it("shows no sample threads and no git branch, and says little: the artboard's 47 words, index numbers and arrow included", async () => {
+  it("links the public site's privacy policy next to the sign-in", async () => {
+    expect(await renderHome()).toMatch(/<a [^>]*href="https:\/\/aso-computacion-landing\.pages\.dev\/privacidad\/"[^>]*>Política de privacidad<\/a>/);
+  });
+
+  it("shows no sample threads and no git branch, and says little: the artboard's 47 words, index numbers and arrow included, plus the privacy link", async () => {
     const html = await renderHome();
     const text = textOf(html, " ");
 
@@ -168,7 +172,7 @@ describe("/foro as a visitor", () => {
     }
     expect(html).not.toContain("inert");
     expect(html).not.toContain('class="branch"');
-    expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(47);
+    expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(50);
   });
 
   it("passes the path the visitor came for to the sign-in as next", async () => {

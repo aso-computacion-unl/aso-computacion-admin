@@ -38,6 +38,17 @@ describe("the admin login with Google available", () => {
   });
 });
 
+describe("the admin login and the privacy policy", () => {
+  it.each([
+    ["Google", { google: true, emergency: true, problems: [] }],
+    ["the password alone", { google: false, emergency: true, problems: [] }],
+  ])("links the public site's policy with %s as the way in", async (_way, available) => {
+    availability.mockReturnValue(available);
+
+    expect(await render()).toMatch(/<a [^>]*href="https:\/\/aso-computacion-landing\.pages\.dev\/privacidad\/"[^>]*>Política de privacidad<\/a>/);
+  });
+});
+
 describe("the admin login card", () => {
   beforeEach(() => availability.mockReturnValue({ google: true, emergency: true, problems: [] }));
 

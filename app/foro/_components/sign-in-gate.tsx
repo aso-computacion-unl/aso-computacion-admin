@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 import { FORUM_LANDING_ERROR_MESSAGES, type ForumLandingErrorCode } from "@/interface/forum/forum-login-errors";
+import { PRIVACY_URL } from "@/interface/public/landing-site";
 
 import { AuthAlert } from "../../_components/auth-alert";
 import { GoogleButton } from "../../_components/google-button";
@@ -96,6 +97,7 @@ export function SignInGate({ problem, next }: SignInGateProps) {
             <p className="max-w-[44ch] text-mist">
               Solo con su correo <strong className="font-semibold text-foreground">@unl.edu.ec</strong>. La primera vez se crea su cuenta.
             </p>
+            <a href={PRIVACY_URL} className="inline-flex min-h-11 items-center text-mist underline underline-offset-4 hover:text-foreground">Política de privacidad</a>
           </div>
         </div>
 

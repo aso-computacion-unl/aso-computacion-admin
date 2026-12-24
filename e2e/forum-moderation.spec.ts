@@ -58,8 +58,8 @@ test("an editor walks the reports one by one, decides on each and sees the next 
   await expect(page.getByText("Motivo uno")).toBeVisible();
 
   // Hiding keeps the report open and shows the state.
-  await page.getByRole("button", { name: "Ocultar" }).click();
-  await expect(page.getByText("Publicación oculta para los estudiantes.")).toBeVisible();
+  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
+  await expect(page.getByText("Publicación oculta para los estudiantes. El reporte sigue abierto.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Mostrar" })).toBeVisible();
   await expect(page.getByText("Oculto", { exact: true })).toBeVisible();
   expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: THREAD.id } })).hiddenAt).not.toBeNull();

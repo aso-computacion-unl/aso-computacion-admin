@@ -102,8 +102,8 @@ Conventions:
 ### F11. A moderator works the report queue
 
 - **Actor**: editor or admin. **Entry**: `/admin/foro/reportes`.
-- **Sees**: tabs Abiertos / Cerrados with counts; one report at a time ("N de M", Anterior / Siguiente) with the post excerpt, author, reporter and reason.
-- **Actions**: Ocultar / Mostrar, Ignorar, Suspender… (with confirmation) / Reactivar la cuenta, Marcar como resuelto, Cerrar / Reabrir el hilo, «Ver el hilo completo» (new tab). Optional note ≤ 500 ("La nota admite hasta 500 caracteres.").
+- **Sees**: tabs Abiertos / Cerrados with counts; one report at a time ("N de M", Anterior / Siguiente) with the post excerpt («Ver el texto completo» unfolds a longer one), author, reporter and reason. A closed report unfolds the same with «Ver lo reportado».
+- **Actions**: Ocultar / Mostrar (the report stays open), Ocultar y resolver, Ignorar, Suspender… (with confirmation) / Reactivar la cuenta, Marcar como resuelto, Cerrar / Reabrir el hilo, «Ver el hilo completo» (new tab, needs a student account). Optional note ≤ 500 ("La nota admite hasta 500 caracteres.").
 - **Expected**: each change is applied and audited; suspending ends the member's sessions.
 - **Concurrency**: "Sin cambios: otra persona ya lo había hecho." (nothing audited); "Otra persona ya cerró este reporte."; "No se encontró la publicación, el reporte o la cuenta. Puede que ya no exista."
 - **Empty**: "No hay reportes abiertos" / "Todavía no se cerró ningún reporte."

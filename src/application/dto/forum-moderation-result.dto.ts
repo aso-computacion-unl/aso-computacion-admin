@@ -18,8 +18,10 @@ export interface ForumReportItemResult {
     /** Set when the report is about a reply; with `kind` it names the post to hide. */
     replyId: string | null;
     threadTitle: string;
-    /** The start of the post's text, enough to judge a report without opening the thread. */
+    /** The start of the post's text, what the card shows first. */
     excerpt: string;
+    /** The whole text: a moderator has no student session to read it in the forum. */
+    body: string;
     authorId: string;
     authorName: string;
     authorSuspended: boolean;

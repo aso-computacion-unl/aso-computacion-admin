@@ -135,11 +135,11 @@ test("hiding or closing a thread that is already hidden or closed says nothing c
   const { threadId } = await seedReport("repetido");
 
   await openQueue(page, "repetido");
-  await expect(page.getByRole("button", { name: "Ocultar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ocultar", exact: true })).toBeVisible();
   // Another moderator hid it after this page was loaded.
   await prisma.forumThread.update({ where: { id: threadId }, data: { hiddenAt: new Date() } });
 
-  await page.getByRole("button", { name: "Ocultar" }).click();
+  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
   await expect(page.getByText(ALREADY_DONE)).toBeVisible();
   await expect(page.getByRole("button", { name: "Mostrar" })).toBeVisible();
   await expect(page.getByText("Oculto", { exact: true })).toBeVisible();
@@ -165,7 +165,7 @@ test("a post, a thread or an account that disappeared meanwhile is told as not f
 
   const gone = "No se encontró la publicación, el reporte o la cuenta. Puede que ya no exista.";
 
-  await page.getByRole("button", { name: "Ocultar" }).click();
+  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
   await expect(page.getByText(gone)).toBeVisible();
   await page.getByRole("button", { name: "Marcar como resuelto" }).click();
   await expect(page.getByText(gone).first()).toBeVisible();
@@ -194,11 +194,11 @@ test("closing and reopening a thread, and hiding and showing it again, are appli
   await expect(page.getByRole("button", { name: "Cerrar el hilo" })).toBeVisible();
   expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: threadId } })).lockedAt).toBeNull();
 
-  await page.getByRole("button", { name: "Ocultar" }).click();
-  await expect(page.getByText("Publicación oculta para los estudiantes.")).toBeVisible();
+  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
+  await expect(page.getByText("Publicación oculta para los estudiantes. El reporte sigue abierto.")).toBeVisible();
   await page.getByRole("button", { name: "Mostrar" }).click();
   await expect(page.getByText("Publicación visible de nuevo.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Ocultar" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ocultar", exact: true })).toBeVisible();
   expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: threadId } })).hiddenAt).toBeNull();
 
   expect(await auditActions(threadId)).toEqual(["forum.thread.lock", "forum.thread.unlock", "forum.thread.hide", "forum.thread.unhide"]);
@@ -227,15 +227,15 @@ test.describe("what the student sees of the moderator's decisions", () => {
     await expect(reading.getByText("Hilo cerrado por la moderación")).toBeVisible();
     await expect(reading.getByLabel("Su respuesta")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Ocultar" }).click();
-    await expect(page.getByText("Publicación oculta para los estudiantes.")).toBeVisible();
+    await page.getByRole("button", { name: "Ocultar", exact: true }).click();
+    await expect(page.getByText("Publicación oculta para los estudiantes. El reporte sigue abierto.")).toBeVisible();
     expect((await reading.goto(`/foro/hilo/${threadId}`))?.status()).toBe(404);
     await expect(reading.getByText("Esta página del foro no existe, ya no está disponible o la dirección cambió.")).toBeVisible();
 
     await page.getByRole("button", { name: "Mostrar" }).click();
     await expect(page.getByText("Publicación visible de nuevo.")).toBeVisible();
     // Let the card finish refreshing before the next action, as a person would.
-    await expect(page.getByRole("button", { name: "Ocultar" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ocultar", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Reabrir el hilo" }).click();
     await expect(page.getByText("Hilo reabierto.")).toBeVisible();
     await reading.goto(`/foro/hilo/${threadId}`);

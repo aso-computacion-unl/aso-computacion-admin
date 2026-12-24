@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { useToast } from "../../../_components/toast";
 import { resultMessage, useRunAction } from "../../../_components/use-run-action";
 
 export const ALREADY_DONE_MESSAGE = "Sin cambios: otra persona ya lo había hecho.";
+const HIDDEN_NOT_RESOLVED_MESSAGE = "La publicación está oculta, pero el reporte no se pudo resolver.";
 
 type StepButtonProps = { label: string; run: () => Promise<ActionResult>; done: string; variant?: "primary" | "line" | "quiet"; size?: "default" | "sm" };
 
@@ -85,28 +86,56 @@ function SuspendButton({ memberId, name }: { memberId: string; name: string }) {
 }
 
 /**
- * What a moderator can do with the report in view. The three decisions come first: hide (or show) the post, ignore the
- * report, suspend (or reactivate) the author. Below, quieter: lock the thread, close the report as resolved with the
- * optional note, and read the whole thread. The note goes with whichever way the report is closed.
+ * What a moderator can do with the report in view. The decisions come first: hide (or show) the post, which leaves the
+ * report open, hide it and resolve the report at once, ignore the report, suspend (or reactivate) the author. Below,
+ * quieter: lock the thread, close the report as resolved with the optional note, and read the whole thread. The note
+ * goes with whichever way the report is closed.
  */
 export function ReportActions({ report }: { report: Pick<ForumReportItemResult, "id" | "target"> }) {
   const { target } = report;
   const { pending, result, run } = useRunAction();
+  const { notify } = useToast();
+  const linkHintId = useId();
   const [note, setNote] = useState("");
   const hideAction = (hidden: boolean) => (target.kind === "thread" ? setForumThreadHidden(target.threadId, hidden) : setForumReplyHidden(target.replyId ?? "", hidden));
   const close = (outcome: "RESOLVED" | "DISMISSED", done: string) => !pending && run(() => closeForumReport(report.id, outcome, note), undefined, done);
+  // The two existing actions in a row, so each keeps its own guard, audit entry and conflict answer.
+  const hideAndResolve = async (): Promise<ActionResult> => {
+    const hiding = await hideAction(true);
+
+    if (!hiding.success) return hiding;
+
+    // A rejected call is caught here: by now the post is hidden, and a generic error would not say so.
+    const closing = await closeForumReport(report.id, "RESOLVED", note).catch((): ActionResult => ({ error: "Intente nuevamente." }));
+
+    if (!closing.success) {
+      const message = [HIDDEN_NOT_RESOLVED_MESSAGE, resultMessage(closing)].filter(Boolean).join(" ");
+
+      // Hiding refreshes the queue: if somebody else closed the report, this card goes away and only the toast stays.
+      notify(message);
+      return { error: message };
+    }
+
+    notify(hiding.unchanged ? "Reporte resuelto. Otra persona ya había ocultado la publicación." : "Publicación oculta y reporte resuelto.");
+    return closing;
+  };
   const error = result?.error ?? result?.fieldErrors?.note ?? result?.fieldErrors?.outcome;
 
   return (
     <div className="grid gap-4">
-      {/* Ocultar (or Mostrar) is the one primary and fills the panel; Ignorar and Suspender… hug their text below it. */}
+      {/* Ocultar (or Mostrar) is the one primary; it and Ocultar y resolver fill the panel. Ignorar and Suspender… hug their text below. */}
       <div className="grid gap-2" role="group" aria-label="Decidir">
         <StepButton
           variant="primary"
           label={target.hidden ? "Mostrar" : "Ocultar"}
           run={() => hideAction(!target.hidden)}
-          done={target.hidden ? "Publicación visible de nuevo." : "Publicación oculta para los estudiantes."}
+          done={target.hidden ? "Publicación visible de nuevo." : "Publicación oculta para los estudiantes. El reporte sigue abierto."}
         />
+        {target.hidden ? null : (
+          <Button variant="line" busy={pending} aria-disabled={pending || undefined} onClick={() => !pending && run(hideAndResolve)}>
+            Ocultar y resolver
+          </Button>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="line" aria-disabled={pending || undefined} onClick={() => close("DISMISSED", "Reporte descartado.")}>
             Ignorar
@@ -135,11 +164,14 @@ export function ReportActions({ report }: { report: Pick<ForumReportItemResult, 
             done={target.locked ? "Hilo reabierto." : "Hilo cerrado: ya no admite respuestas ni cambios."}
           />
           <Button asChild variant="quiet" size="sm">
-            <Link href={`/foro/hilo/${target.threadId}`} target="_blank" rel="noopener">
+            <Link href={`/foro/hilo/${target.threadId}`} target="_blank" rel="noopener" aria-describedby={linkHintId}>
               Ver el hilo completo
             </Link>
           </Button>
         </div>
+        <small id={linkHintId} className="text-[0.8125rem] leading-[1.4] text-mist">
+          Abre el foro de estudiantes: necesita una cuenta de estudiante.
+        </small>
       </form>
       {error ? <FieldError>{error}</FieldError> : null}
     </div>

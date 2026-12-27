@@ -37,7 +37,7 @@ export default async function RegistrationLayout({ children }: { children: React
       </SitePill>
 
       {/* Clipped sideways: a torn-off stub hangs tilted past its column (see .ticket-stub). */}
-      <main id="registration-main" className="mx-auto w-full max-w-[90rem] overflow-x-clip px-[clamp(1.25rem,4.4vw,4rem)] pt-[clamp(1.5rem,2.6vw,2.5rem)] pb-16">
+      <main id="registration-main" className="mx-auto w-full max-w-[90rem] overflow-x-clip pr-[max(clamp(1.25rem,4.4vw,4rem),env(safe-area-inset-right))] pl-[max(clamp(1.25rem,4.4vw,4rem),env(safe-area-inset-left))] pt-[clamp(1.5rem,2.6vw,2.5rem)] pb-16">
         {children}
       </main>
     </div>

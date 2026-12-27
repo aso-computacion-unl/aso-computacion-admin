@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 
+// For its listener: the browser offers the install once per page load, and most pages do not show the button.
+import "@/interface/pwa/install-offer";
+
 /** Registers the worker behind the offline page, once the page has loaded. Production only: in dev it would get in the way. */
 export function ServiceWorker() {
   useEffect(() => {

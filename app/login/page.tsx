@@ -42,10 +42,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   reportAuthConfigProblems(problems);
 
   return (
-    <main className="relative grid min-h-dvh place-items-center p-4 sm:p-10">
+    <main className="relative grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center p-4 pt-16 sm:p-10">
       <script dangerouslySetInnerHTML={{ __html: LIGHT_LOGIN_SCRIPT }} />
       <AdminThemeDefault />
-      <div className="absolute top-3 right-3 sm:top-5 sm:right-5">
+      <div className="absolute top-3 right-3 sm:top-5 sm:right-[max(1.25rem,env(safe-area-inset-right))]">
         <ThemeToggle />
       </div>
       <section
@@ -54,7 +54,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       >
         <BrandLogo alt="" width={96} className="h-auto w-24" />
         <p className="font-mono text-[0.8125rem] font-semibold tracking-[0.16em] text-sky uppercase">Admin</p>
-        <h1 id="login-title" className="font-display text-4xl leading-none sm:text-[2.75rem]">
+        <h1 id="login-title" className="font-display text-[clamp(1.75rem,10vw,2.25rem)] leading-none sm:text-[2.75rem]">
           ASO Computación
         </h1>
 

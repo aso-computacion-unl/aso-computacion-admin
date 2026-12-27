@@ -26,7 +26,7 @@ export function ThreadFilterTabs({ active, hrefFor, counts }: ThreadFilterTabsPr
           key={filter}
           href={hrefFor(filter)}
           aria-current={filter === active ? "page" : undefined}
-          className="inline-flex min-h-12 flex-1 items-center justify-center gap-2.5 px-4.5 font-mono text-sm font-medium tracking-[0.08em] uppercase transition-colors not-first:border-l-2 not-first:border-foreground hover:bg-card aria-[current=page]:bg-action aria-[current=page]:text-on-action md:flex-none"
+          className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 px-1.5 font-mono text-[0.8125rem] font-medium tracking-[0.04em] uppercase sm:gap-2.5 sm:px-4.5 sm:text-sm sm:tracking-[0.08em] transition-colors not-first:border-l-2 not-first:border-foreground hover:bg-card aria-[current=page]:bg-action aria-[current=page]:text-on-action md:flex-none"
         >
           {label}
           <span className="border border-current px-1.5 py-1 text-[0.8125rem] leading-none font-semibold">{counts[filter]}</span>

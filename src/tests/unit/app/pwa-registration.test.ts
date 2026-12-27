@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { readFile } from "node:fs/promises";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ServiceWorker } from "../../../../app/_components/service-worker";
+import { installOffer } from "@/interface/pwa/install-offer";
 import { mount, settle, unmountAll } from "@/tests/support/dom";
 
 const register = vi.fn();
@@ -53,5 +55,17 @@ describe("the service worker's registration", () => {
     Reflect.deleteProperty(navigator, "serviceWorker");
 
     await expect(mount(createElement(ServiceWorker))).resolves.toBeDefined();
+  });
+
+  // The browser offers the install once per page load, maybe on a page without the button: whoever moves on to a page
+  // that has it must still find it. This component is what every page of both apps loads.
+  it("brings the listener of the install offer along", async () => {
+    const source = await readFile("app/_components/service-worker.tsx", "utf8");
+
+    expect(source).toContain('import "@/interface/pwa/install-offer";');
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
+    window.dispatchEvent(Object.assign(new Event("beforeinstallprompt"), { prompt: vi.fn() }));
+    expect(installOffer()).toBe("dialog");
+    vi.unstubAllGlobals();
   });
 });

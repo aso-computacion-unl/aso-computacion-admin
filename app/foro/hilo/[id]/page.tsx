@@ -112,7 +112,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
           <hr className="border-t-2 border-foreground" />
         )}
 
-        <div id={REPLY_ID} className="mt-[clamp(2.25rem,3.6vw,3.5rem)] grid scroll-mt-24 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:gap-x-5.5">
+        <div id={REPLY_ID} className="mt-[clamp(2.25rem,3.6vw,3.5rem)] grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:gap-x-5.5">
           <AuthorSeal icon={thread.locked ? "lock" : "reply"} dashed={!thread.locked} />
           {thread.locked ? (
             <div className="border border-border px-5 py-4 text-mist">

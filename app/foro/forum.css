@@ -67,6 +67,98 @@
 }
 
 /*
+ * The header floats over every forum page: what the keyboard, a link to a reply or the reply pill scrolls to stops
+ * below it. Held sideways, a phone's header scrolls away and leaves nothing to clear.
+ */
+html:has([data-area="forum"]) {
+	scroll-padding-top: calc(5.375rem + max(0.625rem, env(safe-area-inset-top)));
+}
+
+@media (height <= 31.25rem) {
+	html:has([data-area="forum"]) {
+		scroll-padding-top: 0.75rem;
+	}
+}
+
+/*
+ * A phone, upright or held sideways (too short for the wide layout): the head of the list is compact and its index
+ * folds, so the threads start on the first screen, and «Nuevo hilo» floats in reach of the thumb. Unlayered: it wins
+ * over the utilities of the same elements.
+ */
+@media (width >= 48rem) and (height > 31.25rem) {
+	.forum-phone-only {
+		display: none;
+	}
+}
+
+@media (width < 48rem) or (height <= 31.25rem) {
+	.forum-wide-only {
+		display: none;
+	}
+
+	.forum-mast {
+		padding-top: 1rem;
+	}
+
+	.forum-mast-title {
+		padding-block: 0.75rem 0.625rem;
+	}
+
+	.forum-mast h1 {
+		font-size: 2.25rem;
+	}
+
+	.forum-list {
+		row-gap: 0.75rem;
+		padding-top: 0.75rem;
+	}
+
+	/* Under the header's account menu (z-30), over the list. */
+	.new-thread-dock {
+		position: fixed;
+		right: max(1rem, env(safe-area-inset-right));
+		bottom: calc(1.25rem + env(safe-area-inset-bottom));
+		z-index: 20;
+	}
+
+	.new-thread-dock > a,
+	.new-thread-dock > div > button {
+		min-height: 3rem;
+		border-radius: 999px;
+		box-shadow: 0 10px 30px -12px rgb(1 13 31 / 0.7);
+	}
+
+	/* Words the compact layout already says elsewhere: only for a screen reader. */
+	.forum-phone-unseen {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* The choice of category opens upwards and scrolls inside when it is taller than the screen under the header. */
+	.new-thread-dock .new-thread-panel {
+		top: auto;
+		bottom: 100%;
+		margin-block: 0 0.375rem;
+		max-height: calc(100dvh - 10rem - env(safe-area-inset-bottom));
+		overflow-y: auto;
+	}
+
+	/* The end of the page, and a row the keyboard lands on, stay clear of the button. */
+	[data-wide]:has(.new-thread-dock) {
+		padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	}
+
+	html:has(.new-thread-dock) {
+		scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+	}
+}
+
+/*
  * The thread page (S11, artboard «B · Hilo primero»): the question sits on the navy band and the reply pill floats in
  * the same navy, in both themes, like the landing's Forum section. Inside them the tokens take their dark values from
  * design/system.md, so every shared control (buttons, fields, the editor of the opening post) reads as on the dark
@@ -100,15 +192,22 @@ html:has(.reply-pill:not([data-off])) {
 	scroll-padding-bottom: 6rem;
 }
 
-/* The pill slides below the screen while the form is in view; `inert` already took it out of the tab order. */
+/*
+ * The pill slides below the screen while the form is in view; `inert` already took it out of the tab order. So it does
+ * while a post is being edited or reported and while any field has the focus, even scrolled away: it must not cover
+ * what is being written over a phone's keyboard.
+ */
 .reply-pill {
+	bottom: calc(1.25rem + env(safe-area-inset-bottom));
 	transform: translateX(-50%);
 	transition:
 		transform 0.45s var(--ease-reveal),
 		visibility 0s;
 }
 
-.reply-pill[data-off] {
+.reply-pill[data-off],
+html:has(#main form textarea:not(#responder textarea)) .reply-pill,
+html:has(#main :is(input, textarea, select):focus) .reply-pill {
 	transform: translate(-50%, 160%);
 	visibility: hidden;
 	transition:
@@ -118,6 +217,32 @@ html:has(.reply-pill:not([data-off])) {
 
 .reply-pill:hover .reply-pill-go {
 	background: var(--color-action-hover);
+}
+
+/* A phone held sideways: smaller floating buttons, still 40px to the touch. */
+@media (height <= 31.25rem) {
+	.reply-pill {
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+		padding-block: 0.25rem;
+	}
+
+	.reply-pill-go {
+		min-height: 2.5rem;
+	}
+
+	.new-thread-dock {
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+	}
+
+	.new-thread-dock > a,
+	.new-thread-dock > div > button {
+		min-height: 2.5rem;
+	}
+
+	/* The header scrolls away here: the choice may use the whole height. */
+	.new-thread-dock .new-thread-panel {
+		max-height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom));
+	}
 }
 
 /* The pill's focus ring is drawn on the page around it: the light page's ink there, not the band's sky. */

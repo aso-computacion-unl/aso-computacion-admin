@@ -46,7 +46,7 @@ export function PostCard({ id, authorName, mine, createdAt, editedAt, body, now,
   return (
     <li className={ROW}>
       <AuthorSeal name={authorName} />
-      <article id={id} className="min-w-0 scroll-mt-24">
+      <article id={id} className="min-w-0">
         <header className="flex min-h-11 flex-wrap items-center gap-x-3.5 gap-y-1.5">
           <PostByline authorName={authorName} mine={mine} createdAt={createdAt} editedAt={editedAt} now={now} />
         </header>

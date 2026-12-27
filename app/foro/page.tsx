@@ -68,6 +68,8 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
   // An empty tab's one way out is the other tab, when it has threads.
   const other = filter === "solved" ? "open" : "solved";
   const otherTab = counts[other];
+  // An empty search ends with its own «Nuevo hilo»; every other list floats it on a phone.
+  const docked = items.length > 0 || search === "";
 
   if (categories.length === 0) {
     return (
@@ -106,19 +108,21 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
           <>
             <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target, search })} counts={counts} />
             <ForumSearch category={category?.slug} filter={filter} search={search} />
-            <NewThreadMenu categories={categories} currentSlug={category?.slug} label={category ? `Nuevo hilo en ${category.name}` : undefined} />
+            <div data-slot="new-thread" className={docked ? "new-thread-dock" : "forum-wide-only"}>
+              <NewThreadMenu categories={categories} currentSlug={category?.slug} place={category?.name} />
+            </div>
           </>
         }
       />
 
       {/* The index of categories (4/12) beside the threads (8/12); stacked on narrower screens. */}
-      <div className={`${FORUM_WRAP} grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-8 pt-[clamp(2rem,3.4vw,3.25rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start`}>
+      <div className={`${FORUM_WRAP} forum-list grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-8 pt-[clamp(2rem,3.4vw,3.25rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start`}>
         <section aria-labelledby="categorias-titulo" className="lg:sticky lg:top-24">
-          <h2 id="categorias-titulo" className="sr-only font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase md:not-sr-only md:mb-3.5 md:block">
+          <h2 id="categorias-titulo" className="forum-phone-unseen mb-3.5 font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase">
             Categorías
           </h2>
-          {/* A phone folds the index into one row that opens it (artboard 03); wider screens keep it open. */}
-          <details className="group md:hidden">
+          {/* A phone, upright or sideways, folds the index into one row that opens it (artboard 03); wider screens keep it open. */}
+          <details className="group forum-phone-only">
             <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-b border-t-foreground border-b-border pr-1 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0">
                 <span className="mb-0.5 block font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase">Categoría</span>
@@ -132,7 +136,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
               <CategoryRail categories={railCategories} active={category?.slug} filter={filter} search={search} />
             </div>
           </details>
-          <div className="hidden md:block">
+          <div className="forum-wide-only">
             <CategoryRail categories={railCategories} active={category?.slug} filter={filter} search={search} />
           </div>
         </section>
@@ -196,7 +200,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
                   <ThreadRow key={thread.id} thread={thread} now={now} index={index} category={category ? null : thread.category} />
                 ))}
               </ul>
-              <StartThreadRow categories={categories} currentSlug={category?.slug} />
+              <StartThreadRow categories={categories} currentSlug={category?.slug} docked />
             </>
           )}
           <Pagination page={page} pageCount={pageCount} hrefFor={(target) => feedHref({ category: category?.slug, filter, search, page: target })} />

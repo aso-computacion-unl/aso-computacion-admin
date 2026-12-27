@@ -16,6 +16,10 @@ describe("the site pill the forum and the registrations share", () => {
     expect(brand).toMatch(/>Inscripciones<\/span><\/a>$/);
   });
 
+  it("shortens the brand to «ASO» on the narrowest phones instead of cutting it, with the same accessible name", () => {
+    expect(html).toMatch(/aria-label="ASO Computación Inscripciones, inicio"[\s\S]*?ASO <span class="[^"]*\bmax-\[22\.5rem\]:hidden\b[^"]*">Computación<\/span>/);
+  });
+
   it("lists the site's links and then the section itself, the only one marked as current", () => {
     const list = html.match(/<ul[\s\S]*?<\/ul>/)?.[0] ?? "";
 

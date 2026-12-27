@@ -9,7 +9,7 @@ import { InstallApp } from "../_components/install-app";
 import { SignOutButton } from "../_components/member-sign-out-button";
 import { ServiceWorker } from "../_components/service-worker";
 
-import { ForumHeader } from "./_components/forum-header";
+import { ForumHeader, ForumSiteLinks } from "./_components/forum-header";
 import "./forum.css";
 
 export const metadata: Metadata = {
@@ -29,12 +29,28 @@ export default async function ForumLayout({ children }: { children: ReactNode })
   const member = await getForumMember();
 
   return (
-    <div className="min-h-screen">
+    <div data-area="forum" className="min-h-screen">
       <a href="#main" className="fixed top-[-4rem] left-3 z-100 rounded bg-action px-4 py-2.5 font-bold text-on-action focus:top-3">
         Saltar al contenido
       </a>
 
-      <ForumHeader account={member ? <IdentityChip name={member.displayName} roleLabel={MEMBER_ROLE_LABEL} install={<InstallApp className="w-full justify-start" />} signOut={<SignOutButton />} /> : null} />
+      <ForumHeader
+        account={
+          member ? (
+            <IdentityChip
+              name={member.displayName}
+              roleLabel={MEMBER_ROLE_LABEL}
+              install={
+                <>
+                  <ForumSiteLinks />
+                  <InstallApp className="w-full justify-start" />
+                </>
+              }
+              signOut={<SignOutButton />}
+            />
+          ) : null
+        }
+      />
 
       {/*
         * A reading column by default (threads, events, the new-thread form). A page marks what it needs inside:
@@ -43,7 +59,7 @@ export default async function ForumLayout({ children }: { children: ReactNode })
         */}
       <main
         id="main"
-        className="mx-auto w-full max-w-[62rem] px-4 pt-8 pb-16 sm:px-6 has-[[data-bleed]]:max-w-none has-[[data-bleed]]:p-0 has-[[data-bleed]]:sm:px-0 has-[[data-wide]]:max-w-none has-[[data-wide]]:p-0 has-[[data-wide]]:sm:px-0"
+        className="mx-auto w-full max-w-[62rem] pt-8 pr-[max(1rem,env(safe-area-inset-right))] pb-16 pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] has-[[data-bleed]]:max-w-none has-[[data-bleed]]:p-0 has-[[data-wide]]:max-w-none has-[[data-wide]]:p-0"
       >
         {children}
       </main>

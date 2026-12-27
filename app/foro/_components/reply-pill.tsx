@@ -17,7 +17,7 @@ interface ReplyPillProps {
 /**
  * The floating «Responder a … · Escribir» pill of a thread (the landing's «Próximo» bar). It leads to the reply form
  * and puts the caret in it; while the form is on screen it slides away and leaves the tab order (`inert`). Without
- * an IntersectionObserver it simply stays.
+ * an IntersectionObserver it simply stays. forum.css also hides it while another text field is open or in use.
  */
 export function ReplyPill({ formId, authorName, mine = false, replyCount }: ReplyPillProps) {
   const [off, setOff] = useState(false);
@@ -48,7 +48,7 @@ export function ReplyPill({ formId, authorName, mine = false, replyCount }: Repl
         form.scrollIntoView?.({ block: "start" });
         form.querySelector("textarea")?.focus({ preventScroll: true });
       }}
-      className="thread-band reply-pill fixed bottom-5 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-border bg-deep py-2 pr-2 pl-5 sm:gap-4 sm:pl-6 text-foreground no-underline shadow-[0_10px_30px_-18px_rgb(1_13_31/0.7)]"
+      className="thread-band reply-pill fixed left-1/2 z-20 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-border bg-deep py-2 pr-2 pl-5 sm:gap-4 sm:pl-6 text-foreground no-underline shadow-[0_10px_30px_-18px_rgb(1_13_31/0.7)]"
     >
       <span className="hidden font-mono text-sm tracking-[0.1em] whitespace-nowrap text-mist uppercase sm:inline">
         {replyCount} {replyCount === 1 ? "respuesta" : "respuestas"}

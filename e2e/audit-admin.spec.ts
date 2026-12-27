@@ -4,6 +4,7 @@ import { SignJWT } from "jose";
 
 import { openMoreOptions } from "./more-options";
 import { PUBLISHED_TEXT, publish } from "./publish";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * Audit of the admin panel (T3): what e2e/admin.spec.ts and e2e/scale.spec.ts do not cover. Login (the
@@ -113,7 +114,7 @@ async function asAdmin(browser: Browser, baseURL: string | undefined): Promise<{
 async function asEditor(browser: Browser, baseURL: string | undefined, user: { id: string } = EDITOR): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL });
 
-  await context.addCookies([{ name: "admin_session", value: tokens.get(user.id)!, url: baseURL ?? "http://127.0.0.1:3100" }]);
+  await context.addCookies([{ name: "admin_session", value: tokens.get(user.id)!, url: baseURL ?? E2E_ORIGIN }]);
 
   return { context, page: await context.newPage() };
 }
@@ -207,7 +208,7 @@ test.describe("login", () => {
     for (const value of ["", "not-a-jwt", `${tokens.get(EDITOR.id)!}x`, tokens.get(EDITOR.id)!.split(".").slice(0, 2).join(".") + "."]) {
       const context = await browser.newContext({ baseURL });
 
-      await context.addCookies([{ name: "admin_session", value: value || "x", url: baseURL ?? "http://127.0.0.1:3100" }]);
+      await context.addCookies([{ name: "admin_session", value: value || "x", url: baseURL ?? E2E_ORIGIN }]);
       const page = await context.newPage();
 
       await page.goto("/admin");
@@ -1008,7 +1009,7 @@ test.describe("users and sessions", () => {
       await page.getByRole("button", { name: /Cerrar sesión: Safari/ }).click();
       await expect(page.getByRole("button", { name: "Sí, cerrar la sesión" })).toBeVisible();
       await context.clearCookies();
-      await context.addCookies([{ name: "admin_session", value: tokens.get(EDITOR.id)!, url: baseURL ?? "http://127.0.0.1:3100" }]);
+      await context.addCookies([{ name: "admin_session", value: tokens.get(EDITOR.id)!, url: baseURL ?? E2E_ORIGIN }]);
       await page.getByRole("button", { name: "Sí, cerrar la sesión" }).click();
       await expect(page.getByText("No tiene permiso para realizar esta acción.")).toBeVisible();
       expect((await prisma.session.findUnique({ where: { id: VICTIM.session } }))?.revokedAt).toBeNull();

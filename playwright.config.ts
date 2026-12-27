@@ -1,7 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
-const BASE_URL = `http://127.0.0.1:${PORT}`;
+import { E2E_ORIGIN, E2E_PORT } from "./e2e/support/app-origin";
 
 /**
  * End-to-end tests against the production build (`next start`) and the disposable Postgres. Run them with
@@ -16,11 +15,11 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL: BASE_URL, trace: "retain-on-failure" },
+  use: { baseURL: E2E_ORIGIN, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `npx next start --hostname 127.0.0.1 --port ${PORT}`,
-    url: `${BASE_URL}/api/health`,
+    command: `npx next start --hostname 127.0.0.1 --port ${E2E_PORT}`,
+    url: `${E2E_ORIGIN}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,
   },

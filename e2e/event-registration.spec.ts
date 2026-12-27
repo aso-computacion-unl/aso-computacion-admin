@@ -3,11 +3,12 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { openMoreOptions } from "./more-options";
 import { publish } from "./publish";
 import { chooseRegistration } from "./registration";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 // Signed cookie value of an editor session that scripts/run-e2e.mjs planted in the database.
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 
 // The open form's rate limit is five attempts per client every ten minutes and every request here comes from the
 // same address: the whole file posts to it at most twice.

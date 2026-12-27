@@ -1,5 +1,6 @@
 import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * Journey F11 / decision D6: the members list for moderators at `/admin/foro/miembros`. List, search by name or
@@ -11,7 +12,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 const prisma = createPrismaClient(process.env.DATABASE_URL);
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 const LIST = "/admin/foro/miembros";
 const MEMBERS = {
   marta: { id: "fmiem-marta", name: "Marta Activa E2E", status: "ACTIVE" },

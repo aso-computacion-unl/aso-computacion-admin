@@ -264,9 +264,9 @@ test("D5 / F6: a session that ends while writing a new thread keeps the title an
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: null } });
   await page.goto(path);
   await page.getByLabel("Título").fill("Un hilo que escribí con calma");
-  await page.getByLabel("Texto (Markdown)").fill("Mucho texto que **no** quiero volver a escribir.");
+  await page.getByLabel("Cuenta los detalles").fill("Mucho texto que **no** quiero volver a escribir.");
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: new Date() } });
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
 
   const alert = page.getByRole("alert").filter({ hasText: "Inicia sesión para participar en el foro." });
 
@@ -277,9 +277,9 @@ test("D5 / F6: a session that ends while writing a new thread keeps the title an
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: null } });
   await page.goto(path);
   await expect(page.getByLabel("Título")).toHaveValue("Un hilo que escribí con calma");
-  await expect(page.getByLabel("Texto (Markdown)")).toHaveValue("Mucho texto que **no** quiero volver a escribir.");
+  await expect(page.getByLabel("Cuenta los detalles")).toHaveValue("Mucho texto que **no** quiero volver a escribir.");
 
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Un hilo que escribí con calma" })).toBeVisible();
 
   // Published: the next time the form opens it is empty.

@@ -65,12 +65,12 @@ describe("the new-thread page", () => {
     const html = await render("programacion");
 
     expect(html).toContain("<h1");
-    expect(html).toContain("Nuevo hilo");
+    expect(html).toContain("¿Qué tienes en mente?");
     expect(html).toContain("Se publica en <strong");
     expect(html).toContain("Programación");
     expect(html).toContain('name="title"');
     expect(html).toContain('name="body"');
-    expect(html).toContain("Publicar hilo");
+    expect(html).toContain(">Publicar<");
     expect(html).toContain('href="/foro?categoria=programacion"');
   });
 });

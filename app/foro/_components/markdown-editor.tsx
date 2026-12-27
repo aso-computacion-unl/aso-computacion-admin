@@ -58,7 +58,7 @@ export function MarkdownEditor({ value, onChange, rows = 8, ...field }: Markdown
 
   return (
     <div className="grid gap-1.5">
-      <div role="toolbar" aria-label="Formato Markdown" className="flex flex-wrap gap-0.5">
+      <div role="toolbar" aria-label="Formato Markdown" className="-ml-3 flex flex-wrap gap-0.5">
         {TOOLS.map(({ tool, label, icon }) => (
           <Button key={tool} variant="quiet" size="icon" aria-label={label}
             title={label}

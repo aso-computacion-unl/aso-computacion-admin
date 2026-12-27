@@ -40,7 +40,9 @@ describe("the new-thread form", () => {
     const host = await mount(createElement(NewThreadForm, { categorySlug: "programacion", memberId: "m1" }));
 
     expect(host.querySelector("label[for]")?.textContent).toBe("Título");
-    expect(host.textContent).toContain("Texto (Markdown)");
+    const text = field(host, "textarea");
+    expect(host.querySelector(`label[for="${text.id}"]`)?.textContent).toBe("Cuenta los detalles");
+    expect(document.getElementById(text.getAttribute("aria-describedby")!)?.textContent).toContain("Markdown");
     expect([...host.querySelectorAll('[role="toolbar"] button')].map((button) => button.getAttribute("aria-label"))).toEqual([
       "Negrita",
       "Cursiva",

@@ -8,7 +8,7 @@ import { getForumCategories, getForumDraftOwner } from "@/interface/forum/forum-
 
 import { NewThreadForm } from "../../../_components/new-thread-form";
 
-export const metadata: Metadata = { title: "Nuevo hilo" };
+export const metadata: Metadata = { title: "Preguntar o proponer" };
 
 // Reads the session cookie: never prerendered.
 export const dynamic = "force-dynamic";
@@ -24,16 +24,17 @@ export default async function NewThreadPage({ params }: { params: Promise<{ slug
   }
 
   return (
-    <>
-      <Link href={feedHref({ category: category.slug })} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-mist hover:text-foreground">
-        <Icon name="left" className="size-4" />
-        {category.name}
-      </Link>
-      <h1 className="mt-1 mb-5 font-display text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.15]">Nuevo hilo</h1>
-      <p className="mb-5 text-mist">
-        Se publica en <strong className="font-semibold text-foreground">{category.name}</strong>.
-      </p>
-      <NewThreadForm categorySlug={category.slug} memberId={memberId} />
-    </>
+    <div data-wide className="pb-16">
+      <NewThreadForm categorySlug={category.slug} memberId={memberId}>
+        <Link href={feedHref({ category: category.slug })} className="inline-flex min-h-11 items-center gap-2 text-[1.0625rem] font-semibold underline-offset-4 hover:underline">
+          <Icon name="left" className="size-5" />
+          {category.name}
+        </Link>
+        <h1 className="mt-2 font-display text-[clamp(2rem,4.4vw,4rem)] leading-none">¿Qué tienes en mente?</h1>
+        <p className="mt-3 text-lg text-muted-foreground">
+          Se publica en <strong className="font-bold text-foreground">{category.name}</strong>.
+        </p>
+      </NewThreadForm>
+    </div>
   );
 }

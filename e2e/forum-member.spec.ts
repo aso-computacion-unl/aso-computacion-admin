@@ -370,9 +370,9 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   // The list header and the empty end of the list both offer it: the header one is the first.
   await page.getByRole("link", { name: "Preguntar o proponer" }).first().click();
   await page.getByLabel("Título").fill("Hilo creado desde el e2e");
-  await page.getByLabel("Texto (Markdown)").fill("Un texto con **negrita** y\n\n```js\nconsole.log(1);\n```");
+  await page.getByLabel("Cuenta los detalles").fill("Un texto con **negrita** y\n\n```js\nconsole.log(1);\n```");
   await expect(page.locator("pre").first()).toContainText("console.log(1);");
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Hilo creado desde el e2e" })).toBeVisible();
 
   // The reply appears in the thread without leaving the page, and an empty one is refused next to its field.

@@ -111,7 +111,7 @@ describe("the two apps on one origin", () => {
       ["Inscripciones", "/admin/registrations"],
       ["Reportes del foro", "/admin/foro/reportes"],
     ]);
-    expect(forum.shortcuts.map(({ name, url }) => [name, url])).toEqual([["Hilos resueltos", "/foro?estado=resueltos"]]);
+    expect(forum.shortcuts.map(({ name, url }) => [name, url])).toEqual([["Preguntas resueltas", "/foro?estado=resueltos"]]);
   });
 
   it("leave the other pages, the registrations among them, without a manifest", () => {

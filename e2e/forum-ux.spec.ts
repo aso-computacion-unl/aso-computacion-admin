@@ -90,9 +90,9 @@ test("D1 / F10: a suspended member is told so instead of the sign-in, and still 
   const page = await context.newPage();
 
   await page.goto("/foro");
-  await expect(page.getByRole("heading", { level: 1, name: "Su cuenta del foro está suspendida" })).toBeVisible();
-  await expect(page.getByText("escriba a la directiva de ASO")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta del foro está suspendida" })).toBeVisible();
+  await expect(page.getByText("escribe a la directiva de ASO")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Con qué vienes?" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Entrar con otra cuenta de Google" })).toBeVisible();
   // Nothing of the forum: no list, no categories, no thread titles, no way to start a thread.
   await expect(page.locator("body")).not.toContainText(CATEGORY.name);
@@ -102,7 +102,7 @@ test("D1 / F10: a suspended member is told so instead of the sign-in, and still 
   // Every other page of the forum ends at the same notice, with no thread and no form.
   for (const path of [`/foro/hilo/${THREAD.id}`, `/foro/c/${CATEGORY.slug}/nuevo`, `/foro?categoria=${CATEGORY.slug}`]) {
     await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1, name: "Su cuenta del foro está suspendida" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta del foro está suspendida" })).toBeVisible();
     await expect(page.locator("body")).not.toContainText(THREAD.title);
     await expect(page.getByLabel("Título")).toHaveCount(0);
     await expect(page.getByLabel("Su respuesta")).toHaveCount(0);
@@ -122,7 +122,7 @@ test("D1 / F1: a visitor and an active member never see the suspension notice", 
   const visitorPage = await visitor.newPage();
 
   await visitorPage.goto("/foro");
-  await expect(visitorPage.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toBeVisible();
+  await expect(visitorPage.getByRole("heading", { name: "¿Con qué vienes?" })).toBeVisible();
   await expect(visitorPage.getByText("suspendida")).toHaveCount(0);
 
   // The cookie of a session that already expired is a visitor's too: the notice is for a live signed cookie only.
@@ -130,7 +130,7 @@ test("D1 / F1: a visitor and an active member never see the suspension notice", 
   const expiredPage = await expired.newPage();
 
   await expiredPage.goto("/foro");
-  await expect(expiredPage.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toBeVisible();
+  await expect(expiredPage.getByRole("heading", { name: "¿Con qué vienes?" })).toBeVisible();
   await expect(expiredPage.getByText("suspendida")).toHaveCount(0);
 
   const active = await contextFor(browser, "ux-reader");
@@ -157,10 +157,10 @@ test("D3 / F7: the throttle says which limit tripped and the time really left, i
   await fastPage.getByLabel("Su respuesta").fill("Una más de la cuenta");
   await fastPage.getByRole("button", { name: "Responder" }).click();
 
-  const fastAlert = fastPage.getByRole("alert").filter({ hasText: "Está publicando muy rápido" });
+  const fastAlert = fastPage.getByRole("alert").filter({ hasText: "Estás publicando muy rápido" });
 
   await expect(fastAlert).toContainText("el límite es de 3 publicaciones por minuto");
-  await expect(fastAlert).toContainText("Puede volver a intentarlo en 1 minuto.");
+  await expect(fastAlert).toContainText("Puedes volver a intentarlo en 1 minuto.");
   await expect(fastAlert).not.toContainText(/\d+ s\b/);
   await expect(fastPage.getByLabel("Su respuesta")).toHaveValue("Una más de la cuenta");
 
@@ -175,10 +175,10 @@ test("D3 / F7: the throttle says which limit tripped and the time really left, i
   await slowPage.getByLabel("Su respuesta").fill("Una más de la hora");
   await slowPage.getByRole("button", { name: "Responder" }).click();
 
-  const slowAlert = slowPage.getByRole("alert").filter({ hasText: "Está publicando muy rápido" });
+  const slowAlert = slowPage.getByRole("alert").filter({ hasText: "Estás publicando muy rápido" });
 
   await expect(slowAlert).toContainText("el límite es de 30 publicaciones por hora");
-  await expect(slowAlert).toContainText("Puede volver a intentarlo en 50 minutos.");
+  await expect(slowAlert).toContainText("Puedes volver a intentarlo en 50 minutos.");
 
   await fast.close();
   await slow.close();
@@ -228,7 +228,7 @@ test("D5 / F7: a session that ends while writing a reply keeps the text, and the
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: new Date() } });
   await page.getByRole("button", { name: "Responder" }).click();
 
-  const alert = page.getByRole("alert").filter({ hasText: "Inicie sesión para participar en el foro." });
+  const alert = page.getByRole("alert").filter({ hasText: "Inicia sesión para participar en el foro." });
 
   await expect(alert).toBeVisible();
   await expect(page.getByLabel("Su respuesta")).toHaveValue("Una respuesta larga que no quiero perder");
@@ -238,7 +238,7 @@ test("D5 / F7: a session that ends while writing a reply keeps the text, and the
   await expect(signIn).toHaveAttribute("href", `/foro?next=${encodeURIComponent(path)}`);
   await signIn.click();
   await expect(page).toHaveURL(`${BASE_URL}/foro?next=${encodeURIComponent(path)}`);
-  await expect(page.getByRole("heading", { name: /Preguntar, proponer, armar equipo/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "¿Con qué vienes?" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Entrar con Google" })).toHaveAttribute("href", `/foro/auth/google/start?next=${encodeURIComponent(path)}`);
 
   // Signing in again (the same member, a live session) brings them to the thread, where the text is waiting.
@@ -268,7 +268,7 @@ test("D5 / F6: a session that ends while writing a new thread keeps the title an
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: new Date() } });
   await page.getByRole("button", { name: "Publicar hilo" }).click();
 
-  const alert = page.getByRole("alert").filter({ hasText: "Inicie sesión para participar en el foro." });
+  const alert = page.getByRole("alert").filter({ hasText: "Inicia sesión para participar en el foro." });
 
   await expect(alert).toBeVisible();
   await expect(page.getByLabel("Título")).toHaveValue("Un hilo que escribí con calma");

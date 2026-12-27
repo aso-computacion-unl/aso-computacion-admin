@@ -91,8 +91,8 @@ describe("the new-thread form", () => {
   });
 
   it.each([
-    ["a suspended member", { error: "Su cuenta no puede participar en el foro." }, "Su cuenta no puede participar en el foro."],
-    ["a member posting too fast", { error: "Está publicando muy rápido: el límite es de 3 publicaciones por minuto. Puede volver a intentarlo en 1 minuto." }, "Puede volver a intentarlo en 1 minuto."],
+    ["a suspended member", { error: "Tu cuenta no puede participar en el foro." }, "Tu cuenta no puede participar en el foro."],
+    ["a member posting too fast", { error: "Estás publicando muy rápido: el límite es de 3 publicaciones por minuto. Puedes volver a intentarlo en 1 minuto." }, "Puedes volver a intentarlo en 1 minuto."],
   ])("announces the refusal of %s as an alert with a way back", async (_label, result, expected) => {
     createThreadMock.mockResolvedValue(result);
     const host = await filledForm();
@@ -108,7 +108,7 @@ describe("the new-thread form", () => {
   });
 
   describe("when the session ended while writing (D5)", () => {
-    const EXPIRED = { error: "Inicie sesión para participar en el foro.", sessionExpired: true };
+    const EXPIRED = { error: "Inicia sesión para participar en el foro.", sessionExpired: true };
 
     it("keeps the text and offers a sign-in that comes back to this same page", async () => {
       createThreadMock.mockResolvedValue(EXPIRED);
@@ -119,7 +119,7 @@ describe("the new-thread form", () => {
 
       const alert = field(host, '[role="alert"]');
 
-      expect(alert.textContent).toContain("Inicie sesión para participar en el foro.");
+      expect(alert.textContent).toContain("Inicia sesión para participar en el foro.");
       expect(alert.querySelector('a[href="/foro?next=%2Fforo%2Fc%2Fprogramacion%2Fnuevo"]')?.textContent).toBe("Iniciar sesión");
       expect(alert.querySelector('a[href="/foro"]')).toBeNull();
       expect(field<HTMLInputElement>(host, 'input[name="title"]').value).toBe("¿Cómo depuro un use-after-free?");

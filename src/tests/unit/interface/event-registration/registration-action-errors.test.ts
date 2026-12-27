@@ -30,7 +30,7 @@ describe("mapRegistrationActionError (D5: registration wording, never the forum'
   it("leaves everything else to the shared mapping: an unexpected error is the generic message", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    expect(mapRegistrationActionError(new Error("boom"))).toEqual({ error: "Ocurrió un error inesperado. Intente nuevamente." });
+    expect(mapRegistrationActionError(new Error("boom"))).toEqual({ error: "Ocurrió un error inesperado. Inténtalo de nuevo." });
   });
 });
 
@@ -55,6 +55,6 @@ describe("mapCancellationActionError (D7: the same words, about cancelling)", ()
   it("leaves everything else to the shared mapping", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-    expect(mapCancellationActionError(new Error("boom"))).toEqual({ error: "Ocurrió un error inesperado. Intente nuevamente." });
+    expect(mapCancellationActionError(new Error("boom"))).toEqual({ error: "Ocurrió un error inesperado. Inténtalo de nuevo." });
   });
 });

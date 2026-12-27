@@ -85,7 +85,7 @@ describe("the report button", () => {
   });
 
   it("shows the already-reported state, not an error, when the member reported the post before", async () => {
-    threadMock.mockResolvedValue({ error: "Ya reportó esta publicación. El equipo la revisará.", alreadyReported: true });
+    threadMock.mockResolvedValue({ error: "Ya reportaste esta publicación. El equipo la revisará.", alreadyReported: true });
     const host = await mount(createElement(ReportButton, { target: { kind: "thread", id: "t1" } }));
 
     await click(opener(host));
@@ -98,7 +98,7 @@ describe("the report button", () => {
   });
 
   it("keeps the form and says why when the server refuses (a suspended account, a closed session)", async () => {
-    threadMock.mockResolvedValue({ error: "Inicie sesión para participar en el foro." });
+    threadMock.mockResolvedValue({ error: "Inicia sesión para participar en el foro." });
     const host = await mount(createElement(ReportButton, { target: { kind: "thread", id: "t1" } }));
 
     await click(opener(host));
@@ -106,7 +106,7 @@ describe("the report button", () => {
     await click(submit(host));
     await settle();
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Inicie sesión para participar en el foro.");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Inicia sesión para participar en el foro.");
     expect(host.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Nota");
   });
 

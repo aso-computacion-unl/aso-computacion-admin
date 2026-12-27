@@ -15,12 +15,10 @@ test("a visitor at /foro sees the sign-in and none of the forum, on a phone too"
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/foro");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Preguntar, proponer, armar equipo" })).toBeVisible();
-  for (const reason of ["Preguntar", "Proponer", "Armar equipo"]) await expect(page.getByRole("heading", { level: 2, name: reason })).toBeVisible();
-  // S13: the landing's meta strip and the reasons as an index, still nothing of the forum.
-  await expect(page.getByText("Entre estudiantes")).toBeVisible();
-  await expect(page.getByRole("list").filter({ hasText: "01" }).getByRole("listitem")).toHaveCount(3);
-  await expect(page.getByText("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "¿Con qué vienes?" })).toBeVisible();
+  // The landing's three sentences, still nothing of the forum.
+  for (const voice of ["No entiendo un tema.", "Busco equipo.", "Tengo una idea."]) await expect(page.getByRole("heading", { level: 2, name: voice })).toBeVisible();
+  await expect(page.getByText("Necesitas tu cuenta @unl.edu.ec. La primera vez se crea tu perfil.")).toBeVisible();
   await expect(page.getByText("Hilos de ejemplo")).toHaveCount(0);
   const signIn = page.getByRole("link", { name: "Entrar con Google" });
   await expect(signIn).toBeVisible();
@@ -57,18 +55,18 @@ test("with the forum login switched off, trying to sign in says it is unavailabl
 
 // F1 (docs/JOURNEYS.md): the code of a failed sign-in is told above the button, in the words of the table of F1.
 const LANDING_ERRORS = [
-  ["unavailable", "El acceso al foro no está disponible ahora. Intente más tarde."],
-  ["failed", "No se pudo completar el acceso con Google. Inténtelo de nuevo."],
-  ["denied", "Solo pueden entrar estudiantes con su cuenta institucional verificada."],
-  ["suspended", "Su cuenta del foro está suspendida. Para resolverlo, escriba a la directiva de ASO."],
-  ["verification", "No pudimos verificar su cuenta con Google en este momento. Inténtelo de nuevo en unos minutos."],
+  ["unavailable", "El acceso al foro no está disponible ahora. Inténtalo más tarde."],
+  ["failed", "No se pudo completar el acceso con Google. Inténtalo de nuevo."],
+  ["denied", "Solo entran estudiantes con una cuenta de la UNL verificada. Prueba con tu correo @unl.edu.ec."],
+  ["suspended", "Tu cuenta del foro está suspendida. Para resolverlo, escribe a la directiva de ASO."],
+  ["verification", "No pudimos verificar tu cuenta con Google en este momento. Inténtalo de nuevo en unos minutos."],
 ] as const;
 
 test("F1: every failed sign-in code is told in its own words and the button offers to try again; an unknown code says nothing", async ({ page }) => {
   for (const [code, message] of LANDING_ERRORS) {
     await page.goto(`/foro?error=${code}`);
 
-    await expect(page.getByRole("heading", { level: 1, name: "Preguntar, proponer, armar equipo" }), code).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "¿Con qué vienes?" }), code).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: message }), code).toBeVisible();
     await expect(page.getByRole("link", { name: "Entrar de nuevo con Google" }), code).toHaveAttribute("href", "/foro/auth/google/start");
   }

@@ -8,10 +8,10 @@ export function parseForumLoginError(raw: string | string[] | undefined): ForumL
 }
 
 export const FORUM_LOGIN_ERROR_MESSAGES: Record<ForumLoginErrorCode, string> = {
-  unavailable: "El acceso al foro no está disponible ahora. Intente más tarde.",
-  failed: "No se pudo completar el acceso con Google. Inténtelo de nuevo.",
-  denied: "Solo pueden entrar estudiantes con su cuenta institucional verificada.",
-  verification: "No pudimos verificar su cuenta con Google en este momento. Inténtelo de nuevo en unos minutos.",
+  unavailable: "El acceso al foro no está disponible ahora. Inténtalo más tarde.",
+  failed: "No se pudo completar el acceso con Google. Inténtalo de nuevo.",
+  denied: "Solo entran estudiantes con una cuenta de la UNL verificada. Prueba con tu correo @unl.edu.ec.",
+  verification: "No pudimos verificar tu cuenta con Google en este momento. Inténtalo de nuevo en unos minutos.",
 };
 
 /**
@@ -29,5 +29,5 @@ export function parseForumLandingError(raw: string | string[] | undefined): Foru
 
 export const FORUM_LANDING_ERROR_MESSAGES: Record<ForumLandingErrorCode, string> = {
   ...FORUM_LOGIN_ERROR_MESSAGES,
-  suspended: "Su cuenta del foro está suspendida. Para resolverlo, escriba a la directiva de ASO.",
+  suspended: "Tu cuenta del foro está suspendida. Para resolverlo, escribe a la directiva de ASO.",
 };

@@ -23,12 +23,12 @@ export default function ForumError({ error, retry }: ForumErrorProps) {
 
   return (
     <div role="alert" className="mx-auto grid max-w-xl justify-items-center gap-4 py-10 text-center md:py-16">
-      <span aria-hidden="true" className="grid size-12 place-items-center rounded bg-muted text-error">
+      <span aria-hidden="true" className="grid size-12 place-items-center rounded bg-danger-soft text-danger">
         <Icon name="alert" className="size-6" />
       </span>
-      <h1 className="font-display text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.15] text-balance">Algo salió mal</h1>
-      <p className="text-mist">No pudimos cargar esta página. Lo que ya publicó no se perdió. Intente nuevamente en unos segundos.</p>
-      {error.digest ? <p className="font-mono text-[0.8125rem] text-mist">Código: {error.digest}</p> : null}
+      <h1 className="font-display text-[2rem] leading-[1.1]">Algo salió mal</h1>
+      <p className="text-muted-foreground">No pudimos cargar esta página. Lo que ya publicaste no se perdió. Inténtalo de nuevo en unos segundos.</p>
+      {error.digest ? <p className="text-sm text-muted-foreground">Código: {error.digest}</p> : null}
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={retry}>Reintentar</Button>
         <Button asChild variant="line">

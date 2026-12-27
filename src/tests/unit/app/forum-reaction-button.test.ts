@@ -70,7 +70,7 @@ describe("the «me sirvió» button", () => {
   });
 
   it("goes back to the previous state and says why when the server refuses (a suspended account, say)", async () => {
-    toggleMock.mockResolvedValue({ error: "Su cuenta no puede participar en el foro." });
+    toggleMock.mockResolvedValue({ error: "Tu cuenta no puede participar en el foro." });
     const host = await mountButton();
 
     await click(button(host));
@@ -78,7 +78,7 @@ describe("the «me sirvió» button", () => {
 
     expect(button(host).getAttribute("aria-pressed")).toBe("false");
     expect(button(host).textContent).toContain("2");
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Su cuenta no puede participar en el foro.");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Tu cuenta no puede participar en el foro.");
   });
 
   it("reports a call that rejects instead of unmounting", async () => {

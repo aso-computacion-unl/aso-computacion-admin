@@ -9,7 +9,7 @@ import { clearDraft, readDraft, writeDraft } from "./forum-drafts";
 
 type ForumAction = (prevState: ForumActionResult | null, formData: FormData) => Promise<ForumActionResult>;
 
-const UNEXPECTED: ForumActionResult = { error: "Ocurrió un error inesperado. Intente nuevamente." };
+const UNEXPECTED: ForumActionResult = { error: "Ocurrió un error inesperado. Inténtalo de nuevo." };
 
 /**
  * Keeps the values in state and submits them by hand through `startTransition`, never through

@@ -1,6 +1,6 @@
-import { Icon } from "@/components/icons";
-
 import { GoogleButton } from "../../_components/google-button";
+
+import { FORUM_BAND, FORUM_WRAP } from "./forum-wrap";
 
 /**
  * What /foro shows the member the moderation suspended, in place of the sign-in: why they are out and who to write
@@ -11,20 +11,21 @@ export function SuspensionNotice({ next }: { next?: string }) {
   return (
     // `data-bleed`: like the sign-in, it fills the width under the header.
     <div data-bleed>
-      <section aria-labelledby="suspension-title" className="flex min-h-[calc(100dvh-4.75rem)] flex-col justify-center gap-6 px-6 py-8 min-[900px]:px-[clamp(1.5rem,5vw,6rem)]">
-        <Icon name="alert" className="size-10 text-error" />
-        <h1 id="suspension-title" className="font-display text-[clamp(2rem,8vw,3.5rem)] leading-[1.05] text-balance">
-          Su cuenta del foro está suspendida
-        </h1>
-        <div className="grid max-w-[44rem] gap-3 text-[1.0625rem] leading-relaxed text-mist">
-          <p>La moderación suspendió su cuenta, por eso no puede ver ni publicar en el foro.</p>
-          <p>
-            Si cree que es un error o quiere pedir que la reactiven, <strong className="font-semibold text-foreground">escriba a la directiva de ASO</strong>.
-          </p>
+      <section aria-labelledby="suspension-title" data-ground="blue" className={`${FORUM_BAND} min-h-dvh`}>
+        <div className={`${FORUM_WRAP} grid justify-items-start gap-6 pt-[clamp(2.5rem,12vh,8rem)] pb-16`}>
+          <h1 id="suspension-title" className="max-w-[16ch] font-display text-[clamp(2.125rem,5.4vw,4.75rem)] leading-none">
+            Tu cuenta del foro está suspendida
+          </h1>
+          <div className="grid max-w-[38rem] gap-3 text-lg leading-relaxed sm:text-xl">
+            <p>La moderación suspendió tu cuenta, por eso no puedes ver ni publicar en el foro.</p>
+            <p>
+              Si crees que es un error o quieres pedir que la reactiven, <strong className="font-bold">escribe a la directiva de ASO</strong>.
+            </p>
+          </div>
+          <GoogleButton href={next ? `/foro/auth/google/start?next=${encodeURIComponent(next)}` : "/foro/auth/google/start"} className="min-h-15 text-center text-lg">
+            Entrar con otra cuenta de Google
+          </GoogleButton>
         </div>
-        <GoogleButton href={next ? `/foro/auth/google/start?next=${encodeURIComponent(next)}` : "/foro/auth/google/start"} className="px-6 text-center">
-          Entrar con otra cuenta de Google
-        </GoogleButton>
       </section>
     </div>
   );

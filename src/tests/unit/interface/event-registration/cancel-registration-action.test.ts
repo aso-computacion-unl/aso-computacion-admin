@@ -191,7 +191,7 @@ describe("cancelEventRegistration", () => {
 
     const result = await cancellation.cancelEventRegistration("taller-de-git");
 
-    expect(result).toEqual({ error: "Ocurrió un error inesperado. Intente nuevamente." });
+    expect(result).toEqual({ error: "Ocurrió un error inesperado. Inténtalo de nuevo." });
     expect(stored()).toHaveLength(1);
   });
 });

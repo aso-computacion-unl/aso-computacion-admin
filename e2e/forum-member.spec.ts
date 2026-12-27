@@ -401,7 +401,7 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   await prisma.forumSession.update({ where: { id: "s1" }, data: { revokedAt: null } });
   await prisma.forumMember.update({ where: { id: "m1" }, data: { status: "SUSPENDED", suspendedAt: new Date() } });
   await page.goto("/foro");
-  await expect(page.getByRole("heading", { name: "Su cuenta del foro está suspendida" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu cuenta del foro está suspendida" })).toBeVisible();
 
   await context.close();
 });

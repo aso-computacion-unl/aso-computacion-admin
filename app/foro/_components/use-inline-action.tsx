@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import type { ForumActionResult } from "@/interface/forum/forum-action-result";
 
-const UNEXPECTED = "Ocurrió un error inesperado. Intente nuevamente.";
+const UNEXPECTED = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 /**
  * Runs a forum server action from a button, outside a form. A rejected call (network) becomes the

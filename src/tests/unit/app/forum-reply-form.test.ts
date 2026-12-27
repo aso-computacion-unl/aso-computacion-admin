@@ -97,7 +97,7 @@ describe("the reply form", () => {
 
   describe("when the session ended while writing (D5)", () => {
     it("keeps the reply, offers a sign-in that comes back to this thread, and gives the text back afterwards", async () => {
-      replyMock.mockResolvedValue({ error: "Inicie sesión para participar en el foro.", sessionExpired: true });
+      replyMock.mockResolvedValue({ error: "Inicia sesión para participar en el foro.", sessionExpired: true });
       const host = await mount(createElement(ReplyForm, { threadId: "thread-1", memberId: "m1" }));
 
       await typeInto(field(host, 'textarea[name="body"]'), "Una respuesta larga");

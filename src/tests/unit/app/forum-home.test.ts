@@ -63,9 +63,9 @@ describe("/foro with a suspended account (D1)", () => {
     const html = await renderHome();
     const text = textOf(html);
 
-    expect(text).toContain("Su cuenta del foro está suspendida");
-    expect(text).toContain("escriba a la directiva de ASO");
-    expect(html).not.toContain("armar equipo");
+    expect(text).toContain("Tu cuenta del foro está suspendida");
+    expect(text).toContain("escribe a la directiva de ASO");
+    expect(html).not.toContain("¿Con qué vienes?");
     expect(html).not.toContain("Programación");
     expect(html).not.toContain("Hilo secreto de prueba");
     expect(html).not.toContain("Daniela");
@@ -86,7 +86,7 @@ describe("/foro with a suspended account (D1)", () => {
 
     cookiesMock.mockResolvedValue(cookieJar({}));
     expect(textOf(await renderHome())).not.toContain("suspendida");
-    expect(textOf(await renderHome(), " ")).toContain("Preguntar, proponer, armar equipo");
+    expect(textOf(await renderHome(), " ")).toContain("¿Con qué vienes?");
 
     cookiesMock.mockResolvedValue(cookieJar({ [AUTH_COOKIE_NAME]: await signInAs("ADMIN") }));
     expect(textOf(await renderHome())).not.toContain("suspendida");
@@ -124,36 +124,29 @@ describe("/foro as a visitor", () => {
     expect(html).not.toContain('role="alert"');
   });
 
-  it("draws the official Google button from the shared style, with the landing's arrow, and the title in masked lines (S13)", async () => {
+  it("draws the official Google button from the shared style, under one title in the display face", async () => {
     const html = await renderHome();
     const button = html.match(/<a [^>]*href="\/foro\/auth\/google\/start"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
     const title = html.match(/<h1[^>]*id="gate-title"[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? "";
 
     expect(button).toContain('class="google-button');
     expect(button.match(/<a [^>]*>/)?.[0]).not.toMatch(/#[0-9a-f]{3,6}|bg-white|border-white|rgb\(/i);
-    expect(button).toMatch(/<span aria-hidden="true"[^>]*>→<\/span>/);
     expect(title).toMatch(/class="[^"]*\bfont-display\b/);
-    expect(title.match(/class="forum-mask/g)).toHaveLength(3);
-    expect(textOf(title, " ").replace(/\s+/g, " ")).toBe("Preguntar, proponer, armar equipo");
-  });
-
-  it("opens with the meta strip: where it is, who may enter and an ink tab (S13)", async () => {
-    const strip = (await renderHome()).match(/<div data-slot="meta-strip"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? "";
-
-    expect(textOf(strip, " ")).toBe("El foro de Computación Solo cuentas @unl.edu.ec Entre estudiantes");
-    expect(strip).toMatch(/<p class="[^"]*\bbg-action\b[^"]*">Entre estudiantes<\/p>/);
-  });
-
-  it("gives three reasons to enter as an index 01–03 under an ink rule, in the order Preguntar, Proponer, Armar equipo (S13)", async () => {
-    const html = await renderHome();
-    const index = html.match(/<ol [^>]*>[\s\S]*?<\/ol>/)?.[0] ?? "";
-    const reasons = [...index.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1] ?? "");
-
-    expect(index).toMatch(/<ol class="[^"]*\bborder-t-2\b[^"]*\bborder-foreground\b/);
-    expect(reasons.map((reason) => textOf(reason, " "))).toEqual(["01 Preguntar Dudas de materias", "02 Proponer Talleres y charlas", "03 Armar equipo Para el próximo evento"]);
-    for (const reason of reasons) expect(reason).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(textOf(title)).toBe("¿Con qué vienes?");
     expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html.match(/<h2/g)).toHaveLength(3);
+  });
+
+  it("goes on with the landing's three sentences, each with what the forum gives back, held by the brackets with the way in", async () => {
+    const html = await renderHome();
+    const held = html.slice(html.indexOf('data-slot="brackets"'));
+
+    expect([...held.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((voice) => textOf(voice[1] ?? "", " "))).toEqual([
+      "No entiendo un tema. Pregunta y te responde alguien que ya pasó esa materia.",
+      "Busco equipo. Cuenta qué te falta y encuentra con quién armarlo.",
+      "Tengo una idea. Proponla y descubre quién más se suma.",
+    ]);
+    expect(held).toContain("Entrar con Google");
+    expect(html.match(/data-slot="brackets"/g)).toHaveLength(1);
     expect(html).toContain("data-bleed");
   });
 
@@ -161,14 +154,14 @@ describe("/foro as a visitor", () => {
     const html = await renderHome();
 
     expect(html.match(/href="\/foro\/auth\/google\/start/g)).toHaveLength(1);
-    expect(textOf(html)).toContain("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.");
+    expect(textOf(html)).toContain("Necesitas tu cuenta @unl.edu.ec. La primera vez se crea tu perfil.");
   });
 
   it("links the public site's privacy policy next to the sign-in", async () => {
     expect(await renderHome()).toMatch(/<a [^>]*href="https:\/\/aso-computacion-landing\.pages\.dev\/privacidad\/"[^>]*>Política de privacidad<\/a>/);
   });
 
-  it("shows no sample threads and no git branch, and says little: the artboard's 47 words, index numbers and arrow included, plus the privacy link", async () => {
+  it("shows no sample threads, and says little", async () => {
     const html = await renderHome();
     const text = textOf(html, " ");
 
@@ -177,7 +170,7 @@ describe("/foro as a visitor", () => {
     }
     expect(html).not.toContain("inert");
     expect(html).not.toContain('class="branch"');
-    expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(50);
+    expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(60);
   });
 
   it("passes the path the visitor came for to the sign-in as next", async () => {
@@ -210,8 +203,8 @@ describe("/foro as a visitor", () => {
   it("tells a suspended account refused at the Google sign-in so, apart from the other refusals (D1)", async () => {
     const suspended = textOf(await renderHome("suspended"));
 
-    expect(suspended).toContain("Su cuenta del foro está suspendida");
-    expect(suspended).toContain("escriba a la directiva de ASO");
+    expect(suspended).toContain("Tu cuenta del foro está suspendida");
+    expect(suspended).toContain("escribe a la directiva de ASO");
     expect(textOf(await renderHome("denied"))).not.toContain("suspendid");
     expect(textOf(await renderHome("verification"))).not.toContain("directiva");
   });

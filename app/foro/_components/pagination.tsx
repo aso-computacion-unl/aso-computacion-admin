@@ -15,9 +15,9 @@ export function Pagination({ page, pageCount, hrefFor }: PaginationProps) {
   if (pageCount <= 1) return null;
 
   return (
-    <nav aria-label="Paginación" className="mt-4 flex items-center justify-between gap-3">
+    <nav aria-label="Paginación" className="mb-8 flex items-center justify-between gap-3">
       {page > 1 ? (
-        <Button asChild variant="line" size="sm">
+        <Button asChild variant="line">
           <Link href={hrefFor(page - 1)} rel="prev">
             <Icon name="left" className="size-4" />
             Anterior
@@ -26,11 +26,11 @@ export function Pagination({ page, pageCount, hrefFor }: PaginationProps) {
       ) : (
         <span />
       )}
-      <p className="font-mono text-sm text-mist">
+      <p className="text-center text-muted-foreground">
         Página {page} de {pageCount}
       </p>
       {page < pageCount ? (
-        <Button asChild variant="line" size="sm">
+        <Button asChild variant="line">
           <Link href={hrefFor(page + 1)} rel="next">
             Siguiente
             <Icon name="right" className="size-4" />

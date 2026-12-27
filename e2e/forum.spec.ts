@@ -19,7 +19,6 @@ test("a visitor at /foro sees the sign-in and none of the forum, on a phone too"
   // The landing's three sentences, still nothing of the forum.
   for (const voice of ["No entiendo un tema.", "Busco equipo.", "Tengo una idea."]) await expect(page.getByRole("heading", { level: 2, name: voice })).toBeVisible();
   await expect(page.getByText("Necesitas tu cuenta @unl.edu.ec. La primera vez se crea tu perfil.")).toBeVisible();
-  await expect(page.getByText("Hilos de ejemplo")).toHaveCount(0);
   const signIn = page.getByRole("link", { name: "Entrar con Google" });
   await expect(signIn).toBeVisible();
   await expect(signIn).toHaveAttribute("href", "/foro/auth/google/start");
@@ -27,7 +26,7 @@ test("a visitor at /foro sees the sign-in and none of the forum, on a phone too"
   await expect(signIn).toBeInViewport();
   await expect(page.getByRole("link", { name: "Cerrar sesión" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Menú de cuenta/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Hilos" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Pregunta lo tuyo." })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 });
 
@@ -119,7 +118,7 @@ test("an admin session is not a forum member", async ({ page }) => {
   await page.goto("/foro");
 
   await expect(page.getByRole("link", { name: "Entrar con Google" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Hilos" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Pregunta lo tuyo." })).toHaveCount(0);
 
   await page.goto("/foro/c/programacion");
   await expect(page).toHaveURL(`/foro?next=${encodeURIComponent("/foro/c/programacion")}`);

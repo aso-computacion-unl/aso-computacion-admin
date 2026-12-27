@@ -1,71 +1,4 @@
-/*
- * The forum's list in the landing's grammar (S12): geometry and motion only; colours come from the brand tokens in
- * globals.css and everything else is Tailwind.
- */
-@layer components {
-	/*
-	 * A thread row and the head over the list share one grid. On a narrow list (the list is a container) the title
-	 * takes the line, the author and the activity go under it and the reply count sits on the right; from 42rem each
-	 * has its own column: glyph, title, author, activity, replies.
-	 */
-	.thread-cols {
-		display: grid;
-		grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-		grid-template-areas:
-			"s t r"
-			". m r";
-		column-gap: 1rem;
-		row-gap: 0.25rem;
-		align-items: start;
-	}
-
-	@container (min-width: 42rem) {
-		.thread-cols {
-			grid-template-columns: 1.5rem minmax(0, 1fr) 11rem 7rem 3.5rem;
-			grid-template-areas: "s t a w r";
-			column-gap: 1.125rem;
-			align-items: center;
-		}
-	}
-
-	/* A title rises out of its mask; a wrapped title wraps inside the one mask. */
-	.forum-mask {
-		overflow: hidden;
-		padding: 0.22em 0.1em 0.04em;
-		margin: -0.22em -0.1em 0;
-	}
-
-	.forum-rise {
-		display: block;
-	}
-}
-
-/* Light motion: the title rises and the rows settle in. Nothing waits on it; without it the page is complete. */
-@media (prefers-reduced-motion: no-preference) {
-	.forum-rise {
-		animation: forum-rise 1s var(--ease-reveal) both;
-		animation-delay: calc(var(--i, 0) * 90ms);
-	}
-
-	.forum-settle {
-		animation: forum-settle 0.7s var(--ease-reveal) both;
-		animation-delay: calc(160ms + var(--i, 0) * 60ms);
-	}
-}
-
-@keyframes forum-rise {
-	from {
-		transform: translateY(112%);
-	}
-}
-
-@keyframes forum-settle {
-	from {
-		opacity: 0;
-		transform: translateY(0.875rem);
-	}
-}
-
+/* What utilities cannot say about the forum: which layout a phone gets, its bottom bar, and what floats over the page. */
 /*
  * The header floats over every forum page: what the keyboard, a link to a reply or «Responder» scrolls to stops
  * below it. Held sideways, a phone's header scrolls away and leaves nothing to clear.
@@ -81,9 +14,8 @@ html:has([data-area="forum"]) {
 }
 
 /*
- * A phone, upright or held sideways (too short for the wide layout): the head of the list is compact and its index
- * folds, so the threads start on the first screen, and the bottom bar puts the search, «Nuevo» (or «Responder») and
- * the account in reach of the thumb. Unlayered: it wins over the utilities of the same elements.
+ * A phone, upright or held sideways (too short for the wide layout): the bottom bar puts the search, «Preguntar» (or
+ * «Responder») and the account in reach of the thumb. Unlayered: it wins over the utilities of the same elements.
  */
 @media (width >= 48rem) and (height > 31.25rem) {
 	.forum-phone-only {
@@ -94,34 +26,6 @@ html:has([data-area="forum"]) {
 @media (width < 48rem) or (height <= 31.25rem) {
 	.forum-wide-only {
 		display: none;
-	}
-
-	.forum-mast {
-		padding-top: 1rem;
-	}
-
-	.forum-mast-title {
-		padding-block: 0.75rem 0.625rem;
-	}
-
-	.forum-mast h1 {
-		font-size: 2.25rem;
-	}
-
-	.forum-list {
-		row-gap: 0.75rem;
-		padding-top: 0.75rem;
-	}
-
-	/* Words the compact layout already says elsewhere: only for a screen reader. */
-	.forum-phone-unseen {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	/*
@@ -161,7 +65,7 @@ html:has([data-area="forum"] :is(input, textarea, select):focus) .forum-tab-bar 
 		visibility 0s linear 0.45s;
 }
 
-/* A thread that takes replies renders the reply pill, seen or not: there «Responder» takes the place of «Nuevo». */
+/* A thread that takes replies renders the reply pill, seen or not: there «Responder» takes the place of «Preguntar». */
 .forum-tab-reply,
 html:has(.reply-pill) .forum-tab-new {
 	display: none;

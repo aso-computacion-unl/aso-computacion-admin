@@ -61,7 +61,7 @@ async function memberContext(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
-test("every member screen fits a 375 px phone, and the Abiertos / Resueltos tabs split the threads", async ({ browser }) => {
+test("every member screen fits a 375 px phone, and Abiertas / Resueltas split the questions", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
 
@@ -80,17 +80,17 @@ test("every member screen fits a 375 px phone, and the Abiertos / Resueltos tabs
   await expect(page.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Segmentation fault/ })).toHaveCount(0);
 
-  await page.getByRole("link", { name: /Resueltos/ }).click();
+  await page.getByRole("link", { name: /^Resueltas/ }).click();
   await expect(page).toHaveURL(/\/foro\?categoria=programacion&estado=resueltos$/);
   await expect(page.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toHaveCount(0);
 
   // The home is the same list across categories, with the same tabs.
   await page.goto("/foro");
-  await expect(page.getByRole("heading", { level: 1, name: "Hilos" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Pregunta lo tuyo." })).toBeVisible();
   await expect(page.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Segmentation fault/ })).toHaveCount(0);
-  await page.getByRole("link", { name: /Resueltos/ }).click();
+  await page.getByRole("link", { name: /^Resueltas/ }).click();
   await expect(page).toHaveURL(/\/foro\?estado=resueltos$/);
   await expect(page.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
 
@@ -118,10 +118,10 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, 
     await expect(page.getByRole("navigation", { name: "Eventos" }), path).toHaveCount(0);
   };
 
-  // Wide: the index holds the thread filters and the categories, nothing about events.
+  // Wide: the filters are the categories and the state, nothing about events.
   await page.setViewportSize({ width: 1440, height: 900 });
   await noRegistrations("/foro");
-  await expect(page.getByRole("navigation", { name: "Estado de los hilos" }).first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Estado de las preguntas" }).first()).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Categoría" }).first()).toBeVisible();
   await noRegistrations("/foro/hilo/t-open");
   await noRegistrations("/foro/c/programacion/nuevo");
@@ -141,13 +141,10 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, 
   await page.setViewportSize({ width: 375, height: 812 });
   await noRegistrations("/foro");
 
-  // S12 (artboard 03): on a phone the index folds into one row that opens the same index.
-  const fold = page.locator("details").filter({ has: page.locator("summary", { hasText: "Categoría" }) });
-  await expect(fold.getByRole("link", { name: /Programación/ })).toBeHidden();
-  await fold.locator("summary").click();
-  await fold.getByRole("link", { name: /Programación/ }).click();
+  // On a phone the categories are one strip: one tap narrows the list, and the title says to what.
+  await page.getByRole("navigation", { name: "Categoría" }).getByRole("link", { name: /Programación/ }).click();
   await expect(page).toHaveURL(/\/foro\?categoria=programacion$/);
-  await expect(page.locator("summary", { hasText: "Categoría" })).toContainText("Programación ·");
+  await expect(page.getByRole("heading", { level: 1, name: "Programación" })).toBeVisible();
 
   // The old list address leaves the forum for the registrations, which are not a forum screen: no forum bar. The member
   // is named there by the registrations' own account menu (inscripciones-acceso S2), never as the forum.
@@ -331,12 +328,10 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   const memberCtx = await memberContext(browser);
   const member = await memberCtx.newPage();
 
-  // S12: each category is an entry of the index, named with its number, its count and what it is for; on this phone the
-  // index is folded into the «Categoría» row.
+  // Each category is a link of the strip over the list, with its count.
   const index = member.getByRole("navigation", { name: "Categoría" });
 
   await member.goto("/foro");
-  await member.locator("summary", { hasText: "Categoría" }).click();
   await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toBeVisible();
 
   // Renaming shows in the forum too.
@@ -345,7 +340,6 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   await admin.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(admin.locator('[data-slot="form-feedback"]').getByText("Cambios guardados.")).toBeVisible();
   await member.reload();
-  await member.locator("summary", { hasText: "Categoría" }).click();
   await expect(index.getByRole("link", { name: /Eventos y charlas/ })).toBeVisible();
   await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toHaveCount(0);
 
@@ -374,7 +368,7 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   // two or more categories, which depends on what other specs left in the database (alone, this spec has just one).
   await page.goto("/foro?categoria=programacion");
   // The list header and the empty end of the list both offer it: the header one is the first.
-  await page.getByRole("link", { name: "Nuevo hilo" }).first().click();
+  await page.getByRole("link", { name: "Preguntar o proponer" }).first().click();
   await page.getByLabel("Título").fill("Hilo creado desde el e2e");
   await page.getByLabel("Texto (Markdown)").fill("Un texto con **negrita** y\n\n```js\nconsole.log(1);\n```");
   await expect(page.locator("pre").first()).toContainText("console.log(1);");

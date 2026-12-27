@@ -17,16 +17,19 @@ interface NewThreadMenuProps {
   variant?: "primary" | "line" | "tab";
   /** Where the panel opens relative to the button. */
   align?: "end" | "center";
-  /** The category's name in the plain link to it: «Nuevo hilo en <categoría>» at the top of a category's list. */
+  /** The category's name in the plain link to it: «Preguntar o proponer en <categoría>», for a screen reader. */
   place?: string;
   /** The plain link leads to the page on screen. */
   current?: boolean;
 }
 
+/** Beside the search of the list, as tall as it. */
+const PRIMARY = "min-h-15 px-6 text-lg";
+
 export const newThreadHref = (slug: string) => `/foro/c/${slug}/nuevo`;
 
 /**
- * "Nuevo hilo" for a page that lists several categories: the thread needs one, so the button opens a choice
+ * «Preguntar o proponer» for a page that lists several categories: the thread needs one, so the button opens a choice
  * of them, each a link to the new-thread page of that category. With one category, or a list narrowed to one,
  * it is a plain link. The panel is always in the markup, hidden while closed (out of the tab order and the
  * accessibility tree); Escape, a click outside or tabbing away closes it.
@@ -44,12 +47,12 @@ export function NewThreadMenu({ categories, currentSlug, variant = "primary", al
     }
 
     return (
-      <Button asChild variant={variant} className="w-full text-center whitespace-normal md:w-auto">
+      <Button asChild variant={variant} className={variant === "primary" ? PRIMARY : undefined}>
         <Link href={newThreadHref(direct)}>
           <Icon name="plus" />
           <span>
-            Nuevo hilo
-            {place ? <span className="forum-phone-unseen"> en {place}</span> : null}
+            Preguntar o proponer
+            {place ? <span className="sr-only"> en {place}</span> : null}
           </span>
         </Link>
       </Button>
@@ -59,12 +62,12 @@ export function NewThreadMenu({ categories, currentSlug, variant = "primary", al
   return <CategoryChoice categories={categories} variant={variant} align={align} />;
 }
 
-/** Shows «Nuevo», which fits a tab, and is named «Nuevo hilo». */
+/** Shows «Preguntar», which fits a tab, and is named «Preguntar o proponer». */
 function NewThreadTabFace() {
   return (
     <ForumTabFace icon="plus">
       <span>
-        Nuevo<span className="sr-only"> hilo</span>
+        Preguntar<span className="sr-only"> o proponer</span>
       </span>
     </ForumTabFace>
   );
@@ -111,9 +114,9 @@ function CategoryChoice({ categories, variant, align }: Required<Pick<NewThreadM
           <NewThreadTabFace />
         </button>
       ) : (
-        <Button {...control} variant={variant} className="w-full md:w-auto">
+        <Button {...control} variant={variant} className={variant === "primary" ? PRIMARY : undefined}>
           <Icon name="plus" />
-          Nuevo hilo
+          Preguntar o proponer
           <Icon name="chev" className={cn("size-4! transition-transform duration-150", open && "rotate-180")} />
         </Button>
       )}
@@ -123,11 +126,12 @@ function CategoryChoice({ categories, variant, align }: Required<Pick<NewThreadM
         hidden={!open}
         className={cn(
           variant === "tab" ? "forum-tab-panel" : "top-full mt-1.5",
-          "absolute z-20 w-60 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-1.5 text-left",
+          variant === "primary" ? "w-full" : "w-60",
+          "absolute z-20 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-1.5 text-left",
           align === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
         )}
       >
-        <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-mist">Publicar en</p>
+        <p className="px-3 pt-1.5 pb-1 text-[0.9375rem] text-muted-foreground">¿En qué categoría?</p>
         {categories.map((category) => (
           <Link key={category.slug} href={newThreadHref(category.slug)} className="flex min-h-11 items-center rounded px-3 font-semibold wrap-anywhere text-foreground transition-colors hover:bg-card focus-visible:-outline-offset-2">
             {category.name}

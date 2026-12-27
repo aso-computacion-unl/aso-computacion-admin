@@ -60,15 +60,15 @@ describe("the forum's bottom bar", () => {
 
     expect(bar(host).classList).toContain("forum-phone-only");
     expect(bar(host).getAttribute("aria-label")).toBe("Foro");
-    expect([...bar(host).querySelectorAll("ul > li")].map((item) => nameOf(item.querySelector("a, button")!))).toEqual(["Hilos", "Buscar", "Nuevo hilo", "Responder", "Cuenta"]);
+    expect([...bar(host).querySelectorAll("ul > li")].map((item) => nameOf(item.querySelector("a, button")!))).toEqual(["Preguntas", "Buscar", "Preguntar o proponer", "Responder", "Cuenta"]);
   });
 
-  it("leads to the list with «Hilos», the current tab on the list and inside a thread only", async () => {
+  it("leads to the list with «Preguntas», the current tab on the list and inside a thread only", async () => {
     for (const [path, current] of [["/foro", "page"], ["/foro?categoria=materias", "page"], ["/foro/hilo/t1", "page"], ["/foro/c/materias/nuevo", null], ["/foro/otra-cosa", null]] as const) {
       const host = await open(path);
 
-      expect(tab(host, "Hilos")!.getAttribute("href"), path).toBe("/foro");
-      expect(tab(host, "Hilos")!.getAttribute("aria-current"), path).toBe(current);
+      expect(tab(host, "Preguntas")!.getAttribute("href"), path).toBe("/foro");
+      expect(tab(host, "Preguntas")!.getAttribute("aria-current"), path).toBe(current);
       await unmountAll();
     }
   });
@@ -134,7 +134,7 @@ describe("«Buscar»", () => {
     expect(searchPanel(host).hidden).toBe(true);
   });
 
-  it("searches inside the list's category and state from the list, and in every open thread from anywhere else", async () => {
+  it("searches inside the list's category and state from the list, and in every open question from anywhere else", async () => {
     const carried = (host: HTMLElement) => [...searchPanel(host).querySelectorAll<HTMLInputElement>('input[type="hidden"]')].map((field) => [field.name, field.value]);
     const list = await open("/foro?categoria=materias&estado=resueltos&q=wsl2&pagina=2");
 
@@ -161,13 +161,13 @@ describe("«Buscar»", () => {
   });
 });
 
-describe("«Nuevo»", () => {
-  it("asks for the category, named «Nuevo hilo» and showing «Nuevo»", async () => {
+describe("«Preguntar»", () => {
+  it("asks for the category, named «Preguntar o proponer» and showing «Preguntar»", async () => {
     const host = await open("/foro");
-    const button = tab(host, "Nuevo hilo")!;
+    const button = tab(host, "Preguntar o proponer")!;
     const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
 
-    expect(button.querySelector(".sr-only")!.textContent).toBe(" hilo");
+    expect(button.querySelector(".sr-only")!.textContent).toBe(" o proponer");
     expect(panel.hidden).toBe(true);
     await click(button);
     expect(panel.hidden).toBe(false);
@@ -176,36 +176,36 @@ describe("«Nuevo»", () => {
   });
 
   it("goes straight to the category the list is narrowed to, when it exists, and to the only one there is", async () => {
-    expect(tab(await open("/foro?categoria=materias"), "Nuevo hilo")!.getAttribute("href")).toBe("/foro/c/materias/nuevo");
+    expect(tab(await open("/foro?categoria=materias"), "Preguntar o proponer")!.getAttribute("href")).toBe("/foro/c/materias/nuevo");
     await unmountAll();
-    expect(tab(await open("/foro?categoria=no-existe"), "Nuevo hilo")!.getAttribute("aria-haspopup")).toBe("true");
+    expect(tab(await open("/foro?categoria=no-existe"), "Preguntar o proponer")!.getAttribute("aria-haspopup")).toBe("true");
     await unmountAll();
-    expect(tab(await open("/foro/hilo/t1", CATEGORIES.slice(0, 1)), "Nuevo hilo")!.getAttribute("href")).toBe("/foro/c/general/nuevo");
+    expect(tab(await open("/foro/hilo/t1", CATEGORIES.slice(0, 1)), "Preguntar o proponer")!.getAttribute("href")).toBe("/foro/c/general/nuevo");
   });
 
   it("is the current tab on the page it leads to", async () => {
-    const link = tab(await open("/foro/c/materias/nuevo"), "Nuevo hilo")!;
+    const link = tab(await open("/foro/c/materias/nuevo"), "Preguntar o proponer")!;
 
     expect(link.getAttribute("href")).toBe("/foro/c/materias/nuevo");
     expect(link.getAttribute("aria-current")).toBe("page");
     await unmountAll();
-    expect(tab(await open("/foro?categoria=materias"), "Nuevo hilo")!.hasAttribute("aria-current")).toBe(false);
+    expect(tab(await open("/foro?categoria=materias"), "Preguntar o proponer")!.hasAttribute("aria-current")).toBe(false);
   });
 
   it("is left out while there is no category to publish in", async () => {
     const host = await open("/foro", []);
 
-    expect(tab(host, "Nuevo hilo")).toBeUndefined();
+    expect(tab(host, "Preguntar o proponer")).toBeUndefined();
     expect(tab(host, "Buscar")).toBeDefined();
   });
 });
 
 describe("«Responder»", () => {
-  it("shares a place with «Nuevo», which forum.css gives to one of the two", async () => {
+  it("shares a place with «Preguntar», which forum.css gives to one of the two", async () => {
     const host = await open("/foro/hilo/t1");
 
     expect(tab(host, "Responder")!.closest("li")!.classList).toContain("forum-tab-reply");
-    expect(tab(host, "Nuevo hilo")!.closest("li")!.classList).toContain("forum-tab-new");
+    expect(tab(host, "Preguntar o proponer")!.closest("li")!.classList).toContain("forum-tab-new");
   });
 
   it("leads to the reply form and puts the caret in it, like the reply pill", async () => {

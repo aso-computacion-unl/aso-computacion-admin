@@ -7,7 +7,7 @@ import { expect, test, type Browser, type Locator, type Page } from "@playwright
 import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession, type PlantedForumMemberSession } from "./support/forum-session";
 
 /*
- * The bottom bar a member has on a phone (docs/JOURNEYS.md, F4 to F9): Hilos, Buscar, Nuevo (Responder in a thread that
+ * The bottom bar a member has on a phone (docs/JOURNEYS.md, F4 to F9): Preguntas, Buscar, Preguntar (Responder in a thread that
  * takes replies) and Cuenta, at three phone sizes, and nothing of it on a wide screen.
  *
  * Opt-in like forum-member.spec.ts (a planted member session needs the signing secret):
@@ -24,7 +24,7 @@ const now = new Date();
 const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
 
 const MEMBER_IDS = ["tb-member", "tb-author"];
-// Two categories, so «Nuevo» has to ask, whatever other specs left behind.
+// Two categories, so «Preguntar» has to ask, whatever other specs left behind.
 const CATEGORIES = [
   { id: "tb-cat-1", slug: "tb-redes", name: "Redes TB" },
   { id: "tb-cat-2", slug: "tb-compiladores", name: "Compiladores TB" },
@@ -82,9 +82,9 @@ async function memberPage(browser: Browser, viewport: { width: number; height: n
 
 const bar = (page: Page) => page.getByRole("navigation", { name: "Foro", exact: true });
 const searchTab = (page: Page) => bar(page).getByRole("button", { name: "Buscar" });
-const newTab = (page: Page) => bar(page).getByRole("button", { name: "Nuevo hilo" });
+const newTab = (page: Page) => bar(page).getByRole("button", { name: "Preguntar o proponer" });
 const accountTab = (page: Page) => bar(page).getByRole("button", { name: /^Menú de cuenta: Daniela P\./ });
-const searchField = (page: Page) => page.getByRole("searchbox", { name: "Buscar hilos" });
+const searchField = (page: Page) => page.getByRole("searchbox", { name: "Buscar en el foro" });
 
 /** Opens what a tab opens; the tap may land before the page is interactive (hydration). */
 async function openTab(tab: Locator) {
@@ -130,9 +130,9 @@ for (const viewport of PHONES) {
     const page = await memberPage(browser, viewport);
 
     for (const [path, name, tabs] of [
-      ["/foro", "lista", ["Hilos", "Buscar", "Nuevo", "Cuenta"]],
-      [OPEN, "hilo", ["Hilos", "Buscar", "Responder", "Cuenta"]],
-      [`/foro/c/${CATEGORIES[0].slug}/nuevo`, "nuevo", ["Hilos", "Buscar", "Nuevo", "Cuenta"]],
+      ["/foro", "lista", ["Preguntas", "Buscar", "Preguntar", "Cuenta"]],
+      [OPEN, "hilo", ["Preguntas", "Buscar", "Responder", "Cuenta"]],
+      [`/foro/c/${CATEGORIES[0].slug}/nuevo`, "nuevo", ["Preguntas", "Buscar", "Preguntar", "Cuenta"]],
     ] as const) {
       await page.goto(path);
       await expect(bar(page)).toBeVisible();
@@ -143,7 +143,7 @@ for (const viewport of PHONES) {
       for (const [index, label] of tabs.entries()) {
         const tab = items.nth(index).locator(".forum-tab");
 
-        await expect(tab.getByText(label, { exact: label !== "Nuevo" }).last()).toBeVisible();
+        await expect(tab.getByText(label, { exact: label !== "Preguntar" }).last()).toBeVisible();
         await expectTappable(page, tab, `${path} ${label}`);
         expect(await tab.evaluate((element) => element.scrollWidth - element.clientWidth), `${path}: «${label}» fits its tab`).toBeLessThanOrEqual(0);
       }
@@ -208,7 +208,7 @@ test("a search started in a thread leads to its results, and from the list it st
   await searchField(page).fill("subredes tb");
   await searchField(page).press("Enter");
   await expect(page).toHaveURL("/foro?q=subredes+tb");
-  await expect(page.getByRole("heading", { name: '1 hilo para "subredes tb"' })).toBeVisible();
+  await expect(page.getByRole("heading", { name: '1 resultado para "subredes tb"' })).toBeVisible();
   await expect(page.getByRole("link", { name: "Quitar búsqueda" })).toBeVisible();
   // The list has no search of its own here: the space is the list's.
   await expect(searchField(page)).toBeHidden();
@@ -238,7 +238,7 @@ test("a search started in a thread leads to its results, and from the list it st
   await page.context().close();
 });
 
-test("«Nuevo» becomes «Responder» in a thread that takes replies, stays in a locked one, and the bar leaves while writing", async ({ browser }) => {
+test("«Preguntar» becomes «Responder» in a thread that takes replies, stays in a locked one, and the bar leaves while writing", async ({ browser }) => {
   const page = await memberPage(browser, PHONES[0]!);
   const reply = bar(page).getByRole("link", { name: "Responder" });
 
@@ -247,7 +247,7 @@ test("«Nuevo» becomes «Responder» in a thread that takes replies, stays in a
   await expect(reply).toBeHidden();
 
   // Without a page load too: the bar stays mounted from one page to the next.
-  await bar(page).getByRole("link", { name: "Hilos" }).click();
+  await bar(page).getByRole("link", { name: "Preguntas" }).click();
   await expect(page).toHaveURL("/foro");
   await page.goto(`/foro?categoria=${CATEGORIES[0].slug}`);
   await page.getByRole("main").getByRole("link", { name: /Subredes TB/ }).click();
@@ -263,11 +263,11 @@ test("«Nuevo» becomes «Responder» in a thread that takes replies, stays in a
   await page.getByLabel("Su respuesta").blur();
   await expect(bar(page)).toBeVisible();
 
-  // Narrowed to a category, «Nuevo» goes straight to its form.
+  // Narrowed to a category, «Preguntar» goes straight to its form.
   await page.goto(`/foro?categoria=${CATEGORIES[1].slug}`);
-  await bar(page).getByRole("link", { name: "Nuevo hilo" }).click();
+  await bar(page).getByRole("link", { name: "Preguntar o proponer" }).click();
   await expect(page).toHaveURL(`/foro/c/${CATEGORIES[1].slug}/nuevo`);
-  await expect(bar(page).getByRole("link", { name: "Nuevo hilo" })).toHaveAttribute("aria-current", "page");
+  await expect(bar(page).getByRole("link", { name: "Preguntar o proponer" })).toHaveAttribute("aria-current", "page");
   await page.getByLabel("Título").focus();
   await expect(bar(page)).toBeHidden();
 
@@ -296,8 +296,8 @@ test("on a wide screen there is no bar: the header, the list's search and the re
   await expect(page.locator(".forum-tab-bar")).toBeHidden();
   await expect(header.getByRole("button", { name: /^Menú de cuenta: Daniela P\./ })).toBeVisible();
   await expect(header.getByRole("link", { name: "Inscripciones" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("searchbox", { name: "Buscar hilos" })).toBeVisible();
-  await expect(page.getByRole("main").getByRole("button", { name: "Nuevo hilo" }).first()).toBeVisible();
+  await expect(page.getByRole("main").getByRole("searchbox", { name: "Buscar en el foro" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button", { name: "Preguntar o proponer" }).first()).toBeVisible();
   await screenshot(page, "lista");
 
   await page.goto(OPEN);

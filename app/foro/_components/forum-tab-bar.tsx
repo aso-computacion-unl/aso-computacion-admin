@@ -16,15 +16,15 @@ import { goToReplyForm, REPLY_ID } from "./reply-target";
 const LIST_PATH = "/foro";
 
 interface ForumTabBarProps {
-  /** Where a thread can be published; with none there is no «Nuevo». */
+  /** Where a thread can be published; with none there is no «Preguntar». */
   categories: { slug: string; name: string }[];
   /** The account menu, with the look of a tab. */
   account: ReactNode;
 }
 
 /**
- * A member's bottom bar on a phone, on every forum page: the list, the search, a new thread (the reply form, in a
- * thread that takes replies) and the account. forum.css shows it only there, picks «Nuevo» or «Responder» and slides
+ * A member's bottom bar on a phone, on every forum page: the list, the search, asking (the reply form, in a
+ * thread that takes replies) and the account. forum.css shows it only there, picks «Preguntar» or «Responder» and slides
  * the bar away while a field has the focus. The search opens at the top of the screen, beside the bar in the markup and
  * not inside it: the keyboard covers what is fixed at the bottom, and the bar takes along what it holds.
  */
@@ -36,7 +36,7 @@ export function ForumTabBar({ categories, account }: ForumTabBarProps) {
   const searchPanel = useRef<HTMLDivElement>(null);
   const searchPanelId = useId();
 
-  // Outside the list a search starts from every open thread.
+  // Outside the list a search starts from every open question.
   const list = pathname === LIST_PATH ? query : new URLSearchParams();
   const listCategory = list.get("categoria") || undefined;
   const writingIn = categories.find((category) => pathname === newThreadHref(category.slug));
@@ -83,18 +83,18 @@ export function ForumTabBar({ categories, account }: ForumTabBarProps) {
         ref={searchPanel}
         id={searchPanelId}
         hidden={!searching}
-        className="forum-search-panel forum-phone-only fixed right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 rounded-card border-2 border-foreground bg-background p-2.5"
+        className="forum-search-panel forum-phone-only fixed right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 border-2 border-foreground bg-background p-2.5"
       >
         <ForumSearch inPanel category={listCategory} filter={parseThreadFilter(list.get("estado") ?? undefined)} search={parseForumSearch(list.get("q") ?? undefined)} />
       </div>
       <nav
         aria-label="Foro"
-        className="forum-tab-bar forum-phone-only fixed right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 rounded-card bg-deep p-1.5 text-white shadow-[0_0_0_1px_var(--color-border)]"
+        className="forum-tab-bar forum-phone-only fixed right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 rounded bg-blue p-1.5 text-paper outline-2 outline-paper"
       >
         <ul className="grid auto-cols-fr grid-flow-col">
           <li>
             <Link href={LIST_PATH} aria-current={pathname === LIST_PATH || pathname.startsWith("/foro/hilo/") ? "page" : undefined} className={FORUM_TAB}>
-              <ForumTabFace icon="msg">Hilos</ForumTabFace>
+              <ForumTabFace icon="msg">Preguntas</ForumTabFace>
             </Link>
           </li>
           <li>

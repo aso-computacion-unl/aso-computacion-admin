@@ -12,7 +12,7 @@ import { getForumCategories, getForumFeed } from "@/interface/forum/forum-read";
 import { hasSuspendedForumSession } from "@/interface/forum/forum-suspension";
 import { getForumMember } from "@/interface/forum/require-forum-member";
 
-import { CategoryRail } from "./_components/category-rail";
+import { CategoryTabs } from "./_components/category-tabs";
 import { ForumHowItWorks } from "./_components/forum-how-it-works";
 import { ForumMast } from "./_components/forum-mast";
 import { ForumSearch } from "./_components/forum-search";
@@ -26,7 +26,10 @@ import { ThreadFilterTabs } from "./_components/thread-filter-tabs";
 import { ThreadListEmpty } from "./_components/thread-list-empty";
 import { ThreadRow } from "./_components/thread-row";
 
-export const metadata: Metadata = { title: "Hilos" };
+export const metadata: Metadata = { title: "Preguntas e ideas" };
+
+const TITLE = "Pregunta lo tuyo.";
+const LEDE = "Materias, proyectos, ideas: alguien de la carrera ya pasó por eso.";
 
 // Reads the session cookie: never prerendered.
 export const dynamic = "force-dynamic";
@@ -55,16 +58,14 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
   const filter = parseThreadFilter(estado);
   const categorySlug = typeof categoria === "string" && categoria !== "" ? categoria : undefined;
   const search = parseForumSearch(q);
-  // The feed carries only the names; the index also shows what each category is for and how many threads it has.
+  // The feed carries only the names; the page also shows what a category is for and how many threads each has.
   const [feed, railCategories] = await Promise.all([
     orNotFound(getForumFeed({ categorySlug, state: filter, search, page: parsePageParam(pagina) })),
     orNotFound(getForumCategories()),
   ]);
   const { categories, category, items, counts, page, pageCount } = feed;
   const now = new Date();
-  const threadCount = railCategories.reduce((sum, entry) => sum + entry.threadCount, 0);
-  // What the folded index of a phone names: the list's category, or every category, with its threads.
-  const inScope = category ? (railCategories.find((entry) => entry.slug === category.slug)?.threadCount ?? 0) : threadCount;
+  const description = category ? railCategories.find((entry) => entry.slug === category.slug)?.description : LEDE;
   // An empty tab's one way out is the other tab, when it has threads.
   const other = filter === "solved" ? "open" : "solved";
   const otherTab = counts[other];
@@ -72,99 +73,60 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
   if (categories.length === 0) {
     return (
       <div data-wide className="pb-16">
-        <ForumMast place="El foro de Computación" threadCount={0} categoryCount={0} title="Hilos" />
+        <ForumMast title={TITLE} lede={LEDE} />
         <div className={`${FORUM_WRAP} pt-8`}>
-          <div className="border-t-2 border-foreground">
-            <ThreadListEmpty title="Todavía no hay categorías.">La directiva las irá creando. Vuelva pronto.</ThreadListEmpty>
-          </div>
+          <ThreadListEmpty title="Todavía no hay categorías.">La directiva las irá creando. Vuelve pronto.</ThreadListEmpty>
         </div>
       </div>
     );
   }
 
   return (
-    <div data-wide className="pb-16">
+    <div data-wide>
       <ForumMast
-        place={category ? `Foro · ${category.name}` : "El foro de Computación"}
-        threadCount={threadCount}
-        categoryCount={railCategories.length}
-        title={category?.name ?? "Hilos"}
-        lede={
-          category ? (
-            category.description ? (
-              <p data-slot="category-description" className="max-w-[40ch] pb-1.5 text-[clamp(1.125rem,1.5vw,1.3125rem)] text-mist wrap-anywhere">
-                {category.description}
-              </p>
-            ) : null
-          ) : (
-            <p className="max-w-[40ch] pb-1.5 text-[clamp(1.125rem,1.5vw,1.3125rem)] text-mist">
-              El foro de estudiantes de ASO Computación. <b className="font-semibold text-foreground">Pregunte, proponga, arme equipo.</b>
-            </p>
-          )
-        }
-        bar={
+        title={category?.name ?? TITLE}
+        lede={description}
+        actions={
           <>
-            <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target, search })} counts={counts} />
             <ForumSearch category={category?.slug} filter={filter} search={search} />
-            <div data-slot="new-thread" className="forum-wide-only">
+            <div data-slot="new-thread">
               <NewThreadMenu categories={categories} currentSlug={category?.slug} place={category?.name} />
             </div>
           </>
         }
       />
 
-      {/* The index of categories (4/12) beside the threads (8/12); stacked on narrower screens. */}
-      <div className={`${FORUM_WRAP} forum-list grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-8 pt-[clamp(2rem,3.4vw,3.25rem)] lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:items-start`}>
-        <section aria-labelledby="categorias-titulo" className="lg:sticky lg:top-24">
-          <h2 id="categorias-titulo" className="forum-phone-unseen mb-3.5 font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase">
-            Categorías
-          </h2>
-          {/* A phone, upright or sideways, folds the index into one row that opens it (artboard 03); wider screens keep it open. */}
-          <details className="group forum-phone-only">
-            <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-b border-t-foreground border-b-border pr-1 [&::-webkit-details-marker]:hidden">
-              <span className="min-w-0">
-                <span className="mb-0.5 block font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase">Categoría</span>
-                <strong className="text-xl font-extrabold wrap-anywhere">
-                  {category?.name ?? "Todas"} · {inScope} {inScope === 1 ? "hilo" : "hilos"}
-                </strong>
-              </span>
-              <Icon name="chev" className="size-5 transition-transform duration-200 group-open:rotate-180" />
-            </summary>
-            <div className="[&_ol]:border-t-0">
-              <CategoryRail categories={railCategories} active={category?.slug} filter={filter} search={search} />
-            </div>
-          </details>
-          <div className="forum-wide-only">
-            <CategoryRail categories={railCategories} active={category?.slug} filter={filter} search={search} />
+      <div className={`${FORUM_WRAP} pt-3 md:pt-6`}>
+        {/* Every filter of the list in one place: the category and, at its end, the state. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:border-b-2 md:border-ink">
+          <div className="min-w-0 max-md:-mr-5 max-md:border-b-2 max-md:border-ink">
+            <CategoryTabs categories={railCategories} active={category?.slug} filter={filter} search={search} />
           </div>
-        </section>
+          <div className="max-md:mt-3 md:mb-2">
+            <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target, search })} counts={counts} />
+          </div>
+        </div>
 
-        <section aria-labelledby="lista-titulo" className="@container min-w-0">
+        <section aria-labelledby="lista-titulo">
           {search !== "" && items.length > 0 ? (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 border-b border-border py-4">
               <div className="min-w-0">
-                <h2 id="lista-titulo" className="text-xl font-extrabold wrap-anywhere">
-                  {counts.open + counts.solved} {counts.open + counts.solved === 1 ? "hilo" : "hilos"} para &quot;{search}&quot;
+                <h2 id="lista-titulo" className="text-xl leading-snug font-extrabold wrap-anywhere md:text-2xl">
+                  {counts.open + counts.solved} {counts.open + counts.solved === 1 ? "resultado" : "resultados"} para &quot;{search}&quot;
                 </h2>
-                <p className="text-mist">
+                <p className="text-muted-foreground">
                   {counts.open} {stateWord("open", counts.open)}, {counts.solved} {stateWord("solved", counts.solved)}
                 </p>
               </div>
-              <Link href={feedHref({ category: category?.slug, filter })} className="inline-flex min-h-11 items-center text-mist underline underline-offset-4 hover:text-foreground">
+              <Link href={feedHref({ category: category?.slug, filter })} className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4 hover:decoration-2">
                 Quitar búsqueda
               </Link>
             </div>
           ) : (
             <h2 id="lista-titulo" className="sr-only">
-              {filter === "solved" ? "Hilos resueltos" : "Hilos abiertos"}
+              {filter === "solved" ? "Preguntas resueltas" : "Preguntas abiertas"}
             </h2>
           )}
-          <div aria-hidden="true" className="thread-cols hidden min-h-11 items-center border-t-2 border-b border-t-foreground border-b-border font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase @2xl:grid">
-            <span className="[grid-area:t]">Hilo</span>
-            <span className="[grid-area:a]">Autor</span>
-            <span className="[grid-area:w]">Actividad</span>
-            <span className="justify-self-end [grid-area:r]">Resp.</span>
-          </div>
           {items.length === 0 && search !== "" ? (
             <>
               <ThreadListEmpty
@@ -183,7 +145,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
                   </>
                 }
               >
-                Pruebe con menos palabras y revise las tildes: la búsqueda las distingue.
+                Prueba con menos palabras y revisa las tildes: la búsqueda las distingue.
               </ThreadListEmpty>
               <StartThreadRow categories={categories} currentSlug={category?.slug} />
             </>
@@ -193,9 +155,9 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
             </ThreadListEmpty>
           ) : (
             <>
-              <ul className="border-t-2 border-foreground @2xl:border-t-0">
-                {items.map((thread, index) => (
-                  <ThreadRow key={thread.id} thread={thread} now={now} index={index} category={category ? null : thread.category} />
+              <ul>
+                {items.map((thread) => (
+                  <ThreadRow key={thread.id} thread={thread} now={now} category={category ? null : thread.category} />
                 ))}
               </ul>
               <StartThreadRow categories={categories} currentSlug={category?.slug} />
@@ -205,7 +167,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
         </section>
       </div>
 
-      <div className={`${FORUM_WRAP} pt-[clamp(3.5rem,6vw,5.5rem)]`}>
+      <div className="mt-[clamp(1.5rem,3vw,3rem)]">
         <ForumHowItWorks />
       </div>
     </div>
@@ -213,12 +175,12 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
 }
 
 function stateWord(state: ThreadFilter, count: number): string {
-  const word = state === "solved" ? "resuelto" : "abierto";
+  const word = state === "solved" ? "resuelta" : "abierta";
 
   return count === 1 ? word : `${word}s`;
 }
 
-/** «Ver 1 resuelto», «Ver 2 abiertos»: the way out of an empty tab. */
+/** «Ver 1 resuelta», «Ver 2 abiertas»: the way out of an empty state. */
 function OtherTabLink({ filter, count, href }: { filter: ThreadFilter; count: number; href: string }) {
   return (
     <Button asChild variant="line">
@@ -233,20 +195,20 @@ function OtherTabLink({ filter, count, href }: { filter: ThreadFilter; count: nu
 function emptyTitle(filter: "open" | "solved", threadsInScope: number, categoryName: string | undefined): string {
   const where = categoryName ? ` en ${categoryName}` : "";
 
-  if (threadsInScope === 0) return `Todavía no hay hilos${where}.`;
+  if (threadsInScope === 0) return `Todavía no hay preguntas${where}.`;
 
-  return `${filter === "solved" ? "No hay hilos resueltos" : "No hay hilos abiertos"}${where}.`;
+  return `${filter === "solved" ? "No hay preguntas resueltas" : "No hay preguntas abiertas"}${where}.`;
 }
 
 /** Names the tab only when the other one has matches: otherwise there are none of either. */
 function emptySearchTitle(filter: ThreadFilter, inOtherTab: number, search: string, categoryName: string | undefined): string {
-  const threads = inOtherTab === 0 ? "hilos" : filter === "solved" ? "hilos resueltos" : "hilos abiertos";
+  const threads = inOtherTab === 0 ? "preguntas" : filter === "solved" ? "preguntas resueltas" : "preguntas abiertas";
 
   return `No hay ${threads} para "${search}"${categoryName ? ` en ${categoryName}` : ""}.`;
 }
 
 function emptyHint(filter: "open" | "solved", threadsInScope: number): string {
-  if (threadsInScope === 0) return "Sea la primera persona en abrir uno.";
+  if (threadsInScope === 0) return "Haz la primera: seguro alguien más tiene la misma duda.";
 
-  return filter === "solved" ? "Un hilo queda resuelto cuando se marca su mejor respuesta." : "Todos los hilos ya están resueltos.";
+  return filter === "solved" ? "Una pregunta queda resuelta cuando se marca su mejor respuesta." : "Todas las preguntas ya están resueltas.";
 }

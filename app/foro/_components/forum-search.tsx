@@ -20,21 +20,22 @@ interface ForumSearchProps {
   inPanel?: boolean;
 }
 
-/** The search of the thread list: a plain GET to it, so it works without scripts and a search is a URL to share. */
+/** The search of the list, one white box on the blue band: a plain GET, so it works without scripts and a search is a URL to share. */
 export function ForumSearch({ category, filter, search, inPanel = false }: ForumSearchProps) {
   // A GET form drops the query of its action, so what the list's link carries travels as hidden fields.
   const [action = "/foro", carried = ""] = feedHref({ category, filter }).split("?");
   const fieldId = inPanel ? PANEL_FIELD_ID : FIELD_ID;
 
   return (
-    <form role="search" method="get" action={action} className={cn("flex min-w-0 items-center gap-2", !inPanel && "forum-wide-only md:flex-1 md:basis-72 lg:max-w-lg")}>
+    <form role="search" method="get" action={action} className={cn("flex min-w-0 items-center gap-2", !inPanel && "forum-wide-only relative max-w-[46rem] flex-1 basis-80")}>
       {[...new URLSearchParams(carried)].map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <label htmlFor={fieldId} className="sr-only">
-        Buscar hilos
+        Buscar en el foro
       </label>
       <div className="relative min-w-0 flex-1">
+        {inPanel ? null : <Icon name="search" className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-slate" />}
         {/* The key: «Quitar búsqueda» navigates without a reload, and a field the reader typed in would keep its text. */}
         <Input
           key={search}
@@ -44,18 +45,23 @@ export function ForumSearch({ category, filter, search, inPanel = false }: Forum
           defaultValue={search}
           minLength={FORUM_SEARCH_MIN_LENGTH}
           maxLength={SEARCH_MAX_LENGTH}
-          placeholder="Buscar hilos"
+          placeholder={inPanel ? "Buscar en el foro" : "Busca un tema, una materia, un error…"}
           autoComplete="off"
           enterKeyHint="search"
           aria-keyshortcuts={inPanel ? undefined : "/"}
-          className="peer text-base"
+          className={inPanel ? "text-base" : "peer min-h-15 border-paper bg-paper pr-40 pl-13 text-lg text-ink placeholder:text-slate hover:border-pale"}
         />
         {inPanel ? null : <ForumSearchShortcut fieldId={fieldId} />}
       </div>
-      <Button type="submit" variant="line" className="shrink-0 max-md:size-11 max-md:p-0">
-        <Icon name="search" className="md:hidden" />
-        <span className="max-md:sr-only">Buscar</span>
-      </Button>
+      {inPanel ? (
+        <Button type="submit" size="icon" aria-label="Buscar" className="shrink-0">
+          <Icon name="search" />
+        </Button>
+      ) : (
+        <Button type="submit" className="absolute right-2 bg-ink text-base text-paper hover:bg-ink-deep focus-visible:outline-blue">
+          Buscar
+        </Button>
+      )}
     </form>
   );
 }

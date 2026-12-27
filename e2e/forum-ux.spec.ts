@@ -97,7 +97,7 @@ test("D1 / F10: a suspended member is told so instead of the sign-in, and still 
   // Nothing of the forum: no list, no categories, no thread titles, no way to start a thread.
   await expect(page.locator("body")).not.toContainText(CATEGORY.name);
   await expect(page.locator("body")).not.toContainText(THREAD.title);
-  await expect(page.getByRole("link", { name: "Nuevo hilo" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Preguntar o proponer" })).toHaveCount(0);
 
   // Every other page of the forum ends at the same notice, with no thread and no form.
   for (const path of [`/foro/hilo/${THREAD.id}`, `/foro/c/${CATEGORY.slug}/nuevo`, `/foro?categoria=${CATEGORY.slug}`]) {
@@ -137,7 +137,7 @@ test("D1 / F1: a visitor and an active member never see the suspension notice", 
   const activePage = await active.newPage();
 
   await activePage.goto("/foro");
-  await expect(activePage.getByRole("heading", { level: 1, name: "Hilos" })).toBeVisible();
+  await expect(activePage.getByRole("heading", { level: 1, name: "Pregunta lo tuyo." })).toBeVisible();
   await expect(activePage.getByText("suspendida")).toHaveCount(0);
 
   await visitor.close();

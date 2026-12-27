@@ -29,7 +29,7 @@ export function ForumSearchShortcut({ fieldId }: { fieldId: string }) {
   return (
     <kbd
       aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 right-2.5 hidden size-6 -translate-y-1/2 place-items-center border border-border font-mono text-xs text-mist peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden pointer-fine:grid"
+      className="pointer-events-none absolute top-1/2 right-28 hidden size-7 -translate-y-1/2 place-items-center rounded border border-line text-sm text-slate peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden pointer-fine:grid"
     >
       /
     </kbd>

@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 // Sign-in is limited to the university's Google accounts, so the forum labels every member as a student.
 const MEMBER_ROLE_LABEL = "Estudiante UNL";
 
-/** The categories «Nuevo» offers. Nothing catches an error of this layout (error.tsx is inside it), so a failed read only leaves the button out. */
+/** The categories «Preguntar» offers. Nothing catches an error of this layout (error.tsx is inside it), so a failed read only leaves the button out. */
 async function tabBarCategories() {
   try {
     return (await getForumCategories()).map(({ slug, name }) => ({ slug, name }));

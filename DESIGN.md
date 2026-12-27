@@ -86,7 +86,7 @@ the line from `app/globals.css` when its last use goes.
 - One pair per page, around the active thing. If the page reads the same without them, it goes without them.
 - They never stretch, turn or cross a word: they slide apart as the content grows.
 - They are hidden from assistive technology, so what they say must also be in the text.
-- Today they hold the login. The sign-up and the confirmed place are next.
+- Today they hold the login, the forum's way in and the best answer of a question. The sign-up and the confirmed place are next.
 
 The marks are the official files of `components/brand/`, never redrawn or recoloured, through `BrandLogo` and
 `BrandIsotype` (`app/_components/brand-mark.tsx`); `onBlue` takes the white isotype.

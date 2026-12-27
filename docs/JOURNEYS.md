@@ -13,17 +13,17 @@ Conventions:
 ### F1. A visitor opens the forum
 
 - **Actor**: visitor. **Entry**: `/foro`.
-- **Sees**: the sign-in gate "Su carrera se resuelve aquí", three tiles (Preguntar / Proponer / Armar equipo), the button "Entrar con Google" and "Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta." No forum content, no categories, no counts. The top bar has only the brand and the site's links.
-- **A suspended member** (the browser still holds the cookie of that member's session, which the suspension closed): instead of the gate, the notice "Su cuenta del foro está suspendida" with "La moderación suspendió su cuenta, por eso no puede ver ni publicar en el foro." and "escriba a la directiva de ASO", and the button "Entrar con otra cuenta de Google" (D1). No forum content, no name, no way to act: the notice only changes the words. Only the holder of that member's own signed cookie sees it; a visitor, an expired or foreign cookie, an admin session and an active member see the gate or the forum as before, so nothing can be learned about an account from outside. Any page of the forum ends here for that member (`/foro/hilo/<id>` → `/foro?next=…` → the notice).
+- **Sees**: the sign-in gate "¿Con qué vienes?", the landing's three sentences ("No entiendo un tema." / "Busco equipo." / "Tengo una idea."), the button "Entrar con Google" and "Necesitas tu cuenta @unl.edu.ec. La primera vez se crea tu perfil." No forum content, no categories, no counts. The top bar has only the brand and the site's links.
+- **A suspended member** (the browser still holds the cookie of that member's session, which the suspension closed): instead of the gate, the notice "Tu cuenta del foro está suspendida" with "La moderación suspendió tu cuenta, por eso no puedes ver ni publicar en el foro." and "escribe a la directiva de ASO", and the button "Entrar con otra cuenta de Google" (D1). No forum content, no name, no way to act: the notice only changes the words. Only the holder of that member's own signed cookie sees it; a visitor, an expired or foreign cookie, an admin session and an active member see the gate or the forum as before, so nothing can be learned about an account from outside. Any page of the forum ends here for that member (`/foro/hilo/<id>` → `/foro?next=…` → the notice).
 - **After a failed sign-in** (`/foro?error=<code>`): an alert above the button, which becomes "Entrar de nuevo con Google".
 
 | Code | Message |
 | --- | --- |
-| `unavailable` | "El acceso al foro no está disponible ahora. Intente más tarde." |
-| `failed` | "No se pudo completar el acceso con Google. Inténtelo de nuevo." |
-| `denied` | "Solo pueden entrar estudiantes con su cuenta institucional verificada." |
-| `suspended` | "Su cuenta del foro está suspendida. Para resolverlo, escriba a la directiva de ASO." (D1; only after Google proved the account is theirs) |
-| `verification` | "No pudimos verificar su cuenta con Google en este momento. Inténtelo de nuevo en unos minutos." |
+| `unavailable` | "El acceso al foro no está disponible ahora. Inténtalo más tarde." |
+| `failed` | "No se pudo completar el acceso con Google. Inténtalo de nuevo." |
+| `denied` | "Solo entran estudiantes con una cuenta de la UNL verificada. Prueba con tu correo @unl.edu.ec." |
+| `suspended` | "Tu cuenta del foro está suspendida. Para resolverlo, escribe a la directiva de ASO." (D1; only after Google proved the account is theirs) |
+| `verification` | "No pudimos verificar tu cuenta con Google en este momento. Inténtalo de nuevo en unos minutos." |
 
 - An unknown `error` or a foreign `next` is ignored.
 
@@ -45,24 +45,24 @@ Conventions:
 ### F4. A student browses threads
 
 - **Entry**: `/foro`, with `?estado=resueltos`, `?categoria=<slug>`, `?q=<text>`, `?pagina=N` (20 per page).
-- **Sees**: the rail (Abiertos / Resueltos counts and the categories) and the thread list. The forum is only the forum: no registrations page, no link to one, no "Eventos" group in the rail or on phones (D8).
-- **On a phone** (narrower than 768 px, or 500 px high or less) a signed-in student has a bottom bar on every forum page: «Hilos» (back to the list), «Buscar», «Nuevo» (F6; «Responder» in a thread that takes replies, F7) and «Cuenta» (F9). The header is then only the brand. The bar slides away while a field has the focus. If the categories cannot be read, or there are none, it has no «Nuevo». Wider screens have no bar; a visitor or a suspended member never has it and keeps the theme toggle in the header.
-- **Search** (`?q=`): the field «Buscar hilos» beside the tabs, a plain GET form that works without scripts; «/» puts the caret in it. On a phone «Buscar» in the bottom bar opens that field at the top of the screen, with the caret in it, from any forum page: on the list it keeps the category and the state, elsewhere it searches every open thread. Escape, a tap outside or tabbing away closes it. It finds the text as written (the whole phrase, any case, accents count) in a thread's title, its body or a visible reply; hidden threads and replies never match nor count. It combines with the tab and the category, which keep it when they change; a new search starts at page 1. The tab counts follow the search; the counts of the category index do not. Up to 80 characters; under 2 it is ignored. The list says «3 hilos para "punteros"» (both tabs) with «Quitar búsqueda».
-- **Search with no match**: "No hay hilos[ abiertos | resueltos] para "texto"[ en X]." with «Ver N resueltos/abiertos» if the other tab has matches, «Buscar en todas las categorías» inside a category, «Quitar búsqueda» and the row to start a thread (on a phone the row has no button: «Nuevo» is in the bottom bar).
-- **Empty states**: "Todavía no hay categorías." / "La directiva las irá creando. Vuelva pronto."; "Todavía no hay hilos[ en X]." / "Sea la primera persona en abrir uno."; "No hay hilos abiertos…" / "Todos los hilos ya están resueltos."; "No hay hilos resueltos…" / "Un hilo queda resuelto cuando se marca su mejor respuesta."
+- **Sees**: the search and «Preguntar o proponer», then one strip of filters (the categories and Abiertas / Resueltas, with their counts) and the thread list. The forum is only the forum: no registrations page, no link to one (D8).
+- **On a phone** (narrower than 768 px, or 500 px high or less) a signed-in student has a bottom bar on every forum page: «Preguntas» (back to the list), «Buscar», «Preguntar» (F6; «Responder» in a thread that takes replies, F7) and «Cuenta» (F9). The header is then only the brand. The bar slides away while a field has the focus. If the categories cannot be read, or there are none, it has no «Preguntar». Wider screens have no bar; a visitor or a suspended member never has it and keeps the theme toggle in the header.
+- **Search** (`?q=`): the field «Buscar en el foro» at the head of the list, a plain GET form that works without scripts; «/» puts the caret in it. On a phone «Buscar» in the bottom bar opens that field at the top of the screen, with the caret in it, from any forum page: on the list it keeps the category and the state, elsewhere it searches every open thread. Escape, a tap outside or tabbing away closes it. It finds the text as written (the whole phrase, any case, accents count) in a thread's title, its body or a visible reply; hidden threads and replies never match nor count. It combines with the tab and the category, which keep it when they change; a new search starts at page 1. The tab counts follow the search; the counts of the categories do not. Up to 80 characters; under 2 it is ignored. The list says «3 resultados para "punteros"» (both tabs) with «Quitar búsqueda».
+- **Search with no match**: "No hay preguntas[ abiertas | resueltas] para "texto"[ en X]." with «Ver N resueltas/abiertas» if the other tab has matches, «Buscar en todas las categorías» inside a category, «Quitar búsqueda» and the row to start a thread (on a phone the row has no button: «Preguntar» is in the bottom bar).
+- **Empty states**: "Todavía no hay categorías." / "La directiva las irá creando. Vuelve pronto."; "Todavía no hay preguntas[ en X]." / "Haz la primera: seguro alguien más tiene la misma duda."; "No hay preguntas abiertas…" / "Todas las preguntas ya están resueltas."; "No hay preguntas resueltas…" / "Una pregunta queda resuelta cuando se marca su mejor respuesta."
 - **Edges**: a page past the end shows the last page; unknown category → 404; `/foro/c/<slug>` → `/foro?categoria=<slug>` keeping filters; `/foro/<anything else>` → 404 inside the forum; a render error → "Algo salió mal" with "Reintentar" and "Volver al foro".
 
 ### F5. A student reads a thread
 
 - **Entry**: `/foro/hilo/<id>`.
-- **Sees**: status chip (Abierto / Resuelto / Cerrado), the opening post, replies oldest first, the best answer anchored at `#mejor`. On each reply: «Me sirvió»; «Reportar» on other people's posts; «Marcar como mejor respuesta» for the thread author while the thread is not locked.
-- **Locked thread**: no reply form; "Hilo cerrado por la moderación" / "Se puede leer, pero ya no admite respuestas nuevas."
+- **Sees**: its state in words (Abierta / Resuelta / Cerrada), the opening post, replies oldest first, the best answer anchored at `#mejor`. On each reply: «Me sirvió»; «Reportar» on other people's posts; «Marcar como mejor respuesta» for the thread author while the thread is not locked.
+- **Locked thread**: no reply form; "Conversación cerrada por la moderación" / "Se puede leer, pero ya no admite respuestas nuevas."
 - **Hidden reply** (D4): it keeps its place in the order as a card that says "Respuesta oculta por la moderación", with no text, author, time, reactions, «Me sirvió», «Reportar» or best-answer button. The server builds it from the id alone, so the hidden text, its author and its reactions never reach the browser (neither the markup nor the component props). The count "N respuestas" is of the replies that can be read. Hiding a reply also clears it as the thread's best answer; should the thread still point at a hidden reply, the best-answer slot (`#mejor`) shows the same placeholder.
 - **Edges**: hidden or unknown thread → 404.
 
 ### F6. A student opens a thread
 
-- **Entry**: `/foro/c/<slug>/nuevo` (also from the "new thread" menu and row; on a phone, from «Nuevo» in the bottom bar, which asks for the category unless the list is narrowed to one or there is only one).
+- **Entry**: `/foro/c/<slug>/nuevo` (also from the "new thread" menu and row; on a phone, from «Preguntar» in the bottom bar, which asks for the category unless the list is narrowed to one or there is only one).
 - **Steps**: title (≤ 120), Markdown body (≤ 10 000) with live preview, publish.
 - **Expected**: lands on `/foro/hilo/<id>` with the new thread.
 - **A draft** (D5): title and text are also kept in this tab's `sessionStorage` while typing (one draft per category), given back when the form opens again (after signing in, the sign-in returns to `/foro/c/<slug>/nuevo`), and forgotten once the thread is published, on «Cerrar sesión» (even if the sign-out call fails) and when the tab closes. It is tied to the member who typed it: on a shared machine another student who signs in in the same tab finds the form empty, and the draft is dropped, not kept for the first member.
@@ -71,27 +71,27 @@ Conventions:
 | Case | Message |
 | --- | --- |
 | Title empty or too long | "El título es obligatorio y admite hasta 120 caracteres." |
-| Body empty or too long | "El texto es obligatorio y admite hasta 10000 caracteres en un hilo y 5000 en una respuesta." |
-| Posting too fast (3 per minute, 30 per hour, threads and replies together) | "Está publicando muy rápido: el límite es de 3 publicaciones por minuto. Puede volver a intentarlo en 1 minuto." or "…de 30 publicaciones por hora. Puede volver a intentarlo en 50 minutos." (D3: names the limit that tripped; the wait is the time really left until the oldest post inside that window leaves it, not the whole window; if both limits are exceeded, the one with the longer wait is named; in whole minutes, rounded up: "1 minuto" / "N minutos") |
-| Session gone | "Inicie sesión para participar en el foro." with the link "Iniciar sesión" (to `/foro?next=<this page>`) instead of "Volver al foro"; what was typed stays (D5) |
-| Suspended | "Su cuenta no puede participar en el foro." |
+| Body empty or too long | "El texto es obligatorio y admite hasta 10000 caracteres en una pregunta y 5000 en una respuesta." |
+| Posting too fast (3 per minute, 30 per hour, threads and replies together) | "Estás publicando muy rápido: el límite es de 3 publicaciones por minuto. Puedes volver a intentarlo en 1 minuto." or "…de 30 publicaciones por hora. Puedes volver a intentarlo en 50 minutos." (D3: names the limit that tripped; the wait is the time really left until the oldest post inside that window leaves it, not the whole window; if both limits are exceeded, the one with the longer wait is named; in whole minutes, rounded up: "1 minuto" / "N minutos") |
+| Session gone | "Inicia sesión para participar en el foro." with the link "Iniciar sesión" (to `/foro?next=<this page>`) instead of "Volver al foro"; what was typed stays (D5) |
+| Suspended | "Tu cuenta no puede participar en el foro." |
 | Unknown category | "No se encontró la publicación." |
-| Unexpected | "Ocurrió un error inesperado. Intente nuevamente." |
+| Unexpected | "Ocurrió un error inesperado. Inténtalo de nuevo." |
 
 ### F7. A student replies
 
-- **Entry**: the reply form at the bottom of a thread. The floating pill «Responder a …» leads to it and puts the caret in it; on a phone, «Responder» in the bottom bar does. A locked thread has neither, and the bar keeps «Nuevo».
+- **Entry**: the reply form at the bottom of a thread. The floating pill «Responder a …» leads to it and puts the caret in it; on a phone, «Responder» in the bottom bar does. A locked thread has neither, and the bar keeps «Preguntar».
 - **Steps**: body (≤ 5 000), publish.
 - **Expected**: the box clears, "Respuesta publicada." and the reply appears.
-- **Errors**: as F6 (the throttle message, and the session-gone message with "Iniciar sesión" back to `/foro/hilo/<id>`), plus a locked thread (also if it is locked while writing): "Este hilo está cerrado: no admite respuestas ni cambios."
+- **Errors**: as F6 (the throttle message, and the session-gone message with "Iniciar sesión" back to `/foro/hilo/<id>`), plus a locked thread (also if it is locked while writing): "Esta conversación está cerrada: no admite respuestas ni cambios."
 - **A draft** (D5): the reply is kept like F6's, one draft per thread, tied to the member who typed it (another member on the same machine finds the box empty); the box comes back with its text after signing in as the same member, and clears for good once the reply is published.
 
 ### F8. A student reacts, edits their own posts, picks the best answer, reports
 
 - **«Me sirvió»**: on the opening post and on every reply (D2); toggles at once and reverts if the server refuses. Works on locked threads.
 - **Edit own posts (D2)**: «Editar» under the student's own thread (title and text) and own replies opens the text in place, with «Guardar cambios» and «Cancelar». Saving refreshes the thread, and the post then reads "editado <time>". Same limits as posting (title ≤ 120, thread ≤ 10000, reply ≤ 5000); saving the same text is not an edit (no "editado", a best answer keeps its mark); editing the best answer clears the mark. Not offered on a locked thread, on a hidden post or on someone else's post, and the server refuses all three without changing anything.
-- **Best answer**: only the thread author; marking it solves the thread; doing it again ("Quitar de mejor respuesta") reopens it. Others get "Solo quien abrió el hilo puede elegir la mejor respuesta."
-- **Report**: a reason (Spam o publicidad, Contenido ofensivo o acoso, Fuera de tema, Información falsa o engañosa, Otro motivo) and an optional note (≤ 400). Success: "Reporte enviado. La moderación lo revisará." A second report of the same post while the first is open: "Ya reportó esta publicación. La moderación la revisará."
+- **Best answer**: only the thread author; marking it solves the thread; doing it again ("Quitar de mejor respuesta") reopens it. Others get "Solo quien hizo la pregunta puede elegir la mejor respuesta."
+- **Report**: a reason (Spam o publicidad, Contenido ofensivo o acoso, Fuera de tema, Información falsa o engañosa, Otro motivo) and an optional note (≤ 400). Success: "Reporte enviado. La moderación lo revisará." A second report of the same post while the first is open: "Ya reportaste esta publicación. La moderación la revisará."
 
 ### F9. A student signs out
 

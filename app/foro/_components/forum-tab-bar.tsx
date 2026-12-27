@@ -8,6 +8,7 @@ import { flushSync } from "react-dom";
 import { parseForumSearch, parseThreadFilter } from "@/interface/forum/forum-display";
 
 import { ForumSearch } from "./forum-search";
+import { SEARCH_TAB_ID } from "./forum-search-shortcut";
 import { FORUM_TAB, ForumTabFace } from "./forum-tab";
 import { NewThreadMenu, newThreadHref } from "./new-thread-menu";
 import { goToReplyForm, REPLY_ID } from "./reply-target";
@@ -97,7 +98,7 @@ export function ForumTabBar({ categories, account }: ForumTabBarProps) {
             </Link>
           </li>
           <li>
-            <button ref={searchTab} type="button" aria-expanded={searching} aria-controls={searchPanelId} onClick={toggleSearch} className={FORUM_TAB}>
+            <button ref={searchTab} id={SEARCH_TAB_ID} type="button" aria-expanded={searching} aria-controls={searchPanelId} onClick={toggleSearch} className={FORUM_TAB}>
               <ForumTabFace icon="search">Buscar</ForumTabFace>
             </button>
           </li>

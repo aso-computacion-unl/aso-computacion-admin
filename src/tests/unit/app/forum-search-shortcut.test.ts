@@ -57,6 +57,23 @@ describe("the «/» shortcut of the forum search", () => {
     expect(host.querySelector("#buscar-hilos")!.getAttribute("aria-keyshortcuts")).toBe("/");
   });
 
+  it("opens the bottom bar's search where the list's field is hidden", () => {
+    // jsdom has no layout: a disabled field refuses the focus as one with `display: none` does in a browser.
+    field.disabled = true;
+    const tab = document.createElement("button");
+    tab.id = "abrir-busqueda";
+    let opened = 0;
+    tab.addEventListener("click", () => opened++);
+    document.body.append(tab);
+
+    expect(press({ key: "/" })).toBe(true);
+    expect(opened).toBe(1);
+
+    field.disabled = false;
+    press({ key: "/" });
+    expect(opened).toBe(1);
+  });
+
   it("stops listening when it leaves the page", async () => {
     await unmountAll();
 

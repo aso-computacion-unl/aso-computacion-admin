@@ -4,7 +4,7 @@
  */
 const PREFIX = "aso-offline-";
 // Raise the version when offline.html changes: that is what makes installed browsers fetch it again.
-const CACHE = `${PREFIX}v1`;
+const CACHE = `${PREFIX}v2`;
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", (event) => {

@@ -501,7 +501,7 @@ describe("the event 404", () => {
 describe("the registration layout", () => {
   const layout = async () => renderToStaticMarkup(await RegistrationLayout({ children: "contenido" }));
 
-  it("is its own shell: a skip link, the brand, the theme toggle and one main landmark", async () => {
+  it("is its own shell: a skip link, the brand and one main landmark", async () => {
     const html = await layout();
 
     expect(html).toContain('href="#registration-main"');
@@ -519,14 +519,13 @@ describe("the registration layout", () => {
     expect(bar).not.toMatch(/foro/i);
   });
 
-  it("wears the landing's floating pill: back to the site's home, Inscripciones as the current place, and one theme toggle", async () => {
+  it("wears the floating site bar: back to the site's home, and Inscripciones as the current place", async () => {
     const bar = (await layout()).match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
     const site = bar.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
-    expect(bar).toMatch(/class="[^"]*\brounded-full\b[^"]*\bbackdrop-blur/);
+    expect(bar).toMatch(/class="[^"]*\bborder-foreground\b[^"]*\bbg-background\b/);
     expect(site).toMatch(/<a href="https:\/\/aso-computacion-landing\.pages\.dev\/"[^>]*>Inicio<\/a>/);
     expect(site).toMatch(/<a [^>]*aria-current="page"[^>]*>Inscripciones<\/a>/);
-    expect(bar.match(/data-theme-toggle/g)).toHaveLength(1);
   });
 
   it("has no forum rail, no forum name and no link into the forum", async () => {

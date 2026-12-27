@@ -1,6 +1,5 @@
 /**
- * Local UI audit: captures every screen the board reviews (admin, forum, landing) on desktop and phone in the
- * dark theme and on desktop in the light theme, and writes the screenshots plus a manifest to
+ * Local UI audit: captures every screen the board reviews (admin, forum, landing) on desktop and phone, and writes the screenshots plus a manifest to
  * test-results/ui-audit/. Local only: it refuses a DATABASE_URL that is not on this machine, signs in to
  * the admin with the emergency password, mints a forum session like e2e/forum-member.spec.ts, and
  * deletes that session row when it ends. It only navigates; it never submits a form.
@@ -17,7 +16,7 @@ import path from "node:path";
 import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { chromium, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
-import { ADMIN_URL, DESKTOP_DARK, LOCAL_HOSTS, OUTPUT_DIR, THEME_KEY, VARIANTS, type Auth, type Capture, type Target, type Variant } from "./config";
+import { ADMIN_URL, DESKTOP, LOCAL_HOSTS, OUTPUT_DIR, VARIANTS, type Auth, type Capture, type Target, type Variant } from "./config";
 import { mintForumSession } from "./forum-session";
 import { adminTargets, forumTargets, landingTargets, loginTarget } from "./targets";
 
@@ -51,32 +50,20 @@ function loadLocalEnv(): void {
   if (!process.env.ADMIN_PASSWORD) fail("ADMIN_PASSWORD is not set (.env.local). Nothing was captured.");
 }
 
-const variantLabel = (variant: Variant) => `${variant.viewport}-${variant.theme}`;
+const variantLabel = (variant: Variant) => variant.viewport;
 
 async function newContext(browser: Browser, variant: Variant, options: { storageState?: Awaited<ReturnType<BrowserContext["storageState"]>> } = {}): Promise<BrowserContext> {
   const context = await browser.newContext({
     viewport: { width: variant.width, height: variant.height },
     reducedMotion: "reduce",
-    colorScheme: variant.theme,
     storageState: options.storageState,
   });
-
-  await context.addInitScript(
-    ({ key, theme }) => {
-      try {
-        localStorage.setItem(key, theme);
-      } catch {
-        // Storage unavailable (about:blank): the pre-paint script then falls back to the colour scheme, which is set too.
-      }
-    },
-    { key: THEME_KEY, theme: variant.theme },
-  );
 
   return context;
 }
 
 async function logInAsAdmin(browser: Browser): Promise<Awaited<ReturnType<BrowserContext["storageState"]>>> {
-  const context = await newContext(browser, DESKTOP_DARK);
+  const context = await newContext(browser, DESKTOP);
   const page = await context.newPage();
 
   await page.goto(`${ADMIN_URL}/login`, { waitUntil: "load", timeout: NAVIGATION_TIMEOUT });
@@ -135,7 +122,6 @@ async function capture(tracked: Tracked, target: Target, variant: Variant): Prom
     url: target.url,
     finalUrl: target.url,
     viewport: variant.viewport,
-    theme: variant.theme,
     file,
     status: 0,
     consoleErrors: [],
@@ -154,10 +140,6 @@ async function capture(tracked: Tracked, target: Target, variant: Variant): Prom
     await scrollThrough(page);
     await page.waitForLoadState("networkidle", { timeout: IDLE_TIMEOUT }).catch(() => undefined);
     await page.evaluate(() => document.fonts.ready);
-
-    const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? null);
-
-    if (theme !== null && theme !== variant.theme) notes.push(`Theme on <html> is "${theme}", expected "${variant.theme}".`);
 
     result.finalUrl = page.url();
     result.horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -217,9 +199,9 @@ async function main(): Promise<void> {
     };
 
     // Discovery reads the lists and the database; it navigates only.
-    const discoveryContext = await newContext(browser, DESKTOP_DARK, { storageState: adminState });
+    const discoveryContext = await newContext(browser, DESKTOP, { storageState: adminState });
     const discoveryPage = await discoveryContext.newPage();
-    const landingContext = await newContext(browser, DESKTOP_DARK);
+    const landingContext = await newContext(browser, DESKTOP);
     const targets = [
       loginTarget(),
       ...(await adminTargets(discoveryPage)),

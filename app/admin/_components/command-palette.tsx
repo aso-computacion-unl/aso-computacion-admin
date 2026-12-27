@@ -283,7 +283,7 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className="grid w-full max-w-xl gap-3 rounded-card bg-card p-3 text-foreground ring-1 ring-paper-ring ring-inset"
+        className="grid w-full max-w-xl gap-3 rounded-card border-2 border-foreground bg-background p-3 text-foreground"
       >
         <h2 id={titleId} className="sr-only">
           Buscar o crear
@@ -308,7 +308,7 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
             placeholder="buscar o crear…"
             autoComplete="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none pointer-coarse:text-base placeholder:text-mist/80"
+            className="min-w-0 flex-1 bg-transparent text-foreground outline-none pointer-coarse:text-base placeholder:text-mist"
           />
           <kbd className="rounded-[6px] bg-foreground/10 px-1.5 py-0.5 text-xs font-semibold">Esc</kbd>
         </label>

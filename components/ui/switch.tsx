@@ -8,12 +8,12 @@ export function SwitchTrack({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative block h-6 w-11 shrink-0 rounded-full border border-mist/55 bg-muted",
+        "relative block h-6 w-11 shrink-0 rounded-full border border-input bg-background",
         "transition-colors duration-200 ease-out",
-        "after:absolute after:top-0.5 after:left-0.5 after:size-[1.125rem] after:rounded-full after:bg-mist",
+        "after:absolute after:top-0.5 after:left-0.5 after:size-[1.125rem] after:rounded-full after:bg-muted-foreground",
         "after:transition-[translate,background-color] after:duration-200 after:ease-(--ease-reveal) after:content-['']",
-        "peer-checked:border-action peer-checked:bg-action peer-checked:after:translate-x-5 peer-checked:after:bg-muted",
-        "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-sky",
+        "peer-checked:border-action peer-checked:bg-action peer-checked:after:translate-x-5 peer-checked:after:bg-on-action",
+        "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-ring",
         "peer-disabled:opacity-50",
         className,
       )}
@@ -34,7 +34,7 @@ export function SwitchField({ label, description, className, ...props }: SwitchF
       <SwitchTrack className="mt-px" />
       <span className="grid leading-[1.3]">
         <b className="text-sm font-[650]">{label}</b>
-        {description ? <small className="text-[0.8125rem] text-mist">{description}</small> : null}
+        {description ? <small className="text-[0.8125rem] text-muted-foreground">{description}</small> : null}
       </span>
     </label>
   );

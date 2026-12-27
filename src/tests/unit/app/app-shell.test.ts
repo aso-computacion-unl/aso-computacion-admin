@@ -15,11 +15,6 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/interface/auth/require-page-session", () => ({ requirePageSession: requirePageSessionMock }));
 vi.mock("@/interface/auth/actions", () => ({ logout: vi.fn() }));
-vi.mock("../../../../app/_components/brand-mark", () => ({ BrandIsotype: () => null }));
-vi.mock("../../../../app/_components/theme-toggle", () => ({
-  ThemeToggle: () => createElement("button", null, "Modo claro"),
-  AdminThemeDefault: () => null,
-}));
 
 import AdminLayout from "../../../../app/admin/layout";
 import ForumLayout from "../../../../app/foro/layout";
@@ -81,11 +76,11 @@ describe("who is signed in: the rail's card and the phone's account menu", () =>
     expect(html).not.toContain("Administrador");
   });
 
-  it("offers «Mis sesiones», the theme and «Cerrar sesión», in that order, on the rail and in the phone's menu", async () => {
+  it("offers «Mis sesiones» and «Cerrar sesión», in that order, on the rail and in the phone's menu", async () => {
     const html = await renderAdmin(actor());
 
     for (const place of [railCard(html), accountMenu(html)]) {
-      const order = ['href="/admin/sesiones"', "Modo claro", "Cerrar sesión"].map((text) => place.indexOf(text));
+      const order = ['href="/admin/sesiones"', "Cerrar sesión"].map((text) => place.indexOf(text));
 
       expect(place).toContain("Mis sesiones");
       expect(order).not.toContain(-1);
@@ -153,7 +148,7 @@ describe("the navigation rail and the phone's tab bar", () => {
     expect(links.slice(1)).toEqual(AREAS);
   });
 
-  it("puts the real isotype, white on the navy rail, in the logo link, with an accessible name", async () => {
+  it("puts the real isotype, white on the blue rail, in the logo link, with an accessible name", async () => {
     const logo = rail(await renderAdmin(actor())).match(/<a [^>]*href="\/admin"[\s\S]*?<\/a>/)?.[0] ?? "";
 
     expect(logo).toMatch(/aria-label="ASO Computación, inicio de la administración"/);
@@ -219,11 +214,10 @@ describe("the identity chip in the forum top bar", () => {
     expect(bar).toContain("Cerrar sesión");
   });
 
-  it("shows a visitor only the theme toggle", async () => {
+  it("shows a visitor no account menu", async () => {
     const bar = topBar(await renderForum());
 
     expect(bar).toContain("Foro");
-    expect(bar).toContain("Modo claro");
     expect(bar).not.toContain("aria-haspopup");
     expect(bar).not.toContain("Cerrar sesión");
     expect(bar).not.toContain("Estudiante UNL");

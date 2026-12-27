@@ -109,7 +109,7 @@ function CommitInput({ className, ...props }: ComponentProps<"input">) {
         $
       </span>
       <input
-        className="min-h-[calc(2.75rem-2px)] w-full min-w-0 bg-transparent px-2 py-2 font-mono text-sm text-sky outline-none pointer-coarse:text-base placeholder:text-mist/80"
+        className="min-h-[calc(2.75rem-2px)] w-full min-w-0 bg-transparent px-2 py-2 font-mono text-sm text-sky outline-none pointer-coarse:text-base placeholder:text-mist"
         {...props}
       />
     </span>

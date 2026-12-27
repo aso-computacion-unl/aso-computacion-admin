@@ -5,7 +5,6 @@ import { ROLE_LABELS } from "@/interface/admin/role-labels";
 import { getInvitationForLink } from "@/interface/auth/invitation-read";
 
 import { BrandLogo } from "../../_components/brand-mark";
-import { ThemeToggle } from "../../_components/theme-toggle";
 
 export const metadata: Metadata = {
   title: "Invitación — ASO Computación",
@@ -21,8 +20,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   const invitation = await getInvitationForLink(token);
 
   return (
-    <main className="relative grid min-h-screen place-items-center px-6 py-10">
-      <ThemeToggle className="absolute top-3 right-3" />
+    <main className="grid min-h-screen place-items-center px-6 py-10">
       <div className="w-full max-w-sm">
         <BrandLogo alt="ASO Computación" width={168} className="mb-10 h-auto w-42" />
 

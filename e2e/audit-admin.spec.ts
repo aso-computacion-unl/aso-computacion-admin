@@ -148,9 +148,8 @@ test.describe("login", () => {
   test("the emergency password path signs in, a wrong, blank, very long or unicode password is refused with the same message", async ({ page }) => {
     await openLogin(page);
     await expect(page.getByRole("heading", { name: "ASO Computación" })).toBeVisible();
-    // The card carries the full logo, and the admin's light look applies here too (nothing is stored in a fresh browser).
+    // The card carries the full logo.
     await expect(page.locator("main img:visible")).toHaveCount(1);
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // A blank password never reaches the server: the browser stops the submit on the required field.
     await openPasswordForm(page);
@@ -1300,34 +1299,7 @@ test.describe("lists and pages under hostile query strings", () => {
   });
 });
 
-test.describe("theme and dashboard", () => {
-  test("the theme toggle switches the page, remembers the choice across pages and reloads, on the login and in the admin", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ baseURL, extraHTTPHeaders: CLIENT_HEADERS });
-    const page = await context.newPage();
-    const theme = () => page.locator("html").getAttribute("data-theme");
-
-    await openLogin(page);
-    const initial = await theme();
-    const toggled = initial === "dark" ? "light" : "dark";
-
-    await page.locator("[data-theme-toggle]").click();
-    expect(await theme()).toBe(toggled);
-    await page.reload();
-    expect(await theme(), "the choice survives a reload").toBe(toggled);
-
-    await logInAsAdmin(page);
-    expect(await theme(), "and follows the person into the admin").toBe(toggled);
-
-    await page.getByRole("region", { name: /^Sesión:/ }).locator("[data-theme-toggle]").click();
-    expect(await theme()).toBe(initial);
-    await page.goto("/admin/events");
-    expect(await theme()).toBe(initial);
-
-    // Leaves the browser storage as found.
-    await page.evaluate(() => localStorage.clear());
-    await context.close();
-  });
-
+test.describe("dashboard", () => {
   test("the home's drafts card follows what is created: a new draft event raises its count", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
     const draftsOnHome = async () => {

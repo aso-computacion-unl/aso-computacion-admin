@@ -56,7 +56,7 @@ export function ThreadRow({ thread, now, category, index }: ThreadRowProps) {
         <span className="hidden font-mono text-sm tracking-[0.04em] text-mist @2xl:block @2xl:[grid-area:w]">
           <PostTime date={thread.lastActivityAt} now={now} />
         </span>
-        <span className="inline-flex items-center justify-end gap-1.5 self-center font-mono text-xl tracking-[-0.04em] [grid-area:r] @2xl:text-[1.375rem]">
+        <span className="inline-flex items-center justify-end gap-1.5 self-center font-mono text-xl tabular-nums [grid-area:r] @2xl:text-[1.375rem]">
           <Icon name="msg" className="size-4 text-mist" />
           {thread.replyCount}
           <span className="sr-only"> {thread.replyCount === 1 ? "respuesta" : "respuestas"}</span>

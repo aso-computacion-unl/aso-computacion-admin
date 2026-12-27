@@ -23,16 +23,16 @@ interface EventViewTabsProps {
 export function EventViewTabs({ path, current, counts, filter, search }: EventViewTabsProps) {
   return (
     <nav aria-label="Vista de eventos">
-      <ul className="inline-flex max-w-full gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px]">
+      <ul className="inline-flex max-w-full gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px] ring-1 ring-input ring-inset">
         {EVENT_VIEWS.map((view) => (
           <li key={view}>
             <Link
               href={listHref(eventViewPath(path, view), { filter, search })}
               aria-current={view === current ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-mist sm:px-4",
+                "inline-flex min-h-11 items-center gap-2 rounded px-3 text-sm font-semibold whitespace-nowrap text-mist sm:px-4",
                 "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
-                "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground",
+                "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current]:outline-on-action",
                 "aria-[current=page]:bg-action aria-[current=page]:text-on-action",
               )}
             >

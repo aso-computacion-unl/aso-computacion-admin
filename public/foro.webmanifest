@@ -8,8 +8,8 @@
   "start_url": "/foro",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#03224a",
-  "theme_color": "#03224a",
+  "background_color": "#ffffff",
+  "theme_color": "#1440c8",
   "icons": [
     {
       "src": "/icons/forum-192.png",

@@ -31,8 +31,7 @@ describe("the site pill the forum and the registrations share", () => {
     expect(list).toMatch(/<a [^>]*aria-current="page"[^>]*>Inscripciones</);
   });
 
-  it("carries the theme toggle and, after it, the section's own account control", () => {
-    expect(html.indexOf("data-theme-toggle")).toBeGreaterThan(-1);
-    expect(html.indexOf("cuenta")).toBeGreaterThan(html.indexOf("data-theme-toggle"));
+  it("carries the section's own account control after the links", () => {
+    expect(html.indexOf("cuenta")).toBeGreaterThan(html.indexOf("</ul>"));
   });
 });

@@ -10,7 +10,7 @@ export const FORUM_TAB =
 export function ForumTabFace({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
     <>
-      <span className="forum-tab-pill grid h-7.5 w-13 place-items-center rounded-full transition-colors duration-150 ease-out group-hover:bg-white/8 group-aria-expanded:bg-white/8 group-aria-[current=page]:bg-white group-aria-[current=page]:text-deep">
+      <span className="forum-tab-pill grid h-7.5 w-13 place-items-center rounded transition-colors duration-150 ease-out group-hover:bg-white/8 group-aria-expanded:bg-white/8 group-aria-[current=page]:bg-white group-aria-[current=page]:text-deep">
         <Icon name={icon} />
       </span>
       {children}

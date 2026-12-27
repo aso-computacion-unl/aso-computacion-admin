@@ -1,4 +1,4 @@
-/** Google's "G", in its own colours: the sign-in button must look like Google's, in both themes. */
+/** Google's "G", in its own colours: the sign-in button must look like Google's. */
 export function GoogleMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" className={className}>

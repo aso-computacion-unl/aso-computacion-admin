@@ -23,13 +23,13 @@ interface ThreadQuestionProps {
 }
 
 /**
- * The question on the navy band: the way back to its category, the strip with the category, the age, the reply count
+ * The question on the blue band: the way back to its category, the strip with the category, the age, the reply count
  * and the state, then the title and the text beside who opened the thread and the actions on it.
  */
 export function ThreadQuestion({ wrap, category, thread, status, replyCount, now, actions }: ThreadQuestionProps) {
   return (
     // The band runs up behind the floating pill header (its height, 4.125rem, and its offset), as in the artboard.
-    <section aria-labelledby="hilo-titulo" className="thread-band -mt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] bg-deep pt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] text-foreground">
+    <section aria-labelledby="hilo-titulo" data-ground="blue" className="-mt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] bg-background pt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] text-foreground">
       <div className={`${wrap} pt-4 pb-[clamp(3rem,5vw,5rem)] lg:pt-7`}>
         <Link href={category.href} className="mb-3 inline-flex min-h-11 items-center gap-2 font-mono text-sm font-medium tracking-[0.1em] uppercase underline-offset-[6px] hover:underline">
           <Icon name="left" className="size-4.5" />

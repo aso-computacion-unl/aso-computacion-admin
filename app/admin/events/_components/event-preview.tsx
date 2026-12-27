@@ -95,7 +95,7 @@ export function EventPreview({
             ) : null}
             <ul className="grid gap-1 font-semibold">
               {lines(values.highlights).map((line) => (
-                <li key={line} className="flex gap-2 before:text-signal before:content-['▸']">
+                <li key={line} className="flex gap-2 before:text-link before:content-['▸']">
                   <span>
                     <Changed on={changed.has("highlights") && !before.has(line)}>{line}</Changed>
                   </span>

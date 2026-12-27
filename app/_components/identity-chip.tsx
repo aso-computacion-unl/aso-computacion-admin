@@ -6,8 +6,6 @@ import { Icon } from "@/components/icons";
 import { initialsOf } from "@/interface/forum/forum-display";
 import { cn } from "@/lib/utils";
 
-import { ThemeToggle } from "./theme-toggle";
-
 /**
  * The name the top bar shows. A four-part name (two given names, two surnames, the usual form in Ecuador)
  * becomes the first given name and the first surname; a shorter one stays whole, because three parts could
@@ -30,7 +28,7 @@ interface IdentityChipProps {
   email?: string;
   /** Explains the session in the menu: the emergency access, or how long a member's session lasts. */
   notice?: string;
-  /** The account's own pages (the admin's «Mis sesiones»), as links before the theme. */
+  /** The account's own pages (the admin's «Mis sesiones»), as links before the rest. */
   links?: ReactNode;
   /** The way to install the product as an app, only where it is one (the forum); it renders nothing when the browser cannot. */
   install?: ReactNode;
@@ -46,12 +44,12 @@ interface IdentityChipProps {
 /** Set on the document root while the menu is open, so the toasts hold their timers instead of expiring under it. */
 export const IDENTITY_MENU_OPEN_ATTRIBUTE = "data-identity-menu-open";
 
-const PILL = "rounded-full px-2.5 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap";
+const PILL = "rounded-xs px-2 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap";
 
 /**
  * Who is signed in, header-right in both products: avatar, name and role pill (avatar only on a phone, where the
  * rest is hidden from sight but still names the button).
- * It opens a disclosure with the theme toggle and the sign-out. The panel is always in the markup, hidden
+ * It opens a disclosure with the account's links and the sign-out. The panel is always in the markup, hidden
  * while closed, so it is out of the tab order and the accessibility tree until it opens. Opening moves the
  * focus into it; Escape, a click outside or tabbing away closes it, and Escape returns the focus to the chip.
  */
@@ -66,7 +64,11 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
     if (!open) return;
 
     document.documentElement.setAttribute(IDENTITY_MENU_OPEN_ATTRIBUTE, "");
-    panel.current?.querySelector<HTMLElement>("button, a[href]")?.focus();
+    // The first one that takes the focus: the site links are hidden by CSS where the header already shows them.
+    for (const control of panel.current?.querySelectorAll<HTMLElement>("button, a[href]") ?? []) {
+      control.focus();
+      if (document.activeElement === control) break;
+    }
 
     const isOutside = (target: EventTarget | null) => !root.current?.contains(target as Node | null);
     const onKeyDown = (event: KeyboardEvent) => {
@@ -109,7 +111,7 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         onClick={() => setOpen((current) => !current)}
         className={
           tab?.className ??
-          "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out in-data-[area=admin]:rounded-full hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
+          "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
         }
       >
         <span className="sr-only">Menú de cuenta: </span>
@@ -137,7 +139,7 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         ref={panel}
         id={panelId}
         hidden={!open}
-        className={cn("absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-card p-2 shadow-[0_14px_32px_-10px_rgb(0_0_0/0.55)]", tab?.panelClassName)}
+        className={cn("absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-2", tab?.panelClassName)}
       >
         <div className="grid gap-1.5 px-3 pt-2 pb-3">
           {emergency ? (
@@ -156,7 +158,6 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         </div>
         <div onClick={closeAfterLink} className="grid gap-0.5 border-t border-border pt-2">
           {links}
-          <ThemeToggle showLabel className="w-full justify-start" />
           {install}
           {signOut}
         </div>
@@ -171,7 +172,7 @@ function Avatar({ name, emergency }: { name?: string; emergency: boolean }) {
       aria-hidden="true"
       className={cn(
         "grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold",
-        emergency ? "bg-destructive text-destructive-foreground" : "bg-card text-sky-bright ring-1 ring-border",
+        emergency ? "bg-destructive text-destructive-foreground" : "bg-pale text-ink",
       )}
     >
       {emergency ? <Icon name="alert" className="size-4" /> : initialsOf(name ?? "")}

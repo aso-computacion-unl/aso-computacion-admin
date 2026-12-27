@@ -135,7 +135,7 @@ export function PeopleTable({ eventId, title, registrations, canManage }: People
                       <td className="py-3 pr-4">{person.semester ?? "—"}</td>
                     </>
                   ) : null}
-                  <td className="py-3 pr-4 whitespace-nowrap">{formatWhen(person.createdAt)}</td>
+                  <td className="py-3 pr-4 whitespace-nowrap tabular-nums">{formatWhen(person.createdAt)}</td>
                   {canManage ? (
                     <td className="py-3 text-right">
                       <RegistrationDeleteButton eventId={eventId} registrationId={person.id} name={person.name} />

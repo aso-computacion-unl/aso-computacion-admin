@@ -10,7 +10,6 @@ import { ADMIN_APP } from "@/interface/pwa/app-metadata";
 
 import { IdentityChip } from "../_components/identity-chip";
 import { ServiceWorker } from "../_components/service-worker";
-import { AdminThemeDefault } from "../_components/theme-toggle";
 
 import { PhoneTopBar, Rail, TabBar } from "./_components/admin-nav";
 import { CommandPalette, PaletteButton } from "./_components/command-palette";
@@ -88,10 +87,9 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
       {/* `data-area` turns on the admin's rounded, filled controls in the shared components (`in-data-[area=admin]:`). */}
       {/* The side insets keep the page clear of the notch of a phone held sideways, in the installed app. */}
       <div data-area="admin" className="min-h-screen pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:grid lg:grid-cols-[7rem_minmax(0,1fr)]">
-        <AdminThemeDefault />
         <a
           href="#main"
-          className="fixed top-[-4rem] left-3 z-100 rounded-full bg-action px-4 py-2.5 font-bold text-on-action focus:top-3"
+          className="fixed top-[-4rem] left-3 z-100 rounded bg-action px-4 py-2.5 font-bold text-on-action focus:top-3"
         >
           Saltar al contenido
         </a>
@@ -105,7 +103,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
               */}
             <PaletteButton
               title="Buscar o crear (Ctrl K)"
-              className="relative -mt-2.5 grid h-8 w-14 shrink-0 place-items-center rounded-full text-white/80 transition-colors duration-150 ease-out hover:bg-white/8 hover:text-white focus-visible:outline-offset-0 focus-visible:outline-white pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1"
+              className="relative -mt-2.5 grid h-8 w-14 shrink-0 place-items-center rounded text-white/80 transition-colors duration-150 ease-out hover:bg-white/8 hover:text-white focus-visible:outline-offset-0 focus-visible:outline-white pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1"
             >
               <Icon name="search" className="size-5" />
               <span className="sr-only">Paleta de comandos</span>

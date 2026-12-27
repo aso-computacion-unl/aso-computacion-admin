@@ -59,7 +59,7 @@ const ROW = "border-b border-paper-ring px-1 py-2.5 last:border-b-0";
 const META = "font-mono text-[0.8125rem] text-mist";
 const LINE_LINK = "inline-flex min-h-11 items-center gap-2";
 const KBD = "grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold text-foreground pointer-coarse:hidden";
-const CHIP = "inline-flex items-center rounded-full px-2.5 text-xs leading-5 font-semibold whitespace-nowrap";
+const CHIP = "inline-flex items-center rounded-xs px-2 text-xs leading-5 font-semibold whitespace-nowrap";
 
 const STATE_CHIPS: Record<RegistrationOverviewRow["state"], string> = {
   open: "bg-success-tint text-success",
@@ -117,7 +117,7 @@ export function UpcomingRegistrations({ rows, className }: { rows: readonly Regi
                 key={row.id}
                 className={cn(ROW, "grid min-h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-0.5 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]")}
               >
-                <span className={META}>{formatEventDate(row.date, row.datePrecision)}</span>
+                <span className={cn(META, "tabular-nums")}>{formatEventDate(row.date, row.datePrecision)}</span>
                 <span className="grid min-w-0 gap-0.5 max-sm:col-start-1">
                   <Link href={`/admin/registrations?evento=${row.id}`} className={TITLE_LINK}>
                     {row.title}

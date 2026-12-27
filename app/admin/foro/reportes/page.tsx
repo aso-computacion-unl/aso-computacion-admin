@@ -162,7 +162,7 @@ export default async function AdminForumReportsPage({ searchParams }: { searchPa
                   href={reportQueueHref(queue, 1)}
                   aria-current={queue === status ? "true" : undefined}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-2 rounded-full border border-input px-3.5 text-sm font-semibold text-mist",
+                    "inline-flex min-h-11 items-center gap-2 rounded border border-input px-3.5 text-sm font-semibold text-mist",
                     "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
                     "aria-[current=true]:border-action aria-[current=true]:bg-action aria-[current=true]:text-on-action",
                   )}

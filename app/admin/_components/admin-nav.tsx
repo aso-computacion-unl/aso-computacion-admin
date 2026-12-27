@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { BrandIsotype } from "../../_components/brand-mark";
-import isotype from "@/components/brand/isotype.svg";
 import { Icon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
@@ -16,9 +14,9 @@ import { GuardedLink } from "./unsaved-changes";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white";
 
-/** The pill of a rail or tab bar item: white (on the always-navy rail) on the current area, a faint fill on hover. */
+/** The pill of a rail or tab bar item: white (on the blue rail) on the current area, a faint fill on hover. */
 const PILL = cn(
-  "relative grid place-items-center rounded-full transition-colors duration-150 ease-out",
+  "relative grid place-items-center rounded transition-colors duration-150 ease-out",
   "group-hover:bg-white/8 group-aria-[current=page]:bg-white group-aria-[current=page]:text-deep",
 );
 
@@ -34,7 +32,7 @@ function useNavItems(role: Role): { item: NavItem & { short?: string }; current:
 }
 
 /**
- * Rail (desktop): the navy strip that floats 12px from the window's edges (the rounded box is the layout's), the
+ * Rail (desktop): the blue strip that floats 12px from the window's edges (the rounded box is the layout's), the
  * isotype on top and Inicio plus the four areas under it, each an icon in a 56×32 pill above a short label. The
  * area of the current page is lit by the `matches` of each item (see nav-items.ts), not by guessing from the link's
  * own path. Every link asks before it leaves unsaved changes behind (`GuardedLink`), and so does the tab bar.
@@ -47,9 +45,9 @@ export function Rail({ role }: { role: Role }) {
       <GuardedLink
         href="/admin"
         aria-label="ASO Computación, inicio de la administración"
-        className={cn("grid size-14 place-items-center rounded-full shadow-[inset_0_0_0_1px_var(--color-border)]", FOCUS, "focus-visible:outline-offset-2")}
+        className={cn("grid size-14 place-items-center rounded", FOCUS, "focus-visible:outline-offset-2")}
       >
-        <Image src={isotype} alt="" width={30} height={34} priority />
+        <BrandIsotype width={30} height={34} onBlue />
       </GuardedLink>
       <ul className="mt-5 grid gap-1.5">
         {items.map(({ item, current }) => (
@@ -140,7 +138,7 @@ export function PhoneTopBar({ account }: { account: ReactNode }) {
       <GuardedLink
         href="/admin"
         aria-label="ASO Computación, inicio de la administración"
-        className="grid size-11 shrink-0 place-items-center rounded-full shadow-[inset_0_0_0_1px_var(--color-border)]"
+        className="grid size-11 shrink-0 place-items-center rounded"
       >
         <BrandIsotype width={22} height={25} />
       </GuardedLink>

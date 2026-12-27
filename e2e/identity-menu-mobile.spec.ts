@@ -70,7 +70,6 @@ async function checkAccountMenu(page: Page, testInfo: TestInfo, label: "emergenc
   await expect(sessions).toHaveCount(label === "emergency" ? 0 : 1);
   const items = [
     ...(label === "emergency" ? [] : [sessions]),
-    bar.getByRole("button", { name: /Modo (oscuro|claro)/ }),
     bar.getByRole("button", { name: "Cerrar sesión" }),
   ];
   for (const target of [trigger, ...items]) {

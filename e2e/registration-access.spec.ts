@@ -7,7 +7,7 @@ import { openForm } from "./support/turnstile";
 
 /*
  * The public list `/inscripciones` as a long list (inscripciones-acceso): the header that stays in view, the month
- * filter as ticket stubs, the rows grouped by month with their action, the lead, both themes, and the optional UNL
+ * filter as ticket stubs, the rows grouped by month with their action, the lead, the design's colours, and the optional UNL
  * access in the header. Events are seeded straight into the database under a unique prefix (removed at the end), in
  * 2097 and 2098 so that the list always spans two years and the months carry their year. The signed-in part plants a
  * member session and runs only with FORUM_SESSION_SECRET; the harness never configures a Google client, so the
@@ -101,8 +101,8 @@ test.describe("the list for a visitor", () => {
     await expect(page.getByRole("link", { name: april.title })).toBeHidden();
     await expect(page.getByRole("heading", { level: 2, name: "Enero 2098" })).toBeHidden();
 
-    // Pressed, the stub is torn off in ink (the light theme's action colour) and lifted.
-    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(11, 36, 71)");
+    // Pressed, the stub is torn off in ink (the design's action colour) and lifted.
+    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(11, 42, 111)");
     expect(await march.evaluate((element) => getComputedStyle(element).transform)).not.toBe("none");
 
     await all.click();
@@ -142,7 +142,6 @@ test.describe("the list for a visitor", () => {
     const bar = page.getByRole("banner");
 
     await expect(bar.getByRole("link", { name: /Entrar/ })).toHaveCount(0);
-    await expect(bar.locator("[data-theme-toggle]")).toBeVisible();
     await expect(page.getByRole("heading", { level: 1, name: "Inscripciones" })).toBeVisible();
   });
 
@@ -160,18 +159,19 @@ test.describe("the list for a visitor", () => {
     await expect(page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toBeInViewport();
   });
 
-  test("S8: the light theme repaints the page around the paper, with the project's tokens", async ({ page }) => {
-    // The theme the person chose before (the toggle stores it), read before the first paint.
-    await page.addInitScript(() => window.localStorage.setItem("aso-theme", "light"));
+  test("S8: there is one colour scheme: a theme stored by an old visit and a dark system change nothing", async ({ page }) => {
+    // What the removed toggle left in the browser of whoever used it.
+    await page.addInitScript(() => window.localStorage.setItem("aso-theme", "dark"));
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/inscripciones");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     const color = (selector: string, property: "color" | "backgroundColor") => page.locator(selector).first().evaluate((element, key) => getComputedStyle(element)[key], property);
 
-    // The month heading takes the light theme's mist; the stubs and rows stay paper.
-    expect(await color(".reg-month-title", "color")).toBe("rgb(69, 85, 109)");
+    expect(await color("body", "backgroundColor")).toBe("rgb(255, 255, 255)");
+    // Secondary text is slate; the stubs and rows are paper.
+    expect(await color(".reg-month-title", "color")).toBe("rgb(74, 90, 133)");
     expect(await color(".reg-stub[aria-pressed='false']", "backgroundColor")).toBe("rgb(255, 255, 255)");
-    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(11, 36, 71)");
+    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(11, 42, 111)");
     expect(await color(".reg-card", "backgroundColor")).toBe("rgb(255, 255, 255)");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });

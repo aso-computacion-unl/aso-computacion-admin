@@ -53,11 +53,11 @@ function pngSize(url: string): string {
 }
 
 const APPS = [
-  { app: "forum", url: "/foro.webmanifest", start: "/foro", color: THEME_COLOR.dark, metadata: [forumMetadata] },
-  { app: "admin", url: "/admin.webmanifest", start: "/admin", color: THEME_COLOR.light, metadata: [adminMetadata, loginMetadata] },
+  { app: "forum", url: "/foro.webmanifest", start: "/foro", metadata: [forumMetadata] },
+  { app: "admin", url: "/admin.webmanifest", start: "/admin", metadata: [adminMetadata, loginMetadata] },
 ];
 
-describe.each(APPS)("the $app app", ({ url, start, color, metadata }) => {
+describe.each(APPS)("the $app app", ({ url, start, metadata }) => {
   const manifest = readManifest(url);
 
   it("opens standalone at its own start, with the whole origin in scope because the sign-ins live outside it", () => {
@@ -67,9 +67,9 @@ describe.each(APPS)("the $app app", ({ url, start, color, metadata }) => {
     expect(manifest.short_name.length).toBeLessThanOrEqual(12);
   });
 
-  it("takes its colours from the theme", () => {
-    expect(manifest.background_color).toBe(color);
-    expect(manifest.theme_color).toBe(color);
+  it("opens on paper, with the window in the blue of the pages", () => {
+    expect(manifest.background_color).toBe("#ffffff");
+    expect(manifest.theme_color).toBe(THEME_COLOR);
   });
 
   it("has the 192 and 512 icons and a separate maskable one, each a PNG of the size it declares", () => {

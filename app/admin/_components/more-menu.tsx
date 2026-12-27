@@ -82,7 +82,7 @@ export function MoreMenu({ items, current, tabClassName }: MoreMenuProps) {
         data-slot="more-menu"
         hidden={!open}
         style={style}
-        className="fixed z-50 grid w-56 gap-0.5 rounded-card bg-card p-2 shadow-[0_0_0_1.5px_var(--color-border),6px_6px_0_var(--color-signal)]"
+        className="fixed z-50 grid w-56 gap-0.5 rounded border-2 border-foreground bg-background p-2"
       >
         {items.map((item) => (
           <GuardedLink

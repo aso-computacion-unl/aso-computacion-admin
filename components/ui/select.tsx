@@ -12,7 +12,7 @@ function Select({ className, children, ...props }: ComponentProps<"select">) {
       <select className={cn(fieldClasses, "cursor-pointer appearance-none pr-10", className)} {...props}>
         {children}
       </select>
-      <Icon name="chev" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-mist" />
+      <Icon name="chev" className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground" />
     </span>
   );
 }

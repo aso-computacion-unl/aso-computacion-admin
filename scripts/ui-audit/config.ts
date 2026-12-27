@@ -10,26 +10,19 @@ export const OUTPUT_DIR = "test-results/ui-audit";
 
 export const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
-/** Same key the pre-paint script reads (src/interface/theme/theme.ts); the landing uses it too. */
-export const THEME_KEY = "aso-theme";
-
-export type Theme = "dark" | "light";
 export type ViewportName = "desktop" | "phone";
 
 export interface Variant {
   viewport: ViewportName;
-  theme: Theme;
   width: number;
   height: number;
 }
 
-export const DESKTOP_DARK: Variant = { viewport: "desktop", theme: "dark", width: 1440, height: 900 };
+export const DESKTOP: Variant = { viewport: "desktop", width: 1440, height: 900 };
 
-/** Dark is the user's theme, so it gets both viewports; light is only checked on desktop. */
 export const VARIANTS: readonly Variant[] = [
-  DESKTOP_DARK,
-  { viewport: "phone", theme: "dark", width: 390, height: 844 },
-  { viewport: "desktop", theme: "light", width: 1440, height: 900 },
+  DESKTOP,
+  { viewport: "phone", width: 390, height: 844 },
 ];
 
 export type Area = "admin" | "forum" | "landing";
@@ -53,7 +46,6 @@ export interface Capture {
   url: string;
   finalUrl: string;
   viewport: ViewportName;
-  theme: Theme;
   file: string;
   status: number;
   consoleErrors: string[];

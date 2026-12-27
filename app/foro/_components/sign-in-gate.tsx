@@ -107,7 +107,7 @@ export function SignInGate({ problem, next }: SignInGateProps) {
               <span aria-hidden="true" className="font-mono text-[0.8125rem] tracking-[0.1em] text-mist">
                 0{index + 1}
               </span>
-              <h2 className="font-display text-[clamp(2.5rem,3.8vw,3.75rem)] leading-none">{reason.word}</h2>
+              <h2 className="font-display text-[clamp(2.5rem,3.8vw,3.75rem)] leading-[1.1]">{reason.word}</h2>
               <p className="col-start-2 font-mono text-sm leading-tight font-medium tracking-[0.06em] text-mist uppercase">{reason.hint}</p>
               <svg
                 viewBox="0 0 24 24"

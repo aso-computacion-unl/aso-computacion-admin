@@ -54,9 +54,9 @@ function WhenTab({ href, label, count, active }: { href: string; label: string; 
         href={href}
         aria-current={active ? "true" : undefined}
         className={cn(
-          "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold whitespace-nowrap text-mist",
+          "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded px-4 text-sm font-semibold whitespace-nowrap text-mist",
           "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
-          "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground",
+          "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current]:outline-on-action",
           "aria-[current=true]:bg-action aria-[current=true]:text-on-action",
         )}
       >
@@ -91,7 +91,7 @@ export function EventList({ upcoming, past, showPast, selectedId }: EventListPro
       <SectionTitle variant="label" className="sr-only">
         {showPast ? "Pasados" : "Próximos"}
       </SectionTitle>
-      <ul aria-label="Cuándo" className="flex gap-[3px] rounded-segmented bg-field p-[3px]">
+      <ul aria-label="Cuándo" className="flex gap-[3px] rounded-segmented bg-field p-[3px] ring-1 ring-input ring-inset">
         <WhenTab href={PANEL_PATH} label="Próximos" count={upcoming.length} active={!showPast} />
         <WhenTab href={PAST_PATH} label="Pasados" count={past.length} active={showPast} />
       </ul>

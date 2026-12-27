@@ -123,16 +123,14 @@ describe("the registration layout's bar", () => {
     const host = await mount(await RegistrationLayout({ children: "contenido" }));
 
     expect(enter(host.querySelector("header")!)?.getAttribute("href")).toBe(SIGN_IN);
-    expect(host.querySelector("header [data-theme-toggle]")).not.toBeNull();
   });
 
-  it("keeps the theme toggle on every page, with or without an access to offer", async () => {
+  it("offers no access when there is none to offer", async () => {
     accessMock.mockResolvedValue({ member: null, loginAvailable: false });
     pathnameMock.mockReturnValue("/inscripciones/taller-docker");
 
     const host = await mount(await RegistrationLayout({ children: "contenido" }));
 
     expect(enter(host)).toBeUndefined();
-    expect(host.querySelector("header [data-theme-toggle]")).not.toBeNull();
   });
 });

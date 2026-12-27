@@ -120,11 +120,7 @@ async function screenshot(page: Page, name: string) {
   mkdirSync(SCREENSHOT_DIR, { recursive: true });
   const { width, height } = page.viewportSize()!;
 
-  for (const theme of ["light", "dark"]) {
-    await page.evaluate((value) => void (document.documentElement.dataset.theme = value), theme);
-    await page.waitForTimeout(600);
-    await page.screenshot({ path: join(SCREENSHOT_DIR, `${name}-${width}x${height}-${theme}.png`) });
-  }
+  await page.screenshot({ path: join(SCREENSHOT_DIR, `${name}-${width}x${height}.png`) });
 }
 
 for (const viewport of PHONES) {
@@ -168,10 +164,10 @@ for (const viewport of PHONES) {
       expect(end, `${path}: end of the page`).toBeLessThanOrEqual((await bar(page).boundingBox())!.y);
     }
 
-    // Cuenta: the theme, the site and the sign-out, over the bar.
+    // Cuenta: the site and the sign-out, over the bar.
     await page.goto("/foro");
     await openTab(accountTab(page));
-    for (const action of [bar(page).getByRole("button", { name: /^Modo/ }), bar(page).getByRole("link", { name: "Inicio" }), bar(page).getByRole("link", { name: "Inscripciones" }), bar(page).getByRole("button", { name: "Cerrar sesión" })]) {
+    for (const action of [bar(page).getByRole("link", { name: "Inicio" }), bar(page).getByRole("link", { name: "Inscripciones" }), bar(page).getByRole("button", { name: "Cerrar sesión" })]) {
       await expectTappable(page, action, `Cuenta ${size}`);
     }
     await expectNoSidewaysScroll(page, "Cuenta");
@@ -278,19 +274,15 @@ test("«Nuevo» becomes «Responder» in a thread that takes replies, stays in a
   await page.context().close();
 });
 
-test("the theme and the sign-out live in «Cuenta»; a visitor has no bar and keeps the theme in the header", async ({ browser }) => {
+test("the sign-out lives in «Cuenta»; a visitor has no bar", async ({ browser }) => {
   const page = await memberPage(browser, PHONES[0]!);
 
   await page.goto("/foro");
   await openTab(accountTab(page));
-  const theme = await page.evaluate(() => document.documentElement.dataset.theme);
-  await bar(page).getByRole("button", { name: /^Modo/ }).click();
-  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(theme);
   await bar(page).getByRole("button", { name: "Cerrar sesión" }).click();
 
   await expect(page.getByRole("link", { name: "Entrar con Google" })).toBeVisible();
   await expect(page.locator(".forum-tab-bar")).toHaveCount(0);
-  await expect(page.getByRole("banner").getByRole("button", { name: /^Modo/ })).toBeVisible();
 
   await page.context().close();
   member = await plantForumMemberSession(prisma, { memberId: "tb-member", displayName: "Daniela P." });
@@ -303,7 +295,6 @@ test("on a wide screen there is no bar: the header, the list's search and the re
   await page.goto("/foro");
   await expect(page.locator(".forum-tab-bar")).toBeHidden();
   await expect(header.getByRole("button", { name: /^Menú de cuenta: Daniela P\./ })).toBeVisible();
-  await expect(header.getByRole("button", { name: /^Modo/ })).toBeVisible();
   await expect(header.getByRole("link", { name: "Inscripciones" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("searchbox", { name: "Buscar hilos" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("button", { name: "Nuevo hilo" }).first()).toBeVisible();

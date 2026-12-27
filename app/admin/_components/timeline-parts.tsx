@@ -2,13 +2,13 @@ import type { CSSProperties, ReactNode, Ref } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** A mono tag: a date, a position or a type. `solid` is the signal fill, reserved for what is yet to come. */
+/** A small tag: a date, a position or a type. `solid` is the ink fill, reserved for what is yet to come. */
 export function Stamp({ children, solid = false, className }: { children: ReactNode; solid?: boolean; className?: string }) {
   return (
     <span
       className={cn(
         "inline-flex h-6 items-center whitespace-nowrap px-2.5 font-mono text-xs leading-none font-semibold tracking-[0.02em] tabular-nums",
-        solid ? "bg-signal text-destructive-foreground" : "text-mist shadow-[inset_0_0_0_1px_var(--color-sky)]",
+        solid ? "bg-ink text-paper" : "text-mist shadow-[inset_0_0_0_1px_var(--color-sky)]",
         className,
       )}
     >
@@ -19,7 +19,7 @@ export function Stamp({ children, solid = false, className }: { children: ReactN
 
 interface TimelineItemProps {
   published: boolean;
-  /** `next` paints the node in signal red: published and still to come. */
+  /** `next` paints the node gold: published and still to come. */
   when?: "next";
   /** `trunk` keeps a draft on the main line (ordered lists); events put drafts on their own branch. */
   lane?: "trunk";

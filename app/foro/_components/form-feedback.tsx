@@ -40,7 +40,7 @@ export function SubmitError({ result, returnTo }: { result: ForumActionResult | 
   if (!message) return null;
 
   return (
-    <div role="alert" className="flex gap-2 rounded-lg border border-error/45 bg-signal/15 p-3 text-sm">
+    <div role="alert" className="flex gap-2 border-2 border-danger bg-danger-soft p-3 text-sm">
       <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-error" />
       <div className="grid gap-1">
         <p>{message}</p>

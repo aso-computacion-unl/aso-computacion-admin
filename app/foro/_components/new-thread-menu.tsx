@@ -122,15 +122,14 @@ function CategoryChoice({ categories, variant, align }: Required<Pick<NewThreadM
         id={panelId}
         hidden={!open}
         className={cn(
-          // The bar is outside the page's column, whose light theme swaps the two surfaces: there `card` is the white one.
-          variant === "tab" ? "forum-tab-panel bg-card" : "top-full mt-1.5 bg-muted",
-          "absolute z-20 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-border p-1.5 text-left shadow-[0_12px_28px_-14px_rgb(0_0_0/0.55)]",
+          variant === "tab" ? "forum-tab-panel" : "top-full mt-1.5",
+          "absolute z-20 w-60 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-1.5 text-left",
           align === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
         )}
       >
         <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-mist">Publicar en</p>
         {categories.map((category) => (
-          <Link key={category.slug} href={newThreadHref(category.slug)} className={cn("flex min-h-11 items-center rounded-lg px-3 font-semibold wrap-anywhere text-foreground transition-colors focus-visible:-outline-offset-2", variant === "tab" ? "hover:bg-muted" : "hover:bg-card")}>
+          <Link key={category.slug} href={newThreadHref(category.slug)} className="flex min-h-11 items-center rounded px-3 font-semibold wrap-anywhere text-foreground transition-colors hover:bg-card focus-visible:-outline-offset-2">
             {category.name}
           </Link>
         ))}

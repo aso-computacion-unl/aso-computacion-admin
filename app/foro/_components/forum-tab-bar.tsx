@@ -83,7 +83,7 @@ export function ForumTabBar({ categories, account }: ForumTabBarProps) {
         ref={searchPanel}
         id={searchPanelId}
         hidden={!searching}
-        className="forum-search-panel forum-phone-only fixed right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 rounded-card bg-card p-2.5 shadow-[0_0_0_1px_var(--color-border),0_14px_32px_-10px_rgb(0_0_0/0.55)]"
+        className="forum-search-panel forum-phone-only fixed right-[max(0.75rem,env(safe-area-inset-right))] left-[max(0.75rem,env(safe-area-inset-left))] z-40 rounded-card border-2 border-foreground bg-background p-2.5"
       >
         <ForumSearch inPanel category={listCategory} filter={parseThreadFilter(list.get("estado") ?? undefined)} search={parseForumSearch(list.get("q") ?? undefined)} />
       </div>

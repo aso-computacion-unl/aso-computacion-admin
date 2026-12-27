@@ -53,7 +53,7 @@ function recordPlainNavigation(event: MouseEvent) {
 }
 
 beforeEach(() => {
-  // jsdom has no `matchMedia`; the theme toggle reads the system preference through it.
+  // jsdom has no `matchMedia`; the way to install the app reads the display mode through it.
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }));
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   document.addEventListener("click", recordPlainNavigation);
@@ -300,18 +300,6 @@ describe.each([
 
     expect(dialog()).toBeNull();
     expect(logout).toHaveBeenCalledTimes(1);
-  });
-
-  it("never asks for the theme toggle, which leaves nothing", async () => {
-    const host = await mountAdmin();
-    const before = document.documentElement.dataset.theme;
-
-    await makeDirty(host);
-    await openMenu(host);
-    await click(cardButton(host, card, "Modo"));
-
-    expect(dialog()).toBeNull();
-    expect(document.documentElement.dataset.theme).not.toBe(before);
   });
 
   it("asks before «Mis sesiones» leaves unsaved changes", async () => {

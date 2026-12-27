@@ -132,7 +132,7 @@ describe("/foro as a visitor", () => {
     expect(button).toContain('class="google-button');
     expect(button.match(/<a [^>]*>/)?.[0]).not.toMatch(/#[0-9a-f]{3,6}|bg-white|border-white|rgb\(/i);
     expect(button).toMatch(/<span aria-hidden="true"[^>]*>→<\/span>/);
-    expect(title).toMatch(/class="[^"]*\bfont-display\b[^"]*\buppercase\b/);
+    expect(title).toMatch(/class="[^"]*\bfont-display\b/);
     expect(title.match(/class="forum-mask/g)).toHaveLength(3);
     expect(textOf(title, " ").replace(/\s+/g, " ")).toBe("Preguntar, proponer, armar equipo");
   });
@@ -502,7 +502,7 @@ describe("/foro as a member", () => {
     expect(html).toContain("data-wide");
     expect(textOf(strip, " ")).toBe("El foro de Computación Solo cuentas @unl.edu.ec 3 hilos · 3 categorías");
     expect(strip).toMatch(/<p class="[^"]*\bbg-action\b[^"]*">/);
-    expect(html).toMatch(/<h1 [^>]*class="[^"]*\bfont-display\b[^"]*\buppercase\b[^"]*"[^>]*>[\s\S]*?Hilos[\s\S]*?<\/h1>/);
+    expect(html).toMatch(/<h1 [^>]*class="[^"]*\bfont-display\b[^"]*"[^>]*>[\s\S]*?Hilos[\s\S]*?<\/h1>/);
     expect(textOf(html)).toContain("El foro de estudiantes de ASO Computación. Pregunte, proponga, arme equipo.");
     expect(html.indexOf('aria-label="Estado de los hilos"')).toBeLessThan(html.indexOf('aria-label="Categoría"'));
     expect(html.indexOf("Categorías</h2>")).toBeLessThan(html.indexOf('href="/foro/hilo/'));
@@ -703,13 +703,15 @@ describe("/foro with a search", () => {
 describe("the forum layout", () => {
   const header = (html: string) => html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
 
-  it("puts every forum page under the landing's floating pill: the brand with «Foro», the site links and the theme toggle (S12)", async () => {
+  it("puts every forum page under the floating site bar: the brand with «Foro» and the site links (S12)", async () => {
     const pill = header(await renderLayout());
     const site = pill.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
     const links = [...site.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], textOf(match[2] ?? "")]);
 
     expect(pill).toMatch(/class="[^"]*\bsticky\b/);
-    expect(pill).toMatch(/class="[^"]*\brounded-full\b[^"]*\bbackdrop-blur/);
+    // Flat and opaque: paper with an ink edge, so it reads over the blue band too.
+    expect(pill).toMatch(/class="[^"]*\bborder-foreground\b[^"]*\bbg-background\b/);
+    expect(pill).not.toMatch(/backdrop-blur|shadow-\[/);
     const brand = pill.match(/<a [^>]*aria-label="ASO Computación Foro, inicio"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
 
     expect(brand).toContain('href="/foro"');
@@ -726,17 +728,14 @@ describe("the forum layout", () => {
     expect(pill).not.toContain("h-14");
   });
 
-  it("keeps the member's avatar menu in the pill, and only the theme toggle for a visitor", async () => {
+  it("keeps the member's avatar menu in the bar, and none for a visitor", async () => {
     const visitor = header(await renderLayout());
 
-    expect(visitor).toContain("data-theme-toggle");
     expect(visitor).not.toContain("Menú de cuenta");
 
     cookiesMock.mockResolvedValue((await forumMemberJar({ displayName: "Daniela P." })).jar);
     const member = header(await renderLayout());
 
-    // Its own round button in the pill, besides the one inside the account menu.
-    expect(member.match(/data-theme-toggle/g)).toHaveLength(2);
     expect(member.replace(/<[^>]*>/g, "")).toMatch(/Menú de cuenta: \S*Daniela P\. Estudiante UNL/);
   });
 
@@ -807,7 +806,7 @@ describe("the forum layout", () => {
       expect(textOf(button.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""))).toBe("Menú de cuenta: Daniela P. Estudiante UNL");
       expect(button).toMatch(/<span aria-hidden="true">Cuenta<\/span>/);
       expect(menu.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toMatch(/class="[^"]*\bforum-tab-panel\b[^"]*\btext-foreground\b/);
-      const order = ["Daniela P.", "Modo claro", ">Inicio<", ">Inscripciones<", "Cerrar sesión"].map((text) => menu.replace(/<\/svg>/g, "</svg>>").replace(/<\/a>/g, "<</a>").indexOf(text));
+      const order = ["Daniela P.", ">Inicio<", ">Inscripciones<", "Cerrar sesión"].map((text) => menu.replace(/<\/svg>/g, "</svg>>").replace(/<\/a>/g, "<</a>").indexOf(text));
       expect(order).not.toContain(-1);
       expect(order).toEqual([...order].sort((a, b) => a - b));
     });

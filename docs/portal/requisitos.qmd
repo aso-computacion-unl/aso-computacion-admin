@@ -329,9 +329,9 @@ Las vulnerabilidades se reportan en privado según [SECURITY.md](../../SECURITY.
 |---|---|---|
 | RNF-31 | El sistema debe ofrecer la landing en español (`/`) y en inglés (`/en/`) con alternativas `hreflang` y `<html lang>` correcto; el contenido cargado desde el panel permanece en español. | [Landing · Themes and languages](../../landing/docs/REFERENCIA.md#themes-and-languages) |
 | RNF-32 | El sistema debe redactar la interfaz del panel y del foro en español neutro; el código y los documentos técnicos van en inglés. | [PRODUCT · Capabilities and Constraints](../../PRODUCT.md) |
-| RNF-33 | El sistema debe ofrecer tema claro y oscuro en el panel y en la landing, con elección inicial según `prefers-color-scheme`, preferencia guardada y sin parpadeo inicial. | `src/interface/theme/theme.ts`; [Landing · Themes and languages](../../landing/docs/REFERENCIA.md#themes-and-languages) |
+| RNF-33 | El sistema debe usar un solo esquema de color en el panel, el foro y las inscripciones, el mismo de la landing, sin depender de la preferencia del sistema ni de una guardada. | [DESIGN](../../DESIGN.md); `app/globals.css` |
 | RNF-34 | El sistema debe interpretar todas las fechas de negocio en hora de Ecuador (America/Guayaquil, UTC-5, sin horario de verano). | [Scheduling and preview](../REFERENCIA.md#scheduling-and-preview), [Event registration](../REFERENCIA.md#event-registration) |
-| RNF-35 | El sistema debe respetar la identidad de marca de la landing (colores y tipografías) en el panel. | [PRODUCT · Brand Commitments](../../PRODUCT.md); `app/globals.css` |
+| RNF-35 | El sistema debe respetar la identidad de marca de la landing (colores y tipografías) en el panel. | [PRODUCT · Brand Commitments](../../PRODUCT.md); [DESIGN](../../DESIGN.md) |
 
 ## 3.6 Calidad y CI
 
@@ -415,7 +415,7 @@ Cada fila agrupa los requisitos de un módulo y enlaza con la implementación y 
 | RNF-14…19 | Disponibilidad | `vercel.json`, `app/api/cron/`; landing: `gate.ts`, `.github/workflows/daily-rebuild.yml` | Landing: `pnpm test` (compuerta de contenido) |
 | RNF-20…24 | Rendimiento | `lib/cloudinary-thumbnail.ts`; landing: `motion-policy.ts` | Landing: Lighthouse CI (`lighthouserc.json`) |
 | RNF-25…30 | Accesibilidad | `app/admin/_components/`; landing: `e2e/a11y.spec.ts`, `e2e/home-layout.spec.ts` | Landing: axe-core en CI; panel: revisión manual (sin axe en el panel) |
-| RNF-31…35 | Internacionalización y temas | `src/interface/theme/theme.ts`; landing: `src/i18n/`, `src/styles/global.css` | Landing: pruebas `i18n` y `audit-landing.spec.ts` |
+| RNF-31…35 | Internacionalización y temas | `app/globals.css`; landing: `src/i18n/`, `src/styles/global.css` | Landing: pruebas `i18n` y `audit-landing.spec.ts` |
 | RNF-36…43 | Calidad y CI | `.github/workflows/ci.yml`, `vitest.config.ts`, `.github/dependabot.yml`, `.sonarcloud.properties` | Ejecuciones de CI en GitHub Actions |
 | RNF-44…47 | Observabilidad | `src/infrastructure/observability/`, `instrumentation.ts`, `sentry.*.config.ts` | `src/tests/unit/interface/error-reporting.test.ts`, `deploy-status-label.test.ts` |
 | RNF-48…52 | Privacidad | `src/domain/board-member.ts`, `src/application/dto/`, `src/domain/event-registration-retention.ts` | `public-content.mapper.test.ts`, `event-registration-retention.integration.test.ts` |

@@ -96,7 +96,6 @@
 	}
 
 	.tl-item[data-dragging] .tl-card {
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 		outline: 2px solid var(--color-sky);
 	}
 
@@ -122,9 +121,11 @@
 		background: var(--color-sky);
 	}
 
-	/* Next: published, not yet happened. Signal is a fill, never text on navy. */
+	/* Next: published, not yet happened. Gold, ringed in ink because gold on paper has no edge of its own. */
 	.tl-item[data-when="next"] .tl-node {
-		background: var(--color-signal);
+		border-width: 2px;
+		border-color: var(--color-ink);
+		background: var(--color-gold);
 	}
 
 	/* Draft: hollow node on the dashed branch. */

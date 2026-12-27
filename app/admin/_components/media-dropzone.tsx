@@ -59,12 +59,12 @@ export function MediaDropzone({ title, rules, accept, multiple = false, disabled
       <Icon name={chosen ? "check" : "upload"} className="size-7" />
       {chosen ? (
         <span className="max-w-full">
-          <strong className="block truncate font-bold font-stretch-[112%]">{chosen.name}</strong>
+          <strong className="block truncate font-bold">{chosen.name}</strong>
           <span className="font-mono text-xs text-mist">{chosen.size} · elija otra</span>
         </span>
       ) : (
         <span>
-          <strong className="font-bold font-stretch-[112%]">{title}</strong>
+          <strong className="font-bold">{title}</strong>
           <span className="hidden md:inline"> {multiple ? "o arrastrarlas aquí" : "o arrastrarla aquí"}</span>
         </span>
       )}

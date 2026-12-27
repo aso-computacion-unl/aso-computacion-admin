@@ -88,12 +88,12 @@ export default async function AdminFaqsPage({ searchParams }: { searchParams: Pr
                     }
                     remove={<TrashButton label={faq.question} warning="¿Mover esta pregunta a la papelera?" action={trashFaq.bind(null, faq.id)} undo={restoreTrashed.bind(null, "faq", faq.id)} />}
                   >
-                    <h2 className="text-base leading-snug font-bold font-stretch-[108%] wrap-anywhere">
+                    <h2 className="text-base leading-snug font-bold wrap-anywhere">
                       <Link href={`/admin/faqs/${faq.id}/edit`} className="rounded-xs underline-offset-4 hover:underline">
                         {faq.question}
                       </Link>
                     </h2>
-                    {faq.command ? <p className="font-mono text-[0.8125rem] text-sky">❯ git help {faq.command}</p> : null}
+                    {faq.command ? <p className="font-code text-[0.8125rem] text-sky">❯ git help {faq.command}</p> : null}
                     <p className="line-clamp-2 text-sm text-mist">{faq.answer}</p>
                   </OrderedRow>
                 ))}

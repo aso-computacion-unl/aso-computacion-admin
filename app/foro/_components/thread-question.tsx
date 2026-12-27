@@ -23,13 +23,13 @@ interface ThreadQuestionProps {
 }
 
 /**
- * The question on the navy band: the way back to its category, the strip with the category, the age, the reply count
+ * The question on the blue band: the way back to its category, the strip with the category, the age, the reply count
  * and the state, then the title and the text beside who opened the thread and the actions on it.
  */
 export function ThreadQuestion({ wrap, category, thread, status, replyCount, now, actions }: ThreadQuestionProps) {
   return (
     // The band runs up behind the floating pill header (its height, 4.125rem, and its offset), as in the artboard.
-    <section aria-labelledby="hilo-titulo" className="thread-band -mt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] bg-deep pt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] text-foreground">
+    <section aria-labelledby="hilo-titulo" data-ground="blue" className="-mt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] bg-background pt-[calc(4.125rem+max(0.625rem,env(safe-area-inset-top)))] text-foreground">
       <div className={`${wrap} pt-4 pb-[clamp(3rem,5vw,5rem)] lg:pt-7`}>
         <Link href={category.href} className="mb-3 inline-flex min-h-11 items-center gap-2 font-mono text-sm font-medium tracking-[0.1em] uppercase underline-offset-[6px] hover:underline">
           <Icon name="left" className="size-4.5" />
@@ -69,7 +69,7 @@ export function ThreadQuestion({ wrap, category, thread, status, replyCount, now
 
         <article className="grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-8 pt-[clamp(1.75rem,3vw,2.75rem)] lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:items-end">
           <div className="min-w-0">
-            <h1 id="hilo-titulo" className="font-display text-[clamp(2.125rem,4.6vw,4.5rem)] leading-[0.98] font-[830] font-stretch-[118%] tracking-[-0.05em] wrap-anywhere">
+            <h1 id="hilo-titulo" className="text-[clamp(1.875rem,4vw,3.5rem)] leading-[1.05] font-extrabold tracking-[-0.03em] wrap-anywhere">
               {thread.title}
             </h1>
             <div className="mt-6 max-w-[46ch] text-[clamp(1.1875rem,1.6vw,1.5rem)] leading-[1.45]">

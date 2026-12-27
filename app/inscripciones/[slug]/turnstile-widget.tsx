@@ -81,8 +81,7 @@ export function TurnstileWidget({ siteKey, onToken, onError, resetCount }: Turns
 
         widgetId.current = api.render(container.current, {
           sitekey: siteKey,
-          // Cloudflare's own dark card, in both themes.
-          theme: "dark",
+          theme: "light",
           language: "es",
           callback: (token) => callbacks.current.onToken(token),
           "expired-callback": () => callbacks.current.onToken(null),

@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("../../../../app/_components/brand-mark", () => ({ BrandLogo: () => null }));
-vi.mock("../../../../app/_components/theme-toggle", () => ({ ThemeToggle: () => null }));
 
 import InvitationPage, { dynamic, metadata } from "../../../../app/invitacion/[token]/page";
 import { inviteTokens } from "@/infrastructure/auth/invite-token";

@@ -48,8 +48,8 @@ export function CategoryHeader({ title, status, description }: CategoryHeaderPro
         <GuardedBackLink href={CATEGORIES_PATH}>Volver a categorías</GuardedBackLink>
       </div>
       <div className="min-w-0">
-        <p className="text-[0.8125rem] font-bold font-stretch-[118%] tracking-[0.12em] text-mist uppercase">Categoría del foro</p>
-        <h1 className="mt-1 font-display text-[2rem] leading-[1.1] -tracking-[0.01em] text-balance wrap-anywhere md:text-[2.5rem]">{title}</h1>
+        <p className="text-[0.8125rem] font-bold tracking-[0.12em] text-mist uppercase">Categoría del foro</p>
+        <h1 className="mt-1 font-display text-[2rem] leading-[1.1] text-balance wrap-anywhere md:text-[2.5rem]">{title}</h1>
         {status ? <p className="mt-1.5 font-mono text-[0.8125rem] wrap-anywhere text-mist">{status}</p> : null}
         {description ? <p className="mt-3 max-w-3xl text-mist">{description}</p> : null}
       </div>
@@ -139,7 +139,7 @@ export function CategoryForm(props: CategoryFormProps) {
                 <dt className="text-[0.8125rem] font-semibold text-mist">Hilos en la categoría</dt>
                 <dd className="font-display text-[2.5rem] leading-[1.1] tabular-nums">
                   {props.threadCount}
-                  <span className="ml-1.5 font-sans text-sm font-semibold font-stretch-normal text-mist">{props.threadCount === 1 ? "hilo" : "hilos"}</span>
+                  <span className="ml-1.5 font-sans text-sm font-semibold text-mist">{props.threadCount === 1 ? "hilo" : "hilos"}</span>
                 </dd>
               </div>
               <div className="grid gap-0.5">

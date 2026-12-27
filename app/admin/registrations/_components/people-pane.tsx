@@ -19,7 +19,7 @@ type EventRegistrations = NonNullable<Awaited<ReturnType<typeof getAdminEventReg
 function SeatsBand({ row }: { row: RegistrationOverviewRow }) {
   return (
     <div className="mt-5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-control bg-navy px-4 py-3.5">
-      <span className="font-display text-[1.75rem] leading-none font-extrabold font-stretch-[112%] tabular-nums">
+      <span className="font-display text-[1.75rem] leading-none tabular-nums">
         {row.registered}
         <small className="ml-1.5 font-sans text-sm font-semibold text-mist">{row.capacity === null ? "inscritos · sin límite" : `de ${row.capacity} cupos`}</small>
       </span>
@@ -43,7 +43,7 @@ export function PeoplePane({ row, page }: { row: RegistrationOverviewRow; page: 
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <SectionTitle id="registrations-people" className="font-display text-2xl leading-[1.2] font-extrabold wrap-anywhere">
+          <SectionTitle id="registrations-people" className="font-display text-2xl leading-[1.2] wrap-anywhere">
             {row.title}
           </SectionTitle>
           <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[0.8125rem] leading-[1.45] text-mist">

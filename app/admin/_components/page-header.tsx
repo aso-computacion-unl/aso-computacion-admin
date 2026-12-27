@@ -23,7 +23,7 @@ export function PageHeader({ title, status, description, action, back }: PageHea
         </div>
       ) : null}
       <div className="min-w-0">
-        <h1 className="font-display text-[2rem] leading-[1.1] -tracking-[0.01em] text-balance wrap-anywhere md:text-[2.5rem]">{title}</h1>
+        <h1 className="font-display text-[2rem] leading-[1.1] text-balance wrap-anywhere md:text-[2.5rem]">{title}</h1>
         {status ? <p className="mt-1.5 font-mono text-[0.8125rem] wrap-anywhere text-mist">{status}</p> : null}
         {description ? <p className="mt-3 max-w-3xl text-mist">{description}</p> : null}
       </div>

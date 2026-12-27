@@ -57,7 +57,7 @@ export function CommandForm({ action, submitLabel, initialValues = EMPTY_COMMAND
       <EditorGroup title="Contenido" purpose="Lo que la terminal del sitio responde">
         <Field label="Comando" help="Minúsculas, números y guiones, de 2 a 28 caracteres." count={{ length: values.command.length, max: 28 }} error={errors.command} className={SPAN.text}>
           {(control) => (
-            <Input {...control} {...bind("command")} required maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false} className="font-mono" />
+            <Input {...control} {...bind("command")} required maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false} className="font-code" />
           )}
         </Field>
         <Field label="Descripción" count={{ length: values.description.length, max: 80 }} error={errors.description} className={SPAN.text}>

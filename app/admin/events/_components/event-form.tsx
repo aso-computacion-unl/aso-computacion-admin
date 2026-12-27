@@ -80,7 +80,7 @@ function EditorGroup({ title, purpose, inset = false, children }: { title: strin
   return (
     <section aria-labelledby={id} className="min-w-0">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={id} className="text-lg leading-[1.3] font-bold font-stretch-semi-expanded">
+        <h2 id={id} className="text-lg leading-[1.3] font-bold">
           {title}
         </h2>
         {purpose ? <span className="text-[0.8125rem] text-mist">{purpose}</span> : null}
@@ -109,7 +109,7 @@ function CommitInput({ className, ...props }: ComponentProps<"input">) {
         $
       </span>
       <input
-        className="min-h-[calc(2.75rem-2px)] w-full min-w-0 bg-transparent px-2 py-2 font-mono text-sm text-sky outline-none pointer-coarse:text-base placeholder:text-mist/80"
+        className="min-h-[calc(2.75rem-2px)] w-full min-w-0 bg-transparent px-2 py-2 font-mono text-sm text-sky outline-none pointer-coarse:text-base placeholder:text-mist"
         {...props}
       />
     </span>

@@ -1,7 +1,8 @@
 @import "tailwindcss";
-@import "@fontsource/audiowide";
-@import "@fontsource-variable/mona-sans/wdth.css";
-@import "@fontsource-variable/geist-mono";
+/* Latin last: both files have the space, and the last one wins. */
+@import "@fontsource/alfa-slab-one/latin-ext.css";
+@import "@fontsource/alfa-slab-one/latin.css";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
 
 /* Prototypes and review screenshots are not sources. */
 @source not "../design";
@@ -11,156 +12,154 @@
 @custom-variant phone-landscape (@media (width < 64rem) and (height < 31.25rem) and (orientation: landscape));
 
 /*
- * Theme roles: `html[data-theme]` is set before paint (see the root layout). Dark is the brand look and
- * the default; the `light` block below repaints the same roles, so components only pick a role
- * (`foreground` for ink, `muted`/`card` for surfaces) and never a literal white.
+ * The look of ASO Computación, the landing's (DESIGN.md is the full reference). One colour scheme, flat grounds.
  *
- * ASO Computación brand tokens: the same values as the landing's `src/styles/global.css`.
- * - navy:   page background and text on light fills.
- * - sky:    the line of the history graph, links, terminal lines and focus.
- * - action: buttons, toggles and the selected state: white on navy (navy on the light theme).
- * - mist:   metadata and secondary text.
- * - signal: accent for dates, "what comes next" and the current section. Only as a fill, bar or with white text:
- *           on navy it is ~2:1 (use `error` for red text).
- * - navy-deep / navy-lift: darker and lighter steps of the same navy, flat layers.
- * The semantic names below (background, card, primary...) are what the shadcn/ui primitives read.
+ * Roles. A component picks a role, never a literal colour.
+ *   paper    white: the page, fields, what you read       quiet   the tint of a panel, a band or a hover on paper
+ *   ink      text, and the solid button on light grounds  slate   secondary text
+ *   blue     the ground of a head, the rail and a band; links and focus on light grounds
+ *   gold     where you act on blue; on paper, only a ground under ink
+ *   pale     what is chosen or announced, quietly; hover of the gold button
+ *   line     hairlines and tracks (decorative)            edge    the outline of a control, 3:1 on every light ground
+ *   bracket  the right bracket of the mark, never text    mark    the dark blue of the official isotype
+ *   danger, warning, success, each with its `-soft` ground: a state, always beside a word
+ *
+ * What follows the ground (`data-ground="blue"` below repaints it): background, foreground, muted-foreground, link, card,
+ * muted, border, input, ring, action, danger, warning and success as text. `destructive` is a fill and never changes.
+ * Every text and ground pair is computed in design-roles.test.ts.
  */
 @theme {
-	--color-navy: #053066;
-	--color-navy-deep: #03224a;
-	--color-navy-lift: #083572;
-	--color-sky: #2bb2e4;
-	--color-sky-bright: #5cc6ee;
-	--color-sky-press: #1f9ccb;
-	--color-mist: #d9d9d9;
-	--color-signal: #b7353e;
-	--color-signal-press: #9d2c34;
-	/* Red text on navy: signal itself is ~2:1 there; this tint is 5.9:1 or more on every navy step. */
-	--color-error: #ff9ba2;
-	/* Green text for "open" in the forum: 9:1 or more on every navy step. */
-	--color-ok: #7fe0b0;
-	/*
-	 * Editorial design tokens (the landing's admin look). Each tint is a surface with its own text colour; the
-	 * pairs are 4.5:1 or more in both themes (guarded in admin-contrast-and-overlays.test.ts).
-	 * - tint-red / tint-blue / tint-navy: status chips and soft panels, with on-tint-* as the text on them.
-	 * - success on success-tint: confirmed and published states (`ok` stays the green text on navy surfaces).
-	 * - deep: the rail's navy, the same in both themes, with white text (15:1).
-	 * - paper-ring / dash: the ring around a paper card and the dashed edge of a drop area. Decorative edges,
-	 *   not the only cue for a control (fields use `input`, 3:1).
-	 */
-	--color-tint-red: #5a2030;
-	--color-on-tint-red: #ffc2c7;
-	--color-tint-blue: #0b4a6e;
-	--color-on-tint-blue: #bfe6f8;
-	--color-tint-navy: #0a3d80;
-	--color-on-tint-navy: #dce8f8;
-	--color-success: #8fe3b8;
-	--color-success-tint: #0f4a33;
-	--color-deep: #03224a;
-	/* The profile card on the rail: one step up from deep, the same in both themes like the rail itself. */
-	--color-deep-lift: #083572;
-	--color-paper-ring: #2a4f82;
-	--color-dash: #6f8fba;
-	/* Dim layer behind modal sheets: a dark navy veil that works over both themes. */
-	--color-scrim: color-mix(in srgb, #010d1f 60%, transparent);
-	/* Actions: white on navy, as on the landing. Hover and press step toward the page. */
-	--color-action: #fff;
-	--color-on-action: #03224a;
-	--color-action-hover: color-mix(in srgb, var(--color-action) 86%, var(--color-navy));
-	--color-action-press: color-mix(in srgb, var(--color-action) 74%, var(--color-navy));
+	--color-paper: #ffffff;
+	--color-quiet: #f0f3fa;
+	--color-ink: #0b2a6f;
+	--color-ink-deep: #071d50;
+	--color-slate: #4a5a85;
+	--color-blue: #1440c8;
+	--color-blue-deep: #0f33a6;
+	--color-gold: #f6b418;
+	--color-pale: #ffe7a3;
+	--color-line: #d5dbea;
+	--color-edge: #7280a8;
+	--color-mark: #062e5f;
+	--color-bracket: #2bb2e4;
+	--color-danger: #a61b1b;
+	--color-danger-deep: #861414;
+	--color-danger-soft: #fbe9e9;
+	--color-warning: #7a4700;
+	--color-warning-soft: #fff1cc;
+	--color-success: #1a6b43;
+	--color-success-soft: #e3f3ea;
+	/* The veil behind a dialog. */
+	--color-scrim: color-mix(in srgb, var(--color-ink) 60%, transparent);
 
-	--color-background: var(--color-navy);
-	--color-foreground: #fff;
-	--color-card: var(--color-navy-lift);
-	--color-muted: var(--color-navy-deep);
-	--color-muted-foreground: var(--color-mist);
+	/* What the shared components read. */
+	--color-background: var(--color-paper);
+	--color-foreground: var(--color-ink);
+	--color-card: var(--color-quiet);
+	--color-muted: var(--color-paper);
+	--color-muted-foreground: var(--color-slate);
+	--color-link: var(--color-blue);
+	--color-field: var(--color-paper);
+	--color-action: var(--color-ink);
+	--color-on-action: var(--color-paper);
+	--color-action-hover: var(--color-ink-deep);
+	--color-action-press: var(--color-ink-deep);
 	--color-primary: var(--color-action);
 	--color-primary-foreground: var(--color-on-action);
-	--color-destructive: var(--color-signal);
-	--color-destructive-foreground: #fff;
-	--color-border: color-mix(in srgb, var(--color-sky) 28%, transparent);
-	/* Field outlines need 3:1 against the field (WCAG 1.4.11). */
-	--color-input: color-mix(in srgb, var(--color-mist) 50%, transparent);
-	--color-ring: var(--color-sky);
-	/* The admin's filled field and segmented group: a step between deep and lift, with no outline at rest. */
-	--color-field: color-mix(in srgb, var(--color-navy-deep) 70%, var(--color-navy-lift));
+	--color-destructive: var(--color-danger);
+	--color-destructive-foreground: var(--color-paper);
+	--color-border: var(--color-line);
+	--color-input: var(--color-edge);
+	--color-ring: var(--color-blue);
 
 	/*
-	 * The admin's rounded corners (public pages keep `rounded`, 4px). control: fields, disclosures and previews;
-	 * segmented: half the 50px group (44px cells and a 3px inset), a pill on one row that does not clip its cells
-	 * when it wraps; card: panels.
+	 * Old names, by colour or by the previous design: each points at the role that does its job. No new use; the sign-ups,
+	 * forum and panel units replace theirs and delete the line that is left without one (DESIGN.md, «Old names»).
 	 */
-	--radius-control: 0.75rem;
-	--radius-segmented: 1.5625rem;
-	--radius-card: 1.25rem;
+	--color-navy: var(--color-paper);
+	--color-navy-deep: var(--color-line);
+	--color-navy-lift: var(--color-quiet);
+	--color-sky: var(--color-blue);
+	--color-sky-bright: var(--color-blue-deep);
+	--color-mist: var(--color-slate);
+	--color-signal: var(--color-danger);
+	--color-signal-press: var(--color-danger-deep);
+	--color-error: var(--color-danger);
+	--color-ok: var(--color-success);
+	--color-tint-red: var(--color-danger-soft);
+	--color-on-tint-red: var(--color-danger);
+	--color-tint-blue: var(--color-pale);
+	--color-on-tint-blue: var(--color-ink);
+	--color-tint-navy: var(--color-line);
+	--color-on-tint-navy: var(--color-ink);
+	--color-success-tint: var(--color-success-soft);
+	--color-deep: var(--color-blue);
+	--color-deep-lift: var(--color-blue-deep);
+	--color-paper-ring: var(--color-line);
+	--color-dash: var(--color-edge);
 
-	/* Brand: the wordmark only. Display: titles, Mona Sans expanded (see the utility below). Body: text.
-	   Mono: dates, branch names, short hashes. */
-	--font-brand: "Audiowide", ui-sans-serif, system-ui, sans-serif;
-	--font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	/* 4px on what can be pressed, square on everything else. Tailwind's larger steps are pinned, so none can come back. */
+	--radius-md: 0.25rem;
+	--radius-lg: 0.25rem;
+	--radius-xl: 0.25rem;
+	--radius-2xl: 0.25rem;
+	--radius-control: 0.25rem;
+	--radius-segmented: 0.25rem;
+	--radius-card: 0;
 
-	--ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+	/* Display: the title of a page and its big dates, never under 24px (see the utility below). Sans: everything else.
+	   Code: only what is typed in a terminal or an editor, in the reader's own monospaced face. */
+	--font-display: "Alfa Slab One", "Rockwell Extra Bold", Rockwell, serif;
+	--font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+	--font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--default-mono-font-family: var(--font-code);
+	/* Old name, to migrate: there is no monospaced label any more. Figures in a column take `tabular-nums`. */
+	--font-mono: var(--font-sans);
+
+	/* How things arrive: the same curve everywhere. */
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-reveal: var(--ease-out);
 }
 
 /*
- * Light theme: the landing's values for the shared tokens (pale surfaces, navy ink, a deeper sky that still
- * reads as text) plus the admin-only ones, each checked for contrast:
- * - foreground #0b2447 is 12.9:1 or more on every surface; mist #45556d is 6.3:1 or more.
- * - sky #0a6f9e is 4.6:1 or more as text; white on sky, sky-bright and sky-press is 5.5:1 or more.
- * - hover and press go darker here (lighter would fade into the page).
- * - action is navy ink with white text (15:1); its hover and press stay 11:1 or more.
- * - signal is the brand red #b7353e, a fill with white text (5.9:1); error is its text form, 5.5:1 or more on every surface.
- * - the tints are the design's pale surfaces with their deep text (4.7:1 or more, success included).
- * - input outlines are 3.2:1 or more against the field (WCAG 1.4.11).
+ * A blue ground: everything on it follows, focus included. The roles above that point at another role are restated,
+ * because a custom property is resolved where it is declared.
  */
-:root[data-theme="light"] {
-	--color-navy: #f4f7fb;
-	--color-navy-deep: #e4ebf4;
-	--color-navy-lift: #ffffff;
-	--color-sky: #0a6f9e;
-	--color-sky-bright: #085f87;
-	--color-sky-press: #064e70;
-	--color-mist: #45556d;
-	--color-error: #b3202b;
-	/* 5.4:1 or more on every light surface. */
-	--color-ok: #0a6b46;
-	--color-signal: #b7353e;
-	--color-signal-press: #9d2c34;
-	--color-tint-red: #f8e8ea;
-	--color-on-tint-red: #8d2930;
-	--color-tint-blue: #e3f2fa;
-	--color-on-tint-blue: #075a80;
-	--color-tint-navy: #e4ebf4;
-	--color-on-tint-navy: #053066;
-	--color-success: #1f7a4d;
-	--color-success-tint: #e6f4ec;
-	--color-paper-ring: #c4d2e4;
-	--color-dash: #9fb3cc;
+[data-ground="blue"] {
+	--color-background: var(--color-blue);
+	--color-foreground: #ffffff;
+	--color-muted-foreground: #dfe6fb;
+	--color-link: var(--color-pale);
+	--color-card: var(--color-blue-deep);
+	--color-muted: var(--color-blue);
+	--color-field: var(--color-blue);
+	--color-border: color-mix(in srgb, #ffffff 30%, transparent);
+	--color-input: #a9bffa;
+	--color-ring: var(--color-gold);
+	--color-action: var(--color-gold);
+	--color-on-action: var(--color-ink);
+	--color-action-hover: var(--color-pale);
+	--color-action-press: var(--color-pale);
+	--color-primary: var(--color-gold);
+	--color-primary-foreground: var(--color-ink);
+	--color-danger: #ffc9c9;
+	--color-warning: var(--color-pale);
+	--color-success: #a5edc6;
+	--color-mark: #ffffff;
 
-	--color-foreground: #0b2447;
-	--color-action: #0b2447;
-	--color-on-action: #ffffff;
-	--color-border: color-mix(in srgb, var(--color-sky) 35%, transparent);
-	--color-input: color-mix(in srgb, var(--color-mist) 70%, transparent);
-	/* Darker than the page and the cards here (a lighter step would vanish into them); ink on it is 11:1 or more. */
-	--color-field: color-mix(in srgb, var(--color-navy-deep) 90%, var(--color-mist));
-	color-scheme: light;
-}
-
-/* Pieces drawn for one theme only (the toggle's sun and moon, the white and the navy logo). */
-:root[data-theme="light"] .theme-dark-only,
-:root:not([data-theme="light"]) .theme-light-only {
-	display: none;
+	/* Old names. */
+	--color-sky: var(--color-pale);
+	--color-sky-bright: #ffffff;
+	--color-mist: var(--color-muted-foreground);
+	--color-error: var(--color-danger);
+	--color-ok: var(--color-success);
 }
 
 @layer base {
 	html {
 		font-variant-ligatures: none;
-		color-scheme: dark;
-		background: var(--color-navy);
-		scrollbar-color: var(--color-sky) var(--color-navy-deep);
+		color-scheme: light;
+		background: var(--color-background);
 		-webkit-text-size-adjust: 100%;
 	}
 
@@ -207,25 +206,20 @@
 
 	body {
 		min-height: 100vh;
-		background: var(--color-navy);
+		background: var(--color-background);
 		color: var(--color-foreground);
 		font-family: var(--font-sans);
-		font-weight: 420;
-		font-stretch: 100%;
+		font-weight: 500;
 		line-height: 1.5;
-		letter-spacing: -0.005em;
-		/* Mona Sans sets its spaces tight; bold labels and buttons read as one word without this. */
-		word-spacing: 0.08em;
-		caret-color: var(--color-sky);
 	}
 
 	::selection {
-		background: var(--color-sky);
-		color: var(--color-navy);
+		background: var(--color-pale);
+		color: var(--color-ink);
 	}
 
 	:focus-visible {
-		outline: 2px solid var(--color-sky);
+		outline: 3px solid var(--color-ring);
 		outline-offset: 3px;
 	}
 
@@ -249,7 +243,6 @@
 		cursor: not-allowed;
 	}
 
-	/* `color-scheme` already draws the native icon light on dark and dark on light. */
 	input[type="date"]::-webkit-calendar-picker-indicator,
 	input[type="time"]::-webkit-calendar-picker-indicator {
 		opacity: 0.8;
@@ -259,7 +252,7 @@
 	input[type="file"]::file-selector-button {
 		margin-right: 0.75rem;
 		padding: 0.5rem 0.875rem;
-		border: 1px solid var(--color-action);
+		border: 2px solid var(--color-action);
 		border-radius: 4px;
 		background: transparent;
 		color: var(--color-foreground);
@@ -281,14 +274,15 @@
 	}
 }
 
-/* The `font-display` utility only sets the family; titles also take the expanded heavy cut. */
+/* Alfa Slab One has one weight: a heavier one asked for by mistake must not be drawn by the browser. */
 @utility font-display {
 	font-family: var(--font-display);
-	font-stretch: 125%;
-	font-weight: 800;
+	font-weight: 400;
+	font-synthesis: none;
+	letter-spacing: -0.012em;
 }
 
-/* The admin page grid (design/system.md «Admin page layout»): 4 columns <640, 8 to 1023, 12 from 1024; gap 16px, 24px from 1024. */
+/* The admin page grid (app/admin/layout.tsx): 4 columns <640, 8 to 1023, 12 from 1024; gap 16px, 24px from 1024. */
 @utility admin-grid {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));

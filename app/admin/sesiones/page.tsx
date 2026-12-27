@@ -46,7 +46,7 @@ export default async function AdminSessionsPage() {
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1.5">
                   <SectionTitle id={headingId} className={isAdmin ? "wrap-anywhere" : "sr-only"}>
                     {owner}
-                    <span className="ml-3 font-mono text-[0.8125rem] font-normal font-stretch-normal text-mist">{pluralize(group.sessions.length, "sesión", "sesiones")}</span>
+                    <span className="ml-3 font-mono text-[0.8125rem] font-normal text-mist">{pluralize(group.sessions.length, "sesión", "sesiones")}</span>
                   </SectionTitle>
                   {isAdmin && (group.userEmail || group.userId === null) ? (
                     <p className="font-mono text-[0.8125rem] text-mist wrap-anywhere">{group.userId === null ? "Acceso de emergencia con contraseña" : group.userEmail}</p>

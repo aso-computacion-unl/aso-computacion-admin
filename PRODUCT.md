@@ -31,11 +31,11 @@ Content admin for the ASO Computación landing page, plus the two student-facing
 - Deleting is two steps: items go to a trash and are removed for good (with their files) only by an Admin.
 - UI copy is in Spanish, neutral tone; code and docs are in English (the README, CONTRIBUTING and SECURITY are in Spanish for the board).
 - Board privacy: a member record holds only name, role, and photo. There are no fields for phones, ages, emails, or a personal Instagram.
-- UI stack (user choice): Tailwind v4 with the landing's tokens, plus shadcn/ui primitives. Light and dark theme.
+- UI stack (user choice): Tailwind v4 with the landing's tokens, plus shadcn/ui primitives. One colour scheme, no theme toggle ([DESIGN.md](DESIGN.md)).
 
 ## Brand Commitments
 
-- Same brand as the landing (`aso-computacion-landing/PRODUCT.md`, `src/styles/global.css`): navy `#053066`, sky `#2bb2e4`, mist `#d9d9d9`, signal red `#b7353e`; Audiowide for the wordmark only, Mona Sans for display and body, Geist Mono for labels (`app/globals.css`). The landing's "repository history" (git) voice is welcome; the user did not object to developer language.
+- Same brand as the landing (`aso-computacion-landing/DESIGN.md`): blue, ink, gold and paper grounds, Alfa Slab One for titles and Schibsted Grotesk for everything else, and the two brackets of the isotype around the active thing. How the system applies it is in [DESIGN.md](DESIGN.md); the values are in `app/globals.css`. The landing's "repository history" (git) voice is welcome; the user did not object to developer language.
 - The user said it must NOT feel like a generic admin panel (a gray SaaS template with nothing of the ASO), and must NOT be slow or need many steps (uploading 10 photos cannot take 10 forms).
 - The forum follows the Issues direction (user choice): a rail of filters, a list of threads, a conversation lane per thread.
 

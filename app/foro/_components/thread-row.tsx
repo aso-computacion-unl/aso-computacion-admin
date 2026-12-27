@@ -40,7 +40,7 @@ export function ThreadRow({ thread, now, category, index }: ThreadRowProps) {
       >
         <ThreadStatusIcon status={status} />
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 [grid-area:t]">
-          <strong className="font-display text-xl leading-[1.18] font-[740] font-stretch-[110%] tracking-[-0.022em] wrap-anywhere decoration-sky decoration-2 underline-offset-5 group-hover:underline @2xl:text-[clamp(1.25rem,1.6vw,1.5rem)]">
+          <strong className="text-xl leading-[1.18] font-bold tracking-tight wrap-anywhere decoration-sky decoration-2 underline-offset-5 group-hover:underline @2xl:text-[clamp(1.25rem,1.6vw,1.5rem)]">
             {thread.title}
           </strong>
           {category ? <CategoryChip category={category} /> : null}
@@ -56,7 +56,7 @@ export function ThreadRow({ thread, now, category, index }: ThreadRowProps) {
         <span className="hidden font-mono text-sm tracking-[0.04em] text-mist @2xl:block @2xl:[grid-area:w]">
           <PostTime date={thread.lastActivityAt} now={now} />
         </span>
-        <span className="inline-flex items-center justify-end gap-1.5 self-center font-mono text-xl tracking-[-0.04em] [grid-area:r] @2xl:text-[1.375rem]">
+        <span className="inline-flex items-center justify-end gap-1.5 self-center font-mono text-xl tabular-nums [grid-area:r] @2xl:text-[1.375rem]">
           <Icon name="msg" className="size-4 text-mist" />
           {thread.replyCount}
           <span className="sr-only"> {thread.replyCount === 1 ? "respuesta" : "respuestas"}</span>

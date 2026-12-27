@@ -87,7 +87,7 @@ export function Changed({ on, children }: { on: boolean; children: ReactNode }) 
 export function SiteSection({ number, children }: { number: string; children: ReactNode }) {
   return (
     <p className="mb-4 flex items-center gap-3 font-mono text-xs font-semibold tracking-widest uppercase">
-      <b className="grid h-6 min-w-8.5 place-items-center bg-signal font-semibold text-destructive-foreground">{number}</b>
+      <b className="grid h-6 min-w-8.5 place-items-center bg-ink font-semibold text-paper">{number}</b>
       {children}
     </p>
   );

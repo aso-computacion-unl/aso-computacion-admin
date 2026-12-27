@@ -166,7 +166,7 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
 
       <aside aria-labelledby={sideHeadingId} data-slot="publish-side" className="contents lg:sticky lg:top-22 lg:block">
         <div className="grid min-w-0 gap-4 rounded-card bg-card p-4 md:p-5 lg:rounded-b-none">
-          <h2 id={sideHeadingId} className="text-lg leading-[1.3] font-bold font-stretch-semi-expanded">
+          <h2 id={sideHeadingId} className="text-lg leading-[1.3] font-bold">
             Dónde se ve
           </h2>
           <div className="grid min-w-0 gap-1.5">

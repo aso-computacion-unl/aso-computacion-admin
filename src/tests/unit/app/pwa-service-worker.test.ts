@@ -108,9 +108,9 @@ describe("the offline page", () => {
     expect(html).not.toMatch(/\bsrc=|<link|url\(|@import|<script/);
   });
 
-  it("says what happened in both colour schemes and offers a retry of the address that failed", () => {
+  it("says what happened, in the one colour scheme, and offers a retry of the address that failed", () => {
     expect(html).toContain('<html lang="es">');
-    expect(html).toContain("prefers-color-scheme: light");
+    expect(html).not.toContain("prefers-color-scheme");
     expect(html).toMatch(/<h1>[^<]*conexión/);
     // An empty href is the page's own address: following it loads it again.
     expect(html).toMatch(/<a [^>]*href=""[^>]*>Reintentar<\/a>/);

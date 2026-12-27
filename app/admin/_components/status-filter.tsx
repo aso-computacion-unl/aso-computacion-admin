@@ -30,16 +30,16 @@ interface StatusFilterProps {
 export function StatusFilter({ path, current, counts, search = "" }: StatusFilterProps) {
   return (
     <nav aria-label="Filtrar por estado" className="mt-6 max-w-full">
-      <ul className="inline-flex max-w-full flex-wrap gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px]">
+      <ul className="inline-flex max-w-full flex-wrap gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px] ring-1 ring-input ring-inset">
         {STATUS_FILTERS.map((filter) => (
           <li key={filter}>
             <Link
               href={listHref(path, { filter, search })}
               aria-current={filter === current ? "true" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold whitespace-nowrap text-mist max-[24rem]:gap-1.5 max-[24rem]:px-1.5 sm:px-4",
+                "inline-flex min-h-11 items-center gap-2 rounded px-3 text-sm font-semibold whitespace-nowrap text-mist max-[24rem]:gap-1.5 max-[24rem]:px-1.5 sm:px-4",
                 "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
-                "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground",
+                "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current]:outline-on-action",
                 "aria-[current=true]:bg-action aria-[current=true]:text-on-action",
               )}
             >

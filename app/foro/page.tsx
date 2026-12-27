@@ -124,7 +124,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
             <summary className="grid min-h-14 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t-2 border-b border-t-foreground border-b-border pr-1 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0">
                 <span className="mb-0.5 block font-mono text-xs font-medium tracking-[0.1em] text-mist uppercase">Categoría</span>
-                <strong className="font-display text-xl font-[760] font-stretch-[112%] tracking-[-0.02em] wrap-anywhere">
+                <strong className="text-xl font-extrabold wrap-anywhere">
                   {category?.name ?? "Todas"} · {inScope} {inScope === 1 ? "hilo" : "hilos"}
                 </strong>
               </span>
@@ -143,7 +143,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
           {search !== "" && items.length > 0 ? (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6">
               <div className="min-w-0">
-                <h2 id="lista-titulo" className="font-display text-xl font-[760] font-stretch-[112%] tracking-[-0.02em] wrap-anywhere">
+                <h2 id="lista-titulo" className="text-xl font-extrabold wrap-anywhere">
                   {counts.open + counts.solved} {counts.open + counts.solved === 1 ? "hilo" : "hilos"} para &quot;{search}&quot;
                 </h2>
                 <p className="text-mist">

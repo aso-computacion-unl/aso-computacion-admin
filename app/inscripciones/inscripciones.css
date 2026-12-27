@@ -2,16 +2,6 @@
  * Styles owned by the /inscripciones route (no dependency on the forum's stylesheet).
  */
 
-/*
- * Light theme surfaces for the page's column, as the forum gives its own: cards, lists and forms are white, the bands
- * and hovers inside them take the pale blue-grey, and the border is navy ink at low strength. Dark keeps the brand's layers.
- */
-:root[data-theme="light"] #registration-main {
-	--color-muted: #ffffff;
-	--color-card: var(--color-navy-deep);
-	--color-border: color-mix(in srgb, var(--color-foreground) 24%, transparent);
-}
-
 /* The header floats over the page: a field focused from a script (the first one with an error) stops below it, label included. */
 html:has(#registration-main) {
 	scroll-padding-top: 7.5rem;
@@ -19,8 +9,8 @@ html:has(#registration-main) {
 
 /*
  * The registration route's one idea is the landing's ticket at page scale: ink strokes on paper, a dashed perforation
- * and a stub where the visitor acts, which tears off once they are in. Only brand tokens, so both themes follow:
- * `muted` is the paper, `foreground` the ink, `mist` the soft ink, `card` the tracks and hovers. No red: an error is
+ * and a stub where the visitor acts, which tears off once they are in. Only roles:
+ * `muted` is the paper, `foreground` the ink, `mist` the soft ink, `card` the hovers. No red: an error is
  * ink with an icon and words.
  */
 @layer components {
@@ -132,10 +122,11 @@ html:has(#registration-main) {
 
 	.ticket-day {
 		grid-area: day;
+		font-family: var(--font-display);
 		font-size: 5.5rem;
-		font-weight: 300;
+		font-weight: 400;
 		line-height: 1;
-		letter-spacing: -0.07em;
+		letter-spacing: -0.012em;
 		color: var(--color-foreground);
 	}
 
@@ -143,10 +134,9 @@ html:has(#registration-main) {
 		grid-area: mon;
 		font-family: var(--font-display);
 		font-size: 1.5rem;
-		font-weight: 860;
-		font-stretch: 125%;
+		font-weight: 400;
 		line-height: 1;
-		letter-spacing: -0.03em;
+		letter-spacing: -0.012em;
 		color: var(--color-foreground);
 	}
 
@@ -178,11 +168,11 @@ html:has(#registration-main) {
 
 	.ticket-title {
 		margin: 0.75rem 0 1rem;
-		font-size: clamp(1.875rem, 11cqi, 3.75rem);
-		font-weight: 820;
-		font-stretch: 118%;
-		line-height: 0.98;
-		letter-spacing: -0.04em;
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 9cqi, 3.25rem);
+		font-weight: 400;
+		line-height: 1.04;
+		letter-spacing: -0.012em;
 		text-wrap: balance;
 		overflow-wrap: anywhere;
 	}
@@ -234,15 +224,14 @@ html:has(#registration-main) {
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--color-border);
 		font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-		font-weight: 860;
-		font-stretch: 118%;
+		font-weight: 800;
 		line-height: 1;
 		letter-spacing: -0.035em;
 	}
 
 	.ticket-meter {
 		height: 0.625rem;
-		background: var(--color-card);
+		background: var(--color-line);
 	}
 
 	.ticket-meter > i {
@@ -271,15 +260,12 @@ html:has(#registration-main) {
 		border-top-style: dashed;
 		background: var(--color-muted);
 		transform-origin: 100% 0%;
-		transition:
-			transform 0.7s var(--ease-reveal),
-			box-shadow 0.7s var(--ease-reveal);
+		transition: transform 0.7s var(--ease-reveal);
 	}
 
 	/* Torn off: the check mark says the person is in (or that their request went out), and the stub is theirs. */
 	.ticket:has(.stub-okmark) .ticket-stub {
 		transform: translateY(0.875rem) rotate(-2deg);
-		box-shadow: 0 30px 50px -34px rgb(3 34 74 / 0.55);
 	}
 
 	/* ---------- The stub: what the visitor can do about the event ---------- */
@@ -296,18 +282,14 @@ html:has(#registration-main) {
 
 	.stub-head {
 		font-size: clamp(1.875rem, 2.6vw, 2.375rem);
-		font-weight: 860;
-		font-stretch: 125%;
+		font-weight: 800;
 		line-height: 0.92;
-		letter-spacing: -0.045em;
-		text-transform: uppercase;
+		letter-spacing: -0.03em;
 	}
 
 	.stub-head > span {
 		display: block;
-		font-weight: 240;
-		font-stretch: 75%;
-		letter-spacing: -0.025em;
+		font-weight: 500;
 	}
 
 	.stub-legend {
@@ -520,8 +502,7 @@ html:has(#registration-main) {
 
 	.stub-title {
 		font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-		font-weight: 820;
-		font-stretch: 118%;
+		font-weight: 800;
 		line-height: 1;
 		letter-spacing: -0.035em;
 	}
@@ -751,12 +732,11 @@ html:has(#registration-main) {
 	}
 
 	.reg-title {
-		font-size: clamp(1.75rem, 9vw, 6.5rem);
-		font-weight: 860;
-		font-stretch: 125%;
-		line-height: 0.92;
-		letter-spacing: -0.045em;
-		text-transform: uppercase;
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 9vw, 4.75rem);
+		font-weight: 400;
+		line-height: 1;
+		letter-spacing: -0.012em;
 		overflow-wrap: anywhere;
 	}
 
@@ -810,8 +790,7 @@ html:has(#registration-main) {
 
 	.reg-stub-name {
 		font-size: 1.25rem;
-		font-weight: 820;
-		font-stretch: 118%;
+		font-weight: 800;
 		line-height: 1;
 		letter-spacing: -0.03em;
 	}
@@ -888,10 +867,11 @@ html:has(#registration-main) {
 	}
 
 	.reg-card-day {
+		font-family: var(--font-display);
 		font-size: 2.25rem;
-		font-weight: 300;
+		font-weight: 400;
 		line-height: 1;
-		letter-spacing: -0.07em;
+		letter-spacing: -0.012em;
 		color: var(--color-foreground);
 	}
 
@@ -903,8 +883,7 @@ html:has(#registration-main) {
 
 	.reg-card-title {
 		font-size: 1.25rem;
-		font-weight: 820;
-		font-stretch: 118%;
+		font-weight: 800;
 		line-height: 1.1;
 		letter-spacing: -0.03em;
 		overflow-wrap: anywhere;
@@ -1007,8 +986,7 @@ html:has(#registration-main) {
 
 	.reg-empty-title {
 		font-size: 1.75rem;
-		font-weight: 820;
-		font-stretch: 118%;
+		font-weight: 800;
 		line-height: 1;
 		letter-spacing: -0.035em;
 		color: var(--color-foreground);

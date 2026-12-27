@@ -25,7 +25,7 @@ export function FaqPreview({ values, changed }: { values: FaqFormValues; changed
           <Changed on={changed.has("answer")}>{values.answer}</Changed>
         </p>
         {command ? (
-          <p className="font-mono text-sm text-sky">
+          <p className="font-code text-sm text-sky">
             <Changed on={changed.has("command")}>❯ git help {command}</Changed>
           </p>
         ) : null}
@@ -42,7 +42,7 @@ export function FaqCardPreview({ values }: { values: FaqFormValues }) {
     <CardPreview label="Así se verá en el sitio" section="Preguntas frecuentes">
       <b className="leading-[1.3] wrap-anywhere">{values.question || "Sin pregunta"}</b>
       {values.answer.trim() ? <p className="line-clamp-3 text-sm whitespace-pre-line text-mist wrap-anywhere">{values.answer}</p> : null}
-      {command ? <p className="font-mono text-[0.8125rem] text-sky wrap-anywhere">❯ git help {command}</p> : null}
+      {command ? <p className="font-code text-[0.8125rem] text-sky wrap-anywhere">❯ git help {command}</p> : null}
     </CardPreview>
   );
 }

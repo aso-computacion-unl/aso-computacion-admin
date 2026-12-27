@@ -3,8 +3,6 @@ import { Button } from "@/components/ui/button";
 import { initialsOf } from "@/interface/forum/forum-display";
 import { cn } from "@/lib/utils";
 
-import { ThemeToggle } from "../../_components/theme-toggle";
-
 import { GuardedForm, GuardedLink } from "./unsaved-changes";
 
 interface ProfileCardProps {
@@ -24,9 +22,9 @@ const NOTICE_ID = "rail-session-notice";
 
 /**
  * Who is signed in, always in sight at the foot of the desktop rail (a phone has the menu of its top bar instead):
- * avatar, name, role and three actions as named icons (Mis sesiones, the theme, Cerrar sesión). In the emergency
+ * avatar, name, role and two actions as named icons (Mis sesiones, Cerrar sesión). In the emergency
  * session the whole card turns tint-red, the role reads «Emergencia» on signal and Cerrar sesión is the danger button;
- * that session has no account, so it has no «Mis sesiones». The card sits on the navy rail in both themes.
+ * that session has no account, so it has no «Mis sesiones». The card sits on the blue rail.
  */
 export function ProfileCard({ name, roleLabel, shortRoleLabel, emergency, notice, signOut }: ProfileCardProps) {
   const action = cn(
@@ -57,7 +55,7 @@ export function ProfileCard({ name, roleLabel, shortRoleLabel, emergency, notice
         <b className="max-w-19 text-xs leading-tight font-bold wrap-anywhere">{name}</b>
         <span
           className={cn(
-            "rounded-full px-2 py-0.75 text-[0.6875rem] leading-none font-semibold whitespace-nowrap",
+            "rounded-xs px-2 py-0.75 text-[0.6875rem] leading-none font-semibold whitespace-nowrap",
             emergency ? "bg-signal text-white" : "text-white/80 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.25)]",
           )}
         >
@@ -80,7 +78,6 @@ export function ProfileCard({ name, roleLabel, shortRoleLabel, emergency, notice
             <Icon name="monitor" className="size-5" />
           </GuardedLink>
         )}
-        <ThemeToggle className={action} />
         <GuardedForm action={signOut} className="contents">
           <Button
             type="submit"

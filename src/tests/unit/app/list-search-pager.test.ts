@@ -29,10 +29,6 @@ describe("ListSearch", () => {
     expect(html).toContain('name="q"');
   });
 
-  it("takes the admin's filled field in both themes, without a light-theme card override", () => {
-    expect(search()).not.toContain("[:root[data-theme=light]_&amp;]:bg-card");
-  });
-
   it("keeps the button next to the field when it shares a row with the status tabs", () => {
     const html = search();
 

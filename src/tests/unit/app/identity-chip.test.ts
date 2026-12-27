@@ -41,9 +41,9 @@ describe("IdentityChip", () => {
 
   it("keeps the header's look and opens downwards unless it is given a tab's: the admin and the registrations use it so", () => {
     expect(html.match(/<button [^>]*aria-haspopup="true"[^>]*>/)?.[0]).toContain(
-      'class="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out in-data-[area=admin]:rounded-full hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"',
+      'class="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"',
     );
-    expect(html.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toContain('class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-card p-2 shadow-[0_14px_32px_-10px_rgb(0_0_0/0.55)]"');
+    expect(html.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toContain('class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-2"');
   });
 
   it("names the emergency session by its label", () => {
@@ -53,19 +53,18 @@ describe("IdentityChip", () => {
     expect(button.replace(/<[^>]*>/g, "").trim()).toBe("Menú de cuenta: Emergencia");
   });
 
-  it("puts the way to install the app, where the product has one, between the theme and the sign-out", () => {
+  it("puts the way to install the app, where the product has one, before the sign-out", () => {
     const slot = (name: string) => createElement("button", { type: "button" }, name);
     const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Estudiante UNL", install: slot("Instalar"), signOut: slot("Salir") }));
 
-    expect(menu).toContain("Modo oscuro");
-    expect(menu.indexOf("Modo oscuro")).toBeLessThan(menu.indexOf("Instalar"));
+    expect(menu).toContain("Instalar");
     expect(menu.indexOf("Instalar")).toBeLessThan(menu.indexOf("Salir"));
   });
 
-  it("puts the account's own links, where the product has them, before the theme", () => {
-    const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Editor", links: createElement("a", { href: "/admin/sesiones" }, "Mis sesiones"), signOut: null }));
+  it("puts the account's own links, where the product has them, before the sign-out", () => {
+    const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Editor", links: createElement("a", { href: "/admin/sesiones" }, "Mis sesiones"), signOut: createElement("button", { type: "button" }, "Salir") }));
 
     expect(menu).toContain("Mis sesiones");
-    expect(menu.indexOf("Mis sesiones")).toBeLessThan(menu.indexOf("Modo oscuro"));
+    expect(menu.indexOf("Mis sesiones")).toBeLessThan(menu.indexOf("Salir"));
   });
 });

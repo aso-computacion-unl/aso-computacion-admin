@@ -28,7 +28,7 @@ const FILTERS = [
   { filter: "suspended", label: "Suspendidos" },
 ] as const;
 
-const CHIP = "inline-flex items-center rounded-full px-2.5 text-xs leading-5 font-semibold whitespace-nowrap";
+const CHIP = "inline-flex items-center rounded-xs px-2 text-xs leading-5 font-semibold whitespace-nowrap";
 const DATE = "font-mono text-[0.8125rem] tabular-nums max-lg:col-span-full max-lg:text-mist lg:w-px lg:whitespace-nowrap";
 const HEAD = "pt-3 pb-2.5 pr-6 text-left text-[0.8125rem] font-semibold whitespace-nowrap text-mist last:pr-0";
 const CELL = "text-left align-middle font-normal lg:py-3 lg:pr-6 lg:last:pr-0";
@@ -150,16 +150,16 @@ export default async function AdminForumMembersPage({ searchParams }: { searchPa
       {/* Filter, search and links share one row, each as wide as its content; below 1024px the search takes its own line under them. */}
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
         <nav aria-label="Filtrar miembros">
-          <ul className="inline-flex max-w-full gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px]">
+          <ul className="inline-flex max-w-full gap-[3px] overflow-hidden rounded-segmented bg-field p-[3px] ring-1 ring-input ring-inset">
             {FILTERS.map((option) => (
               <li key={option.filter}>
                 <Link
                   href={memberListHref({ filter: option.filter, search, page: 1 })}
                   aria-current={option.filter === filter ? "true" : undefined}
                   className={cn(
-                    "inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold whitespace-nowrap text-mist sm:px-4",
+                    "inline-flex min-h-11 items-center rounded px-3 text-sm font-semibold whitespace-nowrap text-mist sm:px-4",
                     "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
-                    "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground",
+                    "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current]:outline-on-action",
                     "aria-[current=true]:bg-action aria-[current=true]:text-on-action",
                   )}
                 >

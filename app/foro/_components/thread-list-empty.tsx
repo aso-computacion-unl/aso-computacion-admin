@@ -19,7 +19,7 @@ export function ThreadListEmpty({ title, children, action }: ThreadListEmptyProp
         0
       </p>
       <div className="min-w-0">
-        <h2 className="font-display text-[clamp(1.5rem,2.6vw,2.5rem)] leading-[1.05] font-[780] font-stretch-[115%] tracking-[-0.035em] wrap-anywhere">{title}</h2>
+        <h2 className="font-display text-[clamp(1.5rem,2.6vw,2.5rem)] leading-[1.05] wrap-anywhere">{title}</h2>
         <p className="mt-2.5 text-[clamp(1.0625rem,1.4vw,1.1875rem)] text-mist">{children}</p>
       </div>
       {action ? <div className="col-start-2 mt-2 flex flex-wrap gap-3">{action}</div> : null}

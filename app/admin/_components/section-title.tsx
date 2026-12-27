@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 const VARIANTS = {
   /** A section of a page: the panel, the gallery, a block of the home. */
-  section: "text-lg font-bold font-stretch-[112%]",
+  section: "text-lg font-bold",
   /** A quiet group label over a list: the commit groups, the registrations tables. */
-  label: "text-[0.8125rem] font-bold font-stretch-[118%] tracking-[0.04em] text-mist uppercase",
+  label: "text-[0.8125rem] font-bold tracking-[0.04em] text-mist uppercase",
 } as const;
 
 interface SectionTitleProps extends ComponentProps<"h2"> {

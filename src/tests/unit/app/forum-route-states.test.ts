@@ -31,14 +31,13 @@ describe("the forum error boundary", () => {
     expect(log).toHaveBeenCalledWith("Forum route error", "abc123");
   });
 
-  it("sets its title in the forum's Mona Sans title style, not the brand display face (S9)", () => {
+  it("sets its title in the display face, like every page title", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     const title = render(new Error("boom")).match(/<h1[^>]*>/)?.[0] ?? "";
 
-    expect(title).not.toContain("font-display");
-    expect(title).toContain("font-bold");
-    expect(title).toContain("font-stretch-[106%]");
+    expect(title).toContain("font-display");
+    expect(title).not.toContain("font-bold");
   });
 
   it("shows no reference when the error has no digest", () => {

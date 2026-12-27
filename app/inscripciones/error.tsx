@@ -27,7 +27,7 @@ export default function RegistrationError({ error, retry }: RegistrationErrorPro
       <span aria-hidden="true" className="grid size-12 place-items-center rounded bg-muted text-foreground">
         <Icon name="alert" className="size-6" />
       </span>
-      <h1 className="text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-bold font-stretch-[106%] tracking-tight text-balance">Algo salió mal</h1>
+      <h1 className="font-display text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.15] text-balance">Algo salió mal</h1>
       <p className="text-mist">No pudimos cargar esta página. Si ya se había inscrito, su inscripción no se perdió. Intente nuevamente en unos segundos.</p>
       {error.digest ? <p className="font-mono text-[0.8125rem] text-mist">Código: {error.digest}</p> : null}
       <div className="flex flex-wrap justify-center gap-3">

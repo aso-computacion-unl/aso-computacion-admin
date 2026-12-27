@@ -66,7 +66,7 @@ function EventCommit({ event, when }: { event: EventListItemResult; when?: "next
       editHref={`/admin/events/${event.id}/edit`}
       remove={<EventDeleteButton eventId={event.id} title={event.title} />}
     >
-      <h3 className="font-display text-lg leading-tight wrap-anywhere min-[84rem]:text-xl">
+      <h3 className="text-lg leading-tight font-extrabold wrap-anywhere min-[84rem]:text-xl">
         <Link href={`/admin/events/${event.id}/edit`} className="rounded-xs underline-offset-4 hover:underline">
           {event.title}
         </Link>
@@ -94,7 +94,7 @@ function Legend() {
         <span>Publicado<span className="hidden sm:inline">: ya está en el sitio</span></span>
       </li>
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-3 rounded-full bg-signal" />
+        <span aria-hidden="true" className="size-3 rounded-full border-2 border-ink bg-gold" />
         <span>Próximo<span className="hidden sm:inline">: publicado, aún no ocurre</span></span>
       </li>
       <li className="flex items-center gap-2">

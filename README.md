@@ -133,6 +133,7 @@ Toda la documentación del panel y del sitio público se lee en un solo lugar, c
 |---|---|
 | [README](README.md) | Presentación del proyecto (este documento) |
 | [PRODUCT.md](PRODUCT.md) | Para quién es el panel, qué problema resuelve (en inglés) |
+| [DESIGN.md](DESIGN.md) | Colores, letras, formas y componentes, y cuándo usar cada uno (en inglés) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Flujo de trabajo, guía por rol (backend, frontend, QA), reglas del código y buenas prácticas para la directiva |
 | [Requisitos](docs/portal/requisitos.qmd) | Requisitos funcionales y no funcionales del panel y de la landing, cada uno con dónde se implementa |
 | [Referencia de la API](docs/portal/api.qmd) | Los endpoints del panel, con Swagger UI para probarlos desde el portal; la especificación OpenAPI está en [docs/openapi.yaml](docs/openapi.yaml) |

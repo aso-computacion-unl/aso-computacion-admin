@@ -29,7 +29,7 @@ export default async function NewThreadPage({ params }: { params: Promise<{ slug
         <Icon name="left" className="size-4" />
         {category.name}
       </Link>
-      <h1 className="mt-1 mb-5 text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.2] font-bold font-stretch-[106%] tracking-tight">Nuevo hilo</h1>
+      <h1 className="mt-1 mb-5 font-display text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.15]">Nuevo hilo</h1>
       <p className="mb-5 text-mist">
         Se publica en <strong className="font-semibold text-foreground">{category.name}</strong>.
       </p>

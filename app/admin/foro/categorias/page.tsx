@@ -39,7 +39,7 @@ function CategoryRow({ category, position }: { category: Category; position: num
           <Stamp>{String(position).padStart(2, "0")}</Stamp>
         </div>
         <div className="grid min-w-0 gap-1 lg:pr-6">
-          <h3 className="text-base leading-snug font-bold font-stretch-[108%] wrap-anywhere">
+          <h3 className="text-base leading-snug font-bold wrap-anywhere">
             <Link href={editHref} className="rounded-xs underline-offset-4 hover:underline">
               {category.name}
             </Link>

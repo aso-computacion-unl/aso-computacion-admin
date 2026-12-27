@@ -37,7 +37,7 @@ export function ForumMast({ place, threadCount, categoryCount, title, lede, bar 
       />
 
       <div className="forum-mast-title grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-3 py-[clamp(1.375rem,2.4vw,2.125rem)] md:grid-cols-[auto_minmax(0,1fr)] md:items-end">
-        <h1 id="foro-titulo" className="forum-mask font-display text-[clamp(3rem,7vw,7rem)] leading-[0.92] font-[860] tracking-[-0.045em] uppercase wrap-anywhere">
+        <h1 id="foro-titulo" className="forum-mask font-display text-[clamp(3rem,7vw,7rem)] leading-none wrap-anywhere">
           <span className="forum-rise">{title}</span>
         </h1>
         {lede ? <div className="forum-wide-only">{lede}</div> : null}

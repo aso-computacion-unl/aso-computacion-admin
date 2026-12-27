@@ -13,7 +13,7 @@ Conventions:
 ### F1. A visitor opens the forum
 
 - **Actor**: visitor. **Entry**: `/foro`.
-- **Sees**: the sign-in gate "Su carrera se resuelve aquí", three tiles (Preguntar / Proponer / Armar equipo), the button "Entrar con Google" and "Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta." No forum content, no categories, no counts. The top bar has only the theme toggle.
+- **Sees**: the sign-in gate "Su carrera se resuelve aquí", three tiles (Preguntar / Proponer / Armar equipo), the button "Entrar con Google" and "Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta." No forum content, no categories, no counts. The top bar has only the brand and the site's links.
 - **A suspended member** (the browser still holds the cookie of that member's session, which the suspension closed): instead of the gate, the notice "Su cuenta del foro está suspendida" with "La moderación suspendió su cuenta, por eso no puede ver ni publicar en el foro." and "escriba a la directiva de ASO", and the button "Entrar con otra cuenta de Google" (D1). No forum content, no name, no way to act: the notice only changes the words. Only the holder of that member's own signed cookie sees it; a visitor, an expired or foreign cookie, an admin session and an active member see the gate or the forum as before, so nothing can be learned about an account from outside. Any page of the forum ends here for that member (`/foro/hilo/<id>` → `/foro?next=…` → the notice).
 - **After a failed sign-in** (`/foro?error=<code>`): an alert above the button, which becomes "Entrar de nuevo con Google".
 
@@ -95,7 +95,7 @@ Conventions:
 
 ### F9. A student signs out
 
-- **Entry**: «Cerrar sesión» in the identity chip ("Estudiante UNL"), in the header; on a phone, in «Cuenta» of the bottom bar, with the theme, Inicio, Inscripciones and «Instalar la app».
+- **Entry**: «Cerrar sesión» in the identity chip ("Estudiante UNL"), in the header; on a phone, in «Cuenta» of the bottom bar, with Inicio, Inscripciones and «Instalar la app».
 - **Expected**: session revoked, cookie cleared, back at the F1 gate. Works even when the session had already expired.
 
 ### F10. A student is suspended while signed in

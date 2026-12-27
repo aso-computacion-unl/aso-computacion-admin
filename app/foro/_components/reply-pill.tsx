@@ -42,13 +42,14 @@ export function ReplyPill({ formId, authorName, mine = false, replyCount }: Repl
       data-off={off || undefined}
       inert={off}
       onClick={(event) => goToReplyForm(event, formId)}
-      className="thread-band reply-pill forum-wide-only fixed left-1/2 z-20 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-full border border-border bg-deep py-2 pr-2 pl-5 sm:gap-4 sm:pl-6 text-foreground no-underline shadow-[0_10px_30px_-18px_rgb(1_13_31/0.7)]"
+      data-ground="blue"
+      className="reply-pill forum-wide-only fixed left-1/2 z-20 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded border border-border bg-background py-2 pr-2 pl-5 sm:gap-4 sm:pl-6 text-foreground no-underline "
     >
       <span className="hidden font-mono text-sm tracking-[0.1em] whitespace-nowrap text-mist uppercase sm:inline">
         {replyCount} {replyCount === 1 ? "respuesta" : "respuestas"}
       </span>
-      <b className="min-w-0 truncate text-[0.9375rem] font-bold font-stretch-[110%] sm:text-[1.0625rem]">{mine ? "Responder en el hilo" : `Responder a ${authorName}`}</b>
-      <span className="reply-pill-go inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-action px-4.5 font-semibold text-on-action">
+      <b className="min-w-0 truncate text-[0.9375rem] font-bold sm:text-[1.0625rem]">{mine ? "Responder en el hilo" : `Responder a ${authorName}`}</b>
+      <span className="reply-pill-go inline-flex min-h-11 shrink-0 items-center gap-2 rounded bg-action px-4.5 font-semibold text-on-action">
         <Icon name="down" className="size-4.5" />
         Escribir
       </span>

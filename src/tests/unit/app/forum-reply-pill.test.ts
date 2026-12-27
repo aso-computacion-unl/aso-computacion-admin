@@ -53,26 +53,25 @@ afterEach(async () => {
 const pill = (host: HTMLElement) => host.querySelector<HTMLAnchorElement>('a[href="#responder"]')!;
 
 describe("the floating reply pill", () => {
-  it("names who started the thread and how many replies it has, and leads to the reply form", async () => {
-    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 2 }));
+  it("names who asked, and leads to the reply form", async () => {
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R." }));
 
     expect(pill(host)).not.toBeNull();
-    expect(pill(host).textContent).toContain("2 respuestas");
     expect(pill(host).textContent).toContain("Responder a Mateo R.");
     expect(pill(host).textContent).toContain("Escribir");
     expect(pill(host).hasAttribute("inert")).toBe(false);
   });
 
-  it("says «Responder en el hilo» to the author of the thread, never «Responder a» themselves", async () => {
-    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Daniela P.", mine: true, replyCount: 1 }));
+  it("says «Responder en la conversación» to the author of the thread, never «Responder a» themselves", async () => {
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Daniela P.", mine: true }));
 
-    expect(pill(host).textContent).toContain("Responder en el hilo");
+    expect(pill(host).textContent).toContain("Responder en la conversación");
     expect(pill(host).textContent).not.toContain("Responder a");
     expect(pill(host).textContent).toContain("Escribir");
   });
 
   it("hides, out of the tab order too, while the form is on screen, and comes back when it leaves", async () => {
-    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 1 }));
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R." }));
 
     expect(FakeObserver.last?.observed).toEqual([form]);
 
@@ -86,7 +85,7 @@ describe("the floating reply pill", () => {
   });
 
   it("puts the caret in the reply box when pressed, so the keyboard lands where it writes", async () => {
-    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 0 }));
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R." }));
 
     await click(pill(host));
 
@@ -94,14 +93,14 @@ describe("the floating reply pill", () => {
   });
 
   it("is for wider screens: on a phone the bottom bar has «Responder»", async () => {
-    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 0 }));
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R." }));
 
     expect(pill(host).classList).toContain("forum-wide-only");
   });
 
   it("stays on screen where the browser has no IntersectionObserver", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
-    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R.", replyCount: 3 }));
+    const host = await mount(createElement(ReplyPill, { formId: "responder", authorName: "Mateo R." }));
 
     expect(pill(host).hasAttribute("inert")).toBe(false);
   });

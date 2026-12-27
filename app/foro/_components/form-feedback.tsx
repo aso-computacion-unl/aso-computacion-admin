@@ -12,16 +12,16 @@ export function ForumField({ id, label, hint, error, children }: { id: string; l
 
   return (
     <div className="grid min-w-0 gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id} className="text-[1.0625rem]">{label}</Label>
       {children(describedBy)}
       {hint ? (
-        <small id={`${id}-hint`} className="text-[0.8125rem] leading-[1.4] text-mist">
+        <small id={`${id}-hint`} className="text-[0.9375rem] leading-[1.4] text-muted-foreground">
           {hint}
         </small>
       ) : null}
       {error ? (
-        <small id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-[0.8125rem] leading-[1.35] font-semibold text-error">
-          <Icon name="alert" className="mt-px size-3.5" />
+        <small id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-[0.9375rem] leading-[1.35] font-semibold text-danger">
+          <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
           {error}
         </small>
       ) : null}
@@ -40,13 +40,13 @@ export function SubmitError({ result, returnTo }: { result: ForumActionResult | 
   if (!message) return null;
 
   return (
-    <div role="alert" className="flex gap-2 border-2 border-danger bg-danger-soft p-3 text-sm">
-      <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-error" />
+    <div role="alert" className="flex gap-2 border-2 border-danger bg-danger-soft p-4">
+      <Icon name="alert" className="mt-0.5 size-5 shrink-0 text-danger" />
       <div className="grid gap-1">
         <p>{message}</p>
-        {result?.sessionExpired && returnTo ? <p className="text-mist">Lo que escribió se conserva: al volver lo encontrará aquí.</p> : null}
+        {result?.sessionExpired && returnTo ? <p>Lo que escribiste se conserva: al volver lo encontrarás aquí.</p> : null}
         {result?.error ? (
-          <Link href={result.sessionExpired ? forumSignInHref(returnTo) : "/foro"} className="w-fit text-sky-bright underline underline-offset-4">
+          <Link href={result.sessionExpired ? forumSignInHref(returnTo) : "/foro"} className="inline-flex min-h-11 w-fit items-center font-semibold text-link underline underline-offset-4">
             {result.sessionExpired ? "Iniciar sesión" : "Volver al foro"}
           </Link>
         ) : null}

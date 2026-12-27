@@ -92,7 +92,7 @@ describe("the report button", () => {
     await click(submit(host));
     await settle();
 
-    expect(host.querySelector('[role="status"]')?.textContent).toContain("Ya reportó esta publicación");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("Ya reportaste esta publicación");
     expect(host.querySelector('[role="alert"]')).toBeNull();
     expect(host.querySelector("button")).toBeNull();
   });

@@ -96,11 +96,11 @@ test("every member screen fits a 375 px phone, and Abiertas / Resueltas split th
 
   // An open thread says so in words, like a solved one.
   await page.goto("/foro/hilo/t-open");
-  await expect(page.getByText("Abierto", { exact: true })).toBeVisible();
+  await expect(page.getByText("Abierta", { exact: true })).toBeVisible();
 
   await page.goto("/foro/hilo/t-locked");
-  await expect(page.getByText("Hilo cerrado por la moderación")).toBeVisible();
-  await expect(page.getByLabel("Su respuesta")).toHaveCount(0);
+  await expect(page.getByText("Conversación cerrada por la moderación")).toBeVisible();
+  await expect(page.getByLabel("Tu respuesta")).toHaveCount(0);
 
   await context.close();
 });
@@ -176,7 +176,7 @@ test("a member edits their own thread and reply, which then read «editado», an
   const opening = page.locator("article").first();
   await opening.getByRole("button", { name: "Editar" }).click();
   await opening.getByLabel("Título").fill("Duda sobre malloc y free");
-  await opening.getByLabel("Texto del hilo").fill("¿Cuándo libero la memoria?");
+  await opening.getByLabel("Tu mensaje").fill("¿Cuándo libero la memoria?");
   await opening.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Duda sobre malloc y free" })).toBeVisible();
   await expect(opening).toContainText("¿Cuándo libero la memoria?");
@@ -185,7 +185,7 @@ test("a member edits their own thread and reply, which then read «editado», an
   // Their reply: the text only.
   const mine = page.locator("#respuesta-r-edit-mine");
   await mine.getByRole("button", { name: "Editar" }).click();
-  await mine.getByLabel("Su respuesta").fill("Me respondo: con free, una sola vez.");
+  await mine.getByLabel("Tu respuesta").fill("Me respondo: con free, una sola vez.");
   await mine.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(mine).toContainText("Me respondo: con free, una sola vez.");
   await expect(mine).toContainText("editado");
@@ -227,7 +227,7 @@ test("S11: a solved thread lifts its best answer under the question, and the rep
 
   // Here the form is on screen too, so the pill has stepped aside; back at the top it floats again.
   const pill = page.getByRole("link", { name: /Responder a Mateo R\./ });
-  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(page.getByLabel("Tu respuesta")).toBeInViewport();
   await expect(pill).toBeHidden();
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(pill).toBeVisible();
@@ -235,8 +235,8 @@ test("S11: a solved thread lifts its best answer under the question, and the rep
   // It is reachable by keyboard, lands the caret in the reply box, and leaves while the form is on screen.
   await pill.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Su respuesta")).toBeFocused();
-  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(page.getByLabel("Tu respuesta")).toBeFocused();
+  await expect(page.getByLabel("Tu respuesta")).toBeInViewport();
   await expect(pill).toBeHidden();
 
   // A locked thread takes no replies: no pill.
@@ -270,11 +270,11 @@ test("a member reacts to a reply, marks the best answer of their thread and repo
   // The author of the thread marks the best answer and takes the mark back. Their own post has no «Reportar».
   await expect(page.getByRole("button", { name: "Reportar" })).toHaveCount(1);
   await page.getByRole("button", { name: "Marcar como mejor respuesta" }).click();
-  await expect(page.getByRole("link", { name: "Resuelto" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Resuelta/ })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: /^Mejor respuesta/ })).toBeVisible();
   await page.getByRole("button", { name: "Quitar de mejor respuesta" }).click();
   await expect(page.getByRole("button", { name: "Marcar como mejor respuesta" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Resuelto" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /^Resuelta/ })).toHaveCount(0);
 
   // Reporting someone else's thread: a reason, a note, a confirmation; a second report is told as already sent.
   await page.goto("/foro/hilo/t-open");
@@ -291,7 +291,7 @@ test("a member reacts to a reply, marks the best answer of their thread and repo
   await page.reload();
   await page.getByRole("button", { name: "Reportar" }).click();
   await page.getByRole("button", { name: "Enviar reporte" }).click();
-  await expect(page.getByText("Ya reportó esta publicación. La moderación la revisará.")).toBeVisible();
+  await expect(page.getByText("Ya reportaste esta publicación. La moderación la revisará.")).toBeVisible();
   expect(await prisma.forumReport.count({ where: { threadId: "t-open" } })).toBe(1);
 
   await context.close();
@@ -376,12 +376,12 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   await expect(page.getByRole("heading", { level: 1, name: "Hilo creado desde el e2e" })).toBeVisible();
 
   // The reply appears in the thread without leaving the page, and an empty one is refused next to its field.
-  await page.getByLabel("Su respuesta").fill("Mi primera respuesta");
+  await page.getByLabel("Tu respuesta").fill("Mi primera respuesta");
   await page.getByRole("button", { name: "Responder" }).click();
   await expect(page.getByText("Respuesta publicada.")).toBeVisible();
   await expect(page.getByText("Mi primera respuesta")).toBeVisible();
   await page.getByRole("button", { name: "Responder" }).click();
-  await expect(page.getByLabel("Su respuesta")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Tu respuesta")).toHaveAttribute("aria-invalid", "true");
 
   // The refused reply took the caret back to its field, and the phone's bottom bar waits for the writer to leave it.
   await page.getByRole("heading", { level: 1 }).click();

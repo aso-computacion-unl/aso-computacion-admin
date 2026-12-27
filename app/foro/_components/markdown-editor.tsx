@@ -70,13 +70,13 @@ export function MarkdownEditor({ value, onChange, rows = 8, ...field }: Markdown
           </Button>
         ))}
       </div>
-      <Textarea ref={textarea} rows={rows} value={value} onChange={(event) => onChange(event.target.value)} className="font-code text-[0.9rem] leading-[1.6] pointer-coarse:text-base" {...field} />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.8125rem] leading-[1.4]">
+      <Textarea ref={textarea} rows={rows} value={value} onChange={(event) => onChange(event.target.value)} className="text-[1.0625rem] leading-[1.55]" {...field} />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[0.9375rem] leading-[1.4]">
         {/* The browser cuts what is typed or pasted at the limit without a word; the toolbar can go past it, and the server refuses that text whole. */}
-        <p role="status" className="font-semibold text-error">
-          {value.length > field.maxLength ? "Pasó el límite: acorte el texto para poder enviarlo." : value.length === field.maxLength ? "Llegó al límite: lo que pase de aquí no se guarda." : null}
+        <p role="status" className="font-semibold text-danger">
+          {value.length > field.maxLength ? "Pasaste el límite: acorta el texto para poder enviarlo." : value.length === field.maxLength ? "Llegaste al límite: lo que pase de aquí no se guarda." : null}
         </p>
-        <span className="ml-auto font-code text-xs text-mist">
+        <span className="ml-auto text-muted-foreground tabular-nums">
           {value.length} / {field.maxLength}
         </span>
       </div>

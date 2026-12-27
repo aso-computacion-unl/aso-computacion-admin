@@ -30,8 +30,8 @@ export function ReplyForm({ threadId, memberId }: { threadId: string; memberId: 
   }, [state]);
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-3 border-2 border-foreground bg-muted px-4 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6">
-      <ForumField id={`${id}-body`} label="Su respuesta" hint="Admite Markdown: **negrita**, *cursiva*, listas, enlaces y bloques de código." error={errors.body}>
+    <form onSubmit={handleSubmit} noValidate className="grid gap-4 bg-quiet px-5 py-6 md:px-8 md:py-8">
+      <ForumField id={`${id}-body`} label="Tu respuesta" hint="Puedes dar formato con los botones o con Markdown." error={errors.body}>
         {(describedBy) => (
           <MarkdownEditor
             id={`${id}-body`}
@@ -40,7 +40,7 @@ export function ReplyForm({ threadId, memberId }: { threadId: string; memberId: 
             onChange={(value) => setValue("body", value)}
             rows={5}
             maxLength={BODY_MAX}
-            placeholder="Escriba su respuesta."
+            placeholder="Cuenta cómo lo resolviste o por dónde empezar."
             required
             aria-describedby={describedBy}
             aria-invalid={errors.body ? true : undefined}
@@ -49,17 +49,17 @@ export function ReplyForm({ threadId, memberId }: { threadId: string; memberId: 
       </ForumField>
       <SubmitError result={state} returnTo={`/foro/hilo/${encodeURIComponent(threadId)}`} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div aria-live="polite" className="text-sm text-mist">
+        <div aria-live="polite" className="text-muted-foreground">
           {state?.success ? (
-            <p className="flex items-center gap-1.5 font-semibold text-sky-bright">
+            <p className="flex items-center gap-1.5 font-semibold text-success">
               <Icon name="check" className="size-4 stroke-[2.25]" />
               Respuesta publicada.
             </p>
           ) : (
-            <p>Se publica con el nombre de su cuenta de Google.</p>
+            <p>Se publica con el nombre de tu cuenta de Google.</p>
           )}
         </div>
-        <Button type="submit" busy={pending} aria-disabled={pending || undefined} className="min-h-12">
+        <Button type="submit" busy={pending} aria-disabled={pending || undefined} className="min-h-13 px-6 text-lg max-sm:w-full">
           <Icon name="reply" />
           {pending ? "Publicando…" : "Responder"}
         </Button>

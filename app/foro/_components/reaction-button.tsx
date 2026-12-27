@@ -25,10 +25,10 @@ export function ReactionButton({ target, count, mine }: { target: { kind: "threa
 
   return (
     <>
-      <Button variant="quiet" size="sm" aria-pressed={state.mine} aria-disabled={pending || undefined} onClick={toggle} className={state.mine ? "text-sky-bright" : undefined}>
-        <Icon name="star" className="size-4" />
+      <Button variant="quiet" aria-pressed={state.mine} aria-disabled={pending || undefined} onClick={toggle} className="group aria-pressed:text-foreground">
+        <Icon name="star" className="group-aria-pressed:fill-current" />
         Me sirvió
-        <span className="font-mono text-xs tabular-nums">{state.count}</span>
+        <span className="tabular-nums">{state.count}</span>
       </Button>
       <InlineError message={error} />
     </>

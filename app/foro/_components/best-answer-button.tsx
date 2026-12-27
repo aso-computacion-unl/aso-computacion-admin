@@ -17,7 +17,6 @@ export function BestAnswerButton({ threadId, replyId, isBest }: { threadId: stri
     <>
       <Button
         variant="quiet"
-        size="sm"
         busy={pending}
         aria-disabled={pending || undefined}
         onClick={() =>
@@ -29,7 +28,7 @@ export function BestAnswerButton({ threadId, replyId, isBest }: { threadId: stri
           )
         }
       >
-        <Icon name="merge" className="size-4" />
+        <Icon name="check" />
         {isBest ? "Quitar de mejor respuesta" : "Marcar como mejor respuesta"}
       </Button>
       <InlineError message={error} />

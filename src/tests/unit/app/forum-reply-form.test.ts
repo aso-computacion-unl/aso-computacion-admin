@@ -31,7 +31,7 @@ describe("the reply form", () => {
     replyMock.mockResolvedValue({ success: true, id: "reply-3" });
     const host = await mount(createElement(ReplyForm, { threadId: "thread-1", memberId: "m1" }));
 
-    expect(host.querySelector("label")?.textContent).toBe("Su respuesta");
+    expect(host.querySelector("label")?.textContent).toBe("Tu respuesta");
     await typeInto(field(host, 'textarea[name="body"]'), "Guarde el siguiente antes de liberar.");
     await click(submitButton(host));
     await settle();
@@ -75,13 +75,13 @@ describe("the reply form", () => {
     expect(field(host, '[role="status"]').textContent).toBe("");
 
     await typeInto(field(host, 'textarea[name="body"]'), "a".repeat(5000));
-    expect(field(host, '[role="status"]').textContent).toContain("Llegó al límite");
+    expect(field(host, '[role="status"]').textContent).toContain("Llegaste al límite");
 
     // The toolbar can go past the limit, and the server refuses that text whole: nothing is cut.
     field<HTMLTextAreaElement>(host, 'textarea[name="body"]').setSelectionRange(0, 1);
     await click(field(host, 'button[aria-label="Negrita"]'));
     expect(host.textContent).toContain("5004 / 5000");
-    expect(field(host, '[role="status"]').textContent).toBe("Pasó el límite: acorte el texto para poder enviarlo.");
+    expect(field(host, '[role="status"]').textContent).toBe("Pasaste el límite: acorta el texto para poder enviarlo.");
   });
 
   it("shows the body error under the field", async () => {

@@ -153,7 +153,7 @@ describe("editing one's own post (D2)", () => {
     await typeInto(field(host, 'textarea[name="body"]'), "Texto corregido");
     await click(field(host, 'button[type="submit"]'));
     await settle();
-    expect(host.textContent).toContain("Lo que escribió se conserva");
+    expect(host.textContent).toContain("Lo que escribiste se conserva");
     await unmountAll();
 
     const again = await mount(createElement(EditPost, { target: threadTarget, memberId: "m1" }));

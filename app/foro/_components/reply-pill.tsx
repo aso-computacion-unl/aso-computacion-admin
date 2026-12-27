@@ -11,9 +11,8 @@ interface ReplyPillProps {
   formId: string;
   /** Who opened the thread: «Responder a …». */
   authorName: string;
-  /** The reader opened the thread: they are not asked to answer themselves, the pill says «Responder en el hilo». */
+  /** The reader opened the thread: they are not asked to answer themselves, the pill says «Responder en la conversación». */
   mine?: boolean;
-  replyCount: number;
 }
 
 /**
@@ -22,7 +21,7 @@ interface ReplyPillProps {
  * an IntersectionObserver it simply stays. forum.css also hides it while another text field is open or in use, and on a
  * phone, where the bottom bar offers «Responder» on the pages that hold this pill.
  */
-export function ReplyPill({ formId, authorName, mine = false, replyCount }: ReplyPillProps) {
+export function ReplyPill({ formId, authorName, mine = false }: ReplyPillProps) {
   const [off, setOff] = useState(false);
 
   useEffect(() => {
@@ -42,13 +41,9 @@ export function ReplyPill({ formId, authorName, mine = false, replyCount }: Repl
       data-off={off || undefined}
       inert={off}
       onClick={(event) => goToReplyForm(event, formId)}
-      data-ground="blue"
-      className="reply-pill forum-wide-only fixed left-1/2 z-20 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded border border-border bg-background py-2 pr-2 pl-5 sm:gap-4 sm:pl-6 text-foreground no-underline "
+      className="reply-pill forum-wide-only fixed left-1/2 z-20 flex max-w-[calc(100vw-2rem)] items-center gap-5 rounded border-2 border-ink bg-paper py-1.5 pr-1.5 pl-5"
     >
-      <span className="hidden font-mono text-sm tracking-[0.1em] whitespace-nowrap text-mist uppercase sm:inline">
-        {replyCount} {replyCount === 1 ? "respuesta" : "respuestas"}
-      </span>
-      <b className="min-w-0 truncate text-[0.9375rem] font-bold sm:text-[1.0625rem]">{mine ? "Responder en el hilo" : `Responder a ${authorName}`}</b>
+      <b className="min-w-0 truncate text-[1.0625rem] font-bold">{mine ? "Responder en la conversación" : `Responder a ${authorName}`}</b>
       <span className="reply-pill-go inline-flex min-h-11 shrink-0 items-center gap-2 rounded bg-action px-4.5 font-semibold text-on-action">
         <Icon name="down" className="size-4.5" />
         Escribir

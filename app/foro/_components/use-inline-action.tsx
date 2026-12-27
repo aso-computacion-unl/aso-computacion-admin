@@ -38,7 +38,7 @@ export function useInlineAction() {
 /** What a control under a post says when its action was refused. */
 export function InlineError({ message }: { message: string | undefined }) {
   return message ? (
-    <p role="alert" className="basis-full px-2 py-1 text-[0.8125rem] font-semibold text-error">
+    <p role="alert" className="basis-full px-4.5 py-1 font-semibold text-danger">
       {message}
     </p>
   ) : null;

@@ -105,7 +105,7 @@ test("D1 / F10: a suspended member is told so instead of the sign-in, and still 
     await expect(page.getByRole("heading", { level: 1, name: "Tu cuenta del foro está suspendida" })).toBeVisible();
     await expect(page.locator("body")).not.toContainText(THREAD.title);
     await expect(page.getByLabel("Título")).toHaveCount(0);
-    await expect(page.getByLabel("Su respuesta")).toHaveCount(0);
+    await expect(page.getByLabel("Tu respuesta")).toHaveCount(0);
   }
 
   // The notice is not a way in: the pages above redirected, they did not render the forum for this member.
@@ -154,7 +154,7 @@ test("D3 / F7: the throttle says which limit tripped and the time really left, i
     data: [1, 2, 3].map((index) => ({ id: `ux-fast-${index}`, threadId: THROTTLE_THREAD, authorId: "ux-fast", body: `Rápida ${index}`, createdAt: new Date(), updatedAt: new Date() })),
   });
   await fastPage.goto(`/foro/hilo/${THROTTLE_THREAD}`);
-  await fastPage.getByLabel("Su respuesta").fill("Una más de la cuenta");
+  await fastPage.getByLabel("Tu respuesta").fill("Una más de la cuenta");
   await fastPage.getByRole("button", { name: "Responder" }).click();
 
   const fastAlert = fastPage.getByRole("alert").filter({ hasText: "Estás publicando muy rápido" });
@@ -162,7 +162,7 @@ test("D3 / F7: the throttle says which limit tripped and the time really left, i
   await expect(fastAlert).toContainText("el límite es de 3 publicaciones por minuto");
   await expect(fastAlert).toContainText("Puedes volver a intentarlo en 1 minuto.");
   await expect(fastAlert).not.toContainText(/\d+ s\b/);
-  await expect(fastPage.getByLabel("Su respuesta")).toHaveValue("Una más de la cuenta");
+  await expect(fastPage.getByLabel("Tu respuesta")).toHaveValue("Una más de la cuenta");
 
   // Thirty posts in the last hour, none in the last minute, the oldest ten minutes ago: the per-hour limit, with the fifty minutes left.
   const slow = await contextFor(browser, "ux-slow");
@@ -172,7 +172,7 @@ test("D3 / F7: the throttle says which limit tripped and the time really left, i
     data: Array.from({ length: 30 }, (_, index) => ({ id: `ux-slow-${index}`, threadId: THROTTLE_THREAD, authorId: "ux-slow", body: `Lenta ${index}`, createdAt: ago(10), updatedAt: ago(10) })),
   });
   await slowPage.goto(`/foro/hilo/${THROTTLE_THREAD}`);
-  await slowPage.getByLabel("Su respuesta").fill("Una más de la hora");
+  await slowPage.getByLabel("Tu respuesta").fill("Una más de la hora");
   await slowPage.getByRole("button", { name: "Responder" }).click();
 
   const slowAlert = slowPage.getByRole("alert").filter({ hasText: "Estás publicando muy rápido" });
@@ -223,7 +223,7 @@ test("D5 / F7: a session that ends while writing a reply keeps the text, and the
   const path = `/foro/hilo/${DRAFT_THREAD}`;
 
   await page.goto(path);
-  await page.getByLabel("Su respuesta").fill("Una respuesta larga que no quiero perder");
+  await page.getByLabel("Tu respuesta").fill("Una respuesta larga que no quiero perder");
   // The session ends (the member signed out in another tab, or it simply expired) while they were writing.
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: new Date() } });
   await page.getByRole("button", { name: "Responder" }).click();
@@ -231,7 +231,7 @@ test("D5 / F7: a session that ends while writing a reply keeps the text, and the
   const alert = page.getByRole("alert").filter({ hasText: "Inicia sesión para participar en el foro." });
 
   await expect(alert).toBeVisible();
-  await expect(page.getByLabel("Su respuesta")).toHaveValue("Una respuesta larga que no quiero perder");
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue("Una respuesta larga que no quiero perder");
 
   const signIn = alert.getByRole("link", { name: "Iniciar sesión" });
 
@@ -244,13 +244,13 @@ test("D5 / F7: a session that ends while writing a reply keeps the text, and the
   // Signing in again (the same member, a live session) brings them to the thread, where the text is waiting.
   await prisma.forumSession.update({ where: { id: "ux-draft-session" }, data: { revokedAt: null } });
   await page.goto(path);
-  await expect(page.getByLabel("Su respuesta")).toHaveValue("Una respuesta larga que no quiero perder");
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue("Una respuesta larga que no quiero perder");
 
   // Publishing it clears the draft for good.
   await page.getByRole("button", { name: "Responder" }).click();
   await expect(page.getByText("Respuesta publicada.")).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Su respuesta")).toHaveValue("");
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue("");
   await expect(page.getByText("Una respuesta larga que no quiero perder")).toBeVisible();
 
   await context.close();
@@ -295,10 +295,10 @@ test("D5 / F7: a draft is given back only to the member who typed it, even when 
   const path = `/foro/hilo/${DRAFT_THREAD}`;
 
   await page.goto(path);
-  await page.getByLabel("Su respuesta").fill("Lo que escribió Ana y no envió");
+  await page.getByLabel("Tu respuesta").fill("Lo que escribió Ana y no envió");
   // Ana leaves the machine without sending it (or her session ends) and Beto signs in, in the same tab.
   await page.reload();
-  await expect(page.getByLabel("Su respuesta")).toHaveValue("Lo que escribió Ana y no envió");
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue("Lo que escribió Ana y no envió");
 
   const beto = await plantForumMemberSession(prisma, { memberId: "ux-beto", sessionId: "ux-beto-session", displayName: "ux-beto" });
 
@@ -306,7 +306,7 @@ test("D5 / F7: a draft is given back only to the member who typed it, even when 
   await context.addCookies([beto.cookie]);
   await page.goto(path);
   await expect(page.getByRole("heading", { level: 1, name: "Hilo del borrador UX" })).toBeVisible();
-  await expect(page.getByLabel("Su respuesta")).toHaveValue("");
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue("");
 
   // The draft was dropped, not hidden: Ana does not get it back either.
   const ana = await plantForumMemberSession(prisma, { memberId: "ux-ana", sessionId: "ux-ana-session", displayName: "ux-ana" });
@@ -314,7 +314,7 @@ test("D5 / F7: a draft is given back only to the member who typed it, even when 
   await context.clearCookies();
   await context.addCookies([ana.cookie]);
   await page.goto(path);
-  await expect(page.getByLabel("Su respuesta")).toHaveValue("");
+  await expect(page.getByLabel("Tu respuesta")).toHaveValue("");
 
   await context.close();
 });

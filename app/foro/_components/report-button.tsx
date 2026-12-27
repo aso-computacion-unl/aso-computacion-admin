@@ -50,20 +50,20 @@ export function ReportButton({ target }: { target: Target }) {
 
   if (state?.success || state?.alreadyReported) {
     return (
-      <p role="status" className="flex items-center gap-1.5 px-2 py-1 text-[0.8125rem] font-semibold text-sky-bright">
-        <Icon name="check" className="size-4 stroke-[2.25]" />
-        {state.success ? "Reporte enviado. La moderación lo revisará." : "Ya reportó esta publicación. La moderación la revisará."}
+      <p role="status" className="flex items-center gap-1.5 min-h-11 px-4.5 font-semibold text-foreground">
+        <Icon name="check" className="size-5 shrink-0 stroke-[2.25]" />
+        {state.success ? "Reporte enviado. La moderación lo revisará." : "Ya reportaste esta publicación. La moderación la revisará."}
       </p>
     );
   }
 
   return (
     <>
-      <Button variant="quiet" size="sm" aria-expanded={open} aria-controls={`${id}-form`} onClick={() => setOpen((previous) => !previous)}>
+      <Button variant="quiet" aria-expanded={open} aria-controls={`${id}-form`} onClick={() => setOpen((previous) => !previous)}>
         Reportar
       </Button>
       {open ? (
-        <form id={`${id}-form`} onSubmit={handleSubmit} noValidate className="mt-1 grid basis-full gap-3 rounded-lg border border-border bg-background/40 p-3">
+        <form id={`${id}-form`} onSubmit={handleSubmit} noValidate className="mt-2 ml-4.5 grid max-w-[40rem] basis-full gap-4 border-2 border-border bg-background p-4 md:p-6">
           <ForumField id={`${id}-reason`} label="Motivo" error={errors.reason}>
             {(describedBy) => (
               <Select id={`${id}-reason`} name="reason" value={values.reason} onChange={(event) => setValue("reason", event.target.value)} aria-describedby={describedBy}>
@@ -80,10 +80,10 @@ export function ReportButton({ target }: { target: Target }) {
           </ForumField>
           <SubmitError result={state} />
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button variant="quiet" size="sm" onClick={() => setOpen(false)}>
+            <Button variant="quiet" onClick={() => setOpen(false)}>
               Cancelar
             </Button>
-            <Button type="submit" size="sm" busy={pending} aria-disabled={pending || undefined}>
+            <Button type="submit" busy={pending} aria-disabled={pending || undefined}>
               {pending ? "Enviando…" : "Enviar reporte"}
             </Button>
           </div>

@@ -1,18 +1,26 @@
-import { AuthorSeal } from "./author-seal";
+import { Icon } from "@/components/icons";
+
 import { ROW } from "./post-card";
 
-export const HIDDEN_POST_TEXT = "Respuesta oculta por la moderación";
+/** One line and no text, author, time, reactions or actions. */
+export function HiddenPostNote() {
+  return (
+    <p className="flex items-center gap-2.5 text-muted-foreground">
+      <Icon name="lock" className="size-5 shrink-0" />
+      Respuesta oculta por la moderación
+    </p>
+  );
+}
 
 /**
- * What the conversation shows where the moderation hid a reply: the same row, with one line and no text, author,
- * time, reactions or actions. It takes nothing but the anchor, so nothing of the reply can reach the browser through it.
+ * What the conversation shows where the moderation hid a reply. It takes nothing but the anchor, so nothing of the
+ * reply can reach the browser through it.
  */
 export function HiddenPostCard({ id }: { id: string }) {
   return (
     <li className={ROW}>
-      <AuthorSeal icon="lock" />
-      <article id={id} className="min-w-0 self-center border border-dashed border-border px-4 py-3 text-mist">
-        <p>{HIDDEN_POST_TEXT}</p>
+      <article id={id}>
+        <HiddenPostNote />
       </article>
     </li>
   );

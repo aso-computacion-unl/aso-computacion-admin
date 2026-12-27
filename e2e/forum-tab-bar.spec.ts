@@ -257,10 +257,10 @@ test("«Preguntar» becomes «Responder» in a thread that takes replies, stays 
   await expect(page.locator(".reply-pill")).toBeHidden();
 
   await reply.click();
-  await expect(page.getByLabel("Su respuesta")).toBeFocused();
-  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
+  await expect(page.getByLabel("Tu respuesta")).toBeFocused();
+  await expect(page.getByLabel("Tu respuesta")).toBeInViewport();
   await expect(bar(page)).toBeHidden();
-  await page.getByLabel("Su respuesta").blur();
+  await page.getByLabel("Tu respuesta").blur();
   await expect(bar(page)).toBeVisible();
 
   // Narrowed to a category, «Preguntar» goes straight to its form.

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 
+import { Icon } from "@/components/icons";
 import { threadStatus } from "@/interface/forum/forum-display";
 import { feedHref } from "@/interface/forum/forum-links";
 import { orNotFound } from "@/interface/forum/forum-page-errors";
 import { getForumReactions } from "@/interface/forum/forum-reactions-read";
 import { getForumDraftOwner, getForumThread } from "@/interface/forum/forum-read";
 
-import { AuthorSeal } from "../../_components/author-seal";
 import { BestAnswerButton } from "../../_components/best-answer-button";
 import { BestAnswerPointer, BestAnswerSheet } from "../../_components/best-answer";
 import { EditPost } from "../../_components/edit-post";
@@ -61,19 +61,17 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
       {replyReaction(reply.id)}
       {/* The server refuses edits and choices on a locked thread, so they are not offered there. */}
       {reply.mine && !thread.locked ? <EditPost target={{ kind: "reply", id: reply.id, threadId: thread.id, body: reply.body }} memberId={memberId} /> : null}
-      {thread.mine && !thread.locked ? <BestAnswerButton threadId={thread.id} replyId={reply.id} isBest={reply.isBest} /> : null}
       {reply.mine ? null : <ReportButton target={{ kind: "reply", id: reply.id }} />}
+      {thread.mine && !thread.locked ? <BestAnswerButton threadId={thread.id} replyId={reply.id} isBest={reply.isBest} /> : null}
     </>
   );
 
   return (
     <div data-wide className="pb-16">
       <ThreadQuestion
-        wrap={FORUM_WRAP}
         category={{ name: category.name, href: feedHref({ category: category.slug }) }}
         thread={thread}
         status={status}
-        replyCount={shownReplies}
         now={now}
         actions={
           <>
@@ -85,18 +83,17 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
       />
 
       {best ? (
-        <div className={`${FORUM_WRAP} pt-[clamp(2.5rem,4.4vw,4rem)]`}>
+        <div className={`${FORUM_WRAP} pt-6`}>
           <BestAnswerSheet key={best.id} post={bestPost} now={now} actions={bestPost ? replyActions(bestPost) : undefined} />
         </div>
       ) : null}
 
-      <section aria-labelledby="conversacion" className={`${FORUM_WRAP} pt-[clamp(3rem,5vw,5rem)]`}>
-        <h2 id="conversacion" className="mb-3.5 font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase">
-          La conversación · {shownReplies} {shownReplies === 1 ? "respuesta" : "respuestas"}
+      <section aria-labelledby="conversacion" className={`${FORUM_WRAP} pt-[clamp(2rem,3.6vw,3.5rem)]`}>
+        <h2 id="conversacion" className="text-[clamp(1.3125rem,2.6vw,2.25rem)] leading-tight font-extrabold tracking-[-0.03em]">
+          {replies.length === 0 ? "Todavía no hay respuestas" : `La conversación · ${shownReplies} ${shownReplies === 1 ? "respuesta" : "respuestas"}`}
         </h2>
-        {/* With no replies yet the rule alone closes the heading; an empty list would be announced as one. */}
         {replies.length > 0 ? (
-          <ol className="border-t-2 border-foreground">
+          <ol className="mt-4 border-t-2 border-foreground">
             {replies.map((reply) => {
               if (reply.isBest) return <BestAnswerPointer key={reply.id} id={anchor(reply.id)} post={bestPost} now={now} />;
               if ("hidden" in reply) return <HiddenPostCard key={reply.id} id={anchor(reply.id)} />;
@@ -106,16 +103,18 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
               );
             })}
           </ol>
-        ) : (
-          <hr className="border-t-2 border-foreground" />
+        ) : thread.mine || thread.locked ? null : (
+          <p className="mt-1 text-lg text-muted-foreground">La primera puede ser la tuya, aunque sea una pista.</p>
         )}
 
-        <div id={REPLY_ID} className="mt-[clamp(2.25rem,3.6vw,3.5rem)] grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:gap-x-5.5">
-          <AuthorSeal icon={thread.locked ? "lock" : "reply"} dashed={!thread.locked} />
+        <div id={REPLY_ID} className="mt-[clamp(1.5rem,3vw,3rem)]">
           {thread.locked ? (
-            <div className="border border-border px-5 py-4 text-mist">
-              <strong className="block text-foreground">Hilo cerrado por la moderación</strong>
-              Se puede leer, pero ya no admite respuestas nuevas.
+            <div className="flex gap-3.5 bg-quiet px-5 py-5 text-lg leading-snug md:px-8 md:py-7">
+              <Icon name="lock" className="mt-0.5 size-6 shrink-0" />
+              <p>
+                <strong className="block font-bold">Conversación cerrada por la moderación</strong>
+                <span className="text-muted-foreground">Se puede leer, pero ya no admite respuestas nuevas.</span>
+              </p>
             </div>
           ) : (
             <ReplyForm threadId={thread.id} memberId={memberId} />
@@ -123,7 +122,7 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
         </div>
       </section>
 
-      {thread.locked ? null : <ReplyPill formId={REPLY_ID} authorName={thread.authorName} mine={thread.mine} replyCount={shownReplies} />}
+      {thread.locked ? null : <ReplyPill formId={REPLY_ID} authorName={thread.authorName} mine={thread.mine} />}
     </div>
   );
 }

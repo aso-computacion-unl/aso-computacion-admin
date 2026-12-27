@@ -2,12 +2,13 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import { openSchedule } from "./more-options";
 import { PUBLISHED_TEXT, publish } from "./publish";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 // Signed cookie values of two editor sessions that scripts/run-e2e.mjs planted in the database.
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
 const REVOKABLE_EDITOR_SESSION = process.env.E2E_REVOKABLE_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 
 async function logIn(page: Page, password: string) {
   await page.goto("/login");

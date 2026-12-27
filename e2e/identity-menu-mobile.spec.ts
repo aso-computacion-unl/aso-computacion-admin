@@ -2,11 +2,12 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 // Signed cookie value of an editor session that scripts/run-e2e.mjs planted in the database (a named account).
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 // Optional: a directory for evidence screenshots (never committed). Without it they only go to the test report.
 const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR ?? "";
 

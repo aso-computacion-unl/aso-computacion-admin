@@ -2,6 +2,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 
 import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession } from "./support/forum-session";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * The forum's UX decisions, through the browser (docs/JOURNEYS.md):
@@ -19,7 +20,7 @@ import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession } from "./suppo
  * Every row of this spec carries the `ux-` prefix (ids) or the `ux-foro` category, so what other specs leave
  * behind never gets in the way, and the spec removes its own rows at the end.
  */
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 const prisma = createPrismaClient(process.env.DATABASE_URL);
 const now = new Date();
 const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);

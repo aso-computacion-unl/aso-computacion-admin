@@ -4,7 +4,7 @@ Unit tests (`npm test`), integration tests against Postgres (`npm run test:integ
 
 ## e2e harness (`npm run e2e`)
 
-`scripts/run-e2e.mjs` starts the disposable Postgres, migrates, builds and runs Playwright against `next start` on port 3100. `buildAppEnvironment` decides what the app under test sees: every feature variable is forced to empty so a developer's `.env*` never leaks in, and only test-only values are set.
+`scripts/run-e2e.mjs` starts the disposable Postgres, migrates, builds and runs Playwright against `next start` on port 3100 (`E2E_PORT` picks another one when it is taken). `buildAppEnvironment` decides what the app under test sees: every feature variable is forced to empty so a developer's `.env*` never leaks in, and only test-only values are set.
 
 | Variable | In the e2e app | Why |
 | --- | --- | --- |

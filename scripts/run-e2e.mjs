@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { E2E_ORIGIN } from "../e2e/support/app-origin.ts";
 import { E2E_SMTP_PORT, startSmtpSink } from "../e2e/support/smtp-sink.ts";
 import { requireRuntimeValue } from "../src/infrastructure/config/runtime-env.ts";
 import { createIntegrationEnvironment } from "./run-prisma-integration-tests.mjs";
@@ -20,8 +21,6 @@ const E2E_FORUM_DOMAIN = "unl.edu.ec";
 const E2E_ADMIN_SECRET = "e2e-only-session-secret-0123456789-abcdefghij";
 // Signs the confirmation links of the open registration form. Never equal to the admin's or the forum's secret (the app ignores it then).
 const E2E_REGISTRATION_CONFIRM_SECRET = "e2e-only-confirm-secret-0123456789-abcdefghij";
-// The origin the app is served on: the public origin its emailed links point at (`next start` on 3100, see playwright.config.ts).
-const E2E_APP_ORIGIN = "http://127.0.0.1:3100";
 // Fake Gmail account: the app only needs it to look configured, because `MAIL_SMTP_*` sends every message to the local sink.
 const E2E_MAIL_USER = "e2e-sender@example.org";
 const E2E_MAIL_APP_PASSWORD = "e2e-only-app-password";
@@ -156,7 +155,7 @@ export function buildAppEnvironment(environment, testDatabaseUrl) {
     // links, and a fake Gmail account whose SMTP host is the sink (e2e/support/smtp-sink.ts, started by `runE2e`).
     TURNSTILE_SITE_KEY: E2E_TURNSTILE_SITE_KEY,
     TURNSTILE_SECRET_KEY: E2E_TURNSTILE_SECRET_KEY,
-    AUTH_URL: E2E_APP_ORIGIN,
+    AUTH_URL: E2E_ORIGIN, // the public origin the emailed links point at
     MAIL_GMAIL_USER: E2E_MAIL_USER,
     MAIL_GMAIL_APP_PASSWORD: E2E_MAIL_APP_PASSWORD,
     MAIL_SMTP_HOST: "127.0.0.1",

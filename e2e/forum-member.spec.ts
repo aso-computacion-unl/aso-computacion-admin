@@ -2,6 +2,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 
 import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession, type PlantedForumMemberSession } from "./support/forum-session";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * The signed-in forum, through the real UI and the real database. Opt-in: a forum session cannot be
@@ -14,7 +15,7 @@ import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession, type PlantedFo
  * members here are @unl.edu.ec, and registering for an event needs the domain), but never a Google client, so
  * the login stays off and forum.spec.ts still sees "unavailable".
  */
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 const SCREENSHOT_DIR = process.env.FORUM_E2E_SHOTS;
 const prisma = createPrismaClient(process.env.DATABASE_URL);
 const now = new Date();

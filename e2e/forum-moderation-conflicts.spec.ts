@@ -2,6 +2,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession } from "./support/forum-session";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * F11 (docs/JOURNEYS.md): the report queue when two moderators work at once, and the actions forum-moderation.spec.ts
@@ -18,7 +19,7 @@ import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession } from "./suppo
  */
 const prisma = createPrismaClient(process.env.DATABASE_URL);
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 const QUEUE = "/admin/foro/reportes";
 const ID_PREFIX = "fmc-";
 const CATEGORY_ID = "fmc-cat";

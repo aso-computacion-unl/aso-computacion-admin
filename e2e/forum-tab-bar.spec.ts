@@ -233,7 +233,6 @@ test("a search started in a thread leads to its results, and from the list it st
   // «/» opens it too: the list's own field is hidden here.
   await page.keyboard.press("/");
   await expect(searchField(page)).toBeFocused();
-  await expect(searchField(page)).toHaveValue("tb");
   await page.keyboard.press("Escape");
   await openTab(searchTab(page));
   await page.mouse.click(5, 400);

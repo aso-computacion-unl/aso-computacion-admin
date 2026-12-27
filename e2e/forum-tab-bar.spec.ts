@@ -239,6 +239,23 @@ test("a search started in a thread leads to its results, and from the list it st
   await page.context().close();
 });
 
+test("the strip of categories shows the current one, wherever it sits in the strip", async ({ browser }) => {
+  const page = await memberPage(browser, PHONES[1]!);
+  const strip = page.getByRole("navigation", { name: "Categoría" });
+
+  // The last category starts past the right edge.
+  await page.goto(`/foro?categoria=${CATEGORIES[1].slug}`);
+  await expect(strip.getByRole("link", { name: CATEGORIES[1].name })).toBeInViewport({ ratio: 0.9 });
+
+  // Changing category without a page load moves the strip too, and never the page.
+  await strip.getByRole("link", { name: "Todas" }).click();
+  await expect(page).toHaveURL("/foro");
+  await expect(strip.getByRole("link", { name: "Todas" })).toBeInViewport({ ratio: 0.9 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.context().close();
+});
+
 test("«Preguntar» becomes «Responder» in a thread that takes replies, stays in a locked one, and the bar leaves while writing", async ({ browser }) => {
   const page = await memberPage(browser, PHONES[0]!);
   const reply = bar(page).getByRole("link", { name: "Responder" });

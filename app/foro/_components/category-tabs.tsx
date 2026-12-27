@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import type { ThreadFilter } from "@/interface/forum/forum-display";
 import { feedHref } from "@/interface/forum/forum-links";
@@ -15,15 +18,24 @@ interface CategoryTabsProps {
 
 /**
  * The categories as one strip over the list, «Todas» first, each with how many questions it has. They wrap where there
- * is room; a phone scrolls the strip sideways, and the title over it names the current one.
+ * is room; a phone scrolls the strip sideways, and it starts at the current one, which may sit past the edge.
  */
 export function CategoryTabs({ categories, active, filter, search }: CategoryTabsProps) {
   const total = categories.reduce((sum, category) => sum + category.threadCount, 0);
   const entries = [{ slug: undefined, name: "Todas", threadCount: total }, ...categories];
+  const strip = useRef<HTMLUListElement>(null);
+
+  // Not `scrollIntoView`, which could also move the page.
+  useEffect(() => {
+    const box = strip.current;
+    const tab = box?.querySelector<HTMLElement>('[aria-current="page"]');
+
+    if (box && tab) box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2;
+  }, [active]);
 
   return (
     <nav aria-label="Categoría" className="min-w-0">
-      <ul className="relative flex gap-0.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible">
+      <ul ref={strip} className="relative flex gap-0.5 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible">
         {entries.map((entry) => {
           const current = entry.slug === active;
 

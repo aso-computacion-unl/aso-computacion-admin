@@ -39,6 +39,13 @@ describe("IdentityChip", () => {
     expect(button).not.toMatch(/class="[^"]*(?<![\w-])hidden[^"]*"[^>]*>(Alejandro|Administrador)/);
   });
 
+  it("keeps the header's look and opens downwards unless it is given a tab's: the admin and the registrations use it so", () => {
+    expect(html.match(/<button [^>]*aria-haspopup="true"[^>]*>/)?.[0]).toContain(
+      'class="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out in-data-[area=admin]:rounded-full hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"',
+    );
+    expect(html.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toContain('class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-card p-2 shadow-[0_14px_32px_-10px_rgb(0_0_0/0.55)]"');
+  });
+
   it("names the emergency session by its label", () => {
     const emergency = renderToStaticMarkup(createElement(IdentityChip, { roleLabel: "Emergencia", emergency: true, signOut: null }));
     const button = emergency.match(/<button [^>]*aria-haspopup="true"[\s\S]*?<\/button>/)?.[0] ?? "";
@@ -50,6 +57,7 @@ describe("IdentityChip", () => {
     const slot = (name: string) => createElement("button", { type: "button" }, name);
     const menu = renderToStaticMarkup(createElement(IdentityChip, { name: FULL, roleLabel: "Estudiante UNL", install: slot("Instalar"), signOut: slot("Salir") }));
 
+    expect(menu).toContain("Modo oscuro");
     expect(menu.indexOf("Modo oscuro")).toBeLessThan(menu.indexOf("Instalar"));
     expect(menu.indexOf("Instalar")).toBeLessThan(menu.indexOf("Salir"));
   });

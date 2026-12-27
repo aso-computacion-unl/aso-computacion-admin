@@ -67,7 +67,7 @@
 }
 
 /*
- * The header floats over every forum page: what the keyboard, a link to a reply or the reply pill scrolls to stops
+ * The header floats over every forum page: what the keyboard, a link to a reply or «Responder» scrolls to stops
  * below it. Held sideways, a phone's header scrolls away and leaves nothing to clear.
  */
 html:has([data-area="forum"]) {
@@ -82,8 +82,8 @@ html:has([data-area="forum"]) {
 
 /*
  * A phone, upright or held sideways (too short for the wide layout): the head of the list is compact and its index
- * folds, so the threads start on the first screen, and «Nuevo hilo» floats in reach of the thumb. Unlayered: it wins
- * over the utilities of the same elements.
+ * folds, so the threads start on the first screen, and the bottom bar puts the search, «Nuevo» (or «Responder») and
+ * the account in reach of the thumb. Unlayered: it wins over the utilities of the same elements.
  */
 @media (width >= 48rem) and (height > 31.25rem) {
 	.forum-phone-only {
@@ -113,21 +113,6 @@ html:has([data-area="forum"]) {
 		padding-top: 0.75rem;
 	}
 
-	/* Under the header's account menu (z-30), over the list. */
-	.new-thread-dock {
-		position: fixed;
-		right: max(1rem, env(safe-area-inset-right));
-		bottom: calc(1.25rem + env(safe-area-inset-bottom));
-		z-index: 20;
-	}
-
-	.new-thread-dock > a,
-	.new-thread-dock > div > button {
-		min-height: 3rem;
-		border-radius: 999px;
-		box-shadow: 0 10px 30px -12px rgb(1 13 31 / 0.7);
-	}
-
 	/* Words the compact layout already says elsewhere: only for a screen reader. */
 	.forum-phone-unseen {
 		position: absolute;
@@ -139,22 +124,98 @@ html:has([data-area="forum"]) {
 		white-space: nowrap;
 	}
 
-	/* The choice of category opens upwards and scrolls inside when it is taller than the screen under the header. */
-	.new-thread-dock .new-thread-panel {
-		top: auto;
-		bottom: 100%;
-		margin-block: 0 0.375rem;
-		max-height: calc(100dvh - 10rem - env(safe-area-inset-bottom));
-		overflow-y: auto;
+	/* Next to the bottom bar, whose account menu has the theme and the sign-out, the header is only the brand. */
+	[data-area="forum"]:has(.forum-tab-bar) > header [data-theme-toggle] {
+		display: none;
 	}
 
-	/* The end of the page, and a row the keyboard lands on, stay clear of the button. */
-	[data-wide]:has(.new-thread-dock) {
-		padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+	/*
+	 * The end of the page (every page leaves 4rem) and what the keyboard or a scroll lands on stay clear of the bar, with
+	 * 1rem to spare: Chromium's smooth scroll stops up to 12px short.
+	 */
+	[data-area="forum"]:has(.forum-tab-bar) {
+		padding-bottom: calc(var(--forum-tab-space) - 3rem + env(safe-area-inset-bottom));
 	}
 
-	html:has(.new-thread-dock) {
-		scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+	html:has(.forum-tab-bar) {
+		scroll-padding-bottom: calc(var(--forum-tab-space) + 1rem + env(safe-area-inset-bottom));
+	}
+}
+
+/*
+ * A member's bottom bar (forum-tab-bar.tsx). `--forum-tab-space` is the room it takes from the bottom of the screen:
+ * the 0.75rem under it, its padding and a 3.5rem tab.
+ */
+html:has(.forum-tab-bar) {
+	--forum-tab-space: 5rem;
+}
+
+.forum-tab-bar {
+	bottom: calc(0.75rem + env(safe-area-inset-bottom));
+	transition:
+		transform 0.45s var(--ease-reveal),
+		visibility 0s;
+}
+
+/* It slides away while a field has the focus, its own search's included: it must not cover the text over the keyboard. */
+html:has([data-area="forum"] :is(input, textarea, select):focus) .forum-tab-bar {
+	transform: translateY(160%);
+	visibility: hidden;
+	transition:
+		transform 0.45s var(--ease-reveal),
+		visibility 0s linear 0.45s;
+}
+
+/* A thread that takes replies renders the reply pill, seen or not: there «Responder» takes the place of «Nuevo». */
+.forum-tab-reply,
+html:has(.reply-pill) .forum-tab-new {
+	display: none;
+}
+
+html:has(.reply-pill) .forum-tab-reply {
+	display: block;
+}
+
+/* What a tab opens goes upwards and scrolls inside when it is taller than the screen over the bar. */
+.forum-tab-panel {
+	top: auto;
+	bottom: 100%;
+	margin-block: 0 0.75rem;
+	max-height: calc(100dvh - var(--forum-tab-space) - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	overflow-y: auto;
+}
+
+/* The search is at the top, under the header: a phone's keyboard covers what is fixed at the bottom. */
+.forum-search-panel {
+	top: calc(4.375rem + max(0.625rem, env(safe-area-inset-top)));
+}
+
+/* Held sideways, the header scrolls away and leaves the top free. */
+@media (height <= 31.25rem) {
+	.forum-search-panel {
+		top: max(0.5rem, env(safe-area-inset-top));
+	}
+}
+
+/* There the bar is one row, each label beside its icon; a screen as narrow as it is short has no width for that. */
+@media (height <= 31.25rem) and (width >= 28rem) {
+	html:has(.forum-tab-bar) {
+		--forum-tab-space: 3.5rem;
+	}
+
+	.forum-tab-bar {
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
+		padding: 0.125rem;
+	}
+
+	.forum-tab {
+		flex-direction: row;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+	}
+
+	.forum-tab-pill {
+		width: 2.25rem;
 	}
 }
 
@@ -188,14 +249,16 @@ html:has([data-area="forum"]) {
 }
 
 /* While the pill floats, a focused control near the bottom of the screen scrolls clear of it. */
-html:has(.reply-pill:not([data-off])) {
-	scroll-padding-bottom: 6rem;
+@media (width >= 48rem) and (height > 31.25rem) {
+	html:has(.reply-pill:not([data-off])) {
+		scroll-padding-bottom: 6rem;
+	}
 }
 
 /*
  * The pill slides below the screen while the form is in view; `inert` already took it out of the tab order. So it does
  * while a post is being edited or reported and while any field has the focus, even scrolled away: it must not cover
- * what is being written over a phone's keyboard.
+ * what is being written.
  */
 .reply-pill {
 	bottom: calc(1.25rem + env(safe-area-inset-bottom));
@@ -217,32 +280,6 @@ html:has(#main :is(input, textarea, select):focus) .reply-pill {
 
 .reply-pill:hover .reply-pill-go {
 	background: var(--color-action-hover);
-}
-
-/* A phone held sideways: smaller floating buttons, still 40px to the touch. */
-@media (height <= 31.25rem) {
-	.reply-pill {
-		bottom: calc(0.5rem + env(safe-area-inset-bottom));
-		padding-block: 0.25rem;
-	}
-
-	.reply-pill-go {
-		min-height: 2.5rem;
-	}
-
-	.new-thread-dock {
-		bottom: calc(0.5rem + env(safe-area-inset-bottom));
-	}
-
-	.new-thread-dock > a,
-	.new-thread-dock > div > button {
-		min-height: 2.5rem;
-	}
-
-	/* The header scrolls away here: the choice may use the whole height. */
-	.new-thread-dock .new-thread-panel {
-		max-height: calc(100dvh - 4.5rem - env(safe-area-inset-bottom));
-	}
 }
 
 /* The pill's focus ring is drawn on the page around it: the light page's ink there, not the band's sky. */

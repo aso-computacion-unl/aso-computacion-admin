@@ -36,6 +36,11 @@ interface IdentityChipProps {
   install?: ReactNode;
   /** The sign-out control, a form or a button, rendered by the caller because each product signs out its own way. */
   signOut: ReactNode;
+  /**
+   * The forum's bottom bar: the button looks like a tab and shows this face instead of the avatar and the name, which
+   * still name it, and the panel takes this class to open upwards.
+   */
+  tab?: { className: string; panelClassName: string; face: ReactNode };
 }
 
 /** Set on the document root while the menu is open, so the toasts hold their timers instead of expiring under it. */
@@ -50,7 +55,7 @@ const PILL = "rounded-full px-2.5 py-0.5 text-xs leading-5 font-semibold whitesp
  * while closed, so it is out of the tab order and the accessibility tree until it opens. Opening moves the
  * focus into it; Escape, a click outside or tabbing away closes it, and Escape returns the focus to the chip.
  */
-export function IdentityChip({ name, roleLabel, emergency = false, email, notice, links, install, signOut }: IdentityChipProps) {
+export function IdentityChip({ name, roleLabel, emergency = false, email, notice, links, install, signOut, tab }: IdentityChipProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -102,11 +107,21 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((current) => !current)}
-        className="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out in-data-[area=admin]:rounded-full hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
+        className={
+          tab?.className ??
+          "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out in-data-[area=admin]:rounded-full hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
+        }
       >
         <span className="sr-only">Menú de cuenta: </span>
-        <Avatar name={name} emergency={emergency} />
-        {emergency ? (
+        {tab ? null : <Avatar name={name} emergency={emergency} />}
+        {tab ? (
+          <>
+            <span className="sr-only">
+              {chipName(name ?? "")} {roleLabel}
+            </span>
+            {tab.face}
+          </>
+        ) : emergency ? (
           <span className={cn(PILL, "bg-destructive text-destructive-foreground max-sm:sr-only")}>{roleLabel}</span>
         ) : (
           <>
@@ -116,13 +131,13 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
             <span className={cn(PILL, "border border-border text-mist max-sm:sr-only")}>{roleLabel}</span>
           </>
         )}
-        <Icon name="chev" className={cn("hidden size-4 text-mist transition-transform duration-150 ease-out sm:block", open && "rotate-180")} />
+        {tab ? null : <Icon name="chev" className={cn("hidden size-4 text-mist transition-transform duration-150 ease-out sm:block", open && "rotate-180")} />}
       </button>
       <div
         ref={panel}
         id={panelId}
         hidden={!open}
-        className="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-card p-2 shadow-[0_14px_32px_-10px_rgb(0_0_0/0.55)]"
+        className={cn("absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-card p-2 shadow-[0_14px_32px_-10px_rgb(0_0_0/0.55)]", tab?.panelClassName)}
       >
         <div className="grid gap-1.5 px-3 pt-2 pb-3">
           {emergency ? (

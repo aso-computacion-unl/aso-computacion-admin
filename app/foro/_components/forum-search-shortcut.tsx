@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 
+/** The bottom bar's «Buscar», which stands in for the list's field where that is hidden. */
+export const SEARCH_TAB_ID = "abrir-busqueda";
+
 /** «/» puts the caret in the search field; the hint shows only where there is likely a keyboard. */
 export function ForumSearchShortcut({ fieldId }: { fieldId: string }) {
   useEffect(() => {
@@ -11,7 +14,10 @@ export function ForumSearchShortcut({ fieldId }: { fieldId: string }) {
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
 
       event.preventDefault();
-      document.getElementById(fieldId)?.focus();
+      const field = document.getElementById(fieldId);
+      field?.focus();
+      // A hidden field does not take the focus.
+      if (document.activeElement !== field) document.getElementById(SEARCH_TAB_ID)?.click();
     };
 
     document.addEventListener("keydown", onKeyDown);

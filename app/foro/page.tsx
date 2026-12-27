@@ -68,8 +68,6 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
   // An empty tab's one way out is the other tab, when it has threads.
   const other = filter === "solved" ? "open" : "solved";
   const otherTab = counts[other];
-  // An empty search ends with its own «Nuevo hilo»; every other list floats it on a phone.
-  const docked = items.length > 0 || search === "";
 
   if (categories.length === 0) {
     return (
@@ -108,7 +106,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
           <>
             <ThreadFilterTabs active={filter} hrefFor={(target) => feedHref({ category: category?.slug, filter: target, search })} counts={counts} />
             <ForumSearch category={category?.slug} filter={filter} search={search} />
-            <div data-slot="new-thread" className={docked ? "new-thread-dock" : "forum-wide-only"}>
+            <div data-slot="new-thread" className="forum-wide-only">
               <NewThreadMenu categories={categories} currentSlug={category?.slug} place={category?.name} />
             </div>
           </>
@@ -200,7 +198,7 @@ export default async function ForumHomePage({ searchParams }: ForumHomePageProps
                   <ThreadRow key={thread.id} thread={thread} now={now} index={index} category={category ? null : thread.category} />
                 ))}
               </ul>
-              <StartThreadRow categories={categories} currentSlug={category?.slug} docked />
+              <StartThreadRow categories={categories} currentSlug={category?.slug} />
             </>
           )}
           <Pagination page={page} pageCount={pageCount} hrefFor={(target) => feedHref({ category: category?.slug, filter, search, page: target })} />

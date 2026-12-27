@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
   usePathname: () => "/admin",
   useRouter: () => ({ replace: vi.fn(), refresh: vi.fn(), push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/interface/auth/require-page-session", () => ({ requirePageSession: requirePageSessionMock }));
 vi.mock("@/interface/auth/actions", () => ({ logout: vi.fn() }));

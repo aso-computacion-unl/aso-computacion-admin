@@ -10,14 +10,14 @@ interface ForumMastProps {
   categoryCount: number;
   title: string;
   lede?: ReactNode;
-  /** The bar under the title: the tabs and the way to start a thread. Absent while the forum has no categories. */
+  /** The bar under the title: the tabs, the search and the way to start a thread. Absent while the forum has no categories. */
   bar?: ReactNode;
 }
 
 /**
  * The head of the forum's list (S12, the landing's grammar): the meta strip under an ink rule with its ink tab, the
  * wide title with its lede, then the bar with the tabs, the search and «Nuevo hilo». On a phone it is compact
- * (forum.css), without the lede, so the list starts in the first half of the screen.
+ * (forum.css), with the tabs alone (the bottom bar has the rest), so the list starts in the first half of the screen.
  */
 export function ForumMast({ place, threadCount, categoryCount, title, lede, bar }: ForumMastProps) {
   return (

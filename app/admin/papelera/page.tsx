@@ -60,7 +60,7 @@ export default async function AdminTrashPage() {
           {groupTrash(items).map(({ kind, items: group }) => (
             <section key={kind} aria-labelledby={`trash-${kind}`} className="grid gap-4">
               <SectionTitle id={`trash-${kind}`}>
-                {TRASH_KIND_LABELS[kind]} <span className="ml-1 font-mono text-[0.8125rem] font-normal font-stretch-normal text-mist">{group.length}</span>
+                {TRASH_KIND_LABELS[kind]} <span className="ml-1 font-mono text-[0.8125rem] font-normal text-mist">{group.length}</span>
               </SectionTitle>
               <ul className={cn("grid gap-1.5 xl:gap-x-6", canPurge ? "xl:grid-cols-[minmax(0,1fr)_repeat(3,max-content)]" : "xl:grid-cols-[minmax(0,1fr)_repeat(2,max-content)]")}>
                 {group.map((item) => (

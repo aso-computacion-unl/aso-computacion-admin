@@ -13,7 +13,7 @@ export function SuspensionNotice({ next }: { next?: string }) {
     <div data-bleed>
       <section aria-labelledby="suspension-title" className="flex min-h-[calc(100dvh-4.75rem)] flex-col justify-center gap-6 px-6 py-8 min-[900px]:px-[clamp(1.5rem,5vw,6rem)]">
         <Icon name="alert" className="size-10 text-error" />
-        <h1 id="suspension-title" className="font-display text-[clamp(2rem,8vw,3.5rem)] leading-[1.05] tracking-[-0.03em] text-balance">
+        <h1 id="suspension-title" className="font-display text-[clamp(2rem,8vw,3.5rem)] leading-[1.05] text-balance">
           Su cuenta del foro está suspendida
         </h1>
         <div className="grid max-w-[44rem] gap-3 text-[1.0625rem] leading-relaxed text-mist">

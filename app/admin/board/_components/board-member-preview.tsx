@@ -32,7 +32,7 @@ export function BoardMemberPreview({ values, photo, changed }: BoardMemberPrevie
         ) : null}
         <figcaption className="grid gap-1">
           {values.name.trim() ? (
-            <span className="font-display text-xl leading-tight wrap-anywhere text-foreground">
+            <span className="text-xl leading-tight font-extrabold wrap-anywhere text-foreground">
               <Changed on={changed.has("name")}>{values.name}</Changed>
             </span>
           ) : null}

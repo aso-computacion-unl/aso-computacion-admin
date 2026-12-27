@@ -67,10 +67,10 @@ export function FaqForm({ action, submitLabel, initialValues = EMPTY_FAQ_FORM_VA
             error={errors.command}
           >
             {(control) => (
-              <Input {...control} {...bind("command")} maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false} className="font-mono" />
+              <Input {...control} {...bind("command")} maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false} className="font-code" />
             )}
           </Field>
-          {command ? <p className="font-mono text-[0.8125rem] text-mist">❯ git help {command}</p> : null}
+          {command ? <p className="font-code text-[0.8125rem] text-mist">❯ git help {command}</p> : null}
         </MoreOptions>
         <p className="text-[0.8125rem] text-mist">Comando para responder con «git help» en la terminal del sitio.</p>
       </div>

@@ -17,7 +17,7 @@ export function EditorGroup({ title, purpose, children }: { title: string; purpo
   return (
     <section aria-labelledby={id} className="min-w-0">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={id} className="text-lg leading-[1.3] font-bold font-stretch-semi-expanded">
+        <h2 id={id} className="text-lg leading-[1.3] font-bold">
           {title}
         </h2>
         {purpose ? <span className="text-[0.8125rem] text-mist">{purpose}</span> : null}
@@ -86,7 +86,7 @@ export function EditorSplit({ formRef, onSubmit, children, preview, state, sched
       <div data-slot="publish-side" className="contents lg:sticky lg:top-22 lg:block lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto">
         <div className="contents @container lg:grid lg:gap-4 lg:rounded-t-card lg:bg-card lg:p-5">
           <section aria-labelledby={headingId} className="@container grid gap-4 rounded-card bg-card p-4 max-lg:order-2 md:p-5 lg:contents">
-            <h2 id={headingId} className="text-lg leading-[1.3] font-bold font-stretch-semi-expanded lg:order-1">
+            <h2 id={headingId} className="text-lg leading-[1.3] font-bold lg:order-1">
               Publicación
             </h2>
             <div className="min-w-0 lg:order-1">{preview}</div>

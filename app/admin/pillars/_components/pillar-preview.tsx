@@ -32,12 +32,12 @@ export function PillarPreview({ values, image, changed }: PillarPreviewProps) {
           <img src={thumbnailUrl(image.url, 400, 267)} alt={values.imageAlt} loading="lazy" decoding="async" width={400} height={267} className="aspect-3/2 w-full rounded-xs object-cover" />
         ) : null}
         {values.word.trim() ? (
-          <p className="font-display text-4xl leading-none tracking-tight wrap-anywhere text-sky">
+          <p className="font-display text-4xl leading-none wrap-anywhere text-sky">
             <Changed on={changed.has("word")}>{values.word}</Changed>
           </p>
         ) : null}
         {values.title.trim() ? (
-          <h3 className="font-display text-xl leading-tight wrap-anywhere text-foreground">
+          <h3 className="text-xl leading-tight font-extrabold wrap-anywhere text-foreground">
             <Changed on={changed.has("title")}>{values.title}</Changed>
           </h3>
         ) : null}

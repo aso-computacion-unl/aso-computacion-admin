@@ -9,7 +9,7 @@ function renderInline(nodes: InlineNode[]): ReactNode[] {
         return node.text;
       case "code":
         return (
-          <code key={index} className="rounded border border-border bg-background px-1 py-0.5 font-mono text-[0.85em]">
+          <code key={index} className="rounded border border-border bg-background px-1 py-0.5 font-code text-[0.85em]">
             {node.text}
           </code>
         );
@@ -61,7 +61,7 @@ export function MarkdownBody({ source }: { source: string }) {
                 role="region"
                 aria-label="Código"
                 data-language={block.language ?? undefined}
-                className="overflow-x-auto rounded-lg border border-border bg-background p-3.5 font-mono text-[0.85rem] leading-[1.6] wrap-normal">
+                className="overflow-x-auto rounded-lg border border-border bg-background p-3.5 font-code text-[0.85rem] leading-[1.6] wrap-normal">
                 <code>{block.text}</code>
               </pre>
             );

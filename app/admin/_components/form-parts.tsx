@@ -102,7 +102,7 @@ export function Field({ label, hint, help, count, error, className, children }: 
 export function FormSection({ legend, children, className }: { legend: string; children: ReactNode; className?: string }) {
   return (
     <fieldset className="min-w-0 border-0 p-0 [&+&]:mt-8">
-      <legend className="mb-4 w-full border-b border-border pb-2 text-lg font-bold font-stretch-[112%]">{legend}</legend>
+      <legend className="mb-4 w-full border-b border-border pb-2 text-lg font-bold">{legend}</legend>
       <div className={cn("grid gap-x-4 gap-y-5 @xl:grid-cols-2", className)}>{children}</div>
     </fieldset>
   );

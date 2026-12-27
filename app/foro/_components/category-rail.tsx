@@ -40,7 +40,7 @@ export function CategoryRail({ categories, active, filter, search }: CategoryRai
                 ) : (
                   <span className="font-mono text-[0.8125rem] tracking-[0.06em] text-mist">{String(index).padStart(2, "0")}</span>
                 )}
-                <strong className="font-display text-[clamp(1.3125rem,1.7vw,1.625rem)] leading-[1.1] font-[760] font-stretch-[112%] tracking-[-0.025em] wrap-anywhere">{entry.name}</strong>
+                <strong className="text-[1.3125rem] leading-[1.15] font-extrabold tracking-tight wrap-anywhere">{entry.name}</strong>
                 <span className="col-start-3 row-span-2 row-start-1 font-mono text-[clamp(2.125rem,2.8vw,2.75rem)] leading-none font-light tracking-[-0.06em]">
                   {entry.threadCount}
                   <span className="sr-only"> {entry.threadCount === 1 ? "hilo" : "hilos"}</span>

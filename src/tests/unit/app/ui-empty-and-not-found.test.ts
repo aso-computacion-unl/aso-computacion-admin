@@ -64,12 +64,8 @@ describe("NotFoundState", () => {
     expect(html).toContain("text-center");
   });
 
-  it("uses the display face in the admin and the forum's own face when asked", () => {
-    const admin = renderToStaticMarkup(withChildren(NotFoundState, { title: "A", href: "/", actionLabel: "B" }, "C"));
-    const forum = renderToStaticMarkup(withChildren(NotFoundState, { title: "A", href: "/", actionLabel: "B", face: "forum" }, "C"));
-
-    expect(admin).toContain("font-display");
-    expect(forum).not.toContain("font-display");
+  it("sets its title in the display face, in every product", () => {
+    expect(renderToStaticMarkup(withChildren(NotFoundState, { title: "A", href: "/", actionLabel: "B" }, "C"))).toMatch(/<h1 class="font-display /);
   });
 });
 
@@ -89,7 +85,6 @@ describe("the three not-found pages share one state", () => {
     expect(html).toContain("Esta página del foro no existe, ya no está disponible o la dirección cambió.");
     expect(html).toContain('href="/foro"');
     expect(html).not.toContain("border-l-2");
-    expect(html).not.toContain("font-display");
   });
 
   it("renders the root one on its own screen, not nested in a shell", () => {

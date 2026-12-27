@@ -93,7 +93,7 @@ function ReportCard({ report }: { report: ForumReportItemResult }) {
       <TargetStamps target={target} />
 
       <div className="grid gap-1">
-        <h2 id={`report-${report.id}`} className="text-lg font-bold font-stretch-[112%] wrap-anywhere">
+        <h2 id={`report-${report.id}`} className="text-lg font-bold wrap-anywhere">
           {target.threadTitle}
         </h2>
         <Byline report={report} />

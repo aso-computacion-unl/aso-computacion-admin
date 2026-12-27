@@ -47,7 +47,7 @@ export function ReplyPill({ formId, authorName, mine = false, replyCount }: Repl
       <span className="hidden font-mono text-sm tracking-[0.1em] whitespace-nowrap text-mist uppercase sm:inline">
         {replyCount} {replyCount === 1 ? "respuesta" : "respuestas"}
       </span>
-      <b className="min-w-0 truncate text-[0.9375rem] font-bold font-stretch-[110%] sm:text-[1.0625rem]">{mine ? "Responder en el hilo" : `Responder a ${authorName}`}</b>
+      <b className="min-w-0 truncate text-[0.9375rem] font-bold sm:text-[1.0625rem]">{mine ? "Responder en el hilo" : `Responder a ${authorName}`}</b>
       <span className="reply-pill-go inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-action px-4.5 font-semibold text-on-action">
         <Icon name="down" className="size-4.5" />
         Escribir

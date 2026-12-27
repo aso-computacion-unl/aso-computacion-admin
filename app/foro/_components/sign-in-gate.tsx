@@ -63,11 +63,11 @@ export function SignInGate({ problem, next }: SignInGateProps) {
         <ForumMetaStrip place="El foro de Computación" tab="Entre estudiantes" className="mb-[clamp(1.75rem,3vw,2.75rem)] lg:col-span-2" />
 
         <div className="@container flex flex-col gap-[clamp(2.25rem,3.6vw,3.5rem)]">
-          <h1 id="gate-title" className="font-display text-[min(clamp(2.75rem,6.4vw,6.25rem),11.2cqi)] leading-[0.92] font-[860] tracking-[-0.045em] uppercase">
+          <h1 id="gate-title" className="font-display text-[min(clamp(2.75rem,6.4vw,6.25rem),11.2cqi)] leading-none">
             <span className="forum-mask block">
               <span className="forum-rise">Preguntar,</span>
             </span>{" "}
-            <span className="forum-mask block pl-[0.7em] font-extralight font-stretch-[75%] tracking-[-0.025em]">
+            <span className="forum-mask block pl-[0.7em]">
               <span className="forum-rise" style={{ "--i": 1 } as CSSProperties}>
                 proponer,
               </span>
@@ -107,7 +107,7 @@ export function SignInGate({ problem, next }: SignInGateProps) {
               <span aria-hidden="true" className="font-mono text-[0.8125rem] tracking-[0.1em] text-mist">
                 0{index + 1}
               </span>
-              <h2 className="font-display text-[clamp(2.5rem,3.8vw,3.75rem)] leading-[0.95] font-extralight font-stretch-[75%] tracking-[-0.025em] uppercase">{reason.word}</h2>
+              <h2 className="font-display text-[clamp(2.5rem,3.8vw,3.75rem)] leading-none">{reason.word}</h2>
               <p className="col-start-2 font-mono text-sm leading-tight font-medium tracking-[0.06em] text-mist uppercase">{reason.hint}</p>
               <svg
                 viewBox="0 0 24 24"

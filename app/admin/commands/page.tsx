@@ -88,7 +88,7 @@ export default async function AdminCommandsPage({ searchParams }: { searchParams
                     }
                     remove={<TrashButton label={item.command} warning="¿Mover este comando a la papelera?" action={trashCommand.bind(null, item.id)} undo={restoreTrashed.bind(null, "command", item.id)} />}
                   >
-                    <h2 className="text-base leading-snug font-bold font-stretch-[108%] wrap-anywhere">
+                    <h2 className="text-base leading-snug font-bold wrap-anywhere">
                       <Link href={`/admin/commands/${item.id}/edit`} className="rounded-xs underline-offset-4 hover:underline">
                         ❯ {item.command}
                       </Link>

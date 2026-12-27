@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "../../../../app/admin");
 const RAW_STYLES = [
-  "text-lg font-bold font-stretch-[112%]",
-  "text-[0.8125rem] font-bold font-stretch-[118%] tracking-[0.04em] text-mist uppercase",
+  "text-lg font-bold",
+  "text-[0.8125rem] font-bold tracking-[0.04em] text-mist uppercase",
 ];
 
 const SCREENS = [

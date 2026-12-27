@@ -46,7 +46,7 @@ export default async function ConfirmRegistrationPage({ params, searchParams }: 
     const gone = confirmOutcomeMessage({ kind: "not_found" });
 
     return (
-      <NotFoundState title={gone.title} href="/inscripciones" actionLabel="Ver las inscripciones abiertas" face="forum">
+      <NotFoundState title={gone.title} href="/inscripciones" actionLabel="Ver las inscripciones abiertas">
         {gone.detail}
       </NotFoundState>
     );

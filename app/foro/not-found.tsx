@@ -4,7 +4,7 @@ import { NotFoundState } from "../_components/not-found-state";
 // Event routes have their own (eventos/[slug]/not-found.tsx).
 export default function ForumNotFound() {
   return (
-    <NotFoundState title="No encontrado" href="/foro" actionLabel="Volver al foro" face="forum">
+    <NotFoundState title="No encontrado" href="/foro" actionLabel="Volver al foro">
       Esta página del foro no existe, ya no está disponible o la dirección cambió.
     </NotFoundState>
   );

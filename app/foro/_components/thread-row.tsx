@@ -40,7 +40,7 @@ export function ThreadRow({ thread, now, category, index }: ThreadRowProps) {
       >
         <ThreadStatusIcon status={status} />
         <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 [grid-area:t]">
-          <strong className="font-display text-xl leading-[1.18] font-[740] font-stretch-[110%] tracking-[-0.022em] wrap-anywhere decoration-sky decoration-2 underline-offset-5 group-hover:underline @2xl:text-[clamp(1.25rem,1.6vw,1.5rem)]">
+          <strong className="text-xl leading-[1.18] font-bold tracking-tight wrap-anywhere decoration-sky decoration-2 underline-offset-5 group-hover:underline @2xl:text-[clamp(1.25rem,1.6vw,1.5rem)]">
             {thread.title}
           </strong>
           {category ? <CategoryChip category={category} /> : null}

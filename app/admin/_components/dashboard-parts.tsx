@@ -330,7 +330,7 @@ function Value({ href, value, label }: { href: string; value: number | null; lab
 
   return (
     <Link href={href} className="hover:underline focus-visible:outline-2 focus-visible:outline-sky pointer-coarse:min-h-11 pointer-coarse:content-center">
-      <b className="mr-1 font-display text-xl leading-tight">{value}</b>
+      <b className="mr-1 text-xl font-extrabold leading-tight">{value}</b>
       {label}
     </Link>
   );

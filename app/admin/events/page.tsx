@@ -66,7 +66,7 @@ function EventCommit({ event, when }: { event: EventListItemResult; when?: "next
       editHref={`/admin/events/${event.id}/edit`}
       remove={<EventDeleteButton eventId={event.id} title={event.title} />}
     >
-      <h3 className="font-display text-lg leading-tight wrap-anywhere min-[84rem]:text-xl">
+      <h3 className="text-lg leading-tight font-extrabold wrap-anywhere min-[84rem]:text-xl">
         <Link href={`/admin/events/${event.id}/edit`} className="rounded-xs underline-offset-4 hover:underline">
           {event.title}
         </Link>

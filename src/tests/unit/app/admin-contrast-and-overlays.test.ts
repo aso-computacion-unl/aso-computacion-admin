@@ -155,13 +155,23 @@ describe("editorial design tokens (WCAG AA 4.5:1)", () => {
 });
 
 describe("typography", () => {
-  it("sets the admin in Mona Sans and its numbers and codes in Geist Mono", () => {
-    expect(css).toMatch(/--font-sans:\s*"Mona Sans Variable"/);
-    expect(css).toMatch(/--font-display:\s*"Mona Sans Variable"/);
-    expect(css).toMatch(/--font-mono:\s*"Geist Mono Variable"/);
-    expect(css).toMatch(/@import "@fontsource-variable\/mona-sans\/wdth\.css"/);
-    expect(css).toMatch(/@import "@fontsource-variable\/geist-mono"/);
+  it("sets titles in Alfa Slab One and everything else in Schibsted Grotesk", () => {
+    expect(css).toMatch(/--font-display:\s*"Alfa Slab One"/);
+    expect(css).toMatch(/--font-sans:\s*"Schibsted Grotesk Variable"/);
+    expect(css).toMatch(/@import "@fontsource\/alfa-slab-one\/latin\.css"/);
+    expect(css).toMatch(/@import "@fontsource-variable\/schibsted-grotesk\/wght\.css"/);
     expect(css).toMatch(/body\s*{[^}]*font-family:\s*var\(--font-sans\)/);
+  });
+
+  it("draws the display face only at its one weight, never a bold or a width the browser would fake", () => {
+    const heavier = ["app", "components"].flatMap(sourceFiles).filter((file) => /font-display[^"`]*\bfont-(?:medium|semibold|bold|extrabold|black|light|\[\d)|font-stretch/.test(read(file)));
+
+    expect(css).toMatch(/@utility font-display \{[^}]*font-weight: 400;[^}]*font-synthesis: none;/);
+    expect(heavier).toEqual([]);
+  });
+
+  it("keeps figures that must line up tabular", () => {
+    expect(css).toMatch(/@utility font-mono \{[^}]*font-variant-numeric: tabular-nums;/);
   });
 });
 

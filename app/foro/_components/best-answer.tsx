@@ -27,7 +27,7 @@ export function BestAnswerSheet({ post, now, actions }: { post: BestAnswerPost |
       </h2>
       {post ? (
         <div className="grid gap-x-[clamp(1.25rem,4.4vw,4rem)] gap-y-5 p-[clamp(1.25rem,2.6vw,2.5rem)] lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-          <div className="max-w-[48ch] text-[clamp(1.25rem,1.9vw,1.75rem)] leading-[1.35] font-semibold font-stretch-[110%] tracking-[-0.02em]">
+          <div className="max-w-[48ch] text-[clamp(1.25rem,1.9vw,1.75rem)] leading-[1.35] font-semibold tracking-[-0.02em]">
             <MarkdownBody source={post.body} />
           </div>
           <div className="grid content-end justify-items-start gap-3.5">

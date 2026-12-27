@@ -24,7 +24,7 @@ export function CommandPreview({ values, changed }: CommandPreviewProps) {
   return (
     <>
       <SiteSection number="01">Terminal</SiteSection>
-      <div className="grid max-w-2xl gap-1 rounded-control bg-muted p-4 font-mono text-sm">
+      <div className="grid max-w-2xl gap-1 rounded-control bg-muted p-4 font-code text-sm">
         <p className="text-sky">
           ❯ <Changed on={changed.has("command")}>{command || "…"}</Changed>
         </p>
@@ -35,7 +35,7 @@ export function CommandPreview({ values, changed }: CommandPreviewProps) {
         ) : null}
       </div>
       {command && description ? (
-        <p className="mt-3 font-mono text-[0.8125rem] text-mist wrap-anywhere">
+        <p className="mt-3 font-code text-[0.8125rem] text-mist wrap-anywhere">
           En la ayuda: {command} — <Changed on={changed.has("description")}>{description}</Changed>
         </p>
       ) : null}
@@ -50,9 +50,9 @@ export function CommandCardPreview({ values }: { values: CommandFormValues }) {
 
   return (
     <CardPreview label="Así se verá en la terminal del sitio" section="Terminal">
-      <p className="font-mono text-sm text-sky wrap-anywhere">❯ {command || "…"}</p>
-      {values.output.trim() ? <p className="line-clamp-4 font-mono text-[0.8125rem] whitespace-pre-wrap wrap-anywhere">{values.output}</p> : null}
-      {command && description ? <p className="font-mono text-[0.8125rem] text-mist wrap-anywhere">En la ayuda: {command} — {description}</p> : null}
+      <p className="font-code text-sm text-sky wrap-anywhere">❯ {command || "…"}</p>
+      {values.output.trim() ? <p className="line-clamp-4 font-code text-[0.8125rem] whitespace-pre-wrap wrap-anywhere">{values.output}</p> : null}
+      {command && description ? <p className="font-code text-[0.8125rem] text-mist wrap-anywhere">En la ayuda: {command} — {description}</p> : null}
     </CardPreview>
   );
 }

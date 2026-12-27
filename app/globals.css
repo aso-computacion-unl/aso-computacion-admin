@@ -1,7 +1,8 @@
 @import "tailwindcss";
-@import "@fontsource/audiowide";
-@import "@fontsource-variable/mona-sans/wdth.css";
-@import "@fontsource-variable/geist-mono";
+/* Latin last: both files have the space, and the last one wins. */
+@import "@fontsource/alfa-slab-one/latin-ext.css";
+@import "@fontsource/alfa-slab-one/latin.css";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
 
 /* Prototypes and review screenshots are not sources. */
 @source not "../design";
@@ -94,12 +95,14 @@
 	--radius-segmented: 1.5625rem;
 	--radius-card: 1.25rem;
 
-	/* Brand: the wordmark only. Display: titles, Mona Sans expanded (see the utility below). Body: text.
-	   Mono: dates, branch names, short hashes. */
-	--font-brand: "Audiowide", ui-sans-serif, system-ui, sans-serif;
-	--font-display: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	/* Display: the title of a page and its big dates, never under 24px (see the utility below). Sans: everything else.
+	   Code: only what is typed in a terminal or an editor, in the reader's own monospaced face. */
+	--font-display: "Alfa Slab One", "Rockwell Extra Bold", Rockwell, serif;
+	--font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+	--font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--default-mono-font-family: var(--font-code);
+	/* Old name, to migrate: there is no monospaced label any more. See the `font-mono` utility below. */
+	--font-mono: var(--font-sans);
 
 	--ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -210,12 +213,8 @@
 		background: var(--color-navy);
 		color: var(--color-foreground);
 		font-family: var(--font-sans);
-		font-weight: 420;
-		font-stretch: 100%;
+		font-weight: 500;
 		line-height: 1.5;
-		letter-spacing: -0.005em;
-		/* Mona Sans sets its spaces tight; bold labels and buttons read as one word without this. */
-		word-spacing: 0.08em;
 		caret-color: var(--color-sky);
 	}
 
@@ -281,11 +280,18 @@
 	}
 }
 
-/* The `font-display` utility only sets the family; titles also take the expanded heavy cut. */
+/* Alfa Slab One has one weight: a heavier one asked for by mistake must not be drawn by the browser. */
 @utility font-display {
 	font-family: var(--font-display);
-	font-stretch: 125%;
-	font-weight: 800;
+	font-weight: 400;
+	font-synthesis: none;
+	letter-spacing: -0.012em;
+}
+
+/* Old name, to migrate to `tabular-nums` (figures) or to nothing (labels): the text face with figures that align. */
+@utility font-mono {
+	font-family: var(--font-sans);
+	font-variant-numeric: tabular-nums;
 }
 
 /* The admin page grid (design/system.md «Admin page layout»): 4 columns <640, 8 to 1023, 12 from 1024; gap 16px, 24px from 1024. */

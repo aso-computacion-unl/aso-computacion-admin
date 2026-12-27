@@ -42,7 +42,7 @@ export default async function CancelRegistrationPage({ params, searchParams }: {
     const gone = cancelOutcomeMessage({ kind: "not_found" });
 
     return (
-      <NotFoundState title={gone.title} href="/inscripciones" actionLabel="Ver las inscripciones abiertas" face="forum">
+      <NotFoundState title={gone.title} href="/inscripciones" actionLabel="Ver las inscripciones abiertas">
         {gone.detail}
       </NotFoundState>
     );

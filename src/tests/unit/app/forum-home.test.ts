@@ -132,7 +132,7 @@ describe("/foro as a visitor", () => {
     expect(button).toContain('class="google-button');
     expect(button.match(/<a [^>]*>/)?.[0]).not.toMatch(/#[0-9a-f]{3,6}|bg-white|border-white|rgb\(/i);
     expect(button).toMatch(/<span aria-hidden="true"[^>]*>→<\/span>/);
-    expect(title).toMatch(/class="[^"]*\bfont-display\b[^"]*\buppercase\b/);
+    expect(title).toMatch(/class="[^"]*\bfont-display\b/);
     expect(title.match(/class="forum-mask/g)).toHaveLength(3);
     expect(textOf(title, " ").replace(/\s+/g, " ")).toBe("Preguntar, proponer, armar equipo");
   });
@@ -502,7 +502,7 @@ describe("/foro as a member", () => {
     expect(html).toContain("data-wide");
     expect(textOf(strip, " ")).toBe("El foro de Computación Solo cuentas @unl.edu.ec 3 hilos · 3 categorías");
     expect(strip).toMatch(/<p class="[^"]*\bbg-action\b[^"]*">/);
-    expect(html).toMatch(/<h1 [^>]*class="[^"]*\bfont-display\b[^"]*\buppercase\b[^"]*"[^>]*>[\s\S]*?Hilos[\s\S]*?<\/h1>/);
+    expect(html).toMatch(/<h1 [^>]*class="[^"]*\bfont-display\b[^"]*"[^>]*>[\s\S]*?Hilos[\s\S]*?<\/h1>/);
     expect(textOf(html)).toContain("El foro de estudiantes de ASO Computación. Pregunte, proponga, arme equipo.");
     expect(html.indexOf('aria-label="Estado de los hilos"')).toBeLessThan(html.indexOf('aria-label="Categoría"'));
     expect(html.indexOf("Categorías</h2>")).toBeLessThan(html.indexOf('href="/foro/hilo/'));

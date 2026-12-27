@@ -10,7 +10,7 @@ describe("SectionTitle", () => {
   it("is a level-2 heading in the admin's one section style", () => {
     const html = render({ id: "fotos" });
 
-    expect(html).toMatch(/^<h2 class="[^"]*text-lg font-bold font-stretch-\[112%\][^"]*" id="fotos">Fotos<\/h2>$/);
+    expect(html).toMatch(/^<h2 class="[^"]*text-lg font-bold[^"]*" id="fotos">Fotos<\/h2>$/);
   });
 
   it("has a quiet label variant for the groups of a list", () => {

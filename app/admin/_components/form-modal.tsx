@@ -20,7 +20,7 @@ const InFormModal = createContext<FormModalContext | null>(null);
 const TABBABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 
 /**
- * A short form opened from its list (design/system.md «Page frame»): the intercepted route (`@modal/(.)new`,
+ * A short form opened from its list (DESIGN.md, «Shape»): the intercepted route (`@modal/(.)new`,
  * `@modal/(.)[id]/edit`) renders the same page inside this dialog, over the list. The page's `FormLayout` sees it
  * and shows the title as the dialog's name, with a close button instead of the back link.
  *

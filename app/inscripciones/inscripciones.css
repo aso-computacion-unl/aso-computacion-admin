@@ -260,9 +260,7 @@ html:has(#registration-main) {
 		border-top-style: dashed;
 		background: var(--color-muted);
 		transform-origin: 100% 0%;
-		transition:
-			transform 0.7s var(--ease-reveal),
-			box-shadow 0.7s var(--ease-reveal);
+		transition: transform 0.7s var(--ease-reveal);
 	}
 
 	/* Torn off: the check mark says the person is in (or that their request went out), and the stub is theirs. */

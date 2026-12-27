@@ -282,7 +282,7 @@
 	letter-spacing: -0.012em;
 }
 
-/* The admin page grid (design/system.md «Admin page layout»): 4 columns <640, 8 to 1023, 12 from 1024; gap 16px, 24px from 1024. */
+/* The admin page grid (app/admin/layout.tsx): 4 columns <640, 8 to 1023, 12 from 1024; gap 16px, 24px from 1024. */
 @utility admin-grid {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));

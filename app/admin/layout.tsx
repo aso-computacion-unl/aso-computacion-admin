@@ -35,7 +35,7 @@ interface AdminLayoutProps {
 }
 
 /**
- * The admin shell (design/system.md «Admin page layout»): the floating rail with the profile card at its foot on
+ * The admin shell (DESIGN.md): the floating rail with the profile card at its foot on
  * desktop; on a phone a top bar with the area's name and the account menu, and the floating bottom bar. `main` has no
  * max-width: it runs to the window's edge with the side padding of the breakpoint.
  */

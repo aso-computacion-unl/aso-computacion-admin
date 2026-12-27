@@ -63,31 +63,34 @@ export function ReportButton({ target }: { target: Target }) {
         Reportar
       </Button>
       {open ? (
-        <form id={`${id}-form`} onSubmit={handleSubmit} noValidate className="mt-2 ml-4.5 grid max-w-[40rem] basis-full gap-4 border-2 border-border bg-background p-4 md:p-6">
-          <ForumField id={`${id}-reason`} label="Motivo" error={errors.reason}>
-            {(describedBy) => (
-              <Select id={`${id}-reason`} name="reason" value={values.reason} onChange={(event) => setValue("reason", event.target.value)} aria-describedby={describedBy}>
-                {Object.entries(REASONS).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </ForumField>
-          <ForumField id={`${id}-note`} label="Nota (opcional)" hint="Ayuda a la moderación a entender qué ocurrió. La ve solo el equipo.">
-            {(describedBy) => <Textarea id={`${id}-note`} name="note" rows={2} maxLength={NOTE_MAX} value={values.note} onChange={(event) => setValue("note", event.target.value)} aria-describedby={describedBy} />}
-          </ForumField>
-          <SubmitError result={state} />
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button variant="quiet" onClick={() => setOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit" busy={pending} aria-disabled={pending || undefined}>
-              {pending ? "Enviando…" : "Enviar reporte"}
-            </Button>
-          </div>
-        </form>
+        // A line of its own under the buttons: the width limit alone would let it sit beside them.
+        <div className="basis-full">
+          <form id={`${id}-form`} onSubmit={handleSubmit} noValidate className="mt-2 ml-4.5 grid max-w-[40rem] gap-4 border-2 border-border bg-background p-4 md:p-6">
+            <ForumField id={`${id}-reason`} label="Motivo" error={errors.reason}>
+              {(describedBy) => (
+                <Select id={`${id}-reason`} name="reason" value={values.reason} onChange={(event) => setValue("reason", event.target.value)} aria-describedby={describedBy}>
+                  {Object.entries(REASONS).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </ForumField>
+            <ForumField id={`${id}-note`} label="Nota (opcional)" hint="Ayuda a la moderación a entender qué ocurrió. La ve solo el equipo.">
+              {(describedBy) => <Textarea id={`${id}-note`} name="note" rows={2} maxLength={NOTE_MAX} value={values.note} onChange={(event) => setValue("note", event.target.value)} aria-describedby={describedBy} />}
+            </ForumField>
+            <SubmitError result={state} />
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <Button variant="quiet" onClick={() => setOpen(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" busy={pending} aria-disabled={pending || undefined}>
+                {pending ? "Enviando…" : "Enviar reporte"}
+              </Button>
+            </div>
+          </form>
+        </div>
       ) : null}
     </>
   );

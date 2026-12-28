@@ -90,7 +90,7 @@ test("searching finds a member by name or by email, says when nobody matches and
 
   await page.goto(`${LIST}?q=FMIEM-OLGA@`);
   await expect(rows(page)).toHaveCount(1);
-  await expect(page.getByText(MEMBERS.olga.name)).toBeVisible();
+  await expect(page.getByRole("heading", { name: MEMBERS.olga.name })).toBeVisible();
 
   await page.goto(`${LIST}?q=nadie-se-llama-asi-e2e`);
   await expect(page.getByText("Nadie con «nadie-se-llama-asi-e2e».")).toBeVisible();
@@ -136,7 +136,7 @@ test("an editor reactivates a suspended account: the change is stored, audited a
 
   await expect(page.getByText(`${MEMBERS.nelson.name} puede entrar otra vez`)).toBeVisible();
   await expect(rows(page).filter({ hasText: MEMBERS.nelson.name })).toHaveCount(0);
-  await expect(page.getByText(MEMBERS.olga.name)).toBeVisible();
+  await expect(page.getByRole("heading", { name: MEMBERS.olga.name })).toBeVisible();
 
   const row = await prisma.forumMember.findUniqueOrThrow({ where: { id: MEMBERS.nelson.id } });
 

@@ -241,7 +241,20 @@
 		display: flex;
 		align-items: center;
 		gap: 0.125rem;
-		padding-left: 0.5rem;
+	}
+
+	.ad-me-who {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0.25rem 0.5rem;
+		border-radius: 1rem;
+	}
+
+	a.ad-me-who:hover {
+		background: color-mix(in srgb, currentColor 14%, transparent);
 	}
 
 	.ad-me b {

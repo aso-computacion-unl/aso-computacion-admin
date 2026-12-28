@@ -1,6 +1,5 @@
 import { Icon } from "@/components/icons";
 import { initialsOf } from "@/interface/forum/forum-display";
-import { cn } from "@/lib/utils";
 
 import { InstallApp } from "../../_components/install-app";
 import { GuardedForm, GuardedLink } from "./unsaved-changes";
@@ -18,8 +17,8 @@ interface ProfileCardProps {
 const NOTICE_ID = "rail-session-notice";
 
 /**
- * Who is signed in, at the foot of the desktop rail (a phone has the menu of its top bar): name, role, their sessions
- * and the way out. The emergency session turns the card red and has no «Mis sesiones», because it has no account.
+ * Who is signed in, at the foot of the desktop rail (a phone has the menu of its top bar): name and role, which lead to
+ * their sessions, and the way out. The emergency session turns the card red and has no «Mis sesiones», because it has no account.
  */
 export function ProfileCard({ name, roleLabel, emergency, notice, signOut }: ProfileCardProps) {
   return (
@@ -32,18 +31,23 @@ export function ProfileCard({ name, roleLabel, emergency, notice, signOut }: Pro
     >
       <InstallApp className="w-full justify-start text-inherit hover:text-inherit" />
       <div>
-        <span aria-hidden="true" className="ad-avatar">
-          {emergency ? <Icon name="alert" className="size-4.5" /> : initialsOf(name)}
-        </span>
-        <span className="min-w-0 flex-1 leading-tight">
-          <b className={cn("block", !emergency && "truncate")} title={name}>
-            {name}
-          </b>
-          {emergency ? null : <small>{roleLabel}</small>}
-        </span>
-        {emergency ? null : (
-          <GuardedLink href="/admin/sesiones" aria-label="Mis sesiones" title="Mis sesiones" className="ad-me-action">
-            <Icon name="monitor" />
+        {emergency ? (
+          <span className="ad-me-who">
+            <span aria-hidden="true" className="ad-avatar">
+              <Icon name="alert" className="size-4.5" />
+            </span>
+            <b className="min-w-0 leading-tight">{name}</b>
+          </span>
+        ) : (
+          <GuardedLink href="/admin/sesiones" title="Mis sesiones" className="ad-me-who">
+            <span aria-hidden="true" className="ad-avatar">
+              {initialsOf(name)}
+            </span>
+            <span className="min-w-0 leading-tight">
+              <b className="block truncate">{name}</b>
+              <small className="block truncate">{roleLabel}</small>
+            </span>
+            <span className="sr-only">Mis sesiones</span>
           </GuardedLink>
         )}
         <GuardedForm action={signOut} className="contents">

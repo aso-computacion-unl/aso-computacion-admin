@@ -50,12 +50,14 @@ const pairs = (texts: string[], surfaces: string[]) => texts.flatMap((text) => s
 
 describe("the colour roles (WCAG AA)", () => {
   it.each([
-    ...pairs(["foreground", "muted-foreground", "link", "danger", "warning", "success"], ["background", "card", "muted", "field", "pale"]),
+    ...pairs(["foreground", "muted-foreground", "link", "danger", "warning", "success"], ["background", "card", "muted", "field", "pale", "wash"]),
     ["danger", "danger-soft"],
     ["warning", "warning-soft"],
     ["success", "success-soft"],
     ["foreground", "line"],
-    ["ink", "gold"],
+    ["ink", "bracket"],
+    ["blue-deep", "wash"],
+    ["slate", "pale"],
     ["on-action", "action"],
     ["on-action", "action-hover"],
     ["destructive-foreground", "destructive"],
@@ -95,6 +97,19 @@ describe("the colour roles (WCAG AA)", () => {
     expect(contrast(role(text), role(surface))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("uses the approved palette, with no gold left", () => {
+    expect(Object.fromEntries(["paper", "wash", "pale", "ink", "slate", "blue", "blue-deep"].map((name) => [name, role(name)]))).toEqual({
+      paper: "#ffffff",
+      wash: "#e3f4fc",
+      pale: "#f2f8fc",
+      ink: "#0a2a4d",
+      slate: "#4a6078",
+      blue: "#1b62d1",
+      "blue-deep": "#144fae",
+    });
+    expect(css).not.toMatch(/--color-gold/);
+  });
+
   it("keeps the three states apart from each other and from the text", () => {
     expect(new Set(["danger", "warning", "success", "foreground"].map((name) => role(name))).size).toBe(4);
   });
@@ -108,7 +123,7 @@ describe("the one colour scheme", () => {
     expect(css).toMatch(/color-scheme: light;/);
   });
 
-  it("paints the browser's chrome in the blue role", () => {
-    expect(THEME_COLOR).toBe(role("blue"));
+  it("paints the browser's chrome in the white of the bar", () => {
+    expect(THEME_COLOR).toBe(role("paper"));
   });
 });

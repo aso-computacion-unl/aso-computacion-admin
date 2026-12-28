@@ -5,17 +5,17 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * One button vocabulary for every screen. `primary` is the thing to do: ink on a light ground, gold on a blue one
- * (`data-ground="blue"`); `line` the other way out, `quiet` a tool, `danger` what cannot be undone. `aria-disabled` (not `disabled`) is how a blocked
- * action stays focusable and can explain itself; it gets the dashed, inactive look.
+ * One button vocabulary for every screen. Every button is a pill. `primary` is the thing to do: blue on a light ground, white on a
+ * blue one (`data-ground="blue"`); `line` the other way out, on the sky tint; `quiet` a tool; `danger` what cannot be undone. `aria-disabled` (not
+ * `disabled`) is how a blocked action stays focusable and can explain itself; it gets the flat, inactive look.
  */
 const buttonVariants = cva(
   [
-    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded border-2 border-transparent",
-    "font-bold leading-[1.1] select-none cursor-pointer",
-    "transition-colors duration-150 ease-out",
-    "disabled:cursor-not-allowed disabled:opacity-40",
-    "aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-input aria-disabled:bg-transparent aria-disabled:text-muted-foreground aria-disabled:hover:bg-transparent",
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full",
+    "font-semibold leading-[1.1] select-none cursor-pointer",
+    "transition-[background-color,color,scale] duration-200 ease-out active:scale-[0.97]",
+    "disabled:cursor-not-allowed disabled:bg-pale disabled:text-slate disabled:active:scale-100",
+    "aria-disabled:cursor-not-allowed aria-disabled:bg-pale aria-disabled:text-slate aria-disabled:hover:bg-pale aria-disabled:hover:text-slate aria-disabled:active:scale-100",
     "data-[busy=true]:pointer-events-none data-[busy=true]:opacity-80 data-[busy=true]:disabled:opacity-80",
     "data-[busy=true]:before:size-4 data-[busy=true]:before:animate-spin data-[busy=true]:before:rounded-full data-[busy=true]:before:border-2 data-[busy=true]:before:border-current data-[busy=true]:before:border-r-transparent data-[busy=true]:before:content-['']",
     "[&_svg]:size-5 [&_svg]:shrink-0",
@@ -24,15 +24,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-action-hover active:bg-action-press",
-        line: "border-action text-foreground hover:bg-action hover:text-on-action",
-        quiet: "font-semibold text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
+        line: "bg-wash text-blue-deep hover:bg-[#cfeaf8]",
+        quiet: "text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
         danger: "bg-destructive text-destructive-foreground hover:bg-danger-deep",
       },
       size: {
-        default: "min-h-11 px-4.5 text-[0.9375rem]",
-        sm: "min-h-10 px-3 text-[0.8125rem] font-semibold",
+        default: "min-h-13 px-7 text-[1.0625rem]",
+        sm: "min-h-11 px-5 text-base",
         icon: "size-11 p-0",
-        "icon-sm": "size-10 p-0 border-border",
+        "icon-sm": "size-11 p-0",
       },
     },
     defaultVariants: { variant: "primary", size: "default" },

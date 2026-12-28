@@ -1,8 +1,5 @@
 @import "tailwindcss";
-/* Latin last: both files have the space, and the last one wins. */
-@import "@fontsource/alfa-slab-one/latin-ext.css";
-@import "@fontsource/alfa-slab-one/latin.css";
-@import "@fontsource-variable/schibsted-grotesk/wght.css";
+@import "@fontsource-variable/sora/wght.css";
 
 /* Prototypes and review screenshots are not sources. */
 @source not "../design";
@@ -15,13 +12,11 @@
  * The look of ASO Computación, the landing's (DESIGN.md is the full reference). One colour scheme, flat grounds.
  *
  * Roles. A component picks a role, never a literal colour.
- *   paper    white: the page, fields, what you read       quiet   the tint of a panel, a band or a hover on paper
- *   ink      text, and the solid button on light grounds  slate   secondary text
- *   blue     the ground of a head, the rail and a band; links and focus on light grounds
- *   gold     where you act on blue; on paper, only a ground under ink
- *   pale     what is chosen or announced, quietly; hover of the gold button
- *   line     hairlines and tracks (decorative)            edge    the outline of a control, 3:1 on every light ground
- *   bracket  the right bracket of the mark, never text    mark    the dark blue of the official isotype
+ *   paper    white: the page, fields, what you read       wash   the sky ground: a door, a soft button, what is chosen
+ *   ink      text, and the current tab                    slate  secondary text
+ *   blue     the one solid button, links and focus        pale   the faint tint of a panel or a hover on paper
+ *   line     tracks and the last hairlines (decorative)   edge   the outline of a control, 3:1 on paper and pale
+ *   bracket  the sky blue of the mark, never text         mark   the dark blue of the official isotype
  *   danger, warning, success, each with its `-soft` ground: a state, always beside a word
  *
  * What follows the ground (`data-ground="blue"` below repaints it): background, foreground, muted-foreground, link, card,
@@ -30,40 +25,38 @@
  */
 @theme {
 	--color-paper: #ffffff;
-	--color-quiet: #f0f3fa;
-	--color-ink: #0b2a6f;
-	--color-ink-deep: #071d50;
-	--color-slate: #4a5a85;
-	--color-blue: #1440c8;
-	--color-blue-deep: #0f33a6;
-	--color-gold: #f6b418;
-	--color-pale: #ffe7a3;
-	--color-line: #d5dbea;
-	--color-edge: #7280a8;
+	--color-wash: #e3f4fc;
+	--color-pale: #f2f8fc;
+	--color-ink: #0a2a4d;
+	--color-slate: #4a6078;
+	--color-blue: #1b62d1;
+	--color-blue-deep: #144fae;
+	--color-line: #d3e3ee;
+	--color-edge: #7a90a6;
 	--color-mark: #062e5f;
 	--color-bracket: #2bb2e4;
 	--color-danger: #a61b1b;
 	--color-danger-deep: #861414;
-	--color-danger-soft: #fbe9e9;
+	--color-danger-soft: #fdeeec;
 	--color-warning: #7a4700;
-	--color-warning-soft: #fff1cc;
-	--color-success: #1a6b43;
-	--color-success-soft: #e3f3ea;
+	--color-warning-soft: #fff4dc;
+	--color-success: #17663f;
+	--color-success-soft: #e6f5ed;
 	/* The veil behind a dialog. */
-	--color-scrim: color-mix(in srgb, var(--color-ink) 60%, transparent);
+	--color-scrim: #0a2a4d8c;
 
 	/* What the shared components read. */
 	--color-background: var(--color-paper);
 	--color-foreground: var(--color-ink);
-	--color-card: var(--color-quiet);
+	--color-card: var(--color-pale);
 	--color-muted: var(--color-paper);
 	--color-muted-foreground: var(--color-slate);
 	--color-link: var(--color-blue);
 	--color-field: var(--color-paper);
-	--color-action: var(--color-ink);
+	--color-action: var(--color-blue);
 	--color-on-action: var(--color-paper);
-	--color-action-hover: var(--color-ink-deep);
-	--color-action-press: var(--color-ink-deep);
+	--color-action-hover: var(--color-blue-deep);
+	--color-action-press: var(--color-blue-deep);
 	--color-primary: var(--color-action);
 	--color-primary-foreground: var(--color-on-action);
 	--color-destructive: var(--color-danger);
@@ -78,7 +71,8 @@
 	 */
 	--color-navy: var(--color-paper);
 	--color-navy-deep: var(--color-line);
-	--color-navy-lift: var(--color-quiet);
+	--color-quiet: var(--color-pale);
+	--color-navy-lift: var(--color-pale);
 	--color-sky: var(--color-blue);
 	--color-sky-bright: var(--color-blue-deep);
 	--color-mist: var(--color-slate);
@@ -88,7 +82,7 @@
 	--color-ok: var(--color-success);
 	--color-tint-red: var(--color-danger-soft);
 	--color-on-tint-red: var(--color-danger);
-	--color-tint-blue: var(--color-pale);
+	--color-tint-blue: var(--color-wash);
 	--color-on-tint-blue: var(--color-ink);
 	--color-tint-navy: var(--color-line);
 	--color-on-tint-navy: var(--color-ink);
@@ -98,19 +92,20 @@
 	--color-paper-ring: var(--color-line);
 	--color-dash: var(--color-edge);
 
-	/* 4px on what can be pressed, square on everything else. Tailwind's larger steps are pinned, so none can come back. */
-	--radius-md: 0.25rem;
-	--radius-lg: 0.25rem;
-	--radius-xl: 0.25rem;
-	--radius-2xl: 0.25rem;
-	--radius-control: 0.25rem;
-	--radius-segmented: 0.25rem;
-	--radius-card: 0;
+	/* Round: a sheet, what sits inside one, a field. A button is a pill (button.tsx). `--radius` is the bare `rounded`. */
+	--radius: 0.875rem;
+	--radius-md: 0.875rem;
+	--radius-lg: 0.875rem;
+	--radius-xl: 1.25rem;
+	--radius-2xl: 1.25rem;
+	--radius-control: 0.875rem;
+	--radius-segmented: 624.9375rem;
+	--radius-card: clamp(1.25rem, 2.2vw, 1.75rem);
 
-	/* Display: the title of a page and its big dates, never under 24px (see the utility below). Sans: everything else.
+	/* One family. Display is Sora at the weight and spacing of a title (see the utility below).
 	   Code: only what is typed in a terminal or an editor, in the reader's own monospaced face. */
-	--font-display: "Alfa Slab One", "Rockwell Extra Bold", Rockwell, serif;
-	--font-sans: "Schibsted Grotesk Variable", "Segoe UI", system-ui, sans-serif;
+	--font-sans: "Sora Variable", system-ui, sans-serif;
+	--font-display: var(--font-sans);
 	--font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 	--default-mono-font-family: var(--font-code);
 	/* Old name, to migrate: there is no monospaced label any more. Figures in a column take `tabular-nums`. */
@@ -128,27 +123,27 @@
 [data-ground="blue"] {
 	--color-background: var(--color-blue);
 	--color-foreground: #ffffff;
-	--color-muted-foreground: #dfe6fb;
-	--color-link: var(--color-pale);
+	--color-muted-foreground: #e3f4fc;
+	--color-link: #ffffff;
 	--color-card: var(--color-blue-deep);
 	--color-muted: var(--color-blue);
 	--color-field: var(--color-blue);
 	--color-border: color-mix(in srgb, #ffffff 30%, transparent);
-	--color-input: #a9bffa;
-	--color-ring: var(--color-gold);
-	--color-action: var(--color-gold);
-	--color-on-action: var(--color-ink);
+	--color-input: #cfe3ff;
+	--color-ring: #ffffff;
+	--color-action: #ffffff;
+	--color-on-action: var(--color-blue-deep);
 	--color-action-hover: var(--color-pale);
 	--color-action-press: var(--color-pale);
-	--color-primary: var(--color-gold);
-	--color-primary-foreground: var(--color-ink);
-	--color-danger: #ffc9c9;
-	--color-warning: var(--color-pale);
-	--color-success: #a5edc6;
+	--color-primary: var(--color-action);
+	--color-primary-foreground: var(--color-on-action);
+	--color-danger: #ffecec;
+	--color-warning: #fff4dc;
+	--color-success: #d9fae7;
 	--color-mark: #ffffff;
 
 	/* Old names. */
-	--color-sky: var(--color-pale);
+	--color-sky: #ffffff;
 	--color-sky-bright: #ffffff;
 	--color-mist: var(--color-muted-foreground);
 	--color-error: var(--color-danger);
@@ -209,12 +204,12 @@
 		background: var(--color-background);
 		color: var(--color-foreground);
 		font-family: var(--font-sans);
-		font-weight: 500;
+		font-weight: 400;
 		line-height: 1.5;
 	}
 
 	::selection {
-		background: var(--color-pale);
+		background: var(--color-wash);
 		color: var(--color-ink);
 	}
 
@@ -252,10 +247,10 @@
 	input[type="file"]::file-selector-button {
 		margin-right: 0.75rem;
 		padding: 0.5rem 0.875rem;
-		border: 2px solid var(--color-action);
-		border-radius: 4px;
-		background: transparent;
-		color: var(--color-foreground);
+		border: 0;
+		border-radius: 999px;
+		background: var(--color-wash);
+		color: var(--color-blue-deep);
 		font: inherit;
 		font-weight: 600;
 		cursor: pointer;
@@ -274,12 +269,12 @@
 	}
 }
 
-/* Alfa Slab One has one weight: a heavier one asked for by mistake must not be drawn by the browser. */
+/* A title. */
 @utility font-display {
 	font-family: var(--font-display);
-	font-weight: 400;
-	font-synthesis: none;
-	letter-spacing: -0.012em;
+	font-weight: 600;
+	letter-spacing: -0.035em;
+	word-spacing: 0.06em;
 }
 
 /* The admin page grid (app/admin/layout.tsx): 4 columns <640, 8 to 1023, 12 from 1024; gap 16px, 24px from 1024. */

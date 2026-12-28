@@ -15,9 +15,9 @@ export default function GlobalError({ error }: GlobalErrorProps) {
 
   return (
     <html lang="es">
-      <body style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
+      <body style={{ fontFamily: "system-ui, sans-serif", padding: "2rem", color: "#0a2a4d" }}>
         <h1>Algo salió mal</h1>
-        <p>No pudimos cargar la página. Intente nuevamente en unos segundos.</p>
+        <p>No pudimos cargar la página. Intenta de nuevo en unos segundos.</p>
         {error.digest ? <p>Código: {error.digest}</p> : null}
       </body>
     </html>

@@ -172,7 +172,7 @@ function Avatar({ name, emergency }: { name?: string; emergency: boolean }) {
       aria-hidden="true"
       className={cn(
         "grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold",
-        emergency ? "bg-destructive text-destructive-foreground" : "bg-pale text-ink",
+        emergency ? "bg-destructive text-destructive-foreground" : "bg-wash text-ink",
       )}
     >
       {emergency ? <Icon name="alert" className="size-4" /> : initialsOf(name ?? "")}

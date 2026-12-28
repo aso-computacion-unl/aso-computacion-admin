@@ -121,11 +121,11 @@
 		background: var(--color-sky);
 	}
 
-	/* Next: published, not yet happened. Gold, ringed in ink because gold on paper has no edge of its own. */
+	/* Next: published, not yet happened. Sky blue, ringed in ink because it has no 3:1 edge on paper. */
 	.tl-item[data-when="next"] .tl-node {
 		border-width: 2px;
 		border-color: var(--color-ink);
-		background: var(--color-gold);
+		background: var(--color-bracket);
 	}
 
 	/* Draft: hollow node on the dashed branch. */

@@ -67,7 +67,7 @@ describe.each(APPS)("the $app app", ({ url, start, metadata }) => {
     expect(manifest.short_name.length).toBeLessThanOrEqual(12);
   });
 
-  it("opens on paper, with the window in the blue of the pages", () => {
+  it("opens on paper, with the window in the white of the bar", () => {
     expect(manifest.background_color).toBe("#ffffff");
     expect(manifest.theme_color).toBe(THEME_COLOR);
   });

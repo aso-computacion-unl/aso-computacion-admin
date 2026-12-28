@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 
 import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { setForumBestAnswer } from "@/interface/forum/forum-best-answer";
 
 import { InlineError, useInlineAction } from "./use-inline-action";
@@ -15,10 +14,9 @@ export function BestAnswerButton({ threadId, replyId, isBest }: { threadId: stri
 
   return (
     <>
-      <Button
-        variant="quiet"
-        size="sm"
-        busy={pending}
+      <button
+        type="button"
+        className="fo-tool"
         aria-disabled={pending || undefined}
         onClick={() =>
           run(
@@ -29,9 +27,9 @@ export function BestAnswerButton({ threadId, replyId, isBest }: { threadId: stri
           )
         }
       >
-        <Icon name="merge" className="size-4" />
-        {isBest ? "Quitar de mejor respuesta" : "Marcar como mejor respuesta"}
-      </Button>
+        <Icon name="check" className="size-4.5" />
+        {isBest ? "Quitar mejor respuesta" : "Mejor respuesta"}
+      </button>
       <InlineError message={error} />
     </>
   );

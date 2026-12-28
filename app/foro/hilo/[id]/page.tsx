@@ -1,25 +1,31 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cache } from "react";
 
-import { threadStatus } from "@/interface/forum/forum-display";
+import { Icon } from "@/components/icons";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { feedHref } from "@/interface/forum/forum-links";
 import { orNotFound } from "@/interface/forum/forum-page-errors";
 import { getForumReactions } from "@/interface/forum/forum-reactions-read";
-import { getForumDraftOwner, getForumThread } from "@/interface/forum/forum-read";
+import { getForumCategories, getForumDraftOwner, getForumSameCategory, getForumThread } from "@/interface/forum/forum-read";
 
-import { AuthorSeal } from "../../_components/author-seal";
 import { BestAnswerButton } from "../../_components/best-answer-button";
-import { BestAnswerPointer, BestAnswerSheet } from "../../_components/best-answer";
 import { EditPost } from "../../_components/edit-post";
-import { FORUM_WRAP } from "../../_components/forum-wrap";
+import { ForumFrame } from "../../_components/forum-frame";
 import { HiddenPostCard } from "../../_components/hidden-post-card";
+import { MarkdownBody } from "../../_components/markdown-body";
+import { MoreQuestions } from "../../_components/more-questions";
+import { PostByline } from "../../_components/post-byline";
 import { PostCard } from "../../_components/post-card";
 import { ReactionButton } from "../../_components/reaction-button";
 import { ReplyForm } from "../../_components/reply-form";
-import { ReplyPill } from "../../_components/reply-pill";
-import { REPLY_ID } from "../../_components/reply-target";
 import { ReportButton } from "../../_components/report-button";
-import { ThreadQuestion } from "../../_components/thread-question";
+import { ThreadStatus } from "../../_components/thread-status";
+
+/** A longer conversation shows its start and its end; what is between opens on request. */
+const WHOLE_CONVERSATION = 10;
+const AT_EACH_END = 3;
 
 // A visitor is sent to the sign-in with this path, so signing in brings them back to the thread.
 const threadPath = (id: string) => `/foro/hilo/${encodeURIComponent(id)}`;
@@ -42,14 +48,20 @@ export const dynamic = "force-dynamic";
 
 export default async function ThreadPage({ params }: ThreadPageProps) {
   const { id } = await params;
-  const [{ category, thread, replies }, reactions, memberId] = await Promise.all([loadThread(id), orNotFound(getForumReactions(id, threadPath(id))), getForumDraftOwner(threadPath(id))]);
+  const { category, thread, replies } = await loadThread(id);
+  const [reactions, memberId, categories, others] = await Promise.all([
+    orNotFound(getForumReactions(id, threadPath(id))),
+    getForumDraftOwner(threadPath(id)),
+    getForumCategories(threadPath(id)),
+    getForumSameCategory({ categorySlug: category.slug, threadId: id }, threadPath(id)),
+  ]);
   const now = new Date();
-  const status = threadStatus({ hasBestAnswer: thread.bestReplyId !== null, locked: thread.locked });
   // A hidden reply keeps its place as a placeholder but is not counted: it is not something the student can read.
   const shownReplies = replies.filter((reply) => !("hidden" in reply)).length;
-  const best = replies.find((reply) => reply.isBest);
-  const bestPost = best && !("hidden" in best) ? best : null;
-  const anchor = (replyId: string) => `respuesta-${replyId}`;
+  // The best answer goes first. One the moderation hid is a placeholder like any other, in its own place.
+  const best = replies.find((reply) => reply.isBest && !("hidden" in reply));
+  const conversation = best ? [best, ...replies.filter((reply) => reply !== best)] : replies;
+  const folded = conversation.length > WHOLE_CONVERSATION ? conversation.slice(AT_EACH_END, -AT_EACH_END) : [];
   // Keyed by what the server last said, so a refresh resets the control to it.
   const replyReaction = (replyId: string) => {
     const reaction = reactions.replies[replyId] ?? { count: 0, mine: false };
@@ -66,64 +78,91 @@ export default async function ThreadPage({ params }: ThreadPageProps) {
     </>
   );
 
-  return (
-    <div data-wide className="pb-16">
-      <ThreadQuestion
-        wrap={FORUM_WRAP}
-        category={{ name: category.name, href: feedHref({ category: category.slug }) }}
-        thread={thread}
-        status={status}
-        replyCount={shownReplies}
+  const replyRow = (reply: (typeof replies)[number]) => {
+    const anchor = `respuesta-${reply.id}`;
+
+    if ("hidden" in reply) return <HiddenPostCard key={reply.id} id={anchor} />;
+
+    return (
+      <PostCard
+        key={reply.id}
+        id={anchor}
+        authorName={reply.authorName}
+        mine={reply.mine}
+        createdAt={reply.createdAt}
+        editedAt={reply.editedAt}
+        body={reply.body}
         now={now}
-        actions={
-          <>
-            <ReactionButton key={`${reactions.thread.count}:${reactions.thread.mine}`} target={{ kind: "thread", id: thread.id }} count={reactions.thread.count} mine={reactions.thread.mine} />
-            {thread.mine && !thread.locked ? <EditPost target={{ kind: "thread", id: thread.id, threadId: thread.id, title: thread.title, body: thread.body }} memberId={memberId} /> : null}
-            {thread.mine ? null : <ReportButton target={{ kind: "thread", id: thread.id }} />}
-          </>
-        }
+        best={reply.isBest}
+        tools={replyActions(reply)}
       />
+    );
+  };
 
-      {best ? (
-        <div className={`${FORUM_WRAP} pt-[clamp(2.5rem,4.4vw,4rem)]`}>
-          <BestAnswerSheet key={best.id} post={bestPost} now={now} actions={bestPost ? replyActions(bestPost) : undefined} />
+  return (
+    <ForumFrame
+      nav={{ categories: categories.map(({ slug, name }) => ({ slug, name })), active: category.slug }}
+      side={others.length > 0 ? <MoreQuestions title={`Más de ${category.name}`} threads={others} now={now} /> : undefined}
+    >
+      <Link href={feedHref({ category: category.slug })} className="fo-link">
+        <Icon name="left" className="size-4.5" />
+        {category.name}
+      </Link>
+
+      <article aria-labelledby="hilo-titulo" className="fo-post">
+        <PostByline authorName={thread.authorName} mine={thread.mine} createdAt={thread.createdAt} editedAt={thread.editedAt} now={now} />
+        <h1 id="hilo-titulo">{thread.title}</h1>
+        <MarkdownBody source={thread.body} />
+        <div className="fo-tools">
+          <ReactionButton key={`${reactions.thread.count}:${reactions.thread.mine}`} target={{ kind: "thread", id: thread.id }} count={reactions.thread.count} mine={reactions.thread.mine} />
+          <span className="fo-pill">
+            <Icon name="msg" className="size-4.5" />
+            {shownReplies}
+            <span className="sr-only"> {shownReplies === 1 ? "respuesta" : "respuestas"}</span>
+          </span>
+          <ThreadStatus solved={thread.bestReplyId !== null} locked={thread.locked} />
+          {thread.mine && !thread.locked ? <EditPost target={{ kind: "thread", id: thread.id, threadId: thread.id, title: thread.title, body: thread.body }} memberId={memberId} /> : null}
+          {thread.mine ? null : <ReportButton target={{ kind: "thread", id: thread.id }} />}
         </div>
-      ) : null}
+      </article>
 
-      <section aria-labelledby="conversacion" className={`${FORUM_WRAP} pt-[clamp(3rem,5vw,5rem)]`}>
-        <h2 id="conversacion" className="mb-3.5 font-mono text-sm font-medium tracking-[0.1em] text-mist uppercase">
-          La conversación · {shownReplies} {shownReplies === 1 ? "respuesta" : "respuestas"}
-        </h2>
-        {/* With no replies yet the rule alone closes the heading; an empty list would be announced as one. */}
-        {replies.length > 0 ? (
-          <ol className="border-t-2 border-foreground">
-            {replies.map((reply) => {
-              if (reply.isBest) return <BestAnswerPointer key={reply.id} id={anchor(reply.id)} post={bestPost} now={now} />;
-              if ("hidden" in reply) return <HiddenPostCard key={reply.id} id={anchor(reply.id)} />;
+      {thread.locked ? (
+        <p className="fo-notice">
+          <Icon name="lock" />
+          Conversación cerrada.
+        </p>
+      ) : (
+        <ReplyForm threadId={thread.id} memberId={memberId} />
+      )}
 
-              return (
-                <PostCard key={reply.id} id={anchor(reply.id)} authorName={reply.authorName} mine={reply.mine} createdAt={reply.createdAt} editedAt={reply.editedAt} body={reply.body} now={now} footer={replyActions(reply)} />
-              );
-            })}
+      {conversation.length > 0 ? (
+        <section aria-labelledby="conversacion">
+          <h2 id="conversacion" className="sr-only">
+            Respuestas
+          </h2>
+          <ol className="fo-replies">
+            {folded.length > 0 ? (
+              <>
+                {conversation.slice(0, AT_EACH_END).map(replyRow)}
+                <li>
+                  {/* The browser opens it by itself for a link to a reply inside, and for a search in the page. */}
+                  <details className="group fo-fold">
+                    <summary className={cn(buttonVariants({ variant: "line" }), "w-full bg-wash-deep")}>
+                      <Icon name="chev" className="transition-transform duration-150 group-open:rotate-180" />
+                      <span className="group-open:hidden">Ver {folded.length} respuestas más</span>
+                      <span className="hidden group-open:inline">Ocultar {folded.length} respuestas</span>
+                    </summary>
+                    <ol className="fo-replies mt-2.5">{folded.map(replyRow)}</ol>
+                  </details>
+                </li>
+                {conversation.slice(-AT_EACH_END).map(replyRow)}
+              </>
+            ) : (
+              conversation.map(replyRow)
+            )}
           </ol>
-        ) : (
-          <hr className="border-t-2 border-foreground" />
-        )}
-
-        <div id={REPLY_ID} className="mt-[clamp(2.25rem,3.6vw,3.5rem)] grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-4 sm:gap-x-5.5">
-          <AuthorSeal icon={thread.locked ? "lock" : "reply"} dashed={!thread.locked} />
-          {thread.locked ? (
-            <div className="border border-border px-5 py-4 text-mist">
-              <strong className="block text-foreground">Hilo cerrado por la moderación</strong>
-              Se puede leer, pero ya no admite respuestas nuevas.
-            </div>
-          ) : (
-            <ReplyForm threadId={thread.id} memberId={memberId} />
-          )}
-        </div>
-      </section>
-
-      {thread.locked ? null : <ReplyPill formId={REPLY_ID} authorName={thread.authorName} mine={thread.mine} replyCount={shownReplies} />}
-    </div>
+        </section>
+      ) : null}
+    </ForumFrame>
   );
 }

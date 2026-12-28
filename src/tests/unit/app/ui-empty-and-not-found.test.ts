@@ -82,7 +82,7 @@ describe("the three not-found pages share one state", () => {
     const html = renderToStaticMarkup(createElement(ForumNotFound));
 
     expect(html).toContain('data-slot="not-found-state"');
-    expect(html).toContain("Esta página del foro no existe, ya no está disponible o la dirección cambió.");
+    expect(html).toContain("Puede que la hayan quitado o que el enlace esté incompleto.");
     expect(html).toContain('href="/foro"');
     expect(html).not.toContain("border-l-2");
   });

@@ -94,14 +94,14 @@ describe("reporting a post", () => {
   it("says in Spanish that the post was already reported, and keeps one open report", async () => {
     await moderation.reportForumThread("t1", null, reasonForm());
 
-    expect(await moderation.reportForumThread("t1", null, reasonForm())).toEqual({ error: "Ya reportó esta publicación. El equipo la revisará.", alreadyReported: true });
+    expect(await moderation.reportForumThread("t1", null, reasonForm())).toEqual({ error: "Ya lo reportaste. La moderación lo está revisando.", alreadyReported: true });
     expect(testForum.store.reports.size).toBe(1);
   });
 
   it("says in Spanish what is wrong, and stores nothing", async () => {
     testForum.store.threads.set("hidden", makeForumThread({ id: "hidden", categoryId: "c1", hiddenAt: new Date() }));
 
-    expect(await moderation.reportForumThread("t1", null, form({ reason: " " }))).toEqual({ fieldErrors: { reason: "Cuéntenos el motivo en hasta 500 caracteres." } });
+    expect(await moderation.reportForumThread("t1", null, form({ reason: " " }))).toEqual({ fieldErrors: { reason: "Cuéntanos el motivo en hasta 500 caracteres." } });
     expect(await moderation.reportForumThread("t1", null, form({ reason: "x".repeat(501) }))).toMatchObject({ fieldErrors: { reason: expect.any(String) } });
     expect(await moderation.reportForumThread("t1", null, form({ reason: "Spam", extra: "x" }))).toEqual({ fieldErrors: { form: "El formulario incluye campos no admitidos." } });
     expect(await moderation.reportForumThread("hidden", null, reasonForm())).toEqual({ error: "No se encontró la publicación." });

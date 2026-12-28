@@ -5,13 +5,13 @@ import type {
   ForumCategoryRepository,
   ForumCategoryWithCount,
   ForumEditOutcome,
+  ForumFeedScope,
   ForumMemberRepository,
   ForumPostRepository,
   ForumReplyRow,
   ForumSessionRecord,
   ForumSessionRepository,
   ForumThreadRow,
-  ForumThreadState,
 } from "@/application/ports/forum.ports";
 import type { ForumReactionRepository, ForumThreadReactions } from "@/application/ports/forum-reactions.ports";
 import type {
@@ -248,17 +248,30 @@ export class InMemoryForumPostRepository implements ForumPostRepository {
     return thread ? this.row(thread, await this.nameOf(thread.authorId)) : null;
   }
 
-  async listFeed(scope: { categoryId?: string; state: ForumThreadState; search?: string }, page: { offset: number; limit: number }) {
+  async listFeed(scope: ForumFeedScope, page: { offset: number; limit: number }) {
     const text = (scope.search ?? "").toLowerCase();
-    const matches = (thread: ForumThread) =>
-      [thread.title, thread.body, ...[...this.store.replies.values()].filter((reply) => reply.threadId === thread.id && !reply.hiddenAt).map((reply) => reply.body)].some((written) => written.toLowerCase().includes(text));
-    const inScope = [...this.store.threads.values()].filter((thread) => !thread.hiddenAt && (scope.categoryId === undefined || thread.categoryId === scope.categoryId) && matches(thread));
-    const solved = inScope.filter((thread) => thread.bestReplyId !== null);
-    const open = inScope.filter((thread) => thread.bestReplyId === null);
-    const listed = (scope.state === "solved" ? solved : open).sort((a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime());
-    const items = await Promise.all(listed.slice(page.offset, page.offset + page.limit).map(async (thread) => this.row(thread, await this.nameOf(thread.authorId))));
+    const repliesOf = (thread: ForumThread) => [...this.store.replies.values()].filter((reply) => reply.threadId === thread.id);
+    const shownRepliesOf = (thread: ForumThread) => repliesOf(thread).filter((reply) => !reply.hiddenAt);
+    const reactionsOf = (thread: ForumThread) => [...this.store.reactions.values()].filter((reaction) => reaction.threadId === thread.id);
+    const inTab = {
+      recent: () => true,
+      popular: () => true,
+      unanswered: (thread: ForumThread) => !thread.lockedAt && shownRepliesOf(thread).length === 0,
+      solved: (thread: ForumThread) => thread.bestReplyId !== null,
+    }[scope.filter];
+    const listed = [...this.store.threads.values()]
+      .filter((thread) => !thread.hiddenAt && (scope.categoryId === undefined || thread.categoryId === scope.categoryId) && thread.authorId !== scope.exceptAuthorId && inTab(thread))
+      .filter((thread) => [thread.title, thread.body, ...shownRepliesOf(thread).map((reply) => reply.body)].some((written) => written.toLowerCase().includes(text)))
+      .filter((thread) => !scope.titleWords || scope.titleWords.some((word) => thread.title.toLowerCase().includes(word.toLowerCase())))
+      .sort((a, b) => (scope.filter === "popular" ? reactionsOf(b).length - reactionsOf(a).length || repliesOf(b).length - repliesOf(a).length : 0) || b.createdAt.getTime() - a.createdAt.getTime());
+    const items = await Promise.all(
+      listed.slice(page.offset, page.offset + page.limit).map(async (thread) => ({
+        ...this.row(thread, await this.nameOf(thread.authorId)),
+        reactions: { count: reactionsOf(thread).length, mine: reactionsOf(thread).some((reaction) => reaction.memberId === scope.viewerId) },
+      })),
+    );
 
-    return { items, counts: { open: open.length, solved: solved.length } };
+    return { items, total: listed.length };
   }
 
   async updateThread(id: string, change: { title: string; body: string; at: Date; authorId: string }): Promise<ForumEditOutcome> {

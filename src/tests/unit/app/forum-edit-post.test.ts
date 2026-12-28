@@ -146,14 +146,14 @@ describe("editing one's own post (D2)", () => {
   });
 
   it("opens again with what was typed after an ended session, only for the member who typed it", async () => {
-    editThreadMock.mockResolvedValue({ error: "Inicie sesión para participar en el foro.", sessionExpired: true });
+    editThreadMock.mockResolvedValue({ error: "Inicia sesión para participar en el foro.", sessionExpired: true });
     const host = await mount(createElement(EditPost, { target: threadTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);
     await typeInto(field(host, 'textarea[name="body"]'), "Texto corregido");
     await click(field(host, 'button[type="submit"]'));
     await settle();
-    expect(host.textContent).toContain("Lo que escribió se conserva");
+    expect(host.textContent).toContain("Lo que escribiste se conserva");
     await unmountAll();
 
     const again = await mount(createElement(EditPost, { target: threadTarget, memberId: "m1" }));

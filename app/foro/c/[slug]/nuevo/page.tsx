@@ -1,39 +1,38 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Icon } from "@/components/icons";
-import { feedHref } from "@/interface/forum/forum-links";
+import { FORUM_THREAD_TITLE_MAX_LENGTH } from "@/domain/forum";
+import { newThreadHref } from "@/interface/forum/forum-links";
 import { getForumCategories, getForumDraftOwner } from "@/interface/forum/forum-read";
 
+import { ForumFrame } from "../../../_components/forum-frame";
 import { NewThreadForm } from "../../../_components/new-thread-form";
 
-export const metadata: Metadata = { title: "Nuevo hilo" };
+export const metadata: Metadata = { title: "Nueva pregunta" };
 
 // Reads the session cookie: never prerendered.
 export const dynamic = "force-dynamic";
 
-export default async function NewThreadPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const returnTo = `/foro/c/${slug}/nuevo`;
-  const [categories, memberId] = await Promise.all([getForumCategories(returnTo), getForumDraftOwner(returnTo)]);
-  const category = categories.find((candidate) => candidate.slug === slug);
+interface NewThreadPageProps {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ titulo?: string | string[] }>;
+}
 
-  if (!category) {
+export default async function NewThreadPage({ params, searchParams }: NewThreadPageProps) {
+  const [{ slug }, { titulo }] = await Promise.all([params, searchParams]);
+  const returnTo = newThreadHref(slug);
+  const [categories, memberId] = await Promise.all([getForumCategories(returnTo), getForumDraftOwner(returnTo)]);
+
+  if (!categories.some((category) => category.slug === slug)) {
     notFound();
   }
 
+  const names = categories.map(({ slug, name }) => ({ slug, name }));
+
   return (
-    <>
-      <Link href={feedHref({ category: category.slug })} className="inline-flex min-h-11 items-center gap-1.5 text-sm text-mist hover:text-foreground">
-        <Icon name="left" className="size-4" />
-        {category.name}
-      </Link>
-      <h1 className="mt-1 mb-5 font-display text-[clamp(1.5rem,3.2vw,2rem)] leading-[1.15]">Nuevo hilo</h1>
-      <p className="mb-5 text-mist">
-        Se publica en <strong className="font-semibold text-foreground">{category.name}</strong>.
-      </p>
-      <NewThreadForm categorySlug={category.slug} memberId={memberId} />
-    </>
+    <ForumFrame nav={{ categories: names, active: slug }}>
+      <h1>Nueva pregunta</h1>
+      <NewThreadForm categories={names} categorySlug={slug} initialTitle={typeof titulo === "string" ? titulo.slice(0, FORUM_THREAD_TITLE_MAX_LENGTH) : ""} memberId={memberId} />
+    </ForumFrame>
   );
 }

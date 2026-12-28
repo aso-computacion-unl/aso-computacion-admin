@@ -11,7 +11,7 @@ import { InstallApp } from "../_components/install-app";
 import { SignOutButton } from "../_components/member-sign-out-button";
 import { ServiceWorker } from "../_components/service-worker";
 
-import { ForumHeader, ForumSiteLinks } from "./_components/forum-header";
+import { ForumAccountLinks, ForumHeader } from "./_components/forum-header";
 import { FORUM_TAB, ForumTabFace } from "./_components/forum-tab";
 import { ForumTabBar } from "./_components/forum-tab-bar";
 import "./forum.css";
@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 // Sign-in is limited to the university's Google accounts, so the forum labels every member as a student.
 const MEMBER_ROLE_LABEL = "Estudiante UNL";
 
-/** The categories «Nuevo» offers. Nothing catches an error of this layout (error.tsx is inside it), so a failed read only leaves the button out. */
+/** The categories «Preguntar» can go to. Nothing catches an error of this layout (error.tsx is inside it), so a failed read only leaves the button out. */
 async function tabBarCategories() {
   try {
     return (await getForumCategories()).map(({ slug, name }) => ({ slug, name }));
@@ -47,19 +47,15 @@ export default async function ForumLayout({ children }: { children: ReactNode })
     ? {
         name: member.displayName,
         roleLabel: MEMBER_ROLE_LABEL,
-        install: (
-          <>
-            <ForumSiteLinks />
-            <InstallApp className="w-full justify-start" />
-          </>
-        ),
+        links: <ForumAccountLinks />,
+        install: <InstallApp className="w-full justify-start" />,
         signOut: <SignOutButton />,
       }
     : null;
 
   return (
     <div data-area="forum" className="min-h-screen">
-      <a href="#main" className="fixed top-[-4rem] left-3 z-100 rounded bg-action px-4 py-2.5 font-bold text-on-action focus:top-3">
+      <a href="#main" className="fixed top-[-4rem] left-3 z-100 rounded-full bg-action px-5 py-3 font-semibold text-on-action focus:top-3">
         Saltar al contenido
       </a>
 
@@ -73,15 +69,8 @@ export default async function ForumLayout({ children }: { children: ReactNode })
         }
       />
 
-      {/*
-        * A reading column by default (threads, events, the new-thread form). A page marks what it needs inside:
-        * `data-wide` for the list and a thread and `data-bleed` for the sign-in; both fill the width under the
-        * header and set their own spacing.
-        */}
-      <main
-        id="main"
-        className="mx-auto w-full max-w-[62rem] pt-8 pr-[max(1rem,env(safe-area-inset-right))] pb-16 pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] has-[[data-bleed]]:max-w-none has-[[data-bleed]]:p-0 has-[[data-wide]]:max-w-none has-[[data-wide]]:p-0"
-      >
+      {/* Each page brings its own ground from edge to edge, lined up with the bar (`--fo-gutter`). */}
+      <main id="main" className="fo-main">
         {children}
       </main>
       {account ? (

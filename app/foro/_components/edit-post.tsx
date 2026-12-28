@@ -36,9 +36,9 @@ export function EditPost({ target, memberId }: { target: EditTarget; memberId: s
 
   if (!open) {
     return (
-      <Button
-        variant="quiet"
-        size="sm"
+      <button
+        type="button"
+        className="fo-tool"
         // Closing the form removes the focused button: the focus comes back here instead of the top of the page.
         ref={(element) => {
           if (element && closed.current) {
@@ -48,9 +48,9 @@ export function EditPost({ target, memberId }: { target: EditTarget; memberId: s
         }}
         onClick={() => setOpen(true)}
       >
-        <Icon name="edit" className="size-4" />
+        <Icon name="edit" className="size-4.5" />
         Editar
-      </Button>
+      </button>
     );
   }
 
@@ -96,7 +96,7 @@ function EditForm({ target, memberId, onClose }: { target: EditTarget; memberId:
   }, [state]);
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid w-full gap-3 p-2">
+    <form onSubmit={handleSubmit} noValidate className="fo-form w-full py-2">
       {target.kind === "thread" ? (
         <ForumField id={`${id}-title`} label="Título" error={errors.title}>
           {(describedBy) => (
@@ -114,7 +114,7 @@ function EditForm({ target, memberId, onClose }: { target: EditTarget; memberId:
           )}
         </ForumField>
       ) : null}
-      <ForumField id={`${id}-body`} label={target.kind === "thread" ? "Texto del hilo" : "Su respuesta"} error={errors.body}>
+      <ForumField id={`${id}-body`} label={target.kind === "thread" ? "Detalles" : "Tu respuesta"} error={errors.body}>
         {(describedBy) => (
           <MarkdownEditor
             id={`${id}-body`}
@@ -133,7 +133,7 @@ function EditForm({ target, memberId, onClose }: { target: EditTarget; memberId:
       {confirming ? (
         // Keyed: without it React reuses the other row's buttons and never applies `autoFocus`.
         <div key="discard" role="group" aria-labelledby={`${id}-discard`} className="flex flex-wrap items-center justify-end gap-2">
-          <p id={`${id}-discard`} className="mr-auto text-sm font-semibold max-sm:w-full">
+          <p id={`${id}-discard`} className="mr-auto font-semibold max-sm:w-full">
             ¿Descartar los cambios?
           </p>
           <Button

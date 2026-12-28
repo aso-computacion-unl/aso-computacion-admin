@@ -31,13 +31,13 @@ describe("the reply form", () => {
     replyMock.mockResolvedValue({ success: true, id: "reply-3" });
     const host = await mount(createElement(ReplyForm, { threadId: "thread-1", memberId: "m1" }));
 
-    expect(host.querySelector("label")?.textContent).toBe("Su respuesta");
-    await typeInto(field(host, 'textarea[name="body"]'), "Guarde el siguiente antes de liberar.");
+    expect(host.querySelector("label")?.textContent).toBe("Tu respuesta");
+    await typeInto(field(host, 'textarea[name="body"]'), "Guarda el siguiente antes de liberar.");
     await click(submitButton(host));
     await settle();
 
     expect(replyMock.mock.calls[0]![0]).toBe("thread-1");
-    expect(sentForm(replyMock)).toEqual({ body: "Guarde el siguiente antes de liberar." });
+    expect(sentForm(replyMock)).toEqual({ body: "Guarda el siguiente antes de liberar." });
   });
 
   it("clears the box, confirms and refreshes the thread once published", async () => {
@@ -81,7 +81,7 @@ describe("the reply form", () => {
     field<HTMLTextAreaElement>(host, 'textarea[name="body"]').setSelectionRange(0, 1);
     await click(field(host, 'button[aria-label="Negrita"]'));
     expect(host.textContent).toContain("5004 / 5000");
-    expect(field(host, '[role="status"]').textContent).toBe("Pasó el límite: acorte el texto para poder enviarlo.");
+    expect(field(host, '[role="status"]').textContent).toBe("Pasó el límite: acorta el texto para poder enviarlo.");
   });
 
   it("shows the body error under the field", async () => {
@@ -97,7 +97,7 @@ describe("the reply form", () => {
 
   describe("when the session ended while writing (D5)", () => {
     it("keeps the reply, offers a sign-in that comes back to this thread, and gives the text back afterwards", async () => {
-      replyMock.mockResolvedValue({ error: "Inicie sesión para participar en el foro.", sessionExpired: true });
+      replyMock.mockResolvedValue({ error: "Inicia sesión para participar en el foro.", sessionExpired: true });
       const host = await mount(createElement(ReplyForm, { threadId: "thread-1", memberId: "m1" }));
 
       await typeInto(field(host, 'textarea[name="body"]'), "Una respuesta larga");

@@ -15,21 +15,17 @@ test("a visitor at /foro sees the sign-in and none of the forum, on a phone too"
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/foro");
 
-  await expect(page.getByRole("heading", { level: 1, name: "Preguntar, proponer, armar equipo" })).toBeVisible();
-  for (const reason of ["Preguntar", "Proponer", "Armar equipo"]) await expect(page.getByRole("heading", { level: 2, name: reason })).toBeVisible();
-  // S13: the landing's meta strip and the reasons as an index, still nothing of the forum.
-  await expect(page.getByText("Entre estudiantes")).toBeVisible();
-  await expect(page.getByRole("list").filter({ hasText: "01" }).getByRole("listitem")).toHaveCount(3);
-  await expect(page.getByText("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.")).toBeVisible();
-  await expect(page.getByText("Hilos de ejemplo")).toHaveCount(0);
-  const signIn = page.getByRole("link", { name: "Entrar con Google" });
+  await expect(page.getByRole("heading", { level: 1, name: "¿Con qué vienes?" })).toBeVisible();
+  for (const want of ["No entiendo un tema.", "Busco equipo.", "Tengo una idea."]) await expect(page.getByRole("link", { name: want })).toHaveAttribute("href", "/foro/auth/google/start");
+  await expect(page.getByText("Solo cuentas @unl.edu.ec.")).toBeVisible();
+  const signIn = page.getByRole("link", { name: "Entrar con Google", exact: true });
   await expect(signIn).toBeVisible();
   await expect(signIn).toHaveAttribute("href", "/foro/auth/google/start");
-  // The way in is on the first screen of a phone, not below the reasons.
+  // The way in is on the first screen of a phone, not below the answers.
   await expect(signIn).toBeInViewport();
   await expect(page.getByRole("link", { name: "Cerrar sesión" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Menú de cuenta/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Hilos" })).toHaveCount(0);
+  await expect(page.getByRole("searchbox", { name: "Buscar en el foro" })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
 });
 
@@ -38,7 +34,7 @@ test("a visitor is sent back to the sign-in from every member-only page", async 
     await page.goto(path);
 
     await expect(page, path).toHaveURL(`/foro?next=${encodeURIComponent(path)}`);
-    await expect(page.getByRole("link", { name: "Entrar con Google" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Entrar con Google", exact: true })).toHaveAttribute(
       "href",
       `/foro/auth/google/start?next=${encodeURIComponent(path)}`,
     );
@@ -47,7 +43,7 @@ test("a visitor is sent back to the sign-in from every member-only page", async 
 
 test("with the forum login switched off, trying to sign in says it is unavailable", async ({ page }) => {
   await page.goto("/foro");
-  await page.getByRole("link", { name: "Entrar con Google" }).click();
+  await page.getByRole("link", { name: "Entrar con Google", exact: true }).click();
 
   await expect(page).toHaveURL(/\/foro\?error=unavailable$/);
   // Filtered by its text: Next's route announcer is a role="alert" too, so a bare `getByRole("alert")` is ambiguous.
@@ -57,18 +53,18 @@ test("with the forum login switched off, trying to sign in says it is unavailabl
 
 // F1 (docs/JOURNEYS.md): the code of a failed sign-in is told above the button, in the words of the table of F1.
 const LANDING_ERRORS = [
-  ["unavailable", "El acceso al foro no está disponible ahora. Intente más tarde."],
-  ["failed", "No se pudo completar el acceso con Google. Inténtelo de nuevo."],
+  ["unavailable", "El acceso al foro no está disponible ahora. Inténtalo más tarde."],
+  ["failed", "No se pudo completar el acceso con Google. Inténtalo de nuevo."],
   ["denied", "Solo pueden entrar estudiantes con su cuenta institucional verificada."],
-  ["suspended", "Su cuenta del foro está suspendida. Para resolverlo, escriba a la directiva de ASO."],
-  ["verification", "No pudimos verificar su cuenta con Google en este momento. Inténtelo de nuevo en unos minutos."],
+  ["suspended", "Tu cuenta del foro está suspendida. Para resolverlo, escribe a la directiva de ASO."],
+  ["verification", "No pudimos verificar tu cuenta con Google en este momento. Inténtalo de nuevo en unos minutos."],
 ] as const;
 
 test("F1: every failed sign-in code is told in its own words and the button offers to try again; an unknown code says nothing", async ({ page }) => {
   for (const [code, message] of LANDING_ERRORS) {
     await page.goto(`/foro?error=${code}`);
 
-    await expect(page.getByRole("heading", { level: 1, name: "Preguntar, proponer, armar equipo" }), code).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "¿Con qué vienes?" }), code).toBeVisible();
     await expect(page.getByRole("alert").filter({ hasText: message }), code).toBeVisible();
     await expect(page.getByRole("link", { name: "Entrar de nuevo con Google" }), code).toHaveAttribute("href", "/foro/auth/google/start");
   }
@@ -77,7 +73,7 @@ test("F1: every failed sign-in code is told in its own words and the button offe
   for (const unknown of ["hackeado", "Denied", "%3Cscript%3E", "suspended%20"]) {
     await page.goto(`/foro?error=${unknown}`);
 
-    await expect(page.getByRole("link", { name: "Entrar con Google" }), unknown).toBeVisible();
+    await expect(page.getByRole("link", { name: "Entrar con Google", exact: true }), unknown).toBeVisible();
     await expect(page.getByRole("link", { name: "Entrar de nuevo con Google" }), unknown).toHaveCount(0);
     for (const [, message] of LANDING_ERRORS) await expect(page.getByText(message), unknown).toHaveCount(0);
   }
@@ -87,7 +83,7 @@ test("F2: the way back after signing in is kept only for the forum and the regis
   const signInHref = async (next: string) => {
     await page.goto(`/foro?next=${encodeURIComponent(next)}`);
 
-    return page.getByRole("link", { name: "Entrar con Google" }).getAttribute("href");
+    return page.getByRole("link", { name: "Entrar con Google", exact: true }).getAttribute("href");
   };
 
   expect(await signInHref("/foro/hilo/un-hilo")).toBe(`/foro/auth/google/start?next=${encodeURIComponent("/foro/hilo/un-hilo")}`);
@@ -120,8 +116,8 @@ test("an admin session is not a forum member", async ({ page }) => {
 
   await page.goto("/foro");
 
-  await expect(page.getByRole("link", { name: "Entrar con Google" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Hilos" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Entrar con Google", exact: true })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Buscar en el foro" })).toHaveCount(0);
 
   await page.goto("/foro/c/programacion");
   await expect(page).toHaveURL(`/foro?next=${encodeURIComponent("/foro/c/programacion")}`);

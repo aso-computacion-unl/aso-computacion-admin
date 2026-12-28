@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { SEARCH_MAX_LENGTH } from "@/interface/admin/list-params";
-import { formatAbsoluteTime, formatRelativeTime, initialsOf, parseForumSearch, parsePageParam, parseThreadFilter, threadStatus } from "@/interface/forum/forum-display";
+import { formatAbsoluteTime, formatRelativeTime, initialsOf, parseForumSearch, parsePageParam, parseThreadFilter } from "@/interface/forum/forum-display";
+import { postExcerpt } from "@/interface/forum/forum-excerpt";
 import { ADVERSARIAL_LENGTH, expectLinear } from "@/tests/support/linear-time";
 
 const NOW = new Date("2026-10-26T15:00:00Z");
@@ -111,25 +112,21 @@ describe("initialsOf", () => {
   });
 });
 
-describe("threadStatus", () => {
-  it("is solved when there is a best answer, even if the thread is locked", () => {
-    expect(threadStatus({ hasBestAnswer: true, locked: true })).toBe("solved");
-    expect(threadStatus({ hasBestAnswer: true, locked: false })).toBe("solved");
-  });
-
-  it("is locked when closed without a best answer, and open otherwise", () => {
-    expect(threadStatus({ hasBestAnswer: false, locked: true })).toBe("locked");
-    expect(threadStatus({ hasBestAnswer: false, locked: false })).toBe("open");
+describe("parseThreadFilter", () => {
+  it("accepts only the known tabs, and anything else is «Nuevas»", () => {
+    expect(["populares", "sin-responder", "resueltos"].map((raw) => parseThreadFilter(raw))).toEqual(["popular", "unanswered", "solved"]);
+    for (const raw of ["abiertos", undefined, ["resueltos"], "<script>", "constructor"]) expect(parseThreadFilter(raw)).toBe("recent");
   });
 });
 
-describe("parseThreadFilter", () => {
-  it("only accepts the two known filters and defaults to open", () => {
-    expect(parseThreadFilter("resueltos")).toBe("solved");
-    expect(parseThreadFilter("abiertos")).toBe("open");
-    expect(parseThreadFilter(undefined)).toBe("open");
-    expect(parseThreadFilter(["resueltos"])).toBe("open");
-    expect(parseThreadFilter("<script>")).toBe("open");
+describe("postExcerpt", () => {
+  it("is the words of a post in one line: no marks, no code block, a link by its text", () => {
+    expect(postExcerpt("Tengo un **error** en `main`\n\n```c\nint x;\n```\n\n- uno\n- [dos](https://unl.edu.ec)")).toBe("Tengo un error en main uno dos");
+    expect(postExcerpt("```\nsolo código\n```")).toBe("");
+  });
+
+  it("caps a long post", () => {
+    expect(postExcerpt("palabra ".repeat(200)).length).toBeLessThanOrEqual(300);
   });
 });
 

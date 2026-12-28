@@ -1,3 +1,4 @@
+import type { ForumFeedFilter } from "@/application";
 import { parseSearch } from "@/interface/admin/list-params";
 
 // Small presentation rules for the forum pages: kept out of the components so they can be tested on their own.
@@ -77,20 +78,16 @@ export function initialsOf(name: string): string {
   return letters.length > 0 ? letters.join("") : "?";
 }
 
-export type ThreadStatus = "open" | "solved" | "locked";
+export type ThreadFilter = ForumFeedFilter;
 
-/** What the list and the thread header show: a best answer wins over a lock. */
-export function threadStatus(thread: { hasBestAnswer: boolean; locked: boolean }): ThreadStatus {
-  if (thread.hasBestAnswer) return "solved";
+/** Each tab in the address (`?estado=`); the first one, «Nuevas», is the list with no query. */
+export const THREAD_FILTER_PARAM: Record<Exclude<ThreadFilter, "recent">, string> = { popular: "populares", unanswered: "sin-responder", solved: "resueltos" };
 
-  return thread.locked ? "locked" : "open";
-}
-
-export type ThreadFilter = "open" | "solved";
-
-/** The `?estado=` query of a category page; anything unknown is the default "Abiertos". */
+/** The `?estado=` query of the list; anything unknown is «Nuevas». */
 export function parseThreadFilter(raw: string | string[] | undefined): ThreadFilter {
-  return raw === "resueltos" ? "solved" : "open";
+  const known = Object.entries(THREAD_FILTER_PARAM).find(([, param]) => param === raw);
+
+  return known ? (known[0] as ThreadFilter) : "recent";
 }
 
 /** The `?pagina=` query: a positive safe integer, else the first page (the read clamps a page past the end). */

@@ -172,35 +172,66 @@ describe("ForumPostPrismaRepository (integration)", () => {
     expect(await posts.findThread("t1")).toMatchObject({ thread: { id: "t1", hiddenAt: T0 }, authorName: "Ana", replyCount: 0 });
   });
 
-  it("lists the feed per state across categories, counts both states, leaves hidden threads out and can narrow to one category", async () => {
+  it("lists the feed across categories, newest first, leaves hidden threads out and can narrow to the solved ones or to one category", async () => {
     await seed();
     await categories.create(makeForumCategory({ id: "c2", slug: "materias", sortOrder: 2 }));
-    await posts.create(makeForumThread({ id: "open-1", categoryId: "c1", authorId: "ana", lastActivityAt: later(1) }));
-    await posts.create(makeForumThread({ id: "open-2", categoryId: "c2", authorId: "beto", lastActivityAt: later(3) }));
-    await posts.create(makeForumThread({ id: "solved-1", categoryId: "c2", authorId: "ana", lastActivityAt: later(2) }));
-    await posts.create(makeForumThread({ id: "hidden", categoryId: "c1", authorId: "ana", hiddenAt: T0, lastActivityAt: later(9) }));
+    await posts.create(makeForumThread({ id: "open-1", categoryId: "c1", authorId: "ana", createdAt: later(1) }));
+    await posts.create(makeForumThread({ id: "open-2", categoryId: "c2", authorId: "beto", createdAt: later(3) }));
+    await posts.create(makeForumThread({ id: "solved-1", categoryId: "c2", authorId: "ana", createdAt: later(2) }));
+    await posts.create(makeForumThread({ id: "hidden", categoryId: "c1", authorId: "ana", hiddenAt: T0, createdAt: later(9) }));
     await posts.addReply(makeForumReply({ id: "r1", threadId: "solved-1", authorId: "beto", createdAt: later(2) }));
     await prisma.forumThread.update({ where: { id: "solved-1" }, data: { bestReplyId: "r1" } });
 
-    const open = await posts.listFeed({ state: "open" }, { offset: 0, limit: 1 });
-    const rest = await posts.listFeed({ state: "open" }, { offset: 1, limit: 1 });
-    const solved = await posts.listFeed({ state: "solved" }, { offset: 0, limit: 20 });
-    const narrowed = await posts.listFeed({ categoryId: "c1", state: "open" }, { offset: 0, limit: 20 });
+    const VIEWER = { viewerId: "ana" };
+    const page = { offset: 0, limit: 20 };
+    const idsOf = async (scope: Omit<Parameters<typeof posts.listFeed>[0], "viewerId">) => (await posts.listFeed({ ...VIEWER, ...scope }, page)).items.map((row) => row.thread.id);
 
-    expect(open.items.map((row) => row.thread.id)).toEqual(["open-2"]);
-    expect(rest.items.map((row) => row.thread.id)).toEqual(["open-1"]);
-    expect(open.counts).toEqual({ open: 2, solved: 1 });
-    expect(solved.items.map((row) => [row.thread.id, row.authorName, row.replyCount])).toEqual([["solved-1", "Ana", 1]]);
-    expect(narrowed.items.map((row) => row.thread.id)).toEqual(["open-1"]);
-    expect(narrowed.counts).toEqual({ open: 1, solved: 0 });
+    expect(await posts.listFeed({ ...VIEWER, filter: "recent" }, { offset: 1, limit: 1 })).toMatchObject({ items: [{ thread: { id: "solved-1" } }], total: 3 });
+    expect(await idsOf({ filter: "recent" })).toEqual(["open-2", "solved-1", "open-1"]);
+    expect((await posts.listFeed({ ...VIEWER, filter: "solved" }, page)).items.map((row) => [row.thread.id, row.authorName, row.replyCount])).toEqual([["solved-1", "Ana", 1]]);
+    expect(await idsOf({ filter: "recent", categoryId: "c1" })).toEqual(["open-1"]);
   });
 
-  it("searches the title, the body and the visible replies ignoring case, in both counts, and never finds hidden posts", async () => {
+  it("orders by «me sirvió», then by answers, and says which the viewer left", async () => {
+    await seed();
+    for (const [id, minute] of [["plain", 3], ["answered", 2], ["useful", 1]] as const) await posts.create(makeForumThread({ id, categoryId: "c1", authorId: "ana", createdAt: later(minute) }));
+    await posts.addReply(makeForumReply({ id: "r1", threadId: "answered", authorId: "beto", createdAt: later(4) }));
+    await prisma.forumReaction.create({ data: { id: "x1", memberId: "beto", threadId: "useful" } });
+
+    const popular = (viewerId: string) => posts.listFeed({ filter: "popular", viewerId }, { offset: 0, limit: 20 });
+
+    expect((await popular("beto")).items.map((row) => [row.thread.id, row.reactions])).toEqual([
+      ["useful", { count: 1, mine: true }],
+      ["answered", { count: 0, mine: false }],
+      ["plain", { count: 0, mine: false }],
+    ]);
+    expect((await popular("ana")).items[0]!.reactions).toEqual({ count: 1, mine: false });
+  });
+
+  it("finds what nobody answered and still can be, without an author's own, and titles by any of some words", async () => {
+    await seed();
+    await posts.create(makeForumThread({ id: "mine", categoryId: "c1", authorId: "ana", title: "Punteros en C", createdAt: later(5) }));
+    await posts.create(makeForumThread({ id: "waiting", categoryId: "c1", authorId: "beto", title: "Bases de DATOS", createdAt: later(4) }));
+    await posts.create(makeForumThread({ id: "hidden-answer", categoryId: "c1", authorId: "beto", title: "Nada", createdAt: later(3) }));
+    await prisma.forumReply.create({ data: makeForumReply({ id: "h1", threadId: "hidden-answer", authorId: "ana", hiddenAt: T0 }) });
+    await posts.create(makeForumThread({ id: "answered", categoryId: "c1", authorId: "beto", title: "Otra", createdAt: later(2) }));
+    await posts.addReply(makeForumReply({ id: "a1", threadId: "answered", authorId: "ana", createdAt: later(6) }));
+    await posts.create(makeForumThread({ id: "closed", categoryId: "c1", authorId: "beto", title: "Cerrada", lockedAt: T0, createdAt: later(1) }));
+
+    const idsOf = async (scope: Omit<Parameters<typeof posts.listFeed>[0], "viewerId">) => (await posts.listFeed({ viewerId: "ana", ...scope }, { offset: 0, limit: 20 })).items.map((row) => row.thread.id);
+
+    expect(await idsOf({ filter: "unanswered" })).toEqual(["mine", "waiting", "hidden-answer"]);
+    expect(await idsOf({ filter: "unanswered", exceptAuthorId: "ana" })).toEqual(["waiting", "hidden-answer"]);
+    expect(await idsOf({ filter: "recent", titleWords: ["punteros", "datos"] })).toEqual(["mine", "waiting"]);
+    expect(await idsOf({ filter: "recent", titleWords: ["%"] })).toEqual([]);
+  });
+
+  it("searches the title, the body and the visible replies ignoring case, under every tab, and never finds hidden posts", async () => {
     await seed();
     await categories.create(makeForumCategory({ id: "c2", slug: "materias", sortOrder: 2 }));
-    await posts.create(makeForumThread({ id: "title", categoryId: "c1", authorId: "ana", title: "Punteros en C", lastActivityAt: later(4) }));
-    await posts.create(makeForumThread({ id: "body", categoryId: "c2", authorId: "ana", body: "Los PUNTEROS y la memoria", lastActivityAt: later(3) }));
-    await posts.create(makeForumThread({ id: "reply", categoryId: "c2", authorId: "ana", lastActivityAt: later(2) }));
+    await posts.create(makeForumThread({ id: "title", categoryId: "c1", authorId: "ana", title: "Punteros en C", createdAt: later(4) }));
+    await posts.create(makeForumThread({ id: "body", categoryId: "c2", authorId: "ana", body: "Los PUNTEROS y la memoria", createdAt: later(3) }));
+    await posts.create(makeForumThread({ id: "reply", categoryId: "c2", authorId: "ana", createdAt: later(2) }));
     await posts.addReply(makeForumReply({ id: "r1", threadId: "reply", authorId: "beto", body: "Revise los punteros", createdAt: later(2) }));
     // A second matching reply must not list or count its thread twice.
     await posts.addReply(makeForumReply({ id: "r2", threadId: "reply", authorId: "beto", body: "Más punteros", createdAt: later(2) }));
@@ -209,16 +240,16 @@ describe("ForumPostPrismaRepository (integration)", () => {
     await prisma.forumReply.create({ data: makeForumReply({ id: "in-hidden", threadId: "hidden", authorId: "beto", body: "secreto" }) });
     await prisma.forumReply.create({ data: makeForumReply({ id: "hidden-reply", threadId: "title", authorId: "beto", body: "secreto", hiddenAt: T0 }) });
 
-    const find = async (search: string, scope: { categoryId?: string; state?: "open" | "solved" } = {}) => {
-      const { items, counts } = await posts.listFeed({ state: "open", ...scope, search }, { offset: 0, limit: 20 });
+    const find = async (search: string, scope: { categoryId?: string; filter?: "recent" | "solved" } = {}) => {
+      const { items, total } = await posts.listFeed({ filter: "recent", viewerId: "ana", ...scope, search }, { offset: 0, limit: 20 });
 
-      return { ids: items.map((row) => row.thread.id), counts };
+      return { ids: items.map((row) => row.thread.id), total };
     };
 
-    expect(await find("punteros")).toEqual({ ids: ["title", "body"], counts: { open: 2, solved: 1 } });
-    expect(await find("PUNTEROS", { state: "solved" })).toEqual({ ids: ["reply"], counts: { open: 2, solved: 1 } });
-    expect(await find("punteros", { categoryId: "c2" })).toEqual({ ids: ["body"], counts: { open: 1, solved: 1 } });
-    expect(await find("secreto")).toEqual({ ids: [], counts: { open: 0, solved: 0 } });
+    expect(await find("punteros")).toEqual({ ids: ["title", "body", "reply"], total: 3 });
+    expect(await find("PUNTEROS", { filter: "solved" })).toEqual({ ids: ["reply"], total: 1 });
+    expect(await find("punteros", { categoryId: "c2" })).toEqual({ ids: ["body", "reply"], total: 2 });
+    expect(await find("secreto")).toEqual({ ids: [], total: 0 });
   });
 
   it("takes %, _ and a backslash in a search as plain text, in threads and in replies", async () => {
@@ -228,7 +259,7 @@ describe("ForumPostPrismaRepository (integration)", () => {
     await posts.create(makeForumThread({ id: "path", categoryId: "c1", authorId: "ana", lastActivityAt: later(1) }));
     await posts.addReply(makeForumReply({ id: "r1", threadId: "path", authorId: "beto", body: "Está en C:\\temp", createdAt: later(1) }));
 
-    const find = async (search: string) => (await posts.listFeed({ state: "open", search }, { offset: 0, limit: 20 })).items.map((row) => row.thread.id);
+    const find = async (search: string) => (await posts.listFeed({ filter: "recent", viewerId: "ana", search }, { offset: 0, limit: 20 })).items.map((row) => row.thread.id);
 
     expect(await find("0%")).toEqual(["signs"]);
     expect(await find("i_p")).toEqual(["signs"]);

@@ -6,11 +6,11 @@ import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * F4 / F5 (docs/JOURNEYS.md): browsing the thread list at its edges, through the browser as a signed-in member.
- *   - the four empty states of a category (no threads at all, none open, none solved) and their way out;
- *   - paging: 20 threads a page, and a page past the end shows the last one;
- *   - searching: titles and visible replies, with the tab and the category, and the ways out of an empty search;
+ *   - the empty states of a category (nothing at all, nothing unanswered, nothing resolved) and their way out;
+ *   - paging: 8 questions a page, and a page past the end shows the last one;
+ *   - searching: titles and visible replies, with the tab and the category, and the ways on from an empty search;
  *   - an unknown category, an unknown or hidden thread and any other /foro address are a 404 inside the forum.
- * (The empty states of the whole forum, "Todavía no hay categorías.", need a database with no category at all, which
+ * (The empty states of the whole forum, "El foro todavía no tiene categorías.", need a database with no category at all, which
  * a shared e2e database never is; they are covered by the unit test of the forum home page.)
  *
  * Opt-in like forum-member.spec.ts (a planted member session needs the signing secret):
@@ -32,7 +32,7 @@ const CATEGORIES = {
   open: { id: "fb-cat-open", slug: "fb-abiertos", name: "Abiertos FB" },
   long: { id: "fb-cat-long", slug: "fb-larga", name: "Larga FB" },
 } as const;
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 8;
 const LONG_THREADS = PAGE_SIZE + 5;
 const HIDDEN_THREAD = "fb-t-hidden";
 
@@ -58,7 +58,7 @@ test.beforeAll(async () => {
   await prisma.forumReply.create({ data: { id: "fb-r-best", threadId: "fb-t-solved", authorId: "fb-author", body: "La respuesta.", createdAt: ago(20), updatedAt: ago(20) } });
   await prisma.forumThread.update({ where: { id: "fb-t-solved" }, data: { bestReplyId: "fb-r-best" } });
   await thread("fb-t-open", CATEGORIES.open.id, "Hilo abierto FB", 30);
-  // Newest first: "Larga 01" is the most recent, "Larga 25" the oldest, so page 2 holds 21 to 25.
+  // Newest first: "Larga 01" is the most recent, "Larga 13" the oldest, so page 2 holds 09 to 13.
   for (let index = 1; index <= LONG_THREADS; index++) {
     await thread(`fb-t-long-${index}`, CATEGORIES.long.id, `Larga ${String(index).padStart(2, "0")}`, 100 + index);
   }
@@ -88,61 +88,54 @@ async function memberContext(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
-test("F4: a category without threads, one without open threads and one without solved ones each say so, with one way out", async ({ browser }) => {
+test("F4: a category without questions, one with nothing unanswered and one with nothing resolved each say so, with the way to ask", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
+  const list = page.getByRole("list", { name: "Preguntas" });
 
-  // Nothing at all in the category: the same message on both tabs.
-  for (const path of [`/foro?categoria=${CATEGORIES.empty.slug}`, `/foro?categoria=${CATEGORIES.empty.slug}&estado=resueltos`]) {
+  for (const [category, state, title] of [
+    [CATEGORIES.empty, "", "Aquí todavía no hay preguntas."],
+    [CATEGORIES.empty, "&estado=populares", "Aquí todavía no hay preguntas."],
+    [CATEGORIES.solved, "&estado=sin-responder", "No queda ninguna sin responder."],
+    [CATEGORIES.open, "&estado=resueltos", "Todavía no hay preguntas resueltas."],
+  ] as const) {
+    const path = `/foro?categoria=${category.slug}${state}`;
+
     await page.goto(path);
-
-    await expect(page.getByText(`Todavía no hay hilos en ${CATEGORIES.empty.name}.`), path).toBeVisible();
-    await expect(page.getByText("Sea la primera persona en abrir uno."), path).toBeVisible();
-    // S12 (artboard 05): starting a thread is offered once, at the top, named after the category.
-    await expect(page.getByRole("link", { name: "Nuevo hilo" }), path).toHaveCount(1);
-    await expect(page.getByRole("link", { name: `Nuevo hilo en ${CATEGORIES.empty.name}` }), path).toHaveAttribute("href", `/foro/c/${CATEGORIES.empty.slug}/nuevo`);
-    await expect(page.getByRole("link", { name: /^Ver \d/ }), path).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: title }), path).toBeVisible();
+    await expect(list, path).toHaveCount(0);
+    await expect(page.locator('[data-slot="list-empty"]').getByRole("link", { name: "Preguntar" }), path).toHaveAttribute("href", `/foro/c/${category.slug}/nuevo`);
   }
 
-  // Only a solved thread: the open tab is empty because they are all solved, and its one way out is the solved tab.
-  await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}`);
-  await expect(page.getByText(`No hay hilos abiertos en ${CATEGORIES.solved.name}.`)).toBeVisible();
-  await expect(page.getByText("Todos los hilos ya están resueltos.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Hilo resuelto FB/ })).toHaveCount(0);
-  await page.getByRole("link", { name: "Ver 1 resuelto" }).click();
-  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.solved.slug}&estado=resueltos`);
-  await expect(page.getByRole("link", { name: /Hilo resuelto FB/ })).toBeVisible();
+  // The tabs lead to what there is, and a hidden question is nowhere.
+  await page.getByRole("navigation", { name: "Mostrar" }).getByRole("link", { name: "Sin responder" }).click();
+  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.open.slug}&estado=sin-responder`);
+  await expect(list.getByRole("link")).toHaveText(["Hilo abierto FB"]);
 
-  // Only an open thread: the solved tab says a thread is solved by marking its best answer, and leads to the open one.
-  await page.goto(`/foro?categoria=${CATEGORIES.open.slug}&estado=resueltos`);
-  await expect(page.getByText(`No hay hilos resueltos en ${CATEGORIES.open.name}.`)).toBeVisible();
-  await expect(page.getByText("Un hilo queda resuelto cuando se marca su mejor respuesta.")).toBeVisible();
-  await page.getByRole("link", { name: "Ver 1 abierto" }).click();
-  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.open.slug}`);
-  await expect(page.getByRole("link", { name: /Hilo abierto FB/ })).toBeVisible();
-  // A hidden thread is neither listed nor counted.
-  await expect(page.getByRole("link", { name: /Hilo oculto FB/ })).toHaveCount(0);
+  // An address of the old «Abiertos» tab still opens the list.
+  await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}&estado=abiertos`);
+  await expect(list.getByRole("link")).toHaveText(["Hilo resuelto FB"]);
 
   await context.close();
 });
 
-test("F4: the list shows 20 threads a page, the next page holds the rest, and a page past the end shows the last one", async ({ browser }) => {
+test("F4: the list shows 8 questions a page, the next page holds the rest, and a page past the end shows the last one", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
   const base = `/foro?categoria=${CATEGORIES.long.slug}`;
-  const rows = page.getByRole("link", { name: /^(Abierto|Resuelto|Cerrado)?\s*Larga \d\d/ });
+  const rows = page.getByRole("list", { name: "Preguntas" }).getByRole("link", { name: /^Larga \d\d/ });
 
   await page.goto(base);
   await expect(rows).toHaveCount(PAGE_SIZE);
-  await expect(page.getByRole("link", { name: /Larga 01/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Larga 21/ })).toHaveCount(0);
+  await expect(rows.filter({ hasText: "Larga 01" })).toBeVisible();
+  await expect(rows.filter({ hasText: "Larga 09" })).toHaveCount(0);
   await expect(page.getByText("Página 1 de 2")).toBeVisible();
   await expect(page.getByRole("link", { name: "Anterior" })).toHaveCount(0);
 
   await page.getByRole("link", { name: "Siguiente" }).click();
   await expect(page).toHaveURL(`${base}&pagina=2`);
   await expect(rows).toHaveCount(LONG_THREADS - PAGE_SIZE);
-  await expect(page.getByRole("link", { name: /Larga 21/ })).toBeVisible();
+  await expect(rows.filter({ hasText: "Larga 09" })).toBeVisible();
   await expect(page.getByText("Página 2 de 2")).toBeVisible();
   await expect(page.getByRole("link", { name: "Siguiente" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Anterior" })).toHaveAttribute("href", base);
@@ -162,7 +155,7 @@ test("F4: the list shows 20 threads a page, the next page holds the rest, and a 
 test("F4: a search finds titles and visible replies, keeps the category and the tab, and an empty one says how to go on", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
-  const field = page.getByRole("searchbox", { name: "Buscar hilos" });
+  const field = page.getByRole("searchbox", { name: "Buscar en el foro" });
 
   // «/» leads to the field (pressed until the page is hydrated); Enter searches inside the category, from the first page.
   await page.goto(`/foro?categoria=${CATEGORIES.long.slug}&pagina=2`);
@@ -174,28 +167,34 @@ test("F4: a search finds titles and visible replies, keeps the category and the 
   await field.fill("larga 0");
   await field.press("Enter");
   await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.long.slug}&q=larga+0`);
-  await expect(page.getByRole("heading", { name: '9 hilos para "larga 0"' })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Larga 09/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Larga 10/ })).toHaveCount(0);
+  await expect(page.getByText("9 preguntas para «larga 0»")).toBeVisible();
+  await page.getByRole("link", { name: "Siguiente" }).click();
+  await expect(page.getByRole("list", { name: "Preguntas" }).getByRole("link")).toHaveText(["Larga 09"]);
 
   await page.getByRole("link", { name: "Quitar búsqueda" }).click();
   await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.long.slug}`);
   await expect(field).toHaveValue("");
 
-  // A match in a reply of a solved thread: the open tab leads to it and keeps the search.
-  await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}&q=la+respuesta`);
-  await expect(page.getByText(`No hay hilos abiertos para "la respuesta" en ${CATEGORIES.solved.name}.`)).toBeVisible();
-  await page.getByRole("link", { name: "Ver 1 resuelto" }).click();
-  await expect(page).toHaveURL(`/foro?categoria=${CATEGORIES.solved.slug}&estado=resueltos&q=la+respuesta`);
-  await expect(page.getByRole("link", { name: /Hilo resuelto FB/ })).toBeVisible();
+  // A match in a reply.
+  await page.goto(`/foro?categoria=${CATEGORIES.solved.slug}&estado=resueltos&q=la+respuesta`);
+  await expect(page.getByRole("link", { name: "Hilo resuelto FB" })).toBeVisible();
 
-  // A hidden thread is not found, not even as a count.
+  // A hidden question is not found, not even as a count; what was searched can be asked, and starts the title.
   await page.goto(`/foro?categoria=${CATEGORIES.open.slug}&q=oculto+fb`);
-  await expect(page.getByText(`No hay hilos para "oculto fb" en ${CATEGORIES.open.name}.`)).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Ver \d/ })).toHaveCount(0);
-  await page.getByRole("link", { name: "Buscar en todas las categorías" }).click();
+  await expect(page.getByText("0 preguntas para «oculto fb»")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nadie lo ha preguntado todavía." })).toBeVisible();
+  await page.getByRole("link", { name: "Buscar en todo el foro" }).click();
   await expect(page).toHaveURL("/foro?q=oculto+fb");
-  await expect(page.getByText('No hay hilos para "oculto fb".')).toBeVisible();
+  await expect(page.getByText("0 preguntas para «oculto fb»")).toBeVisible();
+  await page.goto(`/foro?categoria=${CATEGORIES.open.slug}&q=hilo+abierto+de+todos`);
+  await page.getByRole("link", { name: "Preguntar esto" }).click();
+  await expect(page).toHaveURL(`/foro/c/${CATEGORIES.open.slug}/nuevo?titulo=hilo+abierto+de+todos`);
+  await expect(page.getByLabel("Título")).toHaveValue("hilo abierto de todos");
+  // The questions that look like it, before asking again; the hidden one is not among them.
+  const alike = page.getByText("Ya preguntaron algo parecido").locator("..");
+  await expect(alike.getByRole("link", { name: /Hilo abierto FB/ })).toBeVisible();
+  await page.getByLabel("Título").fill("Hilo oculto");
+  await expect(page.getByRole("link", { name: /Hilo oculto FB/ })).toHaveCount(0);
 
   await context.close();
 });
@@ -208,8 +207,8 @@ test("F4 / F5: an unknown category, an unknown or hidden thread and any other ad
     const response = await page.goto(path);
 
     expect(response?.status(), path).toBe(404);
-    await expect(page.getByRole("heading", { level: 1, name: "No encontrado" }), path).toBeVisible();
-    await expect(page.getByText("Esta página del foro no existe, ya no está disponible o la dirección cambió."), path).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "No encontramos esta página." }), path).toBeVisible();
+    await expect(page.getByText("Puede que la hayan quitado o que el enlace esté incompleto."), path).toBeVisible();
     await expect(page.getByRole("link", { name: "Volver al foro" }), path).toHaveAttribute("href", "/foro");
     // Inside the forum's layout, and the hidden thread leaks nothing of itself.
     await expect(page.getByRole("link", { name: "ASO Computación Foro, inicio" }), path).toBeVisible();

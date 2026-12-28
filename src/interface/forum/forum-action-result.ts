@@ -26,15 +26,15 @@ export interface ForumActionResult {
   alreadyReported?: true;
 }
 
-export const FORUM_SESSION_EXPIRED_MESSAGE = "Inicie sesión para participar en el foro.";
+export const FORUM_SESSION_EXPIRED_MESSAGE = "Inicia sesión para participar en el foro.";
 export const FORUM_SESSION_EXPIRED_RESULT: ForumActionResult = { error: FORUM_SESSION_EXPIRED_MESSAGE, sessionExpired: true };
-const FORUM_ACCOUNT_MESSAGE = "Su cuenta no puede participar en el foro.";
-const GENERIC_ERROR_MESSAGE = "Ocurrió un error inesperado. Intente nuevamente.";
+const FORUM_ACCOUNT_MESSAGE = "Tu cuenta no puede participar en el foro.";
+const GENERIC_ERROR_MESSAGE = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 const FIELD_MESSAGES: Record<string, string> = {
   title: "El título es obligatorio y admite hasta 120 caracteres.",
-  reason: "Cuéntenos el motivo en hasta 500 caracteres.",
-  body: "El texto es obligatorio y admite hasta 10000 caracteres en un hilo y 5000 en una respuesta.",
+  reason: "Cuéntanos el motivo en hasta 500 caracteres.",
+  body: "El texto es obligatorio y admite hasta 10000 caracteres en una pregunta y 5000 en una respuesta.",
 };
 
 function fieldError(field: string, message?: string): ForumActionResult {
@@ -52,25 +52,25 @@ export function mapForumActionError(error: unknown): ForumActionResult {
   }
 
   if (error instanceof ForumThreadLockedError) {
-    return { error: "Este hilo está cerrado: no admite respuestas ni cambios." };
+    return { error: "Esta conversación está cerrada: no admite respuestas ni cambios." };
   }
 
   if (error instanceof ForumPostNotOwnedError) {
-    return { error: "Solo puede editar sus propias publicaciones." };
+    return { error: "Solo puedes editar tus propias publicaciones." };
   }
 
   if (error instanceof ForumNotThreadAuthorError) {
-    return { error: "Solo quien abrió el hilo puede elegir la mejor respuesta." };
+    return { error: "Solo quien hizo la pregunta puede elegir la mejor respuesta." };
   }
 
   if (error instanceof ForumAlreadyReportedError) {
-    return { error: "Ya reportó esta publicación. El equipo la revisará.", alreadyReported: true };
+    return { error: "Ya lo reportaste. La moderación lo está revisando.", alreadyReported: true };
   }
 
   if (error instanceof ForumThrottledError) {
     const minutes = Math.ceil(error.retryAfterSeconds / 60);
 
-    return { error: `Está publicando muy rápido: el límite es de ${error.max} publicaciones por ${error.per}. Puede volver a intentarlo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` };
+    return { error: `Estás publicando muy rápido: el límite es de ${error.max} publicaciones por ${error.per}. Puedes volver a intentarlo en ${minutes} ${minutes === 1 ? "minuto" : "minutos"}.` };
   }
 
   if (error instanceof NotFoundError) {

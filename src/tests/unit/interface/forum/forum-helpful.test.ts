@@ -141,10 +141,10 @@ describe("the best answer", () => {
     testForum.store.threads.set("locked", makeForumThread({ id: "locked", categoryId: "c1", authorId: "member-1", lockedAt: new Date() }));
     testForum.store.replies.set("in-locked", makeForumReply({ id: "in-locked", threadId: "locked" }));
 
-    expect(await bestAnswer.setForumBestAnswer("t2", "other")).toEqual({ error: "Solo quien abrió el hilo puede elegir la mejor respuesta." });
+    expect(await bestAnswer.setForumBestAnswer("t2", "other")).toEqual({ error: "Solo quien hizo la pregunta puede elegir la mejor respuesta." });
     expect(await bestAnswer.setForumBestAnswer("t1", "other")).toEqual({ error: "No se encontró la publicación." });
     expect(await bestAnswer.setForumBestAnswer("t1", "ghost")).toEqual({ error: "No se encontró la publicación." });
-    expect(await bestAnswer.setForumBestAnswer("locked", "in-locked")).toEqual({ error: "Este hilo está cerrado: no admite respuestas ni cambios." });
+    expect(await bestAnswer.setForumBestAnswer("locked", "in-locked")).toEqual({ error: "Esta conversación está cerrada: no admite respuestas ni cambios." });
     expect(testForum.store.threads.get("t1")?.bestReplyId).toBeNull();
     expect(testForum.store.threads.get("t2")?.bestReplyId).toBeNull();
     expect(testForum.store.threads.get("locked")?.bestReplyId).toBeNull();

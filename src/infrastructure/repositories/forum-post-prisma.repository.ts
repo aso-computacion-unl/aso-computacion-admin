@@ -2,7 +2,7 @@ import "server-only";
 
 import type { ForumReply as ForumReplyRow, ForumThread as ForumThreadRecord, Prisma } from "@/generated/prisma/client";
 
-import type { ForumAddReplyOutcome, ForumBestAnswerOutcome, ForumEditOutcome, ForumPostRepository, ForumReplyRow as ReplyRow, ForumThreadRow, ForumThreadState } from "@/application/ports/forum.ports";
+import type { ForumAddReplyOutcome, ForumBestAnswerOutcome, ForumEditOutcome, ForumFeedFilter, ForumFeedRow, ForumFeedScope, ForumPostRepository, ForumReplyRow as ReplyRow, ForumThreadRow } from "@/application/ports/forum.ports";
 import type { ForumReply, ForumThread } from "@/domain/forum";
 
 import { prisma } from "../prisma/client";
@@ -47,6 +47,16 @@ function threadSearchWhere(search: string | undefined): Prisma.ForumThreadWhereI
   return { OR: [searchWhere(search, ["title", "body"]), { replies: { some: { hiddenAt: null, ...searchWhere(search, ["body"]) } } }] };
 }
 
+/** What each tab keeps. */
+const FILTER_WHERE: Record<ForumFeedFilter, Prisma.ForumThreadWhereInput> = {
+  recent: {},
+  popular: {},
+  unanswered: { lockedAt: null, replies: { none: { hiddenAt: null } } },
+  solved: { bestReplyId: { not: null } },
+};
+
+const NEWEST: Prisma.ForumThreadOrderByWithRelationInput[] = [{ createdAt: "desc" }, { id: "desc" }];
+
 export class ForumPostPrismaRepository implements ForumPostRepository {
   async create(thread: ForumThread): Promise<void> {
     await prisma.forumThread.create({ data: thread });
@@ -58,18 +68,31 @@ export class ForumPostPrismaRepository implements ForumPostRepository {
     return row && { thread: toThread(row), authorName: row.author.displayName, replyCount: row._count.replies };
   }
 
-  async listFeed(scope: { categoryId?: string; state: ForumThreadState; search?: string }, page: { offset: number; limit: number }): Promise<{ items: ForumThreadRow[]; counts: Record<ForumThreadState, number> }> {
-    const base = { hiddenAt: null, ...(scope.categoryId === undefined ? {} : { categoryId: scope.categoryId }), ...threadSearchWhere(scope.search) };
-    // A thread is solved while it has a best answer: setting and clearing the mark is what moves it between tabs.
-    const open = { ...base, bestReplyId: null };
-    const solved = { ...base, bestReplyId: { not: null } };
-    const [rows, openCount, solvedCount] = await prisma.$transaction([
-      prisma.forumThread.findMany({ where: scope.state === "solved" ? solved : open, orderBy: [{ lastActivityAt: "desc" }, { id: "desc" }], skip: page.offset, take: page.limit, include: WITH_AUTHOR_NAME }),
-      prisma.forumThread.count({ where: open }),
-      prisma.forumThread.count({ where: solved }),
+  async listFeed(scope: ForumFeedScope, page: { offset: number; limit: number }): Promise<{ items: ForumFeedRow[]; total: number }> {
+    // `AND`, not a spread: the search and the title words both bring an `OR`, and the tab and the search both look at `replies`.
+    const where: Prisma.ForumThreadWhereInput = {
+      hiddenAt: null,
+      categoryId: scope.categoryId,
+      authorId: scope.exceptAuthorId === undefined ? undefined : { not: scope.exceptAuthorId },
+      AND: [FILTER_WHERE[scope.filter], threadSearchWhere(scope.search), scope.titleWords ? { OR: scope.titleWords.map((word) => searchWhere(word, ["title"])) } : {}],
+    };
+    // Prisma cannot order by a count that skips hidden replies: they only break a tie here, and the thread already shows their place.
+    const orderBy = scope.filter === "popular" ? [{ reactions: { _count: "desc" as const } }, { replies: { _count: "desc" as const } }, ...NEWEST] : NEWEST;
+    const [rows, total] = await prisma.$transaction([
+      prisma.forumThread.findMany({
+        where,
+        orderBy,
+        skip: page.offset,
+        take: page.limit,
+        include: { author: WITH_AUTHOR_NAME.author, _count: { select: { ...WITH_AUTHOR_NAME._count.select, reactions: true } }, reactions: { where: { memberId: scope.viewerId }, select: { id: true } } },
+      }),
+      prisma.forumThread.count({ where }),
     ]);
 
-    return { items: rows.map((row) => ({ thread: toThread(row), authorName: row.author.displayName, replyCount: row._count.replies })), counts: { open: openCount, solved: solvedCount } };
+    return {
+      items: rows.map((row) => ({ thread: toThread(row), authorName: row.author.displayName, replyCount: row._count.replies, reactions: { count: row._count.reactions, mine: row.reactions.length > 0 } })),
+      total,
+    };
   }
 
   async updateThread(id: string, change: { title: string; body: string; at: Date; authorId: string }): Promise<ForumEditOutcome> {

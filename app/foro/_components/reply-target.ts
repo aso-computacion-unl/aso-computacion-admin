@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 
-/** The id of the block around the reply form of a thread: what leads to it links here. */
+/** The id of the reply form of a thread: what leads to it links here. */
 export const REPLY_ID = "responder";
 
 /**

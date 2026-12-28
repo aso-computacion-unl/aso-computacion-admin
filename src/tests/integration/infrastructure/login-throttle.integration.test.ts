@@ -32,7 +32,7 @@ import { prisma } from "@/infrastructure/prisma/client";
 let login: typeof import("@/interface/auth/actions").login;
 
 const PASSWORD = "correct horse battery staple";
-const THROTTLED = { error: "Demasiados intentos. Intente de nuevo más tarde." };
+const THROTTLED = { error: "Demasiados intentos. Intenta de nuevo más tarde." };
 
 function form(password: string): FormData {
   const data = new FormData();
@@ -104,7 +104,7 @@ describe("login action with the Postgres throttle", () => {
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
     fromIp("203.0.113.7");
 
-    await expect(login(null, form("anything"))).resolves.toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+    await expect(login(null, form("anything"))).resolves.toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
 
     expect(errorLog).toHaveBeenCalledWith(expect.stringMatching(/ADMIN_PASSWORD.*(not set|missing|configure)/i));
     expect(cookieSetMock).not.toHaveBeenCalled();
@@ -116,7 +116,7 @@ describe("login action with the Postgres throttle", () => {
     fromIp("203.0.113.7");
 
     for (let i = 0; i < 4; i += 1) {
-      await expect(login(null, form("anything"))).resolves.toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+      await expect(login(null, form("anything"))).resolves.toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
     }
 
     expect(errorLog.mock.calls.filter(([message]) => /ADMIN_PASSWORD/.test(String(message)))).toHaveLength(1);
@@ -128,7 +128,7 @@ describe("login action with the Postgres throttle", () => {
     fromIp("203.0.113.7");
 
     await expect(login(null, form("fifteen-chars!!"))).resolves.toEqual({
-      error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos.",
+      error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos.",
     });
 
     expect(errorLog).toHaveBeenCalledWith(expect.stringMatching(/ADMIN_PASSWORD.*16/));

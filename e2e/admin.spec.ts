@@ -269,7 +269,7 @@ test("the users page invites by link instead of adding people, and the public in
   // Anyone may open an invitation link; an unknown one only says it is not valid, and is never indexed.
   const response = await request.get(`/invitacion/${"a".repeat(43)}`);
   expect(response.status()).toBe(200);
-  expect(await response.text()).toContain("Invitación no disponible");
+  expect(await response.text()).toContain("Esta invitación ya no sirve");
   expect(await response.text()).not.toContain("invitee@example.org");
   expect(await response.text()).toContain("noindex");
 });

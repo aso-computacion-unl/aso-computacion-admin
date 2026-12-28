@@ -38,7 +38,7 @@ export function InstallApp({ className }: { className?: string }) {
         {label}
       </Button>
       <p id={stepsId} hidden={!open} className="px-4.5 pb-2 text-sm leading-snug text-mist">
-        Toque Compartir y luego «Agregar a inicio».
+        Toca Compartir y luego «Agregar a inicio».
       </p>
     </>
   );

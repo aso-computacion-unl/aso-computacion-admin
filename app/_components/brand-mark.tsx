@@ -16,7 +16,7 @@ export function BrandLogo({ alt = "", width, className }: BrandMarkProps & { wid
   return <Image src={logoColor} alt={alt} width={width} priority className={className} />;
 }
 
-/** The isotype beside the name it stands for. `onBlue` takes the white version, for the rail and the blue bands. */
-export function BrandIsotype({ width, height, onBlue = false, className }: BrandMarkProps & { width: number; height: number; onBlue?: boolean }) {
-  return <Image src={onBlue ? isotypeWhite : isotypeColor} alt="" width={width} height={height} priority className={className} />;
+/** The isotype, beside the name it stands for or, with an `alt`, alone. `onBlue` takes the white version, for the rail and the blue bands. */
+export function BrandIsotype({ alt = "", width, height, onBlue = false, className }: BrandMarkProps & { width: number; height: number; onBlue?: boolean }) {
+  return <Image src={onBlue ? isotypeWhite : isotypeColor} alt={alt} width={width} height={height} priority className={className} />;
 }

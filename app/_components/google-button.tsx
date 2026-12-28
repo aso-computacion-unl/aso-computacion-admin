@@ -21,7 +21,7 @@ interface GoogleButtonProps {
  */
 export function GoogleButton({ href, children, className }: GoogleButtonProps) {
   return (
-    <a href={href} className={cn("google-button inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded px-6 font-bold", className)}>
+    <a href={href} className={cn("google-button inline-flex min-h-12 w-fit items-center justify-center gap-3 rounded-full px-6 font-semibold", className)}>
       <GoogleMark className="size-5" />
       {children}
     </a>

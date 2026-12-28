@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../../app/_components/brand-mark", () => ({ BrandLogo: () => null }));
+vi.mock("../../../../app/_components/brand-mark", () => ({ BrandIsotype: () => null }));
 
 import InvitationPage, { dynamic, metadata } from "../../../../app/invitacion/[token]/page";
 import { inviteTokens } from "@/infrastructure/auth/invite-token";
@@ -29,7 +29,7 @@ describe("the public invitation page", () => {
     expect(html).toContain("ben@example.org");
     expect(html).toContain("administrador");
     expect(html).toContain(`href="/auth/google/start?invite=${TOKEN}"`);
-    expect(html).toContain("Continuar con Google");
+    expect(html).toContain("Entrar con Google");
   });
 
   it.each([
@@ -45,7 +45,7 @@ describe("the public invitation page", () => {
   ])("says only that the link is no longer valid for %s: no email, no Google link", async (_label, setup) => {
     const html = await render(await setup());
 
-    expect(html).toContain("Invitación no disponible");
+    expect(html).toContain("Esta invitación ya no sirve.");
     expect(html).not.toContain("ben@example.org");
     expect(html).not.toContain("/auth/google/start");
   });

@@ -76,6 +76,12 @@ const onTarget = (target: ForumPostTarget) => (target.kind === "thread" ? { thre
 
 type Step = Prisma.TransactionClient;
 
+/** Deciding to hide a post and undoing it wait for each other here: a post already hidden is a write that matches nothing, so it would not wait. */
+async function holdPost(tx: Step, { kind, id }: ForumPostTarget): Promise<void> {
+  if (kind === "thread") await tx.$queryRaw`SELECT "id" FROM "ForumThread" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+  else await tx.$queryRaw`SELECT "id" FROM "ForumReply" WHERE "id" = ${id} FOR NO KEY UPDATE`;
+}
+
 /** Hides or shows a post unless it already is. A reply stops being the best answer: same lock order as marking one, reply and then thread. */
 async function writeHidden(tx: Step, target: ForumPostTarget, hidden: boolean, stamp: ForumModerationStamp): Promise<{ count: number; wasBest: boolean }> {
   const where = { id: target.id, hiddenAt: hidden ? null : { not: null } };
@@ -140,6 +146,8 @@ export class ForumModerationPrismaRepository implements ForumModerationRepositor
     const asked = { id: { in: [...change.reportIds] }, ...onTarget(target) };
 
     return prisma.$transaction(async (tx) => {
+      if (change.hide) await holdPost(tx, target);
+
       // The reports go first: of two moderators deciding at once only one matches the OPEN rows, and the other hides nothing.
       const closed = await tx.forumReport.updateManyAndReturn({
         where: { ...asked, status: "OPEN" },
@@ -160,7 +168,11 @@ export class ForumModerationPrismaRepository implements ForumModerationRepositor
       return await prisma.$transaction(async (tx) => {
         const mine = { id: { in: decision.reportIds }, ...onTarget(target), status: { not: "OPEN" as const }, resolvedAt: decision.at, resolvedBy: by };
 
+        if (decision.hidden) await holdPost(tx, target);
         if ((await tx.forumReport.count({ where: mine })) !== decision.reportIds.length) throw new StaleUndo();
+
+        // A later decision found the post hidden and left no stamp on it: showing it now would go against that one.
+        if (decision.hidden && (await tx.forumReport.count({ where: { ...onTarget(target), id: { notIn: decision.reportIds }, status: { not: "OPEN" }, resolvedAt: { gte: decision.at } } })) > 0) throw new StaleUndo();
 
         // Who reported the post again is in the queue already, and may have only one OPEN report on it.
         const queued = await tx.forumReport.findMany({ where: { ...onTarget(target), status: "OPEN" }, select: { reporterId: true } });

@@ -8,4 +8,4 @@ export const stampDate = z.date();
 export const reportIds = z.array(entityIdSchema).min(1);
 export const postTarget = z.union([z.object({ kind: z.literal("thread"), id: entityIdSchema }), z.object({ kind: z.literal("reply"), id: entityIdSchema })]);
 export const decisionKind = z.enum(["keep", "hide", "solve"]);
-export const takenDecision = z.object({ at: stampDate, reportIds, hidden: z.boolean(), wasBest: z.boolean() });
+export const takenDecision = z.object({ at: stampDate, reportIds, hidden: z.boolean(), wasBest: z.boolean(), bestSeal: z.string().optional() });

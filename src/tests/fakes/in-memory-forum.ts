@@ -450,6 +450,8 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
     if (mine.length !== decision.reportIds.length) return null;
     if (decision.hidden && (post?.hiddenAt?.getTime() !== decision.at.getTime() || this.doneBy.get(`hide ${target.id}`) !== by)) return null;
 
+    if (decision.hidden && [...reports.values()].some((report) => isAbout(report, target) && !decision.reportIds.includes(report.id) && report.resolvedAt !== null && report.resolvedAt >= decision.at)) return null;
+
     const queued = new Set([...reports.values()].filter((report) => isAbout(report, target) && report.status === "OPEN").map((report) => report.reporterId));
     const back = mine.filter((report) => !queued.has(report.reporterId));
 

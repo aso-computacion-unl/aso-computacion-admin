@@ -28,6 +28,7 @@ import { NotFoundError } from "@/application/use-cases/use-case-error";
 import { ForumUndoConflictError, type ForumDecisionKind } from "@/application/forum/forum-moderation.use-cases";
 import type { ForumDecision, ForumPostTarget } from "@/application/ports/forum-moderation.ports";
 import { ForumReportAlreadyClosedError } from "@/domain/forum";
+import { isBestAnswerSeal, sealBestAnswer } from "@/infrastructure/forum/best-answer-seal";
 
 import { recordAudit } from "../../audit/record-audit";
 import { requireSession } from "../../auth/require-session";
@@ -48,7 +49,9 @@ const NO_CHANGE: ActionResult = { success: true, unchanged: true };
 
 /** `at` names the lock or the suspension, for its undo. */
 export type ForumStepResult = ActionResult & { at?: Date };
-export type ForumDecisionResult = ActionResult & { decision?: ForumDecision };
+/** `bestSeal` comes with a decision that hid the best answer: its undo gives the mark back only with it. */
+export type SealedForumDecision = ForumDecision & { bestSeal?: string };
+export type ForumDecisionResult = ActionResult & { decision?: SealedForumDecision };
 
 const FIELD_MESSAGES = { note: "La nota admite hasta 500 caracteres." };
 
@@ -80,14 +83,15 @@ export async function setForumThreadHidden(threadId: string, hidden: boolean): P
   try {
     const actor = await requireSession();
     const hide = hidden === true;
+    const id = entityIdSchema.parse(threadId);
 
-    const { changed } = await getForumServices().setPostHidden.execute({ target: { kind: "thread", id: threadId }, hidden: hide, moderatorId: actor.userId });
+    const { changed } = await getForumServices().setPostHidden.execute({ target: { kind: "thread", id }, hidden: hide, moderatorId: actor.userId });
 
     if (changed) {
       await recordAudit(actor, {
         action: hide ? "forum.thread.hide" : "forum.thread.unhide",
         entityType: "forum_thread",
-        entityId: threadId,
+        entityId: id,
         summary: hide ? "Hilo del foro oculto" : "Hilo del foro visible de nuevo",
       });
     }
@@ -103,14 +107,15 @@ export async function setForumReplyHidden(replyId: string, hidden: boolean): Pro
   try {
     const actor = await requireSession();
     const hide = hidden === true;
+    const id = entityIdSchema.parse(replyId);
 
-    const { changed } = await getForumServices().setPostHidden.execute({ target: { kind: "reply", id: replyId }, hidden: hide, moderatorId: actor.userId });
+    const { changed } = await getForumServices().setPostHidden.execute({ target: { kind: "reply", id }, hidden: hide, moderatorId: actor.userId });
 
     if (changed) {
       await recordAudit(actor, {
         action: hide ? "forum.reply.hide" : "forum.reply.unhide",
         entityType: "forum_reply",
-        entityId: replyId,
+        entityId: id,
         summary: hide ? "Respuesta del foro oculta" : "Respuesta del foro visible de nuevo",
       });
     }
@@ -126,14 +131,15 @@ export async function setForumThreadLocked(threadId: string, locked: boolean): P
   try {
     const actor = await requireSession();
     const lock = locked === true;
+    const id = entityIdSchema.parse(threadId);
 
-    const outcome = await getForumServices().setThreadLocked.execute({ threadId, locked: lock, moderatorId: actor.userId });
+    const outcome = await getForumServices().setThreadLocked.execute({ threadId: id, locked: lock, moderatorId: actor.userId });
 
     if (outcome.changed) {
       await recordAudit(actor, {
         action: lock ? "forum.thread.lock" : "forum.thread.unlock",
         entityType: "forum_thread",
-        entityId: threadId,
+        entityId: id,
         summary: lock ? "Hilo del foro cerrado" : "Hilo del foro reabierto",
       });
     }
@@ -151,14 +157,15 @@ export async function setForumMemberSuspended(memberId: string, suspended: boole
   try {
     const actor = await requireSession();
     const suspend = suspended === true;
+    const id = entityIdSchema.parse(memberId);
 
-    const outcome = await getForumServices().setMemberSuspended.execute({ memberId, suspended: suspend, moderatorId: actor.userId });
+    const outcome = await getForumServices().setMemberSuspended.execute({ memberId: id, suspended: suspend, moderatorId: actor.userId });
 
     if (outcome.changed) {
       await recordAudit(actor, {
         action: suspend ? "forum.member.suspend" : "forum.member.reactivate",
         entityType: "forum_member",
-        entityId: memberId,
+        entityId: id,
         summary: suspend ? "Cuenta del foro suspendida y sesiones cerradas" : "Cuenta del foro reactivada",
       });
     }
@@ -196,17 +203,19 @@ export async function decideForumReports(target: ForumPostTarget, reportIds: rea
       });
     }
     revalidatePath(MODERATION_PATH);
-    return { success: true, decision: taken };
+    return { success: true, decision: taken.wasBest ? { ...taken, bestSeal: sealBestAnswer({ replyId: post.id, at: taken.at, by: actor.userId }) } : taken };
   } catch (error) {
     return mapActionError(error);
   }
 }
 
-export async function undoForumDecision(target: ForumPostTarget, decision: ForumDecision): Promise<ActionResult> {
+export async function undoForumDecision(target: ForumPostTarget, decision: SealedForumDecision): Promise<ActionResult> {
   try {
     const actor = await requireSession();
     const post = postTarget.parse(target);
-    const taken = takenDecision.parse(decision);
+    const { bestSeal, ...claimed } = takenDecision.parse(decision);
+    const wasBest = claimed.wasBest && bestSeal !== undefined && isBestAnswerSeal(bestSeal, { replyId: post.id, at: claimed.at, by: actor.userId });
+    const taken = { ...claimed, wasBest };
     const { reopened } = await getForumServices().undoDecision.execute({ target: post, decision: taken, moderatorId: actor.userId });
     const audit = POST_AUDIT[post.kind];
 

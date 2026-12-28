@@ -216,6 +216,21 @@ describe("forum moderation server actions", () => {
       expect(testAuth.audit.entries.map((entry) => entry.summary)).toContain("Hilo del foro visible de nuevo: se deshizo la decisión");
     });
 
+    it("gives the best answer back, and only to the reply that had it: the page cannot claim it", async () => {
+      testForum.store.reports.set("p2", makeForumReport({ id: "p2", reporterId: "m1", threadId: null, replyId: "r1" }));
+      const best = () => testForum.store.threads.get("t1")?.bestReplyId;
+
+      const plain = (await actions.decideForumReports(REPLY, ["p2"], "hide")).decision!;
+      expect(await actions.undoForumDecision(REPLY, { ...plain, wasBest: true })).toEqual({ success: true });
+      expect(best()).toBeNull();
+
+      testForum.store.threads.set("t1", { ...testForum.store.threads.get("t1")!, bestReplyId: "r1" });
+      const marked = (await actions.decideForumReports(REPLY, ["p2"], "hide")).decision!;
+      expect(best()).toBeNull();
+      expect(await actions.undoForumDecision(REPLY, marked)).toEqual({ success: true });
+      expect(best()).toBe("r1");
+    });
+
     it("undoes a lock and a suspension", async () => {
       const lock = await actions.setForumThreadLocked("t1", true);
       const suspension = await actions.setForumMemberSuspended("m1", true);
@@ -255,6 +270,10 @@ describe("forum moderation server actions", () => {
         () => actions.decideForumReports(THREAD, [], "hide"),
         () => actions.decideForumReports(THREAD, ["p1"], "erase" as never),
         () => actions.undoForumDecision(THREAD, { at: "ayer", reportIds: ["p1"], hidden: true, wasBest: false } as never),
+        () => actions.setForumThreadHidden({ not: "" } as never, true),
+        () => actions.setForumReplyHidden({ not: "" } as never, true),
+        () => actions.setForumThreadLocked({ not: "" } as never, true),
+        () => actions.setForumMemberSuspended({ not: "" } as never, true),
         () => actions.undoForumThreadLock("t1", { not: null } as never),
         () => actions.undoForumMemberSuspension({ not: "" } as never, new Date()),
       ];

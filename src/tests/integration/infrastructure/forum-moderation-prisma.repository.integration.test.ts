@@ -267,6 +267,35 @@ describe("ForumModerationPrismaRepository undo (integration)", () => {
     await refused("u1");
   });
 
+  it("keeps the post hidden once somebody else decided to hide it too", async () => {
+    const decision = await hideBest();
+
+    // Filed before the hiding and still open: the other moderator finds the post hidden already, and their decision leaves no stamp on it.
+    await moderation.createReport(report({ id: "p3", threadId: null, replyId: "r1" }));
+    expect(await decided(REPLY, ["p3"], { hide: true }, stamp(20, "u2"))).toMatchObject({ hidden: false });
+    const before = await everything();
+
+    expect(await moderation.undoDecision(REPLY, decision, "u1")).toBeNull();
+    expect(await everything()).toEqual(before);
+  });
+
+  it("never leaves the post visible when somebody decides to hide it while the first hiding is being undone", async () => {
+    await seed();
+
+    for (let round = 0; round < 10; round += 1) {
+      const [first, second] = [`a${round}`, `b${round}`];
+
+      await moderation.createReport(report({ id: first }));
+      const decision = await decided(THREAD, [first], { hide: true }, stamp(round * 10 + 1));
+      await moderation.createReport(report({ id: second, reporterId: "ana" }));
+      await Promise.all([moderation.undoDecision(THREAD, decision, "u1"), decided(THREAD, [second], { hide: true }, stamp(round * 10 + 2, "u2"))]);
+
+      expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } })).hiddenAt, `round ${round}`).not.toBeNull();
+      await moderation.setPostHidden(THREAD, false, stamp());
+      await prisma.forumReport.deleteMany();
+    }
+  });
+
   it("goes through once, even twice at once", async () => {
     const decision = await hideBest();
     const outcomes = await Promise.all([moderation.undoDecision(REPLY, decision, "u1"), moderation.undoDecision(REPLY, decision, "u1")]);

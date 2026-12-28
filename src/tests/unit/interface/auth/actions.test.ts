@@ -153,7 +153,7 @@ describe("auth actions", () => {
 
     const result = await login(null, formDataWith("any-password"));
 
-    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
     expect(reportAdminPasswordMisconfigurationMock).toHaveBeenCalledTimes(1);
     expect(consumeLoginAttemptMock).not.toHaveBeenCalled();
     expect(comparePasswordMock).not.toHaveBeenCalled();
@@ -172,7 +172,7 @@ describe("auth actions", () => {
 
     const result = await login(null, formDataWith("correct-password"));
 
-    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
     expect(reportSessionSecretMisconfigurationMock).toHaveBeenCalledTimes(1);
   });
 
@@ -181,7 +181,7 @@ describe("auth actions", () => {
 
     const result = await login(null, formDataWith("correct-password"));
 
-    expect(result).toEqual({ error: "Demasiados intentos. Intente de nuevo más tarde." });
+    expect(result).toEqual({ error: "Demasiados intentos. Intenta de nuevo más tarde." });
     expect(comparePasswordMock).not.toHaveBeenCalled();
     expect(openSessionMock).not.toHaveBeenCalled();
     expect(recordSuccessfulLoginMock).not.toHaveBeenCalled();
@@ -260,7 +260,7 @@ describe("auth actions", () => {
 
     const result = await login(null, formDataWith("correct-password"));
 
-    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
     expect(comparePasswordMock).not.toHaveBeenCalled();
     expect(openSessionMock).not.toHaveBeenCalled();
     expect(errorLog).toHaveBeenCalledWith(expect.stringContaining("login throttle"), expect.any(Error));
@@ -351,7 +351,7 @@ describe("auth actions", () => {
 
     const result = await login(null, formDataWith("correct-password"));
 
-    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+    expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
     expect(testAuth.audit.entries).toEqual([]);
     expect(setKnownDeviceCookieMock).not.toHaveBeenCalled();
     errorLog.mockRestore();
@@ -407,7 +407,7 @@ describe("auth actions", () => {
 
       const result = await login(null, formDataWith("correct-password"));
 
-      expect(result).toEqual({ error: "Demasiados intentos. Intente de nuevo más tarde." });
+      expect(result).toEqual({ error: "Demasiados intentos. Intenta de nuevo más tarde." });
       expect(comparePasswordMock).not.toHaveBeenCalled();
       expect(setKnownDeviceCookieMock).not.toHaveBeenCalled();
     });
@@ -474,7 +474,7 @@ describe("auth actions", () => {
 
       const result = await login(null, formDataWith("correct-password"));
 
-      expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos." });
+      expect(result).toEqual({ error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos." });
       expect(comparePasswordMock).not.toHaveBeenCalled();
       errorLog.mockRestore();
     });

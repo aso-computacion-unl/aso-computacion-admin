@@ -148,8 +148,8 @@ const publicContent = async (page: Page) => (await page.request.get("/api/public
 test.describe("login", () => {
   test("the emergency password path signs in, a wrong, blank, very long or unicode password is refused with the same message", async ({ page }) => {
     await openLogin(page);
-    await expect(page.getByRole("heading", { name: "ASO Computación" })).toBeVisible();
-    // The card carries the full logo.
+    await expect(page.getByRole("heading", { level: 1, name: "Entra al panel." })).toBeVisible();
+    // The door carries one mark.
     await expect(page.locator("main img:visible")).toHaveCount(1);
 
     // A blank password never reaches the server: the browser stops the submit on the required field.
@@ -182,7 +182,7 @@ test.describe("login", () => {
       }
 
       await submitPassword(page, PASSWORD);
-      await expect(page.getByText("Demasiados intentos. Intente de nuevo más tarde.")).toBeVisible();
+      await expect(page.getByText("Demasiados intentos. Intenta de nuevo más tarde.")).toBeVisible();
       await expect(page).toHaveURL(/\/login$/);
 
       // Another address is unaffected.

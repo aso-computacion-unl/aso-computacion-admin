@@ -42,10 +42,10 @@ test("Ctrl K opens the palette on any admin page; typing filters, arrows and Ent
   await expect(page).toHaveURL(/\/admin\/events$/);
 
   await page.keyboard.press("Control+k");
-  await page.keyboard.type("nueva");
+  await page.keyboard.type("agregar una");
   const options = dialog.getByRole("option");
-  await expect(options.filter({ hasText: "Nueva novedad" })).toHaveCount(1);
-  await expect(options.filter({ hasText: "Nuevo evento" })).toHaveCount(0);
+  await expect(options.filter({ hasText: "Agregar una pregunta" })).toHaveCount(1);
+  await expect(options.filter({ hasText: "Crear una actividad" })).toHaveCount(0);
 
   // The first match is active; ArrowDown moves to the next one and Enter goes there.
   const second = (await options.nth(1).getAttribute("href")) ?? "";

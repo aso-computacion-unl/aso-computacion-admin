@@ -7,13 +7,12 @@ export default function NewPillarPage() {
   return (
     <FormLayout
       backHref="/admin/pillars"
-      backLabel="Volver a pilares"
-      title="Nuevo pilar"
-      status="sin guardar"
-      description="Se agrega al final de la lista. La imagen es opcional y se sube al guardar, en la pantalla de edición."
+      backLabel="Qué hacemos"
+      title="Agregar una idea"
+      description="La imagen se agrega al guardarla."
     >
       <Panel>
-        <PillarForm action={createPillar} submitLabel="Crear pilar" />
+        <PillarForm action={createPillar} submitLabel="Guardar" />
       </Panel>
     </FormLayout>
   );

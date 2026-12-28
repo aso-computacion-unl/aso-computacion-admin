@@ -46,9 +46,9 @@ describe("PageHeader", () => {
     }),
   );
 
-  it("puts the title in the display face and the status in mono", () => {
+  it("puts the title in the display face and the status under it", () => {
     expect(html).toMatch(/<h1[^>]*font-display[^>]*>Eventos<\/h1>/);
-    expect(html).toMatch(/<p[^>]*font-mono[^>]*>main · 6 publicados<\/p>/);
+    expect(html).toMatch(/<p[^>]*>main · 6 publicados<\/p>/);
   });
 
   it("orders the back link, the title, the status, the description, then the action", () => {
@@ -62,24 +62,16 @@ describe("PageHeader", () => {
     const bare = renderToStaticMarkup(createElement(PageHeader, { title: "Sitio" }));
 
     expect(bare).toContain("Sitio</h1>");
-    expect(bare).not.toContain("font-mono");
+    expect(bare).not.toContain("<p");
     expect(bare).not.toContain("<a ");
   });
 });
 
 describe("recordStatus", () => {
-  it("says the record's state in its gender, and puts a slug in front when the record has one", () => {
-    expect(recordStatus(true, "m")).toBe("publicado");
-    expect(recordStatus(false, "f")).toBe("borrador");
-    expect(recordStatus(true, "f")).toBe("publicada");
-    expect(recordStatus(true, "m", "hackathon-2026")).toBe("hackathon-2026 · publicado");
-  });
-
-  it("shortens a long slug so the state is never cut off", () => {
-    const status = recordStatus(true, "m", "a".repeat(200));
-
-    expect(status.endsWith("… · publicado")).toBe(true);
-    expect(status.length).toBeLessThan(80);
+  it("says the record's state in its gender", () => {
+    expect(recordStatus(true, "m")).toBe("Publicado");
+    expect(recordStatus(true, "f")).toBe("Publicada");
+    expect(recordStatus(false, "f")).toBe("Borrador");
   });
 });
 
@@ -90,12 +82,12 @@ describe("every edit page is titled with its record and says its state", () => {
 
   const params = { params: Promise.resolve({ id: "x" }) };
   const cases = [
-    ["faqs", reads.faq, EditFaqPage, { question: "¿Quién puede participar?", answer: "Todos.", command: null, isPublished: true }, "¿Quién puede participar?", "publicada"],
-    ["commands", reads.command, EditCommandPage, { command: "eventos", description: "d", output: "o", isPublished: false }, "eventos", "borrador"],
-    ["pillars", reads.pillar, EditPillarPage, { word: "w", title: "Comunidad", text: "t", image: null, isPublished: true }, "Comunidad", "publicado"],
-    ["socials", reads.social, EditSocialLinkPage, { platform: "instagram", label: "Instagram", handle: "@aso", url: "https://x.test", note: null, blurb: null, isPublished: false }, "Instagram", "borrador"],
-    ["board", reads.board, EditBoardMemberPage, { name: "Emilio Jaramillo", role: "Presidente", photo: null, isPublished: true }, "Emilio Jaramillo", "publicado"],
-    ["sponsors", reads.sponsor, EditSponsorPage, { name: "Acme", url: null, logo: null, isPublished: false }, "Acme", "borrador"],
+    ["faqs", reads.faq, EditFaqPage, { question: "¿Quién puede participar?", answer: "Todos.", command: null, isPublished: true }, "¿Quién puede participar?", "Publicada"],
+    ["commands", reads.command, EditCommandPage, { command: "eventos", description: "d", output: "o", isPublished: false }, "eventos", "Borrador"],
+    ["pillars", reads.pillar, EditPillarPage, { word: "w", title: "Comunidad", text: "t", image: null, isPublished: true }, "Comunidad", "Publicado"],
+    ["socials", reads.social, EditSocialLinkPage, { platform: "instagram", label: "Instagram", handle: "@aso", url: "https://x.test", note: null, blurb: null, isPublished: false }, "Instagram", "Borrador"],
+    ["board", reads.board, EditBoardMemberPage, { name: "Emilio Jaramillo", role: "Presidente", photo: null, isPublished: true }, "Emilio Jaramillo", "Publicado"],
+    ["sponsors", reads.sponsor, EditSponsorPage, { name: "Acme", url: null, logo: null, isPublished: false }, "Acme", "Borrador"],
   ] as const;
 
   it.each(cases)("%s", async (_module, read, Page, record, title, state) => {
@@ -106,7 +98,7 @@ describe("every edit page is titled with its record and says its state", () => {
 
     expect(html).toContain('data-slot="page-header"');
     expect(html).toMatch(new RegExp(`<h1[^>]*>${escape(title)}</h1>`));
-    expect(html).toMatch(new RegExp(`<p[^>]*font-mono[^>]*>${state}</p>`));
+    expect(html).toMatch(new RegExp(`<p[^>]*>${state}</p>`));
     expect(html).not.toMatch(/<h1[^>]*>Editar /);
   });
 });

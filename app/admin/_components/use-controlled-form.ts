@@ -33,7 +33,7 @@ interface ControlledFormOptions<V> {
 
 /** Quiet time after the last keystroke before a draft is saved. */
 export const AUTOSAVE_DELAY_MS = 1800;
-const AUTOSAVE_FAILED_MESSAGE = "No se pudo guardar. Use el botón.";
+const AUTOSAVE_FAILED_MESSAGE = "No se pudo guardar. Usa el botón.";
 
 /** What the save status shows: nothing for a form that does not autosave, nothing while a save is only waiting for the typing to stop. */
 export interface AutosaveStatus {
@@ -345,10 +345,15 @@ export function useControlledForm<V extends { [K in keyof V]: string | boolean }
   /**
    * Sends the current values as they are: the caller has already passed `review`. While an autosave request is
    * out it waits for it to settle first, so the server never gets the older draft after this save (it would
-   * unpublish what was just published). A second call while it waits changes nothing.
+   * unpublish what was just published). A second call while it waits changes nothing. `change` is what the button
+   * itself decides («Publicar ahora», «Guardar sin publicar»): it goes in the form and in what is sent.
    */
-  function submit() {
+  function submit(change?: Partial<V>) {
     if (isPending) return;
+
+    const current = { ...values, ...change };
+
+    if (change) setValues(current);
 
     // The ticket makes the autosave's answer, when it comes, leave `stored` and the fields alone.
     saves.current += 1;
@@ -357,7 +362,7 @@ export function useControlledForm<V extends { [K in keyof V]: string | boolean }
       queuedRef.current = true;
       setQueued(true);
     } else {
-      dispatch(values);
+      dispatch(current);
     }
   }
 

@@ -17,16 +17,16 @@
 
 ## Qué es
 
-Este panel permite que la directiva de ASO Computación mantenga el contenido del [sitio público](https://aso-computacion-landing.pages.dev): eventos con fotos, noticias, preguntas frecuentes, comandos de la terminal, directiva, pilares, redes sociales, aliados y textos del sitio. Cada cambio publicado le pide al sitio que se reconstruya a los pocos segundos, sin pasar por el código; el sitio se actualiza cuando termina esa construcción. El mismo servicio aloja el **foro de estudiantes** (`/foro`) y las **páginas de inscripción a eventos**. Cómo encajan el panel y el sitio está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+Este panel permite que la directiva de ASO Computación mantenga el contenido del [sitio público](https://aso-computacion-landing.pages.dev): actividades con fotos, novedades, preguntas frecuentes, comandos de la terminal, directiva, qué hacemos, redes sociales, aliados y textos del sitio. Cada cambio publicado le pide al sitio que se reconstruya a los pocos segundos, sin pasar por el código; el sitio se actualiza cuando termina esa construcción. El mismo servicio aloja el **foro de estudiantes** (`/foro`) y las **páginas de inscripción a eventos**. Cómo encajan el panel y el sitio está en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/inicio.png" alt="Pantalla de inicio del panel, con un resumen de cada sección"><br><sub><b>Inicio:</b> un resumen de cada sección.</sub></td>
-    <td width="50%"><img src="docs/assets/screenshots/eventos.png" alt="Línea de tiempo de eventos con borradores, próximos y pasados"><br><sub><b>Eventos:</b> borradores, próximos y pasados en una línea de tiempo.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/inicio.png" alt="Pantalla de inicio del panel, con cuatro tareas, lo pendiente y lo que viene"><br><sub><b>Inicio:</b> qué quieres hacer, lo pendiente y lo que viene.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/eventos.png" alt="Lista de actividades con sus inscritos y si están publicadas"><br><sub><b>Actividades:</b> qué está publicado y cuánta gente se inscribió.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/assets/screenshots/noticia.png" alt="Edición de una noticia con vista previa en vivo"><br><sub><b>Noticias:</b> la vista previa se actualiza mientras se escribe.</sub></td>
-    <td width="50%" align="center"><img src="docs/assets/screenshots/movil.png" alt="Lista de noticias en un teléfono" width="260"><br><sub><b>En el teléfono:</b> el panel también se usa desde el celular.</sub></td>
+    <td width="50%"><img src="docs/assets/screenshots/noticia.png" alt="Edición de una novedad con vista previa en vivo"><br><sub><b>Novedades:</b> la vista previa se actualiza mientras se escribe.</sub></td>
+    <td width="50%" align="center"><img src="docs/assets/screenshots/movil.png" alt="Inicio del panel en un teléfono" width="260"><br><sub><b>En el teléfono:</b> el panel también se usa desde el celular.</sub></td>
   </tr>
 </table>
 
@@ -36,20 +36,20 @@ Este panel permite que la directiva de ASO Computación mantenga el contenido de
 
 | Sección | Qué se administra |
 |---|---|
-| **Eventos** | Fechas (o solo el mes), tipo, enlace y galería de fotos; se pueden dejar como borrador. Cada evento elige cómo se inscribe la gente (sin inscripción, con cuenta de Google de la UNL o con un formulario abierto), con cupos y fecha límite opcionales; las inscripciones se ven por evento y en **Inscripciones**, y solo un administrador puede exportarlas o eliminarlas. Las inscripciones se borran solas 90 días después del evento |
+| **Actividades** | Se crean en cuatro pasos y se pueden dejar sin publicar. Fechas (o solo el mes), tipo, enlace y galería de fotos. Cada actividad elige cómo se inscribe la gente (sin inscripción, con cuenta de Google de la UNL o con un formulario abierto), con cupos y fecha límite opcionales; las inscripciones se ven en **Inscritos**, y solo un administrador puede exportarlas o eliminarlas. Las inscripciones se borran solas 90 días después del evento |
 | **Novedades** | Noticias con portada, fecha de publicación y vista previa en vivo |
-| **FAQ** | Preguntas y respuestas, con el orden que se desee y, si se quiere, el comando de terminal que las muestra en el sitio |
-| **Comandos** | Los comandos libres de la terminal del sitio: la palabra, su descripción y lo que imprime |
-| **Directiva** | Nombre, cargo y foto de cada integrante (nunca datos de contacto) |
-| **Pilares** | Las tarjetas de pilares que presenta el sitio |
-| **Aliados** | Nombre y logo de quienes apoyan a la asociación, con un enlace opcional |
-| **Redes** | Enlaces a las redes sociales |
-| **Sitio** | Lema, descripción y texto «Acerca de» (solo administradores) |
-| **Papelera** | Lo que se elimina va primero a la papelera: se puede restaurar (como borrador) o, solo un administrador, eliminar para siempre; ahí también se limpian las imágenes que ya no usa nadie |
-| **Foro** | Reportes de estudiantes: ocultar o mostrar una publicación, cerrar un hilo, suspender a un estudiante y cerrar el reporte; la lista de miembros para reactivar cuentas; y las categorías del foro (solo administradores) |
-| **Usuarios** | Quién puede entrar con su cuenta de Google y con qué rol (editor o administrador); se incorporan nuevas personas mediante un enlace de invitación de un solo uso que vence a los 7 días |
-| **Sesiones** | Dónde hay una sesión abierta y cerrarla; el administrador ve las de todos |
-| **Registro** | Quién cambió qué y cuándo (solo administradores) |
+| **La página: Preguntas** | Preguntas y respuestas, con el orden que se desee y, si se quiere, el comando de terminal que las muestra en el sitio |
+| **La página: Comandos** | Los comandos libres de la terminal del sitio: la palabra, su descripción y lo que imprime |
+| **La página: Directiva** | Nombre, cargo y foto de cada integrante (nunca datos de contacto) |
+| **La página: Qué hacemos** | Las tarjetas que presentan lo que hace la asociación |
+| **La página: Aliados** | Nombre y logo de quienes apoyan a la asociación, con un enlace opcional |
+| **La página: Redes** | Enlaces a las redes sociales |
+| **La página: Textos** | Lema, descripción y texto «Acerca de» (solo administradores) |
+| **Ajustes: Papelera** | Lo que se elimina va primero a la papelera: se puede restaurar (como borrador) o, solo un administrador, eliminar para siempre; ahí también se limpian las imágenes que ya no usa nadie |
+| **Foro** | Reportes de estudiantes, agrupados por publicación: dejarla u ocultarla con una sola decisión, que se puede deshacer; cerrar una conversación o suspender a un estudiante; quién decidió y cuándo; la lista de miembros para reactivar cuentas; y las categorías del foro (solo administradores) |
+| **Ajustes: Equipo** | Quién puede entrar con su cuenta de Google y con qué rol (editor o administrador); se incorporan nuevas personas mediante un enlace de invitación de un solo uso que vence a los 7 días |
+| **Ajustes: Mis sesiones** | Dónde hay una sesión abierta y cerrarla; el administrador ve las de todos |
+| **Ajustes: Historial** | Quién cambió qué y cuándo (solo administradores) |
 
 Cada elemento se puede publicar u ocultar cuando se desee, y nada llega al sitio hasta que se publica. Los eventos y las noticias además pueden programarse (publicar o retirar en una fecha y hora). Las listas (FAQ, comandos, directiva, pilares, redes y aliados) también se pueden reordenar; eventos, noticias, FAQ y comandos tienen búsqueda y páginas, y todas las listas de contenido permiten acciones en lote. Antes de abrir el foro, un administrador crea al menos una categoría desde el área **Foro**, en **Categorías** (`/admin/foro/categorias`; ver la [guía de despliegue](docs/DEPLOY.md#4b-student-forum-foro)).
 

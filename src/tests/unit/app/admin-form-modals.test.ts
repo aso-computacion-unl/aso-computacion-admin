@@ -90,7 +90,7 @@ describe("short forms open as a modal over their list (S2)", () => {
     const { tag, name } = dialogOf(markup);
 
     expect(tag).toContain('aria-modal="true"');
-    expect(name).toBe("Nueva pregunta");
+    expect(name).toBe("Agregar una pregunta");
     expect(markup).toMatch(/data-area="admin"[^>]*>\s*<div[^>]*role="dialog"/);
     expect(markup).toContain('aria-label="Cerrar"');
     // The dialog carries its own title: no page heading and no back link inside it.
@@ -108,7 +108,7 @@ describe("short forms open as a modal over their list (S2)", () => {
     expect(names(modal)).toEqual(names(bare));
     expect(names(modal)).toEqual(expect.arrayContaining(["question", "answer"]));
     expect(modal.match(/type="submit"/g)).toHaveLength(1);
-    expect(modal).toContain("Crear pregunta");
+    expect(modal).toContain("Guardar<");
 
     const edit = { params: Promise.resolve({ id: "f1" }) };
     const editModal = html(await EditFaqModal(edit));
@@ -119,22 +119,22 @@ describe("short forms open as a modal over their list (S2)", () => {
   });
 
   it.each([
-    ["commands", NewCommandModal, "Nuevo comando"],
-    ["board", NewBoardMemberModal, "Agregar integrante"],
-    ["pillars", NewPillarModal, "Nuevo pilar"],
-    ["sponsors", NewSponsorModal, "Nuevo aliado"],
-    ["socials", NewSocialLinkModal, "Agregar red"],
-    ["registrations", NewRegistrationModal, "Crear inscripción"],
+    ["commands", NewCommandModal, "Agregar un comando"],
+    ["board", NewBoardMemberModal, "Agregar a una persona"],
+    ["pillars", NewPillarModal, "Agregar una idea"],
+    ["sponsors", NewSponsorModal, "Agregar un aliado"],
+    ["socials", NewSocialLinkModal, "Agregar una red"],
+    ["registrations", NewRegistrationModal, "Crear una actividad con inscripción"],
   ] as const)("%s: the create form opens in the same modal", (_section, Modal, title) => {
     expect(dialogOf(html(Modal())).name).toBe(title);
   });
 
-  it("opens «Configurar inscripción» over the panel (S1)", async () => {
+  it("opens «Cupos y cierre» over the panel (S1)", async () => {
     eventMock.mockResolvedValue({ id: "e1", title: "Taller de Git", date: "2099-11-28", datePrecision: "day", lugar: "Lab 2", isPublished: true, registrationMode: "open", registrationCapacity: 40, registrationDeadline: null, registeredCount: 7, updatedAt: new Date("2026-11-30T12:00:00.000Z") });
 
     const markup = html(await EditRegistrationModal({ params: Promise.resolve({ id: "e1" }) }));
 
-    expect(dialogOf(markup).name).toBe("Configurar inscripción");
+    expect(dialogOf(markup).name).toBe("Cupos y cierre");
     expect(markup).toContain("Taller de Git");
     expect(markup).toContain('name="registrationCapacity"');
   });

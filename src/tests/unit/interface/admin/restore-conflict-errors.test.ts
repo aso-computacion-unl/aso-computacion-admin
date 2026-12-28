@@ -5,8 +5,8 @@ import { mapActionError } from "@/interface/admin/action-result";
 
 describe("mapActionError for restore conflicts (S4)", () => {
   it.each([
-    ["slug", "charla", "event", /identificador «charla».*otro evento/],
-    ["slug", "aviso", "news", /identificador «aviso».*otra noticia/],
+    ["slug", "charla", "event", /dirección «charla».*otro evento/],
+    ["slug", "aviso", "news", /dirección «aviso».*otra noticia/],
     ["command", "costo", "faq", /«costo».*pregunta frecuente/],
     ["command", "horario", "command", /«horario».*otro comando/],
   ] as const)("names the %s «%s» used by a live %s, and says what to do", (field, value, owner, message) => {
@@ -14,7 +14,7 @@ describe("mapActionError for restore conflicts (S4)", () => {
 
     expect(result.error).toMatch(/^No se puede restaurar:/);
     expect(result.error).toMatch(message);
-    expect(result.error).toMatch(/Cambie o elimine/);
+    expect(result.error).toMatch(/Cambia o elimina/);
     expect(result.fieldErrors).toBeUndefined();
   });
 });

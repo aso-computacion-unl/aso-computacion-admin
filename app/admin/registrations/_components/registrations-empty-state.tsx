@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import { registrationPageUrl } from "@/interface/public/public-event-extras";
 
 import { CopyLink } from "../../usuarios/_components/copy-link";
@@ -14,47 +15,38 @@ interface RegistrationsEmptyStateProps {
   adminOrigin: string | undefined;
 }
 
-const EMPTY = "Todavía no hay inscripciones.";
+const EMPTY = "Todavía no hay inscritos.";
 
-/** Why the list is empty depends on how the event takes registration; the action is the one next step for that case. */
+/** Why the list is empty depends on how the activity takes registration; the action is the one next step for that case. */
 export function RegistrationsEmptyState({ eventId, slug, mode, isPublished, adminOrigin }: RegistrationsEmptyStateProps) {
-  const editLink = (
-    <Link href={`/admin/events/${eventId}/edit`} className="font-semibold underline underline-offset-4">
-      Editar el evento
-    </Link>
-  );
-
   // An announcement never takes registration (event-kinds S1).
-  if (mode === "none") {
-    return (
-      <EmptyState icon="board">
-        Este evento no pide inscripción.
-      </EmptyState>
-    );
-  }
+  if (mode === "none") return <EmptyState icon="users">Esta actividad no pide inscripción.</EmptyState>;
 
   if (!isPublished) {
     return (
-      <EmptyState icon="board" action={editLink}>
-        {EMPTY} El evento no está publicado, así que nadie puede inscribirse todavía. Publíquelo desde su edición.
+      <EmptyState
+        icon="users"
+        action={
+          <Button asChild>
+            <Link href={`/admin/events/${eventId}/edit`}>Revisar y publicar</Link>
+          </Button>
+        }
+      >
+        {EMPTY} La actividad está sin publicar.
       </EmptyState>
     );
   }
 
-  // Both ways of registering live on the event's own page, so the one next step is to share its link (D15).
-  const how =
-    mode === "open"
-      ? "El formulario abierto está en la página de inscripción de este evento: cualquier persona lo llena sin iniciar sesión y confirma su correo."
-      : "Las personas se inscriben con su cuenta UNL en la página de inscripción de este evento.";
+  // Both ways of registering live on the activity's own page, so the one next step is to share its link (D15).
   const link = registrationPageUrl(slug, adminOrigin);
 
   return link ? (
-    <EmptyState icon="board" action={<CopyLink link={link} label="Link de la página de inscripción" />}>
-      {EMPTY} {how} Comparta este link.
+    <EmptyState icon="users" action={<CopyLink link={link} label="Enlace de la página de inscripción" />}>
+      {EMPTY} Comparte el enlace.
     </EmptyState>
   ) : (
-    <EmptyState icon="board" action={<code className="font-mono text-[0.8125rem] text-mist wrap-anywhere">/inscripciones/{slug}</code>}>
-      {EMPTY} {how} Para copiar el link completo falta configurar AUTH_URL con la dirección pública del panel.
+    <EmptyState icon="users" action={<p className="wrap-anywhere text-muted-foreground">/inscripciones/{slug}. Falta configurar AUTH_URL para copiar el enlace completo.</p>}>
+      {EMPTY} Comparte el enlace.
     </EmptyState>
   );
 }

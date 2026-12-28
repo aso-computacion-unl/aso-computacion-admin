@@ -37,9 +37,9 @@ export function PillarForm({ action, submitLabel, initialValues = EMPTY_PILLAR_F
 
   return (
     <form ref={formRef} onSubmit={publishing ? publish.ask : handleSubmit} noValidate className="grid">
-      <div className="grid gap-10">
+      <div className="grid gap-8">
         {/* Spans by data type: word and title are short text (6 + 6), the text and the image's description full rows. */}
-        <EditorGroup title="Contenido" purpose="La tarjeta del pilar en la portada">
+        <EditorGroup title="Contenido">
           <Field label="Palabra" help="La palabra grande de la tarjeta, por ejemplo «VOZ»." count={{ length: values.word.length, max: 20 }} error={errors.word} className={SPAN.text}>
             {(control) => <Input {...control} {...bind("word")} required maxLength={20} />}
           </Field>
@@ -60,7 +60,7 @@ export function PillarForm({ action, submitLabel, initialValues = EMPTY_PILLAR_F
         </EditorGroup>
       </div>
       <ActionBar className="mt-6" status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}>
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} />
       </ActionBar>
       {publish.open ? (
         <PublishPreview

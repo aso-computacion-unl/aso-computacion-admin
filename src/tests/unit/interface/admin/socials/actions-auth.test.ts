@@ -32,7 +32,7 @@ import * as actions from "@/interface/admin/socials/actions";
 import { registerPolicyCases } from "@/tests/support/action-policy";
 import { expectGuardFirstInEveryAction } from "@/tests/support/guard-first";
 
-const SESSION_EXPIRED = { error: "Su sesión expiró. Inicie sesión de nuevo." };
+const SESSION_EXPIRED = { error: "Tu sesión expiró. Inicia sesión de nuevo." };
 
 function socialForm(): FormData {
   const form = new FormData();

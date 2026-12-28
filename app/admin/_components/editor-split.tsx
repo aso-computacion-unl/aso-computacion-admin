@@ -1,8 +1,7 @@
 import { useId, type FormEvent, type PropsWithChildren, type ReactNode, type RefObject } from "react";
 
-import { cn } from "@/lib/utils";
-
 import { ActionBar } from "./form-parts";
+import { SectionTitle } from "./section-title";
 
 /**
  * Spans of an editor group's 12-column grid by kind of data: a short text 6, a long text the full row. The grid
@@ -10,31 +9,29 @@ import { ActionBar } from "./form-parts";
  */
 export const SPAN = { text: "@xl:col-span-6", row: "@xl:col-span-12" } as const;
 
-/** One group of an editor: an 18px heading with its purpose on the same line, then its fields on the 12-column grid. */
+/** One group of an editor: its heading, a line of what it is for when the heading does not say it, and its fields on the 12-column grid. */
 export function EditorGroup({ title, purpose, children }: { title: string; purpose?: string; children: ReactNode }) {
   const id = useId();
 
   return (
-    <section aria-labelledby={id} className="min-w-0">
-      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={id} className="text-lg leading-[1.3] font-bold">
-          {title}
-        </h2>
-        {purpose ? <span className="text-[0.8125rem] text-mist">{purpose}</span> : null}
+    <section aria-labelledby={id} className="@container min-w-0">
+      <div className="mb-4 grid gap-1">
+        <SectionTitle id={id}>{title}</SectionTitle>
+        {purpose ? <p className="text-[0.9375rem] text-muted-foreground">{purpose}</p> : null}
       </div>
-      <div className="grid gap-4 @xl:grid-cols-12">{children}</div>
+      <div className="grid gap-5 @xl:grid-cols-12 @xl:gap-x-4">{children}</div>
     </section>
   );
 }
 
 /**
- * The compact card of the publish panel: the item as its site section lists it, updated while it is typed. Its name
- * must not carry the text of a field's label, so `getByLabel` and voice control keep one control per label.
+ * How the item will look, small, updated while it is typed. Its name must not carry the text of a field's label, so
+ * `getByLabel` and voice control keep one control per label.
  */
 export function CardPreview({ label, section, children }: { label: string; section: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="grid gap-1 rounded-control border border-border bg-muted px-3.5 py-3">
-      <span className="font-mono text-[0.8125rem] tracking-[0.04em] text-sky uppercase">{section}</span>
+    <div role="group" aria-label={label} className="grid gap-1 rounded-[1.25rem] bg-pale p-4.5">
+      <span className="text-[0.9375rem] text-muted-foreground">{section}</span>
       {children}
     </div>
   );
@@ -62,7 +59,7 @@ interface EditorSplitProps {
 }
 
 /**
- * The two zones of an editor with a publish state: what the public reads on the left, and in a 22rem panel on the
+ * The two zones of an editor with a publish state: what the public reads on the left, and in a panel on the
  * right that stays in view, what decides the publication (preview, state, schedule and the one primary button). On a
  * phone every side wrapper dissolves (`contents`): the state row moves up under the page title, the rest is a card
  * after the content, and the save bar sticks along the whole form. One control per field, only its place changes.
@@ -73,31 +70,25 @@ interface EditorSplitProps {
  */
 export function EditorSplit({ formRef, onSubmit, children, preview, state, schedule, note, status, submit, dialog }: EditorSplitProps) {
   const headingId = useId();
-  // On a phone the state row leaves the card: a rule with nothing after it would close the card.
-  const afterRule = Boolean(schedule || note);
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      {/* The content is not a card: its groups sit on the page, parted by air and a soft sky rule. */}
-      <section className="@container grid min-w-0 gap-10 [&>*+*]:border-t [&>*+*]:border-sky/16 [&>*+*]:pt-8">
-        {children}
-      </section>
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="ad-form">
+      <div className="ad-stack">{children}</div>
 
-      <div data-slot="publish-side" className="contents lg:sticky lg:top-22 lg:block lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto">
-        <div className="contents @container lg:grid lg:gap-4 lg:rounded-t-card lg:bg-card lg:p-5">
-          <section aria-labelledby={headingId} className="@container grid gap-4 rounded-card bg-card p-4 max-lg:order-2 md:p-5 lg:contents">
-            <h2 id={headingId} className="text-lg leading-[1.3] font-bold lg:order-1">
+      <div data-slot="publish-side" className="contents lg:sticky lg:top-5 lg:block lg:max-h-[calc(100dvh-2.5rem)] lg:rounded-card lg:overflow-y-auto">
+        <div className="contents @container lg:grid lg:gap-4 lg:rounded-t-card lg:bg-paper lg:p-6 lg:pb-3">
+          <section aria-labelledby={headingId} className="ad-sheet @container grid gap-4 max-lg:order-2 lg:contents">
+            <SectionTitle id={headingId} className="lg:order-1">
               Publicación
-            </h2>
+            </SectionTitle>
             <div className="min-w-0 lg:order-1">{preview}</div>
-            <hr className={cn("border-0 border-t border-border lg:order-1", !afterRule && "hidden lg:block")} />
             {schedule ? <div className="min-w-0 lg:order-3">{schedule}</div> : null}
-            {note ? <p className="text-[0.8125rem] text-mist lg:order-3">{note}</p> : null}
+            {note ? <p className="text-[0.9375rem] text-muted-foreground lg:order-3">{note}</p> : null}
           </section>
           {/* Two switches share the row from sm up to lg, where the panel stacks them. */}
           <div
             data-slot="publish-state"
-            className="order-first grid rounded-card bg-card px-4 py-1 sm:auto-cols-fr sm:grid-flow-col sm:gap-x-4 md:px-5 lg:order-2 lg:grid-flow-row lg:rounded-none lg:bg-transparent lg:p-0"
+            className="order-first grid rounded-card bg-paper px-4.5 py-1.5 sm:auto-cols-fr sm:grid-flow-col sm:gap-x-4 md:px-6 lg:order-2 lg:grid-flow-row lg:rounded-none lg:bg-transparent lg:p-0"
           >
             {state}
           </div>
@@ -119,9 +110,9 @@ export function EditorSplit({ formRef, onSubmit, children, preview, state, sched
  */
 export function EditorColumns({ id, content, children }: PropsWithChildren<{ id?: string; content: ReactNode }>) {
   return (
-    <div id={id} className="grid scroll-mt-18 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] [&>form]:contents lg:[&_[data-slot=publish-side]]:row-span-2">
+    <div id={id} className="ad-form scroll-mt-18 lg:scroll-mt-5 [&>form]:contents lg:[&_[data-slot=publish-side]]:row-span-2">
       {children}
-      <div className="grid min-w-0 gap-6 max-lg:order-1">{content}</div>
+      <div className="ad-stack max-lg:order-1">{content}</div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import { dismissToast, pushToast, type Toast, type ToastAction } from "@/interfa
 import { IDENTITY_MENU_OPEN_ATTRIBUTE } from "../../_components/identity-chip";
 
 const DISMISS_AFTER_MS = 5000;
+/** With something to press there is more to read, and to reach. */
+const DISMISS_ACTION_AFTER_MS = 7000;
 
 interface ToastApi {
   /**
@@ -42,12 +44,12 @@ function useIdentityMenuOpen(): boolean {
   );
 }
 
-function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
+function ToastItem({ toast, undoable, onDismiss }: { toast: Toast; /** Its button answers to Ctrl+Z. */ undoable: boolean; onDismiss: (id: number) => void }) {
   const [paused, setPaused] = useState(false);
   const [acted, setActed] = useState(false);
 
   const menuOpen = useIdentityMenuOpen();
-  const remaining = useRef(DISMISS_AFTER_MS);
+  const remaining = useRef(toast.action ? DISMISS_ACTION_AFTER_MS : DISMISS_AFTER_MS);
 
   // Hovering or focusing a toast, or opening the identity menu over it, stops its clock; it resumes with the time left.
   useEffect(() => {
@@ -62,33 +64,55 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
     };
   }, [paused, menuOpen, toast.id, onDismiss]);
 
+  function act() {
+    if (acted) return;
+
+    setActed(true);
+    toast.action?.onAction();
+    onDismiss(toast.id);
+  }
+
+  // The toasts are the last thing in the page, too far to tab to in time: Ctrl+Z presses the button of the newest one.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!undoable || event.defaultPrevented || event.key.toLowerCase() !== "z" || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+    if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
+
+    event.preventDefault();
+    act();
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event);
+
+    document.addEventListener("keydown", listener);
+
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
+
   return (
     <li
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex items-center gap-3 rounded-card border-2 border-foreground bg-background py-2 pr-1.5 pl-4 text-sm font-semibold"
+      className="pointer-events-auto flex items-center min-h-13 gap-3 rounded-[1.75rem] bg-ink py-1 pr-1.5 pl-5 font-semibold text-paper shadow-[0_0.75rem_2.25rem_color-mix(in_srgb,var(--color-ink)_28%,transparent)] [&_:focus-visible]:outline-paper [&_:focus-visible]:-outline-offset-3"
     >
-      <Icon name="check" className="size-4 shrink-0 stroke-[2.25] text-success" />
+      <Icon name="check" className="size-4 shrink-0 stroke-[2.25] text-bracket" />
       <span className="min-w-0 flex-1 wrap-anywhere">{toast.message}</span>
       {toast.action ? (
         <Button
-          variant="line"
+          variant="quiet"
           size="sm"
+          className="px-3 text-paper underline underline-offset-4 hover:bg-paper/15 hover:text-paper"
           disabled={acted}
-          onClick={() => {
-            if (acted) return;
-
-            setActed(true);
-            toast.action?.onAction();
-            onDismiss(toast.id);
-          }}
+          aria-keyshortcuts={undoable ? "Control+Z" : undefined}
+          title={undoable ? "Ctrl+Z" : undefined}
+          onClick={act}
         >
           {toast.action.label}
         </Button>
       ) : null}
-      <Button variant="quiet" size="icon-sm" onClick={() => onDismiss(toast.id)} className="border-transparent">
+      <Button variant="quiet" size="icon-sm" onClick={() => onDismiss(toast.id)} className="text-paper hover:bg-paper/15 hover:text-paper">
         <Icon name="x" className="size-4" />
         <span className="sr-only">Cerrar aviso</span>
       </Button>
@@ -112,11 +136,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      {/* The live region is always mounted, so a message added to it is announced. It stacks under the top bar (z-30), so the open identity menu is drawn over it. */}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed top-[calc(4rem+env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] left-[max(1rem,env(safe-area-inset-left))] z-20 lg:top-18 lg:right-6 lg:left-auto lg:w-96">
-        <ul className="grid gap-2">
+      {/* The live region is always mounted, so a message added to it is announced. It stands over the save bar and the tab bar. */}
+      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+1rem+env(safe-area-inset-bottom))] z-50 grid justify-items-center px-4 in-[html:has([data-slot=action-bar])]:max-lg:bottom-[calc(var(--tab-bar-space)+7rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:pl-62">
+        <ul className="grid max-w-full gap-2">
           {toasts.map((toast) => (
-            <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
+            <ToastItem key={toast.id} toast={toast} undoable={toast.id === toasts.findLast(({ action }) => action)?.id} onDismiss={dismiss} />
           ))}
         </ul>
       </div>

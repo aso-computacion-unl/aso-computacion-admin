@@ -13,6 +13,8 @@ const reads = vi.hoisted(() => ({
 }));
 const actions = vi.hoisted(() => (...names: string[]) => Object.fromEntries(names.map((name) => [name, vi.fn()])));
 
+vi.mock("@/interface/auth/require-page-session", () => ({ requirePageSession: vi.fn(async () => ({ kind: "user", role: "ADMIN", name: "Ana Pérez" })) }));
+vi.mock("@/interface/admin/event-registrations/registrations-overview-admin-read", () => ({ getAdminRegistrationOverview: vi.fn(async () => ({ upcoming: [], past: [] })) }));
 vi.mock("@/interface/admin/faqs/faqs-admin-read", () => ({ getAdminFaqsPage: reads.faqsPage, getAdminFaqsCounts: reads.faqsCounts }));
 vi.mock("@/interface/admin/board/board-members-admin-read", () => ({ getAdminBoardMembers: reads.board }));
 vi.mock("@/interface/admin/events/events-admin-read", () => ({ getAdminEvents: reads.events, getAdminEventCounts: reads.eventsCounts }));
@@ -64,7 +66,6 @@ describe("ListRow", () => {
       {
         id: "a",
         label: "Pregunta",
-        published: true,
         lead: createElement("span", null, "LEAD"),
         toggle: createElement("button", null, "TOGGLE"),
         remove: createElement("button", null, "REMOVE"),
@@ -94,7 +95,7 @@ describe("the trash button of a row", () => {
 });
 
 describe("a short list", () => {
-  it("drops the row checkboxes and the search under five rows and ends with an Agregar row", async () => {
+  it("drops the row checkboxes and the search under five rows", async () => {
     reads.faqsPage.mockResolvedValue(pageOf([faq(1), faq(2), faq(3)]));
     reads.faqsCounts.mockResolvedValue(counts(3));
 
@@ -103,12 +104,10 @@ describe("a short list", () => {
     expect(html).toContain("Pregunta 3");
     expect(html).not.toContain('role="search"');
     expect(html).not.toContain('aria-label="Seleccionar:');
-    expect(html).toContain('data-slot="add-row"');
     expect(html).toContain('href="/admin/faqs/new"');
-    expect(html).toContain("Agregar pregunta");
   });
 
-  it("keeps the tools from five rows on, and then needs no Agregar row", async () => {
+  it("keeps the tools from five rows on", async () => {
     const faqs = [1, 2, 3, 4, 5].map(faq);
 
     reads.faqsPage.mockResolvedValue(pageOf(faqs));
@@ -118,7 +117,6 @@ describe("a short list", () => {
 
     expect(html).toContain('role="search"');
     expect(html).toContain('aria-label="Seleccionar: Pregunta 1"');
-    expect(html).not.toContain('data-slot="add-row"');
   });
 
   it("keeps the search while a search is in force, even when few rows match", async () => {
@@ -128,7 +126,6 @@ describe("a short list", () => {
     const html = renderToStaticMarkup(await AdminFaqsPage(params({ q: "pregunta" })));
 
     expect(html).toContain('role="search"');
-    expect(html).not.toContain('data-slot="add-row"');
   });
 
   it("applies to a list without a search too (the board)", async () => {
@@ -137,12 +134,10 @@ describe("a short list", () => {
     const html = renderToStaticMarkup(await AdminBoardPage());
 
     expect(html).not.toContain('aria-label="Seleccionar:');
-    expect(html).toContain('data-slot="add-row"');
     expect(html).toContain('href="/admin/board/new"');
-    expect(html).toContain("Agregar integrante");
   });
 
-  it("applies to the events timeline", async () => {
+  it("applies to the activities", async () => {
     reads.events.mockResolvedValue([event(1), event(2)]);
     reads.eventsCounts.mockResolvedValue(counts(2));
 
@@ -152,7 +147,6 @@ describe("a short list", () => {
     expect(html).not.toContain('role="search"');
     expect(html).not.toContain("Seleccionar todo");
     expect(html).toContain('href="/admin/events/new"');
-    expect(html).toContain("Agregar evento");
     expect(html).toContain('data-slot="list-row"');
   });
 
@@ -163,7 +157,6 @@ describe("a short list", () => {
     const html = renderToStaticMarkup(await AdminNewsPage(params()));
 
     expect(html).not.toContain('role="search"');
-    expect(html).toContain("Agregar noticia");
     expect(html).toContain('data-slot="list-row"');
   });
 });

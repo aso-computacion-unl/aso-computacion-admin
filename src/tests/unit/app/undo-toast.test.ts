@@ -21,6 +21,17 @@ describe("undoAction", () => {
     expect(notify).toHaveBeenCalledWith(RESTORED_MESSAGE);
   });
 
+  it("uses the caller's words when what is undone is not a trip to the trash", async () => {
+    const notify = vi.fn();
+    const words = { done: "Decisión deshecha", failed: "No se pudo deshacer." };
+
+    undoAction(async () => ({ success: true }), notify, words).onAction();
+    undoAction(async () => Promise.reject(new Error("offline")), notify, words).onAction();
+    await settle();
+
+    expect(notify.mock.calls).toEqual([["Decisión deshecha"], ["No se pudo deshacer."]]);
+  });
+
   it("does nothing until it is pressed", () => {
     const undo = vi.fn(async () => ({ success: true as const }));
 
@@ -32,10 +43,10 @@ describe("undoAction", () => {
   it("announces the server's reason when the restore is refused", async () => {
     const notify = vi.fn();
 
-    undoAction(async () => ({ error: "No se puede restaurar: el identificador «x» ya lo usa otro evento." }), notify).onAction();
+    undoAction(async () => ({ error: "No se puede restaurar: la dirección «x» ya lo usa otro evento." }), notify).onAction();
     await settle();
 
-    expect(notify).toHaveBeenCalledWith("No se puede restaurar: el identificador «x» ya lo usa otro evento.");
+    expect(notify).toHaveBeenCalledWith("No se puede restaurar: la dirección «x» ya lo usa otro evento.");
   });
 
   it("announces a generic failure when the call itself rejects or gives no reason", async () => {
@@ -46,8 +57,8 @@ describe("undoAction", () => {
     await settle();
 
     expect(notify).toHaveBeenCalledTimes(2);
-    expect(notify).toHaveBeenNthCalledWith(1, "No se pudo deshacer. Revise la papelera.");
-    expect(notify).toHaveBeenNthCalledWith(2, "No se pudo deshacer. Revise la papelera.");
+    expect(notify).toHaveBeenNthCalledWith(1, "No se pudo deshacer. Revisa la papelera.");
+    expect(notify).toHaveBeenNthCalledWith(2, "No se pudo deshacer. Revisa la papelera.");
   });
 
   it("runs the restore at most once, even when pressed again while it is pending or after it settled", async () => {

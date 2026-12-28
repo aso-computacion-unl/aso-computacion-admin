@@ -51,7 +51,7 @@ describe("buildReminderMessage", () => {
 
     expect(message.text).not.toContain("cancelar");
     expect(message.html).not.toContain("cancelar");
-    expect(message.text).toContain("no necesita hacer nada más");
+    expect(message.text).toContain("no tienes que hacer nada");
     expect(message.text).toContain(`${ORIGIN}/inscripciones/taller-de-git`);
   });
 });

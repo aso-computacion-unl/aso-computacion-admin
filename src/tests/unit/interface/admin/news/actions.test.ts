@@ -78,7 +78,7 @@ describe("news server actions", () => {
   it.each([
     ["body", "10000"],
     ["publishedAt", "fecha"],
-    ["slug", "identificador"],
+    ["slug", "dirección"],
     ["title", "120"],
     ["coverAlt", "200"],
   ])("explains a %s validation error", async (field, text) => {

@@ -48,16 +48,15 @@ describe("the people of the selected event, with nobody registered yet", () => {
     const html = await render(event);
 
     expect(html).not.toContain("/export");
-    expect(html).toContain("Solo un administrador puede exportar o eliminar.");
+    expect(html).toContain("Solo quien administra puede descargarlos o quitar a alguien.");
   });
 
-  it("UNL account: says why it is empty and offers the forum page to share, with the copy control", async () => {
+  it("UNL account: offers the page to share, with the copy control", async () => {
     const html = await render(await addTestEvent({ slug: "hackathon-unl-2026", registrationMode: "unl" }));
 
-    expect(html).toContain("Todavía no hay inscripciones.");
-    expect(html).toContain("cuenta UNL");
+    expect(html).toContain("Todavía no hay inscritos.");
     expect(html).toContain('value="http://localhost:3000/inscripciones/hackathon-unl-2026"');
-    expect(html).toContain("Copiar link");
+    expect(html).toContain("Copiar el enlace");
     expect(html).not.toContain("<table");
   });
 
@@ -68,16 +67,15 @@ describe("the people of the selected event, with nobody registered yet", () => {
 
     expect(html).toContain("/inscripciones/hackathon-unl-2026");
     expect(html).toContain("AUTH_URL");
-    expect(html).not.toContain("Copiar link");
+    expect(html).not.toContain("Copiar el enlace");
   });
 
   it("D15, open form: offers the copyable /inscripciones/<slug> link, like a UNL event, with no mention of the landing card", async () => {
     const html = await render(await addTestEvent({ slug: "hackathon-unl-2026", registrationMode: "open" }));
 
-    expect(html).toContain("Todavía no hay inscripciones.");
-    expect(html).toContain("formulario abierto");
+    expect(html).toContain("Todavía no hay inscritos.");
     expect(html).toContain('value="http://localhost:3000/inscripciones/hackathon-unl-2026"');
-    expect(html).toContain("Copiar link");
+    expect(html).toContain("Copiar el enlace");
     expect(html).not.toContain("tarjeta");
     expect(html).not.toContain("#evento-");
     expect(html).not.toContain("ancla");
@@ -90,7 +88,7 @@ describe("the people of the selected event, with nobody registered yet", () => {
 
     expect(html).toContain("/inscripciones/hackathon-unl-2026");
     expect(html).toContain("AUTH_URL");
-    expect(html).not.toContain("Copiar link");
+    expect(html).not.toContain("Copiar el enlace");
     expect(html).not.toContain("tarjeta");
   });
 
@@ -98,10 +96,10 @@ describe("the people of the selected event, with nobody registered yet", () => {
     const event = await addTestEvent({ registrationMode: "unl", isPublished: false });
     const html = await render(event);
 
-    expect(html).toContain("Todavía no hay inscripciones.");
-    expect(html).toContain("no está publicado");
+    expect(html).toContain("Todavía no hay inscritos.");
+    expect(html).toContain("sin publicar");
     expect(html).toContain(`href="/admin/events/${event.id}/edit"`);
-    expect(html).not.toContain("Copiar link");
+    expect(html).not.toContain("Copiar el enlace");
   });
 });
 
@@ -114,19 +112,9 @@ describe("the people of the selected event", () => {
 
     expect(html).toContain("<h2");
     expect(html).toContain("Hackathon UNL 2026");
-    expect(html).toContain("Cuenta UNL");
-    expect(html).toContain("1 / 60");
-    expect(html).toContain("Con el día del evento");
-  });
-
-  it("shows the seats big, with what is left while registration is open", async () => {
-    const event = await addTestEvent({ registrationMode: "unl", registrationCapacity: 60 });
-    register(event, { mode: "unl", career: null, semester: null });
-
-    const html = await render(event);
-
-    expect(html).toContain("de 60 cupos");
-    expect(html).toContain("Quedan 59");
+    expect(html).toContain("Solo estudiantes UNL");
+    expect(html).toContain("1 de 60 inscritos");
+    expect(html).toContain("Cierra: ");
   });
 
   it("UNL account only: the table is name, UNL email and date, with no empty open-form columns", async () => {
@@ -135,7 +123,7 @@ describe("the people of the selected event", () => {
 
     const html = await render(event);
 
-    for (const heading of ["Nombre", "Correo UNL", "Inscrito"]) expect(html).toContain(`>${heading}</th>`);
+    for (const heading of ["Nombre", "Correo UNL", "Se inscribió"]) expect(html).toContain(`>${heading}</th>`);
     for (const heading of ["Forma", "Institución", "Carrera", "Ciclo"]) expect(html).not.toContain(`>${heading}</th>`);
   });
 
@@ -146,13 +134,13 @@ describe("the people of the selected event", () => {
 
     const html = await render(event);
 
-    for (const heading of ["Nombre", "Correo", "Forma", "Institución", "Carrera", "Ciclo", "Inscrito"]) expect(html).toContain(`>${heading}</th>`);
+    for (const heading of ["Nombre", "Correo", "Forma", "Institución", "Carrera", "Ciclo", "Se inscribió"]) expect(html).toContain(`>${heading}</th>`);
     expect(html).toContain("Ana Pérez");
     expect(html).toContain("ana@example.com");
     expect(html).toContain("Universidad Nacional de Loja");
     expect(html).toContain("Computación");
     expect(html).toContain("20 nov 2026");
-    expect(html).toMatch(/Luis Mora<\/th>.*Cuenta UNL<\/td><td[^>]*>—<\/td><td[^>]*>—<\/td><td[^>]*>—<\/td>/);
+    expect(html).toMatch(/Luis Mora<\/th>.*?Solo estudiantes UNL<\/td><td[^>]*>—<\/td><td[^>]*>—<\/td><td[^>]*><span[^>]*>Ciclo <\/span>—<\/td>/);
     expect(html).not.toContain('data-slot="empty-state"');
   });
 
@@ -175,12 +163,12 @@ describe("the people of the selected event", () => {
     const html = await render(event);
 
     expect(html).toContain(`href="/admin/events/${event.id}/registrations/export"`);
-    expect(html).toContain("Exportar CSV");
-    expect(html).toContain("Eliminar: inscripción de Ana Pérez");
+    expect(html).toContain("Descargar la lista");
+    expect(html).toContain("Quitar: inscripción de Ana Pérez");
     expect(html).toContain(`href="/admin/events/${event.id}/edit"`);
-    expect(html).toContain("Editar evento");
-    expect(html).toContain("Datos personales: úselos solo para organizar el evento.");
-    expect(html).not.toContain("Solo un administrador");
+    expect(html).toContain("Editar actividad");
+    expect(html).toContain("Son datos personales: úsalos solo para organizar la actividad.");
+    expect(html).not.toContain("Solo quien administra");
   });
 
   it("an admin can search the people and copy their emails", async () => {
@@ -202,12 +190,12 @@ describe("the people of the selected event", () => {
     const html = await render(event);
 
     expect(html).toContain("Ana Pérez");
-    expect(html).not.toContain("Exportar CSV");
+    expect(html).not.toContain("Descargar la lista");
     expect(html).not.toContain("/export");
-    expect(html).not.toContain("Eliminar");
+    expect(html).not.toContain("Quitar");
     expect(html).toContain(`href="/admin/events/${event.id}/edit"`);
-    expect(html).toContain("Solo un administrador puede exportar o eliminar.");
+    expect(html).toContain("Solo quien administra puede descargarlos o quitar a alguien.");
     expect(html).toMatch(/<input [^>]*type="search"/);
-    expect(html).not.toContain("Copiar");
+    expect(html).not.toMatch(/Copiar \d+ correo/);
   });
 });

@@ -23,7 +23,7 @@ export function EventCreatedArrival() {
     if (arrived.current) return;
     arrived.current = true;
 
-    notify("Evento creado. Agregue las fotos.");
+    notify("Actividad guardada. Agrega las fotos.");
     document.querySelector<HTMLInputElement>(`#${PHOTOS_SECTION_ID} [data-slot="media-dropzone"] input`)?.focus();
     router.replace(`${pathname}#${PHOTOS_SECTION_ID}`, { scroll: false });
   }, [notify, router, pathname]);

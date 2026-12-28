@@ -3,8 +3,9 @@ import { expect, test } from "@playwright/test";
 import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
- * The report queue, one report at a time, as an editor works through it. The rows are planted straight in the
- * database (a student cannot sign in with Google here) and dated in 2000, so they are the first two of the open
+ * The report queue as an editor works through it: one card per reported post, one decision for all its reports, and the way
+ * back from it. The rows are planted straight in the
+ * database (a student cannot sign in with Google here) and dated in 2000, so their post is the first card of the open
  * queue whatever other specs left in it; the specs that run later still find the queue as they expect, because
  * this one removes its rows at the end.
  */
@@ -35,59 +36,69 @@ test.afterAll(async () => {
 });
 
 async function cleanUp() {
+  await prisma.auditLog.deleteMany({ where: { entityId: { startsWith: "fmod-" } } });
   await prisma.forumThread.deleteMany({ where: { id: THREAD.id } });
   await prisma.forumMember.deleteMany({ where: { id: { in: [...MEMBERS] } } });
   await prisma.forumCategory.deleteMany({ where: { id: "fmod-cat" } });
 }
 
-test("an editor walks the reports one by one, decides on each and sees the next one", async ({ context, page }) => {
+test("an editor decides once for every report on a post, with the keyboard, and undoes it", async ({ context, page }) => {
   await context.addCookies([{ name: "admin_session", value: EDITOR_SESSION, url: BASE_URL }]);
   await page.goto("/admin/foro/reportes");
 
-  await expect(page.getByText(/^1 de \d+$/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: THREAD.title })).toBeVisible();
-  await expect(page.getByText("Motivo uno")).toBeVisible();
-  await expect(page.getByText("Motivo dos")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Categorías" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Ver el hilo completo" })).toHaveAttribute("href", `/foro/hilo/${THREAD.id}`);
+  const card = page.getByRole("article", { name: THREAD.title });
+  const status = page.getByRole("status");
+  const thread = () => prisma.forumThread.findUniqueOrThrow({ where: { id: THREAD.id } });
+  const reports = () => prisma.forumReport.findMany({ where: { threadId: THREAD.id }, orderBy: { id: "asc" } });
+  const more = card.getByRole("button", { name: "Más opciones para la pregunta de Autora E2E" });
 
-  // Next and previous are plain links.
-  await page.getByRole("link", { name: "Siguiente" }).click();
-  await expect(page).toHaveURL(/\?n=2$/);
-  await expect(page.getByText("Motivo dos")).toBeVisible();
-  await page.getByRole("link", { name: "Anterior" }).click();
-  await expect(page.getByText("Motivo uno")).toBeVisible();
+  await expect(card.getByText("2 reportes")).toBeVisible();
+  await expect(card.getByText("Motivo uno")).toBeVisible();
+  await expect(card.getByText("Motivo dos")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Foro" }).getByRole("link", { name: "Categorías" })).toHaveCount(0);
 
-  // Hiding keeps the report open and shows the state.
-  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
-  await expect(page.getByText("Publicación oculta para los estudiantes. El reporte sigue abierto.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Mostrar" })).toBeVisible();
-  await expect(page.getByText("Oculto", { exact: true })).toBeVisible();
-  expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: THREAD.id } })).hiddenAt).not.toBeNull();
+  // One more arrives while the editor reads: it was not on the card, so the decision leaves it open.
+  await prisma.forumReport.create({ data: { id: "fmod-report-3", reporterId: "fmod-author", threadId: THREAD.id, reason: "Motivo tres", createdAt: new Date("2000-01-03T00:00:00Z") } });
+  await card.getByRole("button", { name: "Ocultar la pregunta de Autora E2E" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(status.getByText("Pregunta oculta")).toBeVisible();
+  await expect(card.getByText("Motivo tres")).toBeVisible();
+  await expect(card.getByText("Motivo uno")).toHaveCount(0);
+  expect((await reports()).map((report) => report.status)).toEqual(["RESOLVED", "RESOLVED", "OPEN"]);
+  expect((await thread()).hiddenAt).toEqual((await reports())[0]!.resolvedAt);
 
-  // Suspending asks first; the account can be reactivated.
-  await page.getByRole("button", { name: /^Suspender…/ }).click();
-  await page.getByRole("button", { name: "Sí, suspender" }).click();
-  await expect(page.getByText("Cuenta suspendida y sesiones cerradas.")).toBeVisible();
-  await page.getByRole("button", { name: "Reactivar la cuenta" }).click();
-  await expect(page.getByText("Cuenta reactivada.")).toBeVisible();
+  // The way back, without leaving the keyboard.
+  await page.keyboard.press("Control+z");
+  await expect(status.getByText("Decisión deshecha")).toBeVisible();
+  await expect(card.getByText("3 reportes")).toBeVisible();
+  expect((await reports()).map((report) => [report.status, report.resolvedBy])).toEqual(Array(3).fill(["OPEN", null]));
+  expect((await thread()).hiddenAt).toBeNull();
+  expect((await prisma.auditLog.findMany({ where: { entityId: THREAD.id }, orderBy: { at: "asc" } })).map((entry) => entry.action)).toEqual(["forum.thread.hide", "forum.thread.unhide"]);
+  expect(await prisma.auditLog.count({ where: { entityId: REPORTS[0], action: { in: ["forum.report.resolve", "forum.report.reopen"] } } })).toBe(2);
+
+  // Suspending asks first; its undo gives the account back.
+  await more.click();
+  await card.getByRole("button", { name: "Suspender a Autora E2E" }).click();
+  await card.getByRole("button", { name: "Suspender", exact: true }).click();
+  await expect(status.getByText("Autora E2E ya no entra al foro")).toBeVisible();
+  await status.getByRole("button", { name: "Deshacer" }).click();
+  await expect(status.getByText("Cuenta reactivada. Tendrá que iniciar sesión otra vez")).toBeVisible();
   expect((await prisma.forumMember.findUniqueOrThrow({ where: { id: "fmod-author" } })).status).toBe("ACTIVE");
 
-  // Ignoring closes this report and the next one takes its place.
-  await page.getByRole("button", { name: "Ignorar" }).click();
-  await expect(page.getByText("Reporte descartado.")).toBeVisible();
-  await expect(page.getByText("Motivo dos")).toBeVisible();
-  await expect(page.getByText("Motivo uno")).toHaveCount(0);
+  // Resolved without hiding, with a note, it goes to Revisados with who decided.
+  await more.click();
+  await card.getByRole("button", { name: "Nota para el equipo" }).click();
+  await card.getByLabel("Nota para el equipo").fill("Ya se habló");
+  await more.click();
+  await card.getByRole("button", { name: "Resolver sin ocultar" }).click();
+  await expect(status.getByText("Reportes resueltos")).toBeVisible();
+  await expect(card).toHaveCount(0);
 
-  await page.getByLabel("Nota (opcional)").fill("Ya se ocultó");
-  await page.getByRole("button", { name: "Marcar como resuelto" }).click();
-  await expect(page.getByText("Reporte resuelto.")).toBeVisible();
-  await expect(page.getByText("Motivo dos")).toHaveCount(0);
-
-  await page.getByRole("link", { name: /^Cerrados/ }).click();
-  await expect(page.getByText("Nota: Ya se ocultó")).toBeVisible();
-  await expect(page.getByText("Descartado", { exact: true })).toBeVisible();
-  await expect(page.getByText("Resuelto", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Revisados" }).click();
+  await expect(card.getByText("Nota Ya se habló")).toBeVisible();
+  await expect(card.getByText("Resuelto", { exact: true })).toBeVisible();
+  await expect(card.getByText(/hace un momento$/).last()).toBeVisible();
+  await expect(card.getByRole("button", { name: /^Ocultar/ })).toHaveCount(0);
 });
 
 test("an administrator gets the link to the categories", async ({ page }) => {

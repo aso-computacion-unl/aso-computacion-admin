@@ -7,13 +7,12 @@ export default function NewBoardMemberPage() {
   return (
     <FormLayout
       backHref="/admin/board"
-      backLabel="Volver a la directiva"
-      title="Agregar integrante"
-      status="sin guardar"
-      description="Se agrega al final de la lista. La foto se sube en el paso siguiente y es necesaria para publicar."
+      backLabel="Directiva"
+      title="Agregar a una persona"
+      description="La foto se agrega al guardar, y hace falta para publicar."
     >
       <Panel>
-        <BoardMemberForm action={createBoardMember} submitLabel="Agregar integrante" />
+        <BoardMemberForm action={createBoardMember} submitLabel="Guardar" />
       </Panel>
     </FormLayout>
   );

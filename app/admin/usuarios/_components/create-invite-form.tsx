@@ -38,7 +38,7 @@ export function CreateInviteForm({ action }: CreateInviteFormProps) {
   return (
     <form onSubmit={handleSubmit} noValidate className="grid gap-4">
       <div className="grid gap-x-4 gap-y-4 @xl:grid-cols-2">
-        <Field label="Correo" hint="El de la cuenta de Google con la que entrará." error={errors.email}>
+        <Field label="Correo" hint="El de su cuenta de Google." error={errors.email}>
           {(control) => <Input type="email" inputMode="email" autoComplete="off" {...control} {...bind("email")} required />}
         </Field>
         <Field label="Rol" error={errors.role}>
@@ -54,24 +54,23 @@ export function CreateInviteForm({ action }: CreateInviteFormProps) {
         </Field>
       </div>
       {/* The one primary of the panel fills it; a failure reads right under it. */}
-      <div className="grid gap-3 border-t border-border pt-4">
-        <Button type="submit" busy={isPending} aria-disabled={isPending || undefined} className="min-h-12 w-full">
+      <div className="grid gap-3">
+        <Button type="submit" busy={isPending} aria-disabled={isPending || undefined} className="w-full">
           {isPending ? "Creando…" : "Crear invitación"}
         </Button>
-        <div className="min-w-0 text-sm">
+        <div className="min-w-0">
           <FormFailure state={state} />
         </div>
       </div>
       {link ? (
-        <div role="status" className="grid gap-3 rounded-control bg-muted p-4 text-sm">
-          <p className="flex items-center gap-2 font-semibold text-sky">
+        <div role="status" className="grid gap-3 rounded-[1.25rem] bg-success-soft p-4">
+          <p className="flex items-center gap-2 font-semibold text-success">
             <Icon name="check" className="size-4 stroke-[2.25]" />
-            Invitación creada. Envíe este link a la persona invitada.
+            Invitación creada. Envíale este enlace.
           </p>
           <CopyLink link={link} />
-          <p className="text-mist">
-            Vence en {INVITE_TTL_DAYS} días y funciona una sola vez. Solo sirve con la cuenta de Google del correo indicado. No se vuelve a mostrar: si lo pierde, cree otra
-            invitación.
+          <p className="text-foreground">
+            Sirve una sola vez, con ese correo, y vence en {INVITE_TTL_DAYS} días. No se vuelve a mostrar.
           </p>
         </div>
       ) : null}

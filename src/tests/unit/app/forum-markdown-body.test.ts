@@ -25,9 +25,9 @@ describe("a forum post body", () => {
   });
 
   it("renders inline code as code, without the backticks, and keeps HTML inside it as text", () => {
-    const html = render("Revise los `free` y `<b>`");
+    const html = render("Revisa los `free` y `<b>`");
 
-    expect(html).toContain("Revise los <code");
+    expect(html).toContain("Revisa los <code");
     expect(html).toContain(">free</code>");
     expect(html).toContain(">&lt;b&gt;</code>");
     expect(html).not.toContain("`");

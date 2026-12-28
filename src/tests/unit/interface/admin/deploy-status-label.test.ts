@@ -33,31 +33,31 @@ describe("formatElapsed", () => {
 
 describe("describeDeployStatus", () => {
   it("says so when no deploy was ever requested", () => {
-    expect(describeDeployStatus(null, NOW)).toMatchObject({ tone: "none", text: "Aún no se solicitó ningún despliegue." });
+    expect(describeDeployStatus(null, NOW)).toMatchObject({ tone: "none", text: "Todavía no se ha actualizado." });
   });
 
   it("reports a success with its age", () => {
     const status = { attemptedAt: ago(3 * MINUTE), ok: true, httpStatus: 200, errorKind: null };
 
-    expect(describeDeployStatus(status, NOW)).toMatchObject({ tone: "ok", text: "Último despliegue: hace 3 min · OK" });
+    expect(describeDeployStatus(status, NOW)).toMatchObject({ tone: "ok", text: "Al día. Se actualizó hace 3 min." });
   });
 
   it("reports an HTTP failure with its status, and tells what to do", () => {
     const status = { attemptedAt: ago(2 * HOUR), ok: false, httpStatus: 500, errorKind: null };
     const described = describeDeployStatus(status, NOW);
 
-    expect(described).toMatchObject({ tone: "failed", text: "Último despliegue: Falló (HTTP 500) · hace 2 h" });
+    expect(described).toMatchObject({ tone: "failed", text: "La última actualización falló hace 2 h: HTTP 500." });
     expect(described.hint).toMatch(/guardado/);
     expect(described.hint).toMatch(/diari/);
   });
 
   it.each([
-    ["timeout", "Falló (tiempo agotado)"],
-    ["network", "Falló (sin conexión con Cloudflare)"],
-    [null, "Falló"],
+    ["timeout", "tiempo agotado"],
+    ["network", "sin conexión con Cloudflare"],
+    [null, "error desconocido"],
   ])("reports a failure without an HTTP answer (%s)", (errorKind, label) => {
     const status = { attemptedAt: ago(MINUTE), ok: false, httpStatus: null, errorKind };
 
-    expect(describeDeployStatus(status, NOW).text).toBe(`Último despliegue: ${label} · hace 1 min`);
+    expect(describeDeployStatus(status, NOW).text).toBe(`La última actualización falló hace 1 min: ${label}.`);
   });
 });

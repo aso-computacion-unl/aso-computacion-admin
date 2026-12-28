@@ -13,7 +13,7 @@ import { openForm } from "./support/turnstile";
  *   D9  (R4, R5)  registering again while pending: only the latest confirmation link works.
  *   D11 (R5)      the confirm page of an event that no longer takes registrations says so, not a 404.
  *   D12 (R4, R6)  reminders keep 30 % of the day's mail for confirmations, which may use all that is left.
- *   D14 (R8)      «Configurar inscripción» asks before a change that affects the people already registered.
+ *   D14 (R8)      «Cupos y cierre» asks before a change that affects the people already registered.
  * D12's reminders half is a unit test (the cron needs CRON_SECRET, which `npm run e2e` blanks): what shows here is that
  * a confirmation still goes out after the reminders took their share, and stops only when the whole cap is spent.
  *
@@ -306,7 +306,7 @@ test.describe("D12 (R4): the reserve for confirmation emails", () => {
   });
 });
 
-test.describe("D14 (R8): «Configurar inscripción» asks before a change that affects the people already registered", () => {
+test.describe("D14 (R8): «Cupos y cierre» asks before a change that affects the people already registered", () => {
   /** An event with three confirmed registrations and two pending ones (which hold no seat and are not counted). */
   async function seedWithPeople(name: string, overrides: Partial<Prisma.EventUncheckedCreateInput> = {}) {
     const event = await seedEvent(name, { registrationCapacity: 30, ...overrides });
@@ -328,30 +328,30 @@ test.describe("D14 (R8): «Configurar inscripción» asks before a change that a
 
   const openEditor = async (page: Page, event: Seeded) => {
     await page.goto(`/admin/registrations/${event.id}/edit`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("radio", { name: "Formulario abierto" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Cualquier persona" })).toBeChecked();
   };
   const question = (page: Page) => page.getByRole("alertdialog");
   const save = (page: Page) => page.getByRole("button", { name: "Guardar cambios" }).click();
   const saved = (page: Page) => expect(page.locator('[data-slot="form-feedback"]').getByText("Cambios guardados.")).toBeVisible();
 
-  test("changing the mode asks 'Este evento ya tiene 3 inscritos…', states the consequence, stores nothing until confirmed, and keeps every registration", async ({ page }) => {
+  test("changing the mode asks 'Ya tiene 3 inscritos…', states the consequence, stores nothing until confirmed, and keeps every registration", async ({ page }) => {
     const event = await seedWithPeople("modo");
     const people = await registrations(event);
 
     await logInAsAdmin(page);
     await openEditor(page, event);
-    await page.getByRole("radio", { name: "Cuenta UNL" }).check();
+    await page.getByRole("radio", { name: "Solo estudiantes UNL" }).check();
     await save(page);
 
     await expect(question(page)).toBeVisible();
-    await expect(question(page)).toContainText("Este evento ya tiene 3 inscritos.");
+    await expect(question(page)).toContainText("Ya tiene 3 inscritos.");
     await expect(question(page)).toContainText("conservan su cupo");
     expect((await eventRow(event)).registrationMode).toBe("open");
 
     // Keep editing: still nothing stored, the edit is still in the form.
     await question(page).getByRole("button", { name: "Seguir editando" }).click();
     await expect(question(page)).toHaveCount(0);
-    await expect(page.getByRole("radio", { name: "Cuenta UNL" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Solo estudiantes UNL" })).toBeChecked();
     expect((await eventRow(event)).registrationMode).toBe("open");
 
     // Accept: the save goes through.
@@ -372,9 +372,9 @@ test.describe("D14 (R8): «Configurar inscripción» asks before a change that a
     await page.getByLabel("Cupos").fill("2");
     await save(page);
 
-    await expect(question(page)).toContainText("Este evento ya tiene 3 inscritos.");
+    await expect(question(page)).toContainText("Ya tiene 3 inscritos.");
     await expect(question(page)).toContainText("2 cupos");
-    await expect(question(page)).toContainText("agotado");
+    await expect(question(page)).toContainText("se agotan las entradas");
     expect((await eventRow(event)).registrationCapacity).toBe(30);
 
     await question(page).getByRole("button", { name: "Guardar el cambio" }).click();
@@ -395,7 +395,7 @@ test.describe("D14 (R8): «Configurar inscripción» asks before a change that a
     await prisma.eventRegistration.create({ data: { id: `${event.id}-p`, eventId: event.id, mode: "open", name: "Pendiente", email: "pendiente@example.com", institution: "UNL", confirmedAt: null } });
     await logInAsAdmin(page);
     await openEditor(page, event);
-    await page.getByRole("radio", { name: "Cuenta UNL" }).check();
+    await page.getByRole("radio", { name: "Solo estudiantes UNL" }).check();
     await save(page);
 
     await saved(page);
@@ -415,7 +415,7 @@ test.describe("D14 (R8): «Configurar inscripción» asks before a change that a
     await page.getByLabel("Cupos").fill("1");
     await save(page);
 
-    await expect(page.locator('[data-slot="form-feedback"]')).toContainText("Este evento ya tiene 3 inscritos.");
+    await expect(page.locator('[data-slot="form-feedback"]')).toContainText("Ya tiene 3 inscritos.");
     expect((await eventRow(event)).registrationCapacity).toBe(30);
 
     // Reopened (the edit undone first, so leaving asks nothing), the form knows the three people and asks.
@@ -423,7 +423,7 @@ test.describe("D14 (R8): «Configurar inscripción» asks before a change that a
     await openEditor(page, event);
     await page.getByLabel("Cupos").fill("1");
     await save(page);
-    await expect(question(page)).toContainText("Este evento ya tiene 3 inscritos.");
+    await expect(question(page)).toContainText("Ya tiene 3 inscritos.");
     expect((await eventRow(event)).registrationCapacity).toBe(30);
 
     await question(page).getByRole("button", { name: "Guardar el cambio" }).click();
@@ -443,7 +443,7 @@ test("S4 (S3): moving the event's date before its registration's cierre is refus
 
   const date = page.getByLabel("Fecha", { exact: true });
   await expect(date).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByText("El cierre de la inscripción no puede ser posterior al día del evento. Elija otra fecha o mueva el cierre en Inscripciones.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Cuándo y dónde" }).getByRole("link", { name: "Gestionar inscripción" })).toHaveAttribute("href", `/admin/registrations/${event.id}/edit`);
+  await expect(page.getByText("El cierre de la inscripción no puede ser posterior al día del evento. Elige otra fecha o cambia el cierre en Inscritos.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "¿Cuándo y dónde?" }).getByRole("link", { name: "Cambiar cupos y cierre" })).toHaveAttribute("href", `/admin/registrations/${event.id}/edit`);
   expect((await eventRow(event)).date).toEqual(new Date("2099-11-28"));
 });

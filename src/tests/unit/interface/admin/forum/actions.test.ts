@@ -83,7 +83,7 @@ describe("forum category server actions", () => {
       seed();
       testForum.store.threads.set("t1", makeForumThread({ id: "t1", categoryId: "c1" }));
 
-      expect(await actions.deleteForumCategory("c1")).toEqual({ error: "La categoría todavía tiene hilos y no se puede eliminar." });
+      expect(await actions.deleteForumCategory("c1")).toEqual({ error: "Todavía tiene preguntas, quizá ocultas: no se puede eliminar." });
       expect(testAuth.audit.entries).toEqual([]);
 
       testForum.store.threads.clear();

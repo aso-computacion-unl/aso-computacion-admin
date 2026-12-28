@@ -101,7 +101,7 @@ describe("editing one's own post (D2)", () => {
   });
 
   it("shows a field error from the server next to the field", async () => {
-    editReplyMock.mockResolvedValue({ error: "Revise los campos marcados.", fieldErrors: { body: "Escriba la respuesta." } });
+    editReplyMock.mockResolvedValue({ error: "Revisa los campos marcados.", fieldErrors: { body: "Escriba la respuesta." } });
     const host = await mount(createElement(EditPost, { target: replyTarget, memberId: "m1" }));
 
     await click(buttonNamed(host, "Editar")!);

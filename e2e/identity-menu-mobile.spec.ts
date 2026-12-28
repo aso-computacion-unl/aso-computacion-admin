@@ -61,7 +61,7 @@ async function checkAccountMenu(page: Page, testInfo: TestInfo, label: "emergenc
     await expect(trigger).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
   }).toPass();
 
-  if (label === "emergency") await expect(bar.getByText(/acceso de emergencia con contraseña/i)).toBeVisible();
+  if (label === "emergency") await expect(bar.getByText(/contraseña de emergencia/i)).toBeVisible();
 
   const tabBar = page.locator("nav.fixed[aria-label='Áreas']");
   await expect(tabBar).toBeVisible();

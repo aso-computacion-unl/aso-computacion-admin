@@ -6,97 +6,56 @@ import { FormHead } from "./form-modal";
 import { PageHeader } from "./page-header";
 
 /**
- * A flat, raised surface for a form or a block of controls. Never nested. It is a size container:
- * the fields inside choose their columns from the panel's width (`@xl:`), not the screen's, because
- * on a wide screen the panel shares the row with a side column.
+ * A white sheet for a form or a block of controls. Never nested. It is a size container: the fields inside choose
+ * their columns from the sheet's width (`@xl:`), not the screen's, because on a wide screen it shares the row.
  */
 export function Panel({ className, children, ...props }: ComponentProps<"section">) {
   return (
-    <section className={cn("@container rounded-card bg-card p-4 md:p-5", className)} {...props}>
+    <section className={cn("ad-sheet @container", className)} {...props}>
       {children}
     </section>
   );
 }
 
-interface FormHeaderProps {
-  backHref: string;
-  backLabel: string;
-  title: string;
-  /** The mono line: the record and its state on an edit page, `sin guardar` on a create page. */
-  status: ReactNode;
-  description?: ReactNode;
-}
-
-/** The head of every create/edit page: back link, title, status and what the page is for. */
-export function FormHeader({ backHref, backLabel, title, status, description }: FormHeaderProps) {
-  return <PageHeader back={{ href: backHref, label: backLabel }} title={title} status={status} description={description} />;
-}
-
-/**
- * The one width rule of the admin. A page is a frame whose left and right margins inside the content area are
- * equal, header and body together. The frame always fills the content area (the layout's `main`, already
- * centered): lists, dashboards and forms alike, a lone form column too, so no side of the screen is left blank.
- * Empty states and not-found states center themselves.
- */
+/** The frame of a form page: its head and its sheets, one gap between them, across the whole content area. */
 export function PageFrame({ children }: { children: ReactNode }) {
   return (
-    <div data-slot="page-frame" data-width="fill">
+    <div data-slot="page-frame" className="ad-page">
       {children}
     </div>
   );
 }
 
-interface FormColumnsProps {
-  /** Media, a gallery or a live preview, beside the form on lg+ and under it on a phone. Never a note: a note is the description. */
-  aside?: ReactNode;
-  /** Let the side column span the form's height, so a panel inside it can stick while the form scrolls. */
-  stickyAside?: boolean;
-  children: ReactNode;
-}
-
-/**
- * The form column, and beside it the side column when there is something to put there. With a side column the
- * form takes the rest of the frame and the side column keeps its fixed width (26rem at xl), so the pair always
- * spans the frame. Without one the column takes the whole frame and never reserves an empty column; its fields
- * flow in two columns once the panel is wide enough (`@xl:`), and hints and help stop at 68ch.
- */
-export function FormColumns({ aside, stickyAside = false, children }: FormColumnsProps) {
-  return (
-    <div
-      data-layout={aside ? "split" : "single"}
-      className={cn("mt-6 grid items-start gap-6", aside && "lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] xl:grid-cols-[minmax(0,1fr)_26rem]")}
-    >
-      <div data-slot="form-column" className="grid min-w-0 gap-6">
-        {children}
-      </div>
-      {aside ? (
-        <div data-slot="form-aside" className={cn("grid min-w-0 content-start gap-6", stickyAside && "lg:self-stretch")}>
-          {aside}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-/** Keeps a block of the side column in view while a long form scrolls, below the 56px top bar (3.5rem) with a 2rem gap. */
-export function StickyAside({ children }: { children: ReactNode }) {
-  return <div className="lg:sticky lg:top-22">{children}</div>;
-}
-
-interface FormLayoutProps extends FormHeaderProps {
+interface FormLayoutProps {
+  backHref: string;
+  backLabel: string;
+  title: string;
+  /** The state of the record on an edit page; a create page has none. */
+  status?: ReactNode;
+  description?: ReactNode;
+  /** An image, beside the form on lg+ and under it on a phone. Never a note: a note is the description. */
   aside?: ReactNode;
   children: ReactNode;
 }
 
 /**
- * The frame of every create/edit page: the head, then the form column and its optional side column. Inside the form
+ * The frame of every create/edit page: the head, then the form and, when there is one, its side column. Inside the form
  * modal (`FormModal`) the head is the dialog's title instead of the page header.
  */
-export function FormLayout({ aside, children, ...header }: FormLayoutProps) {
+export function FormLayout({ aside, children, backHref, backLabel, ...head }: FormLayoutProps) {
   return (
     <PageFrame>
-      <FormHead page={<FormHeader {...header} />} title={header.title} status={header.status} description={header.description} />
-      <FormColumns aside={aside}>{children}</FormColumns>
+      <FormHead page={<PageHeader back={{ href: backHref, label: backLabel }} {...head} />} {...head} />
+      <div data-layout={aside ? "split" : "single"} className={aside ? "ad-form" : "ad-stack"}>
+        <div data-slot="form-column" className="ad-stack">
+          {children}
+        </div>
+        {aside ? (
+          <div data-slot="form-aside" className="ad-stack">
+            {aside}
+          </div>
+        ) : null}
+      </div>
     </PageFrame>
   );
 }

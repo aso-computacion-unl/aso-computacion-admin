@@ -1,67 +1,43 @@
 import Link from "next/link";
 
 import type { RegistrationOverviewRow } from "@/application";
-import { Icon } from "@/components/icons";
 import { formatEventDate } from "@/interface/admin/events/event-timeline";
-import { pluralize } from "@/interface/admin/publication-summary";
 import { groupByMonth } from "@/interface/event-registration/registration-months";
-import { cn } from "@/lib/utils";
 
+import { Seats } from "../../_components/event-row-parts";
 import { SectionTitle } from "../../_components/section-title";
 import { EventMonthFilter } from "./event-month-filter";
-import { NOT_PUBLIC_LABELS, seats, seatsSpoken } from "./registration-format";
-import { RegistrationStateBadge, SeatsMeter } from "./registration-state";
+import { NOT_PUBLIC_LABELS } from "./registration-format";
+import { RegistrationStateBadge } from "./registration-state";
 
 const PANEL_PATH = "/admin/registrations";
 const PAST_PATH = `${PANEL_PATH}?cuando=pasados`;
 
 function EventLink({ row, selected }: { row: RegistrationOverviewRow; selected: boolean }) {
   return (
-    <Link
-      href={`${PANEL_PATH}?evento=${row.id}`}
-      aria-current={selected ? "true" : undefined}
-      className={cn(
-        "grid min-h-11 gap-2 rounded-control border border-transparent bg-card px-3.5 py-3 transition-colors duration-150 ease-out hover:bg-foreground/4",
-        "aria-[current=true]:border-action aria-[current=true]:bg-tint-blue",
-      )}
-    >
-      <span className="leading-[1.3] font-[650] wrap-anywhere">{row.title}</span>
-      <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-mist">
-        <span>{formatEventDate(row.date, row.datePrecision)}</span>
-        <RegistrationStateBadge state={row.state} />
-      </span>
-      <span className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 text-[0.8125rem]">
-        <span className="font-mono tabular-nums">
-          <span aria-hidden="true">{seats(row)}</span>
-          <span className="sr-only">{seatsSpoken(row)}</span>
+    <Link href={`${PANEL_PATH}?evento=${row.id}`} aria-current={selected ? "true" : undefined} className="grid gap-1.5 rounded-[1.25rem] px-4 py-3.5 hover:bg-pale aria-[current=true]:bg-wash">
+      <span className="leading-snug font-semibold wrap-anywhere">{row.title}</span>
+      <span className="text-[0.9375rem] text-muted-foreground">{formatEventDate(row.date, row.datePrecision)}</span>
+      <Seats row={row} className="text-[0.9375rem]" />
+      {row.state === "open" ? null : (
+        <span className="justify-self-start">
+          <RegistrationStateBadge state={row.state} />
         </span>
-        <SeatsMeter row={row} />
-      </span>
+      )}
       {row.publication === "live" ? null : (
-        <span className="inline-flex h-6 items-center justify-self-start rounded-xs bg-tint-navy px-2 font-mono text-xs font-semibold text-on-tint-navy">
-          {NOT_PUBLIC_LABELS[row.publication]}: no está en el sitio
+        <span className="ad-chip justify-self-start" data-tone="warn">
+          {NOT_PUBLIC_LABELS[row.publication]}
         </span>
       )}
     </Link>
   );
 }
 
-// The segmented look of the admin's list filters (StatusFilter, EventViewTabs), stretched to the pane's width.
 function WhenTab({ href, label, count, active }: { href: string; label: string; count: number; active: boolean }) {
   return (
-    <li className="flex-1">
-      <Link
-        href={href}
-        aria-current={active ? "true" : undefined}
-        className={cn(
-          "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded px-4 text-sm font-semibold whitespace-nowrap text-mist",
-          "transition-colors duration-150 ease-out hover:bg-foreground/6 hover:text-foreground",
-          "focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current]:outline-on-action",
-          "aria-[current=true]:bg-action aria-[current=true]:text-on-action",
-        )}
-      >
-        {label}
-        <span className="font-mono text-xs tabular-nums">{count}</span>
+    <li>
+      <Link href={href} aria-current={active ? "true" : undefined}>
+        {label} <small className="tabular-nums">{count}</small>
       </Link>
     </li>
   );
@@ -83,35 +59,28 @@ export function EventList({ upcoming, past, showPast, selectedId }: EventListPro
   const rows = showPast ? past : upcoming;
   const groups = groupByMonth(rows);
   const monthOf = new Map(groups.flatMap((group) => group.events.map((row) => [row.id, group.key] as const)));
-  const months = groups.flatMap((group) => (group.name === null ? [] : [{ key: group.key, label: `${group.name} · ${group.events.length}` }]));
+  const months = groups.flatMap((group) => (group.name === null ? [] : [{ key: group.key, label: `${group.name} (${group.events.length})` }]));
 
   return (
     <nav aria-label="Eventos con inscripción" className="grid content-start gap-4">
       {/* The tabs show which group is listed; the heading names it for whoever moves by headings. */}
       <SectionTitle variant="label" className="sr-only">
-        {showPast ? "Pasados" : "Próximos"}
+        {showPast ? "Ya pasaron" : "Lo que viene"}
       </SectionTitle>
-      <ul aria-label="Cuándo" className="flex gap-[3px] rounded-segmented bg-field p-[3px] ring-1 ring-input ring-inset">
-        <WhenTab href={PANEL_PATH} label="Próximos" count={upcoming.length} active={!showPast} />
-        <WhenTab href={PAST_PATH} label="Pasados" count={past.length} active={showPast} />
-      </ul>
+      <div className="overflow-x-auto [scrollbar-width:none]">
+        <ul aria-label="Fechas" className="ad-pills">
+          <WhenTab href={PANEL_PATH} label="Lo que viene" count={upcoming.length} active={!showPast} />
+          <WhenTab href={PAST_PATH} label="Ya pasaron" count={past.length} active={showPast} />
+        </ul>
+      </div>
       {rows.length === 0 ? (
-        <p className="text-sm text-mist">{showPast ? "Ningún evento pasado." : "Ningún evento próximo."}</p>
+        <p className="text-muted-foreground">{showPast ? "Todavía no ha pasado ninguna." : "No hay actividades por venir."}</p>
       ) : (
         <EventMonthFilter
           months={months}
           items={rows.map((row) => ({ id: row.id, month: monthOf.get(row.id) ?? "", node: <EventLink row={row} selected={row.id === selectedId} /> }))}
         />
       )}
-      {!showPast && past.length > 0 ? (
-        <Link
-          href={PAST_PATH}
-          className="flex min-h-11 items-center justify-between rounded-control border border-dashed border-dash px-3.5 text-sm font-semibold text-mist transition-colors duration-150 ease-out hover:text-foreground"
-        >
-          {`Ver ${pluralize(past.length, "evento pasado", "eventos pasados")}`}
-          <Icon name="right" className="size-4" />
-        </Link>
-      ) : null}
     </nav>
   );
 }

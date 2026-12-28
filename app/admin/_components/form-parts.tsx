@@ -37,7 +37,7 @@ interface FieldProps {
  */
 export function FieldError({ id, announce = true, children }: { id?: string; announce?: boolean; children: ReactNode }) {
   return (
-    <small id={id} role={announce ? "alert" : undefined} className="flex items-start gap-1.5 text-[0.8125rem] leading-[1.35] font-semibold text-error">
+    <small id={id} role={announce ? "alert" : undefined} className="flex items-start gap-1.5 text-[0.9375rem] leading-[1.35] font-semibold text-danger">
       <Icon name="alert" className="mt-px size-3.5" />
       {children}
     </small>
@@ -57,7 +57,7 @@ export function Field({ label, hint, help, count, error, className, children }: 
   return (
     <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       {help || count ? (
-        <div className="flex items-center gap-2">
+        <div className="flex min-h-6 items-center gap-2">
           <Label id={`${id}-label`} htmlFor={id}>{label}</Label>
           {help ? (
             <button
@@ -68,24 +68,26 @@ export function Field({ label, hint, help, count, error, className, children }: 
               aria-controls={`${id}-help`}
               onClick={() => setHelpOpen((open) => !open)}
               // On a touch screen the hit area grows to 40px without moving the row: mostly upwards, where the gap is, so it stops short of the control below.
-              className="relative grid size-6 place-items-center rounded-full border border-input text-xs leading-none font-bold text-mist hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sky aria-expanded:bg-muted aria-expanded:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2.25 pointer-coarse:after:-top-3 pointer-coarse:after:-bottom-1.5"
+              className="relative grid size-6 place-items-center rounded-full border border-input text-xs leading-none font-bold text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring aria-expanded:bg-muted aria-expanded:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2.25 pointer-coarse:after:-top-3 pointer-coarse:after:-bottom-1.5"
             >
               ?
             </button>
           ) : null}
-          {showCount ? <span className="ml-auto font-mono text-[0.8125rem] text-mist">{count.length} / {count.max}</span> : null}
+          {showCount ? <span className="ml-auto text-[0.9375rem] text-muted-foreground tabular-nums">{count.length} / {count.max}</span> : null}
         </div>
       ) : (
-        <Label htmlFor={id}>{label}</Label>
+        <Label htmlFor={id} className="flex min-h-6 items-center">
+          {label}
+        </Label>
       )}
       {children({ id, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined })}
       {help ? (
-        <p id={`${id}-help`} hidden={!helpOpen} className="max-w-[68ch] text-[0.8125rem] leading-[1.4] text-mist">
+        <p id={`${id}-help`} hidden={!helpOpen} className="max-w-[68ch] text-[0.9375rem] leading-[1.4] text-muted-foreground">
           {help}
         </p>
       ) : null}
       {hint ? (
-        <small id={`${id}-hint`} className="max-w-[68ch] text-[0.8125rem] leading-[1.4] text-mist">
+        <small id={`${id}-hint`} className="max-w-[68ch] text-[0.9375rem] leading-[1.4] text-muted-foreground">
           {hint}
         </small>
       ) : null}
@@ -102,13 +104,13 @@ export function Field({ label, hint, help, count, error, className, children }: 
 export function FormSection({ legend, children, className }: { legend: string; children: ReactNode; className?: string }) {
   return (
     <fieldset className="min-w-0 border-0 p-0 [&+&]:mt-8">
-      <legend className="mb-4 w-full border-b border-border pb-2 text-lg font-bold">{legend}</legend>
+      <legend className="mb-4 text-[1.3125rem] font-semibold tracking-[-0.02em]">{legend}</legend>
       <div className={cn("grid gap-x-4 gap-y-5 @xl:grid-cols-2", className)}>{children}</div>
     </fieldset>
   );
 }
 
-const reviewMessage = (count: number) => `Revise ${count} ${count === 1 ? "campo" : "campos"}.`;
+const reviewMessage = (count: number) => `Revisa ${count} ${count === 1 ? "campo" : "campos"}.`;
 
 /**
  * The failure of a save as one announcement: the general error, a form-level error, and how many fields to
@@ -142,7 +144,7 @@ export function FormFeedback({ state, toast = true, savedMessage = SAVED_MESSAGE
     <div data-slot="form-feedback" className="min-w-0 text-sm">
       <FormFailure state={state} />
       {state?.success && (autosave?.phase ?? "idle") === "idle" ? (
-        <p className="flex items-center gap-2 font-semibold text-sky">
+        <p className="flex items-center gap-2 font-semibold text-success">
           <Icon name="check" className="size-4 stroke-[2.25]" />
           {savedMessage}
         </p>
@@ -159,8 +161,8 @@ function AutosaveLine({ autosave }: { autosave: AutosaveStatus }) {
   const text = autosave.phase === "failed" ? autosave.message : AUTOSAVE_TEXT[autosave.phase];
 
   return (
-    <p data-slot="autosave-status" role="status" className={cn("flex min-h-5 items-center gap-2 text-[0.8125rem]", autosave.phase === "failed" ? "font-semibold text-error" : "text-mist")}>
-      {text ? <span aria-hidden="true" className={cn("size-2 rounded-full", autosave.phase === "saved" ? "bg-success" : "bg-mist")} /> : null}
+    <p data-slot="autosave-status" role="status" className={cn("flex min-h-5 items-center gap-2 text-[0.9375rem]", autosave.phase === "failed" ? "font-semibold text-danger" : "text-muted-foreground")}>
+      {text ? <span aria-hidden="true" className={cn("size-2 rounded-full", autosave.phase === "saved" ? "bg-success" : "bg-muted-foreground")} /> : null}
       {text}
     </p>
   );
@@ -173,7 +175,7 @@ function AutosaveLine({ autosave }: { autosave: AutosaveStatus }) {
  */
 export function ActionBar({ status, className, children }: { status: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <div data-slot="action-bar" className={cn("sticky bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] z-5 phone-landscape:static -mx-4 mt-4 grid gap-3 bg-muted px-4 py-3.5 shadow-[0_-1px_0_var(--color-border)] md:-mx-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6 md:px-5 lg:bottom-0 lg:-mb-5 lg:rounded-b-card", className)}>
+    <div data-slot="action-bar" className={cn("sticky bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] z-5 phone-landscape:static -mx-4.5 mt-4 grid gap-3 rounded-b-card bg-paper px-4.5 py-3 md:-mx-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6 md:px-6 lg:bottom-0 lg:-mb-6 lg:pb-6", className)}>
       {status}
       <div className="flex flex-wrap justify-end gap-2 [&>*]:flex-1 md:[&>*]:flex-none">{children}</div>
     </div>
@@ -188,7 +190,7 @@ export function GuardedBackLink({ href, children }: { href: string; children: Re
   return (
     <GuardedLink
       href={href}
-      className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded px-1 text-sm font-semibold text-mist transition-colors duration-150 ease-out hover:text-foreground"
+      className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-full px-1 font-semibold text-link hover:text-blue-deep hover:underline hover:underline-offset-4"
     >
       <Icon name="left" className="size-4" />
       {children}

@@ -29,9 +29,9 @@ interface SwitchFieldProps extends Omit<ComponentProps<"input">, "type" | "child
 /** A checkbox presented as a switch (`role="switch"`), with its label and an optional note. */
 export function SwitchField({ label, description, className, ...props }: SwitchFieldProps) {
   return (
-    <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 py-2.5", className)}>
+    <label className={cn("flex min-h-11 cursor-pointer gap-3 py-2.5", description ? "items-start" : "items-center", className)}>
       <input type="checkbox" role="switch" className="peer sr-only" {...props} />
-      <SwitchTrack className="mt-px" />
+      <SwitchTrack />
       <span className="grid leading-[1.3]">
         <b className="text-sm font-[650]">{label}</b>
         {description ? <small className="text-[0.8125rem] text-muted-foreground">{description}</small> : null}

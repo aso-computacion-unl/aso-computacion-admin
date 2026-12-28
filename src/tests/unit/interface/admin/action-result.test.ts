@@ -16,8 +16,8 @@ describe("resultText", () => {
   });
 
   it("falls back to the generic message when the result says nothing", () => {
-    expect(resultText({})).toBe("Ocurrió un error inesperado. Intente nuevamente.");
-    expect(resultText({ fieldErrors: {} })).toBe("Ocurrió un error inesperado. Intente nuevamente.");
+    expect(resultText({})).toBe("Ocurrió un error inesperado. Inténtalo de nuevo.");
+    expect(resultText({ fieldErrors: {} })).toBe("Ocurrió un error inesperado. Inténtalo de nuevo.");
   });
 });
 
@@ -34,7 +34,7 @@ describe("mapActionError", () => {
 
   it("says another admin changed the event and nothing was saved (registrations-followups-2 S1)", () => {
     expect(mapActionError(new EditConflictError())).toEqual({
-      error: "Otro admin cambió este evento mientras usted lo editaba. No se guardó nada: recargue la página para ver sus cambios.",
+      error: "Otra persona cambió esta actividad mientras la editabas. No se guardó nada: recarga la página para ver sus cambios.",
     });
     expect(consoleError).not.toHaveBeenCalled();
   });
@@ -62,7 +62,7 @@ describe("mapActionError", () => {
 
     expect(mapActionError(error)).toEqual({
       fieldErrors: {
-        slug: "El identificador solo admite minúsculas, números y guiones, y no puede repetirse.",
+        slug: "La dirección solo admite minúsculas, números y guiones, y no puede repetirse.",
         linkLabel: "El texto del enlace admite hasta 80 caracteres y requiere un enlace.",
         unpublishAt: "La fecha de retiro debe ser posterior a la de publicación.",
       },
@@ -82,14 +82,14 @@ describe("mapActionError", () => {
         registrationDeadline: "El cierre de la inscripción no puede ser posterior al día del evento.",
       },
     });
-    expect(mapActionError(new ValidationError("registrationMode", "invalid")).fieldErrors?.registrationMode).toBe("Elija una forma de inscripción de la lista.");
-    expect(mapActionError(new ValidationError("registrationMode", "constructor")).fieldErrors?.registrationMode).toBe("Elija una forma de inscripción de la lista.");
+    expect(mapActionError(new ValidationError("registrationMode", "invalid")).fieldErrors?.registrationMode).toBe("Elige una forma de inscripción de la lista.");
+    expect(mapActionError(new ValidationError("registrationMode", "constructor")).fieldErrors?.registrationMode).toBe("Elige una forma de inscripción de la lista.");
     expect(mapActionError(new ValidationError("title", "toString")).fieldErrors?.title).toMatch(/120 caracteres/);
   });
 
   it("maps a single domain rejection to exactly its one field and catalogued text", () => {
     expect(mapActionError(new ValidationError("slug", "slug is already used by another event"))).toEqual({
-      fieldErrors: { slug: "El identificador solo admite minúsculas, números y guiones, y no puede repetirse." },
+      fieldErrors: { slug: "La dirección solo admite minúsculas, números y guiones, y no puede repetirse." },
     });
   });
 
@@ -137,7 +137,7 @@ describe("mapActionError", () => {
   it("reduces an unknown failure to the generic message without leaking it", () => {
     const result = mapActionError(new Error("connection string postgres://secret"));
 
-    expect(result).toEqual({ error: "Ocurrió un error inesperado. Intente nuevamente." });
+    expect(result).toEqual({ error: "Ocurrió un error inesperado. Inténtalo de nuevo." });
     expect(consoleError).toHaveBeenCalled();
   });
 });

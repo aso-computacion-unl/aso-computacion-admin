@@ -10,15 +10,15 @@ describe("SectionTitle", () => {
   it("is a level-2 heading in the admin's one section style", () => {
     const html = render({ id: "fotos" });
 
-    expect(html).toMatch(/^<h2 class="[^"]*text-lg font-bold[^"]*" id="fotos">Fotos<\/h2>$/);
+    expect(html).toMatch(/^<h2 class="[^"]*text-\[1\.3125rem\][^"]*font-semibold[^"]*" id="fotos">Fotos<\/h2>$/);
   });
 
   it("has a quiet label variant for the groups of a list", () => {
     const html = render({ variant: "label" });
 
-    expect(html).toContain("uppercase");
-    expect(html).toContain("text-mist");
-    expect(html).not.toContain("text-lg");
+    expect(html).toContain("text-muted-foreground");
+    expect(html).not.toContain("text-[1.3125rem]");
+    expect(html).not.toContain("uppercase");
   });
 
   it("takes extra classes and can be hidden from sight but not from screen readers", () => {

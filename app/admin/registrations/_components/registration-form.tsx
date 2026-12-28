@@ -78,8 +78,8 @@ export function RegistrationForm({ action, initialValues, submitLabel, registere
 
   return (
     <form ref={formRef} onSubmit={handleFormSubmit} noValidate>
-      {/* The group of dirección 02; the mode is then «Quién se inscribe», as under the event editor's own «Inscripción». */}
-      <EditorGroup title="Inscripción" purpose="Cómo se anotan y cuántos entran">
+      {/* The mode is then «Quién se inscribe», as under the event editor's own «Inscripción». */}
+      <EditorGroup title="Inscripción">
         <RegistrationSettingsFields
           legend="Quién se inscribe"
           mode={values.registrationMode}
@@ -92,7 +92,7 @@ export function RegistrationForm({ action, initialValues, submitLabel, registere
 
       {asking === change.key && change.warning ? <RegistrationChangeDialog warning={change.warning} onConfirm={confirmChange} onKeepEditing={() => setAsking(null)} /> : null}
       <ActionBar className="mt-6" status={<FormFeedback state={state} />}>
-        <Button type="submit" busy={isPending} aria-disabled={isPending || undefined} className="min-h-12">
+        <Button type="submit" busy={isPending} aria-disabled={isPending || undefined}>
           {isPending ? "Guardando…" : submitLabel}
         </Button>
       </ActionBar>

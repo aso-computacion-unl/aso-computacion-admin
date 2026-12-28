@@ -1,3 +1,4 @@
+import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { publish } from "./publish";
@@ -7,6 +8,14 @@ const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 // Signed cookie value of an editor session that scripts/run-e2e.mjs planted in the database.
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
 const BASE_URL = E2E_ORIGIN;
+const prisma = createPrismaClient(process.env.DATABASE_URL);
+
+// A page holds ten rows: the questions other specs left go to the trash, so the ones created here share the first page.
+test.beforeAll(async () => {
+  await prisma.faq.updateMany({ where: { deletedAt: null }, data: { deletedAt: new Date(), isPublished: false } });
+});
+
+test.afterAll(() => prisma.$disconnect());
 
 async function logInAsAdmin(page: Page) {
   await page.goto("/login");
@@ -40,7 +49,7 @@ test("a list can be searched, and the rows selected on it can be unpublished and
   // Search narrows the list to what matches, with the count, and clearing it brings the rest back.
   await page.goto("/admin/faqs");
   await page.getByRole("searchbox", { name: "Buscar en preguntas" }).fill(`Beta ${stamp}`);
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("search").getByRole("button", { name: "Buscar" }).click();
   await expect(page).toHaveURL(/[?&]q=/);
   await expect(page.getByRole("link", { name: questions[1]! }).first()).toBeVisible();
   await expect(page.getByRole("link", { name: questions[0]! })).toHaveCount(0);
@@ -143,7 +152,7 @@ test("the unused-image cleanup lives in the trash: admins open it as a dry run, 
 
   await expect(page).toHaveURL(/\/admin\/papelera\/imagenes$/);
   await expect(page.getByRole("heading", { name: "Imágenes sin uso", level: 1 })).toBeVisible();
-  await expect(page.getByText("Esta revisión no borra nada")).toBeVisible();
+  await expect(page.getByText("Nada se borra hasta que elijas y confirmes.")).toBeVisible();
   // No storage in the test environment: nothing to choose, nothing to delete.
   await expect(page.getByText("El almacén de imágenes no está configurado")).toBeVisible();
   await expect(page.getByRole("button", { name: /Eliminar/ })).toHaveCount(0);
@@ -156,7 +165,7 @@ test("the unused-image cleanup lives in the trash: admins open it as a dry run, 
   await context.clearCookies();
   await context.addCookies([{ name: "admin_session", value: EDITOR_SESSION, url: BASE_URL }]);
   await page.goto("/admin/papelera");
-  await expect(page.getByRole("heading", { name: "Papelera", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ajustes", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: "Limpiar imágenes sin uso" })).toHaveCount(0);
   await page.goto("/admin/papelera/imagenes");
   await expect(page).toHaveURL(/\/admin\?acceso=restringido$/);

@@ -125,7 +125,11 @@ export const ACTION_POLICY: Record<string, Record<string, { role: Role; audit: s
     setForumReplyHidden: { role: "EDITOR", audit: "forum.reply.hide" },
     setForumThreadLocked: { role: "EDITOR", audit: "forum.thread.lock" },
     setForumMemberSuspended: { role: "EDITOR", audit: "forum.member.suspend" },
-    closeForumReport: { role: "EDITOR", audit: "forum.report.resolve" },
+    decideForumReports: { role: "EDITOR", audit: "forum.report.resolve" },
+    // Each undo takes the role of what it undoes.
+    undoForumDecision: { role: "EDITOR", audit: ["forum.report.reopen", "forum.thread.unhide"] },
+    undoForumThreadLock: { role: "EDITOR", audit: "forum.thread.unlock" },
+    undoForumMemberSuspension: { role: "EDITOR", audit: "forum.member.reactivate" },
   },
   "src/interface/admin/sessions/actions.ts": {
     // Anyone may revoke their own sessions; revoking someone else's takes ADMIN (checked by the use case).

@@ -94,6 +94,6 @@ describe("listHref", () => {
 
 describe("page size", () => {
   it("is a fixed, reasonable number", () => {
-    expect(PAGE_SIZE).toBe(20);
+    expect(PAGE_SIZE).toBe(10);
   });
 });

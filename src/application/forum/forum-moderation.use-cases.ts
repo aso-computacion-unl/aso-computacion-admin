@@ -7,7 +7,7 @@ import {
 } from "@/domain/forum";
 
 import type { ForumReportItemResult } from "../dto/forum-moderation-result.dto";
-import type { ForumModerationChange, ForumModerationRepository, ForumPostTarget, ForumReportQueue, ForumReportRow } from "../ports/forum-moderation.ports";
+import type { ForumDecision, ForumModerationChange, ForumModerationRepository, ForumModerationStamp, ForumPostTarget, ForumReportGroup, ForumReportQueue } from "../ports/forum-moderation.ports";
 import type { ForumMemberRepository, ForumPostRepository } from "../ports/forum.ports";
 import { NotFoundError } from "../use-cases/use-case-error";
 import { activeMember, assertVisible } from "./forum-guards";
@@ -19,17 +19,23 @@ type Clock = () => Date;
 
 const POST_NOT_FOUND = "Forum post not found";
 
-/** What a moderation step did: `changed` is false when the target was already in the wanted state, so nothing is worth auditing. */
-export interface ForumModerationOutcome {
-  changed: boolean;
+/** Somebody changed what a decision left, so undoing it would revert their step. Nothing was changed. */
+export class ForumUndoConflictError extends Error {
+  constructor() {
+    super("The decision is not the current state any more");
+    this.name = "ForumUndoConflictError";
+  }
 }
 
-function outcomeOf(change: ForumModerationChange, notFound: string): ForumModerationOutcome {
+/** What a moderation step did: `changed` is false when the target was already in the wanted state, so nothing is worth auditing. `at` names the step to undo it. */
+export type ForumModerationOutcome = { changed: false } | { changed: true; at: Date };
+
+function outcomeOf(change: ForumModerationChange, { at }: ForumModerationStamp, notFound: string): ForumModerationOutcome {
   if (change === "not-found") {
     throw new NotFoundError(notFound);
   }
 
-  return { changed: change === "changed" };
+  return change === "changed" ? { changed: true, at } : { changed: false };
 }
 
 export class ReportForumPostUseCase {
@@ -69,20 +75,19 @@ export class ReportForumPostUseCase {
   }
 }
 
-function toReportItem({ report, reporterName, post }: ForumReportRow): ForumReportItemResult {
+function toReportItem({ reports, post }: ForumReportGroup): ForumReportItemResult {
+  const closed = reports[0]?.report;
+
   return {
-    id: report.id,
-    status: report.status,
-    reason: report.reason,
-    createdAt: report.createdAt,
-    reporterName,
-    resolvedAt: report.resolvedAt,
-    resolutionNote: report.resolutionNote,
+    reports: reports.map(({ report, reporterName }) => ({ id: report.id, reason: report.reason, createdAt: report.createdAt, reporterName })),
+    decision: closed?.resolvedAt && closed.status !== "OPEN" ? { status: closed.status, at: closed.resolvedAt, by: closed.resolvedBy, note: closed.resolutionNote } : null,
     target: {
       kind: post.kind,
+      id: post.id,
       threadId: post.threadId,
-      replyId: report.replyId,
       threadTitle: post.threadTitle,
+      categoryName: post.categoryName,
+      postedAt: post.postedAt,
       excerpt: post.body.length > EXCERPT_LENGTH ? `${post.body.slice(0, EXCERPT_LENGTH)}…` : post.body,
       body: post.body,
       authorId: post.authorId,
@@ -116,15 +121,23 @@ export class ListForumReportsUseCase {
   }
 }
 
-export class CloseForumReportUseCase {
+/** Leave the post and dismiss its reports, hide it and resolve them, or resolve them without hiding it. */
+export type ForumDecisionKind = "keep" | "hide" | "solve";
+
+/** One decision closes exactly the reports the moderator had in front: one filed meanwhile stays open. */
+export class DecideForumReportsUseCase {
   constructor(
     private readonly moderation: ForumModerationRepository,
     private readonly now: Clock = () => new Date(),
   ) {}
 
-  async execute(input: { reportId: string; outcome: "RESOLVED" | "DISMISSED"; note?: string | null; moderatorId: string | null }): Promise<void> {
+  async execute(input: { target: ForumPostTarget; reportIds: readonly string[]; decision: ForumDecisionKind; note?: string | null; moderatorId: string | null }): Promise<ForumDecision> {
     const note = parseResolutionNote(input.note);
-    const outcome = await this.moderation.closeReport(input.reportId, { status: input.outcome, note, at: this.now(), by: input.moderatorId });
+    const outcome = await this.moderation.decideReports(
+      input.target,
+      { reportIds: input.reportIds, hide: input.decision === "hide", status: input.decision === "keep" ? "DISMISSED" : "RESOLVED", note },
+      { at: this.now(), by: input.moderatorId },
+    );
 
     if (outcome === "not-found") {
       throw new NotFoundError("Forum report not found");
@@ -133,6 +146,22 @@ export class CloseForumReportUseCase {
     if (outcome === "closed") {
       throw new ForumReportAlreadyClosedError();
     }
+
+    return outcome;
+  }
+}
+
+export class UndoForumDecisionUseCase {
+  constructor(private readonly moderation: ForumModerationRepository) {}
+
+  async execute(input: { target: ForumPostTarget; decision: ForumDecision; moderatorId: string | null }): Promise<{ reopened: string[] }> {
+    const reopened = await this.moderation.undoDecision(input.target, input.decision, input.moderatorId);
+
+    if (reopened === null) {
+      throw new ForumUndoConflictError();
+    }
+
+    return { reopened };
   }
 }
 
@@ -143,7 +172,9 @@ export class SetForumPostHiddenUseCase {
   ) {}
 
   async execute(input: { target: ForumPostTarget; hidden: boolean; moderatorId: string | null }): Promise<ForumModerationOutcome> {
-    return outcomeOf(await this.moderation.setPostHidden(input.target, input.hidden, { at: this.now(), by: input.moderatorId }), POST_NOT_FOUND);
+    const stamp = { at: this.now(), by: input.moderatorId };
+
+    return outcomeOf(await this.moderation.setPostHidden(input.target, input.hidden, stamp), stamp, POST_NOT_FOUND);
   }
 }
 
@@ -154,7 +185,9 @@ export class SetForumThreadLockedUseCase {
   ) {}
 
   async execute(input: { threadId: string; locked: boolean; moderatorId: string | null }): Promise<ForumModerationOutcome> {
-    return outcomeOf(await this.moderation.setThreadLocked(input.threadId, input.locked, { at: this.now(), by: input.moderatorId }), POST_NOT_FOUND);
+    const stamp = { at: this.now(), by: input.moderatorId };
+
+    return outcomeOf(await this.moderation.setThreadLocked(input.threadId, input.locked, stamp), stamp, POST_NOT_FOUND);
   }
 }
 
@@ -165,6 +198,28 @@ export class SetForumMemberSuspendedUseCase {
   ) {}
 
   async execute(input: { memberId: string; suspended: boolean; moderatorId: string | null }): Promise<ForumModerationOutcome> {
-    return outcomeOf(await this.moderation.setMemberSuspended(input.memberId, input.suspended, { at: this.now(), by: input.moderatorId }), "Forum member not found");
+    const stamp = { at: this.now(), by: input.moderatorId };
+
+    return outcomeOf(await this.moderation.setMemberSuspended(input.memberId, input.suspended, stamp), stamp, "Forum member not found");
+  }
+}
+
+export class UndoForumThreadLockUseCase {
+  constructor(private readonly moderation: ForumModerationRepository) {}
+
+  async execute(input: { threadId: string; at: Date; moderatorId: string | null }): Promise<void> {
+    if (!(await this.moderation.undoThreadLock(input.threadId, { at: input.at, by: input.moderatorId }))) {
+      throw new ForumUndoConflictError();
+    }
+  }
+}
+
+export class UndoForumMemberSuspensionUseCase {
+  constructor(private readonly moderation: ForumModerationRepository) {}
+
+  async execute(input: { memberId: string; at: Date; moderatorId: string | null }): Promise<void> {
+    if (!(await this.moderation.undoMemberSuspension(input.memberId, { at: input.at, by: input.moderatorId }))) {
+      throw new ForumUndoConflictError();
+    }
   }
 }

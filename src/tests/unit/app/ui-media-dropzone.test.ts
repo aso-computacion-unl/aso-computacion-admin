@@ -60,7 +60,7 @@ describe("MediaDropzone", () => {
   it("offers to pick another file without assuming a touch screen", () => {
     const html = render({ chosen: { name: "portada.jpg", size: "1.2 MB" } });
 
-    expect(html).toContain("elija otra");
+    expect(html).toContain("Elegir otra");
     expect(html).not.toContain("toque");
   });
 
@@ -158,7 +158,7 @@ describe("every upload screen uses the shared drop zone", () => {
     expect(list.closest(".\\@container")).not.toBeNull();
     expect(list.className).not.toMatch(viewportBreakpoint);
     expect(card.className).not.toMatch(viewportBreakpoint);
-    expect(card.textContent).toContain("Descripción");
+    expect(card.textContent).toContain("Qué se ve en la foto");
   });
 });
 

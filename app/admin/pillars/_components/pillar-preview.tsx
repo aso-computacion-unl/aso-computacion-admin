@@ -24,25 +24,25 @@ interface PillarPreviewProps {
 export function PillarPreview({ values, image, changed }: PillarPreviewProps) {
   return (
     <>
-      <SiteSection number="01">Pilares</SiteSection>
-      <article className="grid max-w-md gap-3 rounded-control border border-paper-ring p-5">
+      <SiteSection>Pilares</SiteSection>
+      <article className="grid max-w-md gap-3 rounded-[1.25rem] bg-pale p-5">
         {image ? (
           // Remote Cloudinary asset, requested at thumbnail size; a plain <img> is enough in the admin.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumbnailUrl(image.url, 400, 267)} alt={values.imageAlt} loading="lazy" decoding="async" width={400} height={267} className="aspect-3/2 w-full rounded-xs object-cover" />
+          <img src={thumbnailUrl(image.url, 400, 267)} alt={values.imageAlt} loading="lazy" decoding="async" width={400} height={267} className="aspect-3/2 w-full rounded-xl object-cover" />
         ) : null}
         {values.word.trim() ? (
-          <p className="font-display text-4xl leading-none wrap-anywhere text-sky">
+          <p className="font-display text-4xl leading-none wrap-anywhere text-link">
             <Changed on={changed.has("word")}>{values.word}</Changed>
           </p>
         ) : null}
         {values.title.trim() ? (
-          <h3 className="text-xl leading-tight font-extrabold wrap-anywhere text-foreground">
+          <h3 className="text-xl leading-tight font-semibold wrap-anywhere text-foreground">
             <Changed on={changed.has("title")}>{values.title}</Changed>
           </h3>
         ) : null}
         {values.text.trim() ? (
-          <p className="text-mist wrap-anywhere whitespace-pre-line">
+          <p className="text-muted-foreground wrap-anywhere whitespace-pre-line">
             <Changed on={changed.has("text")}>{values.text}</Changed>
           </p>
         ) : null}

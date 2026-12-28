@@ -9,7 +9,7 @@ export const REORDER_MAX_POSITION = 10_000;
 const ID_MAX_LENGTH = 64;
 
 export const REORDER_KIND_MESSAGE = "Esta lista no se puede reordenar.";
-export const REORDER_INPUT_MESSAGE = "No se pudo mover el elemento. Actualice la página e intente nuevamente.";
+export const REORDER_INPUT_MESSAGE = "No se pudo mover el elemento. Actualiza la página e inténtalo de nuevo.";
 
 export function parseReorderKind(value: unknown): ReorderKind | null {
   return REORDER_KINDS.find((kind) => kind === value) ?? null;

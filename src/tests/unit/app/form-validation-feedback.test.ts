@@ -136,10 +136,10 @@ describe("the save bar summary", () => {
 
     await submit(host);
 
-    expect(feedback(host).textContent).toContain("Revise 3 campos.");
+    expect(feedback(host).textContent).toContain("Revisa 3 campos.");
   });
 
-  it("says 'Revise 1 campo' in the singular", async () => {
+  it("says 'Revisa 1 campo' in the singular", async () => {
     const host = await mount(createElement(Harness, { action: ok }));
 
     await typeInto(field(host, "Título"), "Hola");
@@ -147,7 +147,7 @@ describe("the save bar summary", () => {
     await typeInto(field(host, "Enlace"), "x");
     await submit(host);
 
-    expect(feedback(host).textContent).toContain("Revise 1 campo.");
+    expect(feedback(host).textContent).toContain("Revisa 1 campo.");
     expect(feedback(host).textContent).not.toContain("campos");
   });
 
@@ -160,7 +160,7 @@ describe("the save bar summary", () => {
     await typeInto(field(host, "Enlace"), "https://aso.test");
     await submit(host);
 
-    expect(feedback(host).textContent).toContain("Revise 2 campos.");
+    expect(feedback(host).textContent).toContain("Revisa 2 campos.");
   });
 
   it("keeps a general error as it is, with no count", async () => {
@@ -173,7 +173,7 @@ describe("the save bar summary", () => {
     await submit(host);
 
     expect(feedback(host).textContent).toContain("No se pudo guardar.");
-    expect(feedback(host).textContent).not.toContain("Revise");
+    expect(feedback(host).textContent).not.toContain("Revisa");
   });
 });
 
@@ -223,7 +223,7 @@ describe("the screen reader announcement", () => {
     const alerts = [...host.querySelectorAll('[role="alert"]')];
 
     expect(alerts).toHaveLength(1);
-    expect(alerts[0]!.textContent).toContain("Revise 3 campos.");
+    expect(alerts[0]!.textContent).toContain("Revisa 3 campos.");
     // The field errors are still read with their field through aria-describedby.
     expect(messageOf(host, "Título")).toBe(FIELD_MESSAGES.title);
     expect(host.querySelectorAll("form [aria-live]")).toHaveLength(0);
@@ -256,7 +256,7 @@ describe("a successful save", () => {
 
     expect(invalidFields(host)).toEqual([]);
     expect(feedback(host).textContent).toContain("Cambios guardados.");
-    expect(feedback(host).textContent).not.toContain("Revise");
+    expect(feedback(host).textContent).not.toContain("Revisa");
     expect(host.querySelector('[role="status"][aria-live="polite"] li')?.textContent).toContain("Cambios guardados.");
   });
 });
@@ -272,7 +272,7 @@ describe("the site settings form, which keeps its own editor state", () => {
 
     expect(invalidFields(host)).toEqual(["tagline", "description", "about"]);
     expect(messageOf(host, "Lema")).toBe(SETTINGS_FIELD_MESSAGES.tagline);
-    expect(feedback(host).textContent).toContain("Revise 3 campos.");
+    expect(feedback(host).textContent).toContain("Revisa 3 campos.");
     expect(host.querySelectorAll('[role="alert"]')).toHaveLength(1);
     expect(document.activeElement).toBe(field(host, "Lema"));
     expect(action).not.toHaveBeenCalled();
@@ -295,7 +295,7 @@ describe("the site settings form, which keeps its own editor state", () => {
 describe("focus when the first invalid control is a group", () => {
   /** A radio group (Segmented) whose server error lands on its fieldset, which cannot take the focus itself. */
   function GroupHarness({ checked }: { checked: string }) {
-    const { handleSubmit, state, isPending, errors, values, setValues } = useControlledForm(async () => ({ fieldErrors: { type: "Elija un tipo de la lista." } }), { type: checked });
+    const { handleSubmit, state, isPending, errors, values, setValues } = useControlledForm(async () => ({ fieldErrors: { type: "Elige un tipo de la lista." } }), { type: checked });
 
     return createElement(
       "form",
@@ -334,8 +334,8 @@ describe("focus when the first invalid control is a group", () => {
 });
 
 describe.each([
-  ["board member", "photo", "Suba una foto antes de publicar al integrante.", (action: Action) => createElement(BoardMemberForm, { action, submitLabel: "Guardar", initialValues: { name: "Ana", role: "Presidenta", photoAlt: "", isPublished: true } })],
-  ["sponsor", "logo", "Suba un logo antes de publicar al aliado.", (action: Action) => createElement(SponsorForm, { action, submitLabel: "Guardar", initialValues: { name: "Acme", url: "", logoAlt: "", isPublished: true } })],
+  ["board member", "photo", "Sube una foto antes de publicar al integrante.", (action: Action) => createElement(BoardMemberForm, { action, submitLabel: "Guardar", initialValues: { name: "Ana", role: "Presidenta", photoAlt: "", isPublished: true } })],
+  ["sponsor", "logo", "Sube un logo antes de publicar al aliado.", (action: Action) => createElement(SponsorForm, { action, submitLabel: "Guardar", initialValues: { name: "Acme", url: "", logoAlt: "", isPublished: true } })],
 ])("the %s form's missing-image error", (_name, key, message, render) => {
   const rejected: Action = async () => ({ fieldErrors: { [key]: message } });
   const publishedSwitch = (host: HTMLElement) => host.querySelector<HTMLInputElement>('input[role="switch"]')!;
@@ -365,7 +365,7 @@ describe.each([
     await publishOrSubmit(host);
 
     expect(host.querySelectorAll('[role="alert"]')).toHaveLength(1);
-    expect(feedback(host).textContent).toContain("Revise 1 campo.");
+    expect(feedback(host).textContent).toContain("Revisa 1 campo.");
   });
 
   it("leaves the switch plain while there is no such error", async () => {

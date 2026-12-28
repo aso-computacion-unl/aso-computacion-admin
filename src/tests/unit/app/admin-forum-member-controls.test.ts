@@ -27,13 +27,13 @@ describe("ReactivateButton", () => {
     suspendMock.mockResolvedValue({ success: true });
     const host = await mountButton();
 
-    expect(button(host).getAttribute("aria-label")).toBe("Reactivar la cuenta: Cristina");
+    expect(button(host).textContent).toBe("Reactivar a Cristina");
 
     await click(button(host));
     await settle();
 
     expect(suspendMock).toHaveBeenCalledWith("m1", false);
-    expect(document.body.textContent).toContain("Cuenta reactivada.");
+    expect(document.body.textContent).toContain("Cristina puede entrar otra vez");
   });
 
   it("says nothing changed when another moderator got there first", async () => {
@@ -44,7 +44,7 @@ describe("ReactivateButton", () => {
     await settle();
 
     expect(document.body.textContent).toContain("Sin cambios: otra persona ya lo había hecho.");
-    expect(document.body.textContent).not.toContain("Cuenta reactivada.");
+    expect(document.body.textContent).not.toContain("Cristina puede entrar otra vez");
   });
 
   it("shows the error the action answers, next to the button", async () => {

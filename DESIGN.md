@@ -6,89 +6,62 @@ of `app/globals.css`. When this file and the code disagree, fix one of them in t
 
 ## The idea
 
-The isotype of the ASO is a piece of code: `[ >_ ]`. The brackets hold the active thing: the way in. Around them everything is plain: flat grounds, big words, ruled rows.
+"Cielo": white and sky grounds, white sheets without outlines, big friendly words, and one blue thing to do. The same look
+serves the public side (`/inscripciones`, `/foro`, `/login`, invitation) and the panel (`/admin`), which is denser. It
+follows the clickable prototype of the landing repository (`design/sistema/app/`).
 
-- **Public side** (`/inscripciones`, `/foro`, `/login`, invitation, offline page): the landing's voice. Big display titles,
-  whole blue bands, one gold thing to do.
-- **Panel** (`/admin`): the same faces, colours and corners at working size. Paper to work on, a blue rail, quiet panels.
-  Density and speed win over presence: one display title per page and nothing decorative.
+Few words. The reader is `tú`. A title, a field, a button; help only where people get stuck.
 
 ## Colour
 
-One colour scheme. There is no theme toggle, and neither the system's preference nor an old stored choice (`aso-theme`)
-changes anything. Grounds are flat: no gradient, no glow, no card shadow.
+One colour scheme, without a theme toggle. The tokens are in `app/globals.css`, with their values.
 
-| Role | Value | Job |
-| --- | --- | --- |
-| `paper` | `#FFFFFF` | The page, fields, everything you read |
-| `quiet` | `#F0F3FA` | The tint of a panel, a band or a hover on paper |
-| `ink` / `ink-deep` | `#0B2A6F` / `#071D50` | Text; the solid button on light grounds and its hover |
-| `slate` | `#4A5A85` | Secondary text |
-| `blue` / `blue-deep` | `#1440C8` / `#0F33A6` | The ground of a head, the rail and a band; links and focus on light grounds |
-| `gold` | `#F6B418` | Where you act on blue. On paper, only a ground under ink: never text, never an edge |
-| `pale` | `#FFE7A3` | What is chosen or announced, quietly; hover of the gold button |
-| `line` | `#D5DBEA` | Hairlines and tracks. Decorative: never the only edge of a control |
-| `edge` | `#7280A8` | The outline of a control (3:1 on paper and quiet) |
-| `mark`, `bracket` | `#062E5F`, `#2BB2E4` | The two brackets. `bracket` is never text (2.4:1 on white) |
-| `danger`, `warning`, `success` | `#A61B1B`, `#7A4700`, `#1A6B43` | A state, always beside a word; each has a `-soft` ground |
+| Role | Job |
+| --- | --- |
+| `paper`, `wash`, `wash-deep`, `pale` | Grounds: sheets and fields, the sky behind them, its hover, and a quiet tint on a sheet |
+| `ink`, `slate` | Text and secondary text. `ink` is also the ground of the panel's rail |
+| `blue`, `blue-deep` | The thing to do, links and focus; its hover, and quiet buttons |
+| `line`, `edge` | Decorative hairlines; the outline of a control (3:1) |
+| `danger`, `warning`, `success` | A state, always beside a word; each has a `-soft` ground |
 
-Components read the roles that follow the ground: `background`, `foreground`, `muted-foreground`, `link`, `card`, `border`,
-`input`, `ring`, `action` and `on-action`. `data-ground="blue"` on an element repaints them for everything inside, focus
-included: put it on the band and write the children as on paper.
+Components read the roles that follow the ground (`background`, `foreground`, `muted-foreground`, `link`, `card`, `border`,
+`input`, `ring`, `action`, `on-action`). `data-ground="blue"` repaints them for everything inside, focus included.
 
-- One gold thing per blue view, and it is the thing to do.
-- Red is for errors, danger and what needs a person now. A date that is still to come is not red.
-- `design-roles.test.ts` computes every text and ground pair (4.5:1) and every control edge (3:1). Add the pair there when
-  you add a role.
+- Coral belongs to the landing, only for the way into the sign-ups or the forum. There is none in this repository's base.
+- No gold, no brackets, no terminal voice, no uppercase tracked labels.
+- `design-roles.test.ts` computes every text pair (4.5:1) and every control edge (3:1). Add the pair there with the role.
+- The old names listed in `app/globals.css` (`mist`, `sky`, `navy`, `tint-*`…) keep a few screens coherent, none of
+  them in the panel. No new use: replace them when you touch a screen.
 
-### Old names
+## Type and shape
 
-They keep the screens that have not been redesigned coherent. No new use: replace them when you touch a screen, and delete
-the line from `app/globals.css` when its last use goes.
+- Sora for everything (`font-display` is the same face). `font-code` only for what is typed in a terminal or an editor.
+- Titles are sentences. Figures that line up in a column take `tabular-nums`.
+- Corners: 28 px a sheet, 20 px a card inside it, 14 px a field; buttons, pills and tabs are round.
+- What floats (menu, dialog, toast, palette) is a white sheet with a soft shadow. `scrim` is the veil behind a dialog.
+- Every target is at least 44 px, with a visible focus. Nothing scrolls sideways at 320 px. With reduced motion the state
+  stays and the movement goes.
 
-| Old | Now | Old | Now |
-| --- | --- | --- | --- |
-| `navy` | `paper` | `tint-red` / `on-tint-red` | `danger-soft` / `danger` |
-| `navy-deep` | `line` | `tint-blue` / `on-tint-blue` | `pale` / `ink` |
-| `navy-lift` | `quiet` | `tint-navy` / `on-tint-navy` | `line` / `ink` |
-| `sky` / `sky-bright` | `link` (`blue`) / `blue-deep` | `success-tint` | `success-soft` |
-| `mist` | `muted-foreground` (`slate`) | `deep` / `deep-lift` | `blue` / `blue-deep` |
-| `signal` / `signal-press` | `danger` / `danger-deep` | `paper-ring` | `line` |
-| `error` / `ok` | `danger` / `success` | `dash` | `edge` |
-| `font-mono` | nothing (text), `tabular-nums` (figures), `font-code` (code) | | |
+The marks are the official files of `components/brand/`, never redrawn or recoloured, through `app/_components/brand-mark.tsx`.
 
-## Type
+## The panel
 
-| Face | Utility | For |
-| --- | --- | --- |
-| Alfa Slab One | `font-display` | The title of a page and its big dates. Never running text, never under 24 px |
-| Schibsted Grotesk (variable) | `font-sans` | Everything else, 500 to 800 |
-| The reader's own monospaced face | `font-code` | Only what is typed in a terminal or an editor |
+Its styles are `app/admin/admin.css` (`ad-` prefix), on the roles of `app/globals.css`.
 
-- Alfa Slab One has one weight. `font-display` sets it and forbids a synthetic bold; do not add a weight or a width to it.
-- Titles are sentences, not capitals. Below 24 px a title is `font-sans` in bold.
-- Figures that line up in a column take `tabular-nums`. Text with punctuation does not: it opens gaps in an email or a date.
-
-## Shape
-
-- 4 px corners on what you can press, square on everything else. A round shape is only for a radio, a switch, an avatar or
-  a dot.
-- What floats (menu, dialog, toast, palette) is paper with a 2 px ink edge, without a shadow. `scrim` is the veil behind a
-  dialog.
-- Every target is at least 44 px. Focus is a 3 px outline in `ring`, 3 px away; inside a strip that clips, 2 px inwards.
-- Motion shows a change of state, with `ease-out`. With reduced motion the state stays and the movement goes.
-
-## The brackets
-
-`Brackets` (`components/brand/brackets.tsx`) opens the two brackets of the isotype around its children.
-
-- One pair per page, around the active thing. If the page reads the same without them, it goes without them.
-- They never stretch, turn or cross a word: they slide apart as the content grows.
-- They are hidden from assistive technology, so what they say must also be in the text.
-- Today they hold the login. The sign-ups do not use them.
-
-The marks are the official files of `components/brand/`, never redrawn or recoloured, through `BrandLogo` and
-`BrandIsotype` (`app/_components/brand-mark.tsx`); `onBlue` takes the white isotype.
+- Six sections: Inicio, Actividades, Novedades, Foro, La página, Ajustes. A rail in ink from 64rem; on a phone a top bar and a
+  tab bar with the first ones and «Más». The pages of one section share its `h1` and a strip of links (`AreaHead`).
+- The home asks "¿Qué quieres hacer?". Then what is pending, what is coming and the last changes.
+- A list is one sheet of rows: what it is, its state, one or two actions with words, the rest as icons with a name.
+  Filters are pills with their count; ten rows a page.
+- Something new with many answers asks one question at a time, says "Paso 1 de 4" and ends in a review. Editing shows the
+  same groups on one page, with the preview beside it.
+- Inscritos shows how full each activity is and its people. A UNL event has only name and email: no empty columns.
+- What cannot be undone asks first; what can offers «Deshacer» in the toast. Errors stay where they happened.
+- Empty, error and not-found pages say what happened in one line and give the way on.
+- Foro is one card per reported post, however many reports it has. From 1100 px what was said is at the left, on the amber
+  of what waits, and why and the decision at the right; on a phone they stack. Two buttons decide, «Dejar» and «Ocultar»; the
+  rest is behind «…». Once decided the card turns pale and says how it ended, who and when. Members are two columns from 1300 px.
+- «Deshacer» also answers to Ctrl+Z while its toast is up, and after a decision the focus passes to the next card.
 
 ## The sign-ups
 
@@ -123,19 +96,17 @@ The marks are the official files of `components/brand/`, never redrawn or recolo
 | Piece | Where | Use it for |
 | --- | --- | --- |
 | `Button` | `components/ui/button.tsx` | `primary` the thing to do, `line` the other way out, `quiet` a tool, `danger` what cannot be undone |
-| `Input`, `Textarea`, `Select` | `components/ui/` | Every field; they share `field-styles.ts`. An error adds a message with an icon |
-| `Segmented` | `components/ui/segmented.tsx` | One choice among two to five short options |
-| `Switch` | `components/ui/switch.tsx` | A state that is on or off |
-| `AreaTabs`, `StatusFilter`, `Pager` | `app/admin/_components/` | Moving between lists, filtering one, and its pages |
-| `SectionTitle`, `PageHeader` | `app/admin/_components/` | The one title of a page, and the titles inside it |
-| `ListRow`, `Stamp`, `WindowBadge` | `app/admin/_components/` | A row of a list, its date, and its publication state |
-| `EmptyState`, `NotFoundState` | `app/admin/_components/`, `app/_components/` | Nothing yet, and nothing here: always with the way forward |
-| `FormModal`, `useToast` | `app/admin/_components/` | A short form over its list; a short confirmation. Errors stay where they happened |
-| `SitePill`, `AppTopBar`, `IdentityChip` | `app/_components/` | The bar of the public side, the phone bar of the panel, and the account menu |
+| `Input`, `Textarea`, `Select`, `Segmented`, `Switch` | `components/ui/` | Fields, one choice among a few cards, a state that is on or off |
+| `AreaHead`, `PageHeader`, `SectionTitle` | `app/admin/_components/` | The one title of a page, its strip, and the titles inside it |
+| `ListRow`, `OrderedRow`, `WindowBadge`, `StatusFilter`, `Pager` | `app/admin/_components/` | A list and moving through it |
+| `Panel`, `PageFrame`, `FormLayout`, `EditorSplit` | `app/admin/_components/` | A form, and a form with its preview |
+| `EmptyState`, `NotFoundState` | `app/admin/_components/`, `app/_components/` | Nothing yet, and nothing here |
+| `FormModal`, `useToast` | `app/admin/_components/` | A short form over its list; a short confirmation |
+| `SitePill`, `IdentityChip` | `app/_components/` | The bar of the public side, and the account menu everywhere |
 | `GoogleButton` | `app/_components/google-button.tsx` | Google's own colours and mark: the one button that is not ours |
 
 ## Outside the pages
 
-The browser's chrome is `blue` (`THEME_COLOR` in `src/interface/theme/theme.ts`, repeated by the two manifests in
+The browser's chrome is `paper` (`THEME_COLOR` in `src/interface/theme/theme.ts`, repeated by the two manifests in
 `public/`). The forum's app icon is the white isotype on blue, the admin's the colour one on white, so the two apps can be
 told apart. `public/offline.html` repeats the roles by value, because nothing else can be loaded when it is shown.

@@ -111,7 +111,7 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
         onClick={() => setOpen((current) => !current)}
         className={
           tab?.className ??
-          "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
+          "flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded-full px-1.5 transition-colors duration-150 ease-out hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"
         }
       >
         <span className="sr-only">Menú de cuenta: </span>
@@ -130,29 +130,29 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
             <span title={name} className="max-w-48 truncate text-sm font-semibold max-sm:sr-only">
               {chipName(name ?? "")}
             </span>{" "}
-            <span className={cn(PILL, "bg-pale text-mist max-sm:sr-only")}>{roleLabel}</span>
+            <span className={cn(PILL, "bg-wash text-ink max-sm:sr-only")}>{roleLabel}</span>
           </>
         )}
-        {tab ? null : <Icon name="chev" className={cn("hidden size-4 text-mist transition-transform duration-150 ease-out sm:block", open && "rotate-180")} />}
+        {tab ? null : <Icon name="chev" className={cn("hidden size-4 text-muted-foreground transition-transform duration-150 ease-out sm:block", open && "rotate-180")} />}
       </button>
       <div
         ref={panel}
         id={panelId}
         hidden={!open}
-        className={cn("absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-2", tab?.panelClassName)}
+        className={cn("absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-card bg-background p-2 shadow-[0_1.5rem_4.375rem_color-mix(in_srgb,var(--color-ink)_28%,transparent)]", tab?.panelClassName)}
       >
         <div className="grid gap-1.5 px-3 pt-2 pb-3">
           {emergency ? (
             <>
               <span className={cn(PILL, "w-fit bg-destructive text-destructive-foreground")}>{roleLabel}</span>
-              {notice ? <p className="text-sm leading-snug text-mist">{notice}</p> : null}
+              {notice ? <p className="text-sm leading-snug text-muted-foreground">{notice}</p> : null}
             </>
           ) : (
             <div className="grid gap-1">
               <span className="text-sm font-semibold wrap-anywhere">{name}</span>
-              {email ? <span className="font-mono text-xs text-mist wrap-anywhere">{email}</span> : null}
-              <span className={cn(PILL, "w-fit bg-pale text-mist")}>{roleLabel}</span>
-              {notice ? <p className="mt-1.5 text-sm leading-snug text-mist">{notice}</p> : null}
+              {email ? <span className="text-sm text-muted-foreground wrap-anywhere">{email}</span> : null}
+              <span className={cn(PILL, "w-fit bg-wash text-ink")}>{roleLabel}</span>
+              {notice ? <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{notice}</p> : null}
             </div>
           )}
         </div>

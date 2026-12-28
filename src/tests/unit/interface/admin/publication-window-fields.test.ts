@@ -35,7 +35,7 @@ describe("publication window form fields", () => {
       const result = schema.safeParse({ publishAt: value });
 
       expect(result.success, value).toBe(false);
-      expect(result.error?.issues[0]).toMatchObject({ path: ["publishAt"], message: "Indique una fecha y hora válidas." });
+      expect(result.error?.issues[0]).toMatchObject({ path: ["publishAt"], message: "Indica una fecha y hora válidas." });
     }
   });
 });
@@ -81,6 +81,6 @@ describe("window errors", () => {
     expect(mapActionError(new ValidationError("unpublishAt", "unpublishAt must be after publishAt"))).toEqual({
       fieldErrors: { unpublishAt: "La fecha de retiro debe ser posterior a la de publicación." },
     });
-    expect(mapActionError(new ValidationError("publishAt", "x"))).toEqual({ fieldErrors: { publishAt: "Indique una fecha y hora válidas." } });
+    expect(mapActionError(new ValidationError("publishAt", "x"))).toEqual({ fieldErrors: { publishAt: "Indica una fecha y hora válidas." } });
   });
 });

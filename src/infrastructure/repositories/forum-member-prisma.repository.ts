@@ -62,10 +62,10 @@ export class ForumMemberPrismaRepository implements ForumMemberRepository, Forum
   async list({ filter, search }: ForumMemberCriteria, page: { offset: number; limit: number }) {
     const where: Prisma.ForumMemberWhereInput = { ...(filter === "suspended" ? { status: "SUSPENDED" } : {}), ...searchWhere(search, ["displayName", "email"]) };
     const [rows, total] = await Promise.all([
-      prisma.forumMember.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip: page.offset, take: page.limit }),
+      prisma.forumMember.findMany({ where, orderBy: [{ createdAt: "desc" }, { id: "asc" }], skip: page.offset, take: page.limit, include: { _count: { select: { threads: true, replies: true } } } }),
       prisma.forumMember.count({ where }),
     ]);
 
-    return { items: rows.map(toForumMember), total };
+    return { items: rows.map((row) => ({ member: toForumMember(row), postCount: row._count.threads + row._count.replies })), total };
   }
 }

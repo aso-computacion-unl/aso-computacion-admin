@@ -81,7 +81,7 @@ export function SingleImagePanel({ heading, subject, image, altField, upload, re
         <div className="grid justify-items-start gap-3">
           {/* Remote Cloudinary asset, requested at thumbnail size; a plain <img> is enough in the admin. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumbnailUrl(image.url, 320)} alt={image.alt} loading="lazy" decoding="async" width={320} height={Math.round((320 * image.height) / image.width)} className="max-h-72 w-full max-w-xs rounded-xs object-cover" />
+          <img src={thumbnailUrl(image.url, 320)} alt={image.alt} loading="lazy" decoding="async" width={320} height={Math.round((320 * image.height) / image.width)} className="max-h-72 w-full max-w-xs rounded-2xl object-cover" />
           <DeleteButton
             label={subject}
             warning={copy.removeWarning}
@@ -95,12 +95,12 @@ export function SingleImagePanel({ heading, subject, image, altField, upload, re
           />
         </div>
       ) : (
-        <p role="status" className="text-mist">
+        <p role="status" className="text-muted-foreground">
           {copy.empty}
         </p>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="grid gap-4 border-t border-border pt-5">
+      <form onSubmit={handleSubmit} noValidate className="grid gap-4">
         <MediaDropzone
           title={image ? copy.replace : copy.add}
           rules={copy.rules}
@@ -125,14 +125,14 @@ export function SingleImagePanel({ heading, subject, image, altField, upload, re
               aria-invalid={errors[altField] ? true : undefined}
               aria-describedby={errors[altField] ? `${id}-alt-error` : undefined}
             />
-            <small className="text-[0.8125rem] leading-[1.4] text-mist">Obligatoria, para quien no pueda ver la imagen.</small>
+            <small className="text-[0.9375rem] leading-[1.4] text-muted-foreground">Para quien no la puede ver.</small>
             {errors[altField] ? <FieldError id={`${id}-alt-error`}>{errors[altField]}</FieldError> : null}
           </div>
         ) : null}
-        <div aria-live="polite" className="text-sm">
+        <div aria-live="polite">
           {run.result?.error ? <FieldError>{run.result.error}</FieldError> : null}
           {run.result?.success ? (
-            <p role="status" className="font-semibold text-sky">
+            <p role="status" className="font-semibold text-success">
               {copy.saved}
             </p>
           ) : null}

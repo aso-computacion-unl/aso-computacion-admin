@@ -20,11 +20,11 @@ interface NotFoundStateProps {
 export function NotFoundState({ title, children, href, actionLabel }: NotFoundStateProps) {
   return (
     <section data-slot="not-found-state" className="mx-auto grid max-w-xl justify-items-center gap-4 py-10 text-center md:py-16">
-      <span aria-hidden="true" className="grid size-12 place-items-center rounded bg-muted text-foreground">
+      <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-wash text-blue-deep">
         <Icon name="search" className="size-6" />
       </span>
       <h1 className="font-display text-[2rem] leading-[1.1] text-balance">{title}</h1>
-      <p className="max-w-prose text-mist">{children}</p>
+      <p className="max-w-prose text-muted-foreground">{children}</p>
       <Button asChild variant="line">
         <Link href={href}>{actionLabel}</Link>
       </Button>

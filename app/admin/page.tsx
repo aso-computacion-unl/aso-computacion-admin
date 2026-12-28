@@ -1,29 +1,39 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
 
-import { getActiveSessions } from "@/interface/admin/sessions/sessions-admin-read";
-import { getAdminActivityByDay } from "@/interface/admin/audit/audit-activity-read";
+import { Icon, type IconName } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { getAuditLogPage } from "@/interface/admin/audit/audit-admin-read";
-import { actorLabel, entityTypeLabel } from "@/interface/admin/audit/audit-labels";
-import { shortId } from "@/interface/admin/day-groups";
+import { actorLabel } from "@/interface/admin/audit/audit-labels";
 import { getLastDeployStatus } from "@/interface/admin/deploy-status-admin-read";
 import { describeDeployStatus, formatElapsed } from "@/interface/admin/deploy-status-label";
 import { getAdminRegistrationOverview } from "@/interface/admin/event-registrations/registrations-overview-admin-read";
-import { getAdminEventCounts, getAdminEvents } from "@/interface/admin/events/events-admin-read";
-import { getAdminFaqsCounts } from "@/interface/admin/faqs/faqs-admin-read";
-import { getAdminForumMembers, getAdminForumReports } from "@/interface/admin/forum/forum-moderation-read";
+import { groupEvents, todayInLoja } from "@/interface/admin/events/event-timeline";
+import { getAdminEvents } from "@/interface/admin/events/events-admin-read";
+import { getAdminForumReports } from "@/interface/admin/forum/forum-moderation-read";
 import { buildHomeAgenda } from "@/interface/admin/home-agenda";
-import { getAdminNewsCounts, getAdminNewsItems } from "@/interface/admin/news/news-admin-read";
+import { buildAttention } from "@/interface/admin/home-attention";
+import { getAdminNewsItems } from "@/interface/admin/news/news-admin-read";
 import { RESTRICTED_NOTICE } from "@/interface/admin/role-labels";
-import { getAdminTrash } from "@/interface/admin/trash/trash-admin-read";
 import { requirePageSession } from "@/interface/auth/require-page-session";
+import { initialsOf } from "@/interface/forum/forum-display";
+import { cn } from "@/lib/utils";
 
-import { ActivityMap } from "./_components/activity-map";
-import { Drafts, RecentActivity, StatusStrip, Tier, TIER_GRID, UpcomingRegistrations, type ActivityEntry } from "./_components/dashboard-parts";
+import { DateTile, Seats, whenAndWhere } from "./_components/event-row-parts";
 import { PageHeader } from "./_components/page-header";
-import { QuickActions, type LastChange } from "./_components/quick-actions";
+import { SectionTitle } from "./_components/section-title";
 
-// Counts are read on every request.
+// Read on every request.
 export const dynamic = "force-dynamic";
+
+const UPCOMING_SHOWN = 4;
+const CHANGES_SHOWN = 5;
+
+const JOBS: readonly { href: string; icon: IconName; label: string }[] = [
+  { href: "/admin/events/new", icon: "plus", label: "Crear una actividad" },
+  { href: "/admin/registrations", icon: "users", label: "Ver quién se inscribió" },
+  { href: "/admin/news/new", icon: "news", label: "Publicar una novedad" },
+  { href: "/admin/foro/reportes", icon: "msg", label: "Revisar el foro" },
+];
 
 /** A read that fails yields `undefined` instead of taking the whole home down. */
 async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
@@ -34,128 +44,171 @@ async function attempt<T>(read: () => Promise<T>): Promise<T | undefined> {
   }
 }
 
-const TODAY = new Intl.DateTimeFormat("es-EC", { weekday: "long", day: "numeric", month: "short", year: "numeric", timeZone: "America/Guayaquil" });
-
-const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
-
-/** The `$ git status` line under the greeting: only what needs someone, never "todo al día" when a read failed. */
-function statusLine({ openReports, full, scheduled, readable }: { openReports: number; full: number; scheduled: number; readable: boolean }): ReactNode {
-  const parts: ReactNode[] = [];
-
-  if (openReports > 0) parts.push(<><b className="text-foreground">{openReports} {plural(openReports, "reporte", "reportes")}</b> del foro por revisar</>);
-  if (full > 0) parts.push(<><b className="text-foreground">{full} {plural(full, "evento", "eventos")}</b> sin cupos</>);
-  if (scheduled > 0) parts.push(<><b className="text-foreground">{scheduled}</b> {plural(scheduled, "programado", "programados")}</>);
-
-  const rest = parts.length > 0 ? parts.flatMap((part, index) => (index === 0 ? [<span key={index}>{part}</span>] : [" · ", <span key={index}>{part}</span>])) : readable ? "todo al día" : "no pudimos leer todo lo pendiente";
-
-  return (
-    <>
-      <span className="font-mono text-sky">$ git status</span> → {rest}.
-    </>
-  );
-}
-
-export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ acceso?: string | string[]; actividad?: string | string[] }> }) {
-  // Before the reads below, which swallow their own failures: a lost session must redirect, not show dashes.
+export default async function AdminHomePage({ searchParams }: { searchParams: Promise<{ acceso?: string | string[] }> }) {
+  // Before the reads below, which swallow their own failures: a lost session must redirect, not show an empty home.
   const actor = await requirePageSession();
   const isAdmin = actor.role === "ADMIN";
-  const params = await searchParams;
-  const restricted = params.acceso === "restringido";
+  const restricted = (await searchParams).acceso === "restringido";
   const now = new Date();
 
-  const [events, news, reports, overview, eventCounts, newsCounts, faqCounts, deployStatus, activityByDay, audit, sessions, trash, suspended] = await Promise.all([
+  const [events, news, reports, overview, deployStatus, audit] = await Promise.all([
     attempt(getAdminEvents),
     attempt(getAdminNewsItems),
     attempt(() => getAdminForumReports({ status: "open", page: 1 })),
     attempt(getAdminRegistrationOverview),
-    attempt(getAdminEventCounts),
-    attempt(getAdminNewsCounts),
-    attempt(getAdminFaqsCounts),
     getLastDeployStatus(),
-    attempt(getAdminActivityByDay),
-    // The change log and the care of the accounts are the administrator's: an editor's home never asks for them.
+    // The change log is the administrator's: an editor's home never asks for it.
     isAdmin ? attempt(() => getAuditLogPage({ pagina: "1" })) : undefined,
-    isAdmin ? attempt(getActiveSessions) : undefined,
-    isAdmin ? attempt(getAdminTrash) : undefined,
-    isAdmin ? attempt(() => getAdminForumMembers({ filter: "suspended", search: "", page: 1 })) : undefined,
   ]);
 
-  const openReports = reports?.total ?? null;
-  const agenda = events !== undefined && news !== undefined ? buildHomeAgenda({ events, news, openReports, now }) : null;
-  const upcoming = overview?.upcoming ?? null;
-  const scheduled = [...(events ?? []), ...(news ?? [])].filter((item) => !item.isPublished && item.publishAt !== null && item.publishAt.getTime() > now.getTime()).length;
-  const deploy = deployStatus === undefined ? undefined : describeDeployStatus(deployStatus, now);
+  const agenda = buildHomeAgenda({ events: events ?? [], news: news ?? [], openReports: reports?.total ?? null, now });
+  const pending = buildAttention({ openReports: agenda.openReports, upcoming: overview?.upcoming ?? [], drafts: agenda.drafts, now });
+  const unread = [events, news, reports, overview].includes(undefined);
+  const moreDrafts = agenda.draftsTotal - agenda.drafts.length;
+  const upcoming = events && groupEvents(events, todayInLoja(now)).upcoming.slice(0, UPCOMING_SHOWN);
+  const seats = new Map((overview?.upcoming ?? []).map((row) => [row.id, row]));
   const names = new Map((audit?.users ?? []).map((user) => [user.id, user.name]));
-  const newest = audit?.items[0];
-  const lastChange: LastChange | null = newest ? { hash: shortId(newest.id), summary: newest.summary, elapsed: formatElapsed(newest.at, now) } : null;
-  const activity: ActivityEntry[] | null = audit
-    ? audit.items.map((entry) => ({
-        id: entry.id,
-        when: formatElapsed(entry.at, now),
-        what: entityTypeLabel(entry.entityType),
-        who: actorLabel(entry, names),
-        emergency: entry.actorKind === "break_glass",
-        summary: entry.summary,
-      }))
-    : null;
-  // The change log is a narrow secondary column beside the drafts, with or without drafts; an editor has no log.
-  const draftsSpan = isAdmin ? "lg:col-span-8" : "lg:col-span-12";
-  // The emergency access has no person to greet.
-  const firstName = actor.kind === "break_glass" ? undefined : actor.name.trim().split(/\s+/)[0];
+  const deploy = deployStatus === undefined ? undefined : describeDeployStatus(deployStatus, now);
 
   return (
-    <div className="grid gap-8">
-      {/* The greeting and the map share a baseline and a hairline under them: one band, not two loose pieces. */}
-      <div className="border-b border-border pb-5 md:[&>header]:items-end">
-        <PageHeader
-          title={firstName ? `Hola, ${firstName}` : "Hola"}
-          status={`${TODAY.format(now)} · Loja`}
-          description={statusLine({
-            openReports: openReports ?? 0,
-            full: (upcoming ?? []).filter((row) => row.state === "full").length,
-            scheduled,
-            readable: reports !== undefined && overview !== undefined && agenda !== null,
-          })}
-          // An unreadable log shows no map rather than sixteen empty weeks; a log with no change, one line instead of grey squares.
-          action={
-            activityByDay === undefined ? null : activityByDay.total > 0 ? (
-              <ActivityMap days={activityByDay.days} own={activityByDay.scope === "own"} />
-            ) : (
-              <p className="font-mono text-xs text-mist">{`Sin cambios ${activityByDay.scope === "own" ? "tuyos" : "del equipo"} en 16 semanas · el mapa se llena con cada cambio guardado`}</p>
-            )
-          }
-        />
-      </div>
+    <div className="ad-page">
+      <PageHeader title="¿Qué quieres hacer?" />
 
       {restricted ? (
-        <p role="status" className="border-l-2 border-dashed border-signal pl-4 text-mist">
+        <p role="status" className="flex items-center gap-2.5 rounded-[1.25rem] bg-warning-soft px-4.5 py-3.5 text-warning">
+          <Icon name="lock" />
           {RESTRICTED_NOTICE}
         </p>
       ) : null}
 
-      <Tier id="tier-attention" title="Necesita atención">
-        <div className={TIER_GRID}>
-          <div className="min-w-0 lg:col-span-5">
-            <QuickActions openReports={openReports} lastDraft={agenda?.drafts[0] ?? null} lastChange={lastChange} />
-          </div>
-          <UpcomingRegistrations rows={upcoming} className="lg:col-span-7" />
-        </div>
-      </Tier>
+      <ul className="ad-jobs">
+        {JOBS.map((job) => (
+          <li key={job.href}>
+            <Link href={job.href}>
+              <Icon name={job.icon} className="size-7" />
+              <b>{job.label}</b>
+            </Link>
+          </li>
+        ))}
+      </ul>
 
-      <Tier id="tier-work" title="Tu trabajo">
-        <div className={TIER_GRID}>
-          <Drafts drafts={agenda?.drafts ?? null} total={agenda?.draftsTotal ?? 0} scheduled={scheduled} className={draftsSpan} />
-          {isAdmin ? <RecentActivity entries={activity} page={Number(params.actividad)} className="lg:col-span-4" /> : null}
-        </div>
-      </Tier>
+      <div className="ad-beside">
+        <div className="ad-stack">
+          <section aria-labelledby="home-pending" className="ad-sheet grid gap-3">
+            <SectionTitle id="home-pending">Pendiente</SectionTitle>
+            {unread ? <p className="text-danger">No pudimos leer todo. Recarga la página en un momento.</p> : null}
+            {pending.length > 0 ? (
+              <ul className="ad-rows">
+                {pending.map((item) => (
+                  <li key={item.id} className="ad-row min-h-0">
+                    <div className="ad-name">
+                      <h3>{item.title}</h3>
+                      {item.detail ? <p>{item.detail}</p> : null}
+                    </div>
+                    <Button asChild size="sm" variant="line">
+                      <Link href={item.href}>
+                        {item.action}
+                        <span className="sr-only">: {item.title}</span>
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : unread ? null : (
+              <p className="text-muted-foreground">Todo al día.</p>
+            )}
+            {moreDrafts > 0 ? <p className="text-muted-foreground">{moreDrafts === 1 ? "Y 1 más sin publicar." : `Y ${moreDrafts} más sin publicar.`}</p> : null}
+          </section>
 
-      <Tier id="tier-status" title="Estado">
-        <StatusStrip
-          deploy={deploy}
-          published={{ events: eventCounts?.published ?? null, news: newsCounts?.published ?? null, faqs: faqCounts?.published ?? null }}
-          account={isAdmin ? { sessions: sessions?.sessions.length ?? null, suspended: suspended?.total ?? null, trash: trash?.length ?? null } : null}
-        />
-      </Tier>
+          <section aria-labelledby="home-upcoming" className="ad-sheet grid gap-3">
+            <div className="ad-title">
+              <SectionTitle id="home-upcoming">Lo que viene</SectionTitle>
+              <Link href="/admin/events" className="ad-link">
+                Ver todas
+              </Link>
+            </div>
+            {upcoming && upcoming.length > 0 ? (
+              <ul className="ad-rows">
+                {upcoming.map((event) => {
+                  const row = seats.get(event.id);
+
+                  return (
+                    <li key={event.id} className="ad-row">
+                      <DateTile date={event.date} precision={event.datePrecision} />
+                      <div className="ad-name">
+                        <h3>{event.title}</h3>
+                        <p>{whenAndWhere(event)}</p>
+                      </div>
+                      {row ? <Seats row={row} className="w-44" /> : null}
+                      <Button asChild size="sm" variant="line">
+                        <Link href={row ? `/admin/registrations?evento=${event.id}` : `/admin/events/${event.id}/edit`}>
+                          {row ? "Ver inscritos" : "Editar"}
+                          <span className="sr-only">: {event.title}</span>
+                        </Link>
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : upcoming ? (
+              <p className="text-muted-foreground">No hay actividades por venir.</p>
+            ) : (
+              <p className="text-danger">No pudimos leer las actividades.</p>
+            )}
+          </section>
+        </div>
+
+        <aside className="ad-stack">
+          {isAdmin ? (
+            <section aria-labelledby="home-changes" className="ad-sheet grid gap-3">
+              <div className="ad-title">
+                <SectionTitle id="home-changes">Últimos cambios</SectionTitle>
+                <Link href="/admin/registro" className="ad-link">
+                  Ver todos
+                </Link>
+              </div>
+              {audit === undefined ? (
+                <p className="text-danger">No pudimos leer el historial.</p>
+              ) : audit.items.length === 0 ? (
+                <p className="text-muted-foreground">Todavía no hay cambios.</p>
+              ) : (
+                <ol className="grid gap-4">
+                  {audit.items.slice(0, CHANGES_SHOWN).map((entry) => {
+                    const who = actorLabel(entry, names);
+                    const emergency = entry.actorKind === "break_glass";
+
+                    return (
+                      <li key={entry.id} className="flex gap-2 leading-snug">
+                        <span aria-hidden="true" className={cn("ad-avatar", emergency && "bg-danger-soft! text-danger!")}>
+                          {emergency ? <Icon name="alert" className="size-4" /> : initialsOf(who)}
+                        </span>
+                        <span className="min-w-0 wrap-anywhere">
+                          {entry.summary}
+                          <small className={cn("block text-[0.9375rem]", emergency ? "text-danger" : "text-muted-foreground")}>
+                            {who}, {formatElapsed(entry.at, now)}
+                          </small>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          ) : null}
+
+          <section aria-labelledby="home-site" className="ad-sheet grid gap-2">
+            <SectionTitle id="home-site">La página</SectionTitle>
+            {deploy ? (
+              <div role="status" className="grid gap-1">
+                <p className={deploy.tone === "failed" ? "font-semibold text-danger" : "text-muted-foreground"}>{deploy.text}</p>
+                {deploy.tone === "failed" && deploy.hint ? <p className="text-[0.9375rem] text-muted-foreground">{deploy.hint}</p> : null}
+              </div>
+            ) : (
+              <p className="text-danger">No pudimos leer la última actualización.</p>
+            )}
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

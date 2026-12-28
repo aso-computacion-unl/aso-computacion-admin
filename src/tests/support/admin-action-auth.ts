@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { AUTH_COOKIE_NAME } from "@/infrastructure/auth/session-jwt";
 import { expectGuardFirstInEveryAction } from "@/tests/support/guard-first";
 
-const SESSION_EXPIRED = { error: "Su sesión expiró. Inicie sesión de nuevo." };
+const SESSION_EXPIRED = { error: "Tu sesión expiró. Inicia sesión de nuevo." };
 
 export interface AdminActionAuthSuite {
   /** Repository-relative path of the actions module, read by the guard-first check. */

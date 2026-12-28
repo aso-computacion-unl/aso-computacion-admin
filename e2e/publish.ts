@@ -10,4 +10,4 @@ export async function publish(page: Page) {
 }
 
 /** The toast and the line next to the button after a publish. */
-export const PUBLISHED_TEXT = "Publicado. El sitio se actualiza en un minuto.";
+export const PUBLISHED_TEXT = "Publicado. Se verá en la página en un minuto.";

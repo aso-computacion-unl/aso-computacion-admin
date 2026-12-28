@@ -22,7 +22,7 @@ export default async function EditSocialLinkPage({ params }: EditSocialLinkPageP
   return (
     <FormLayout
       backHref="/admin/socials"
-      backLabel="Volver a redes"
+      backLabel="Redes"
       title={link.label}
       status={recordStatus(link.isPublished, "f")}
     >

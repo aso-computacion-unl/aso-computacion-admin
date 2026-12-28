@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { listMock } = vi.hoisted(() => ({ listMock: vi.fn() }));
 
 vi.mock("@/interface/admin/board/board-members-admin-read", () => ({ getAdminBoardMembers: listMock }));
+vi.mock("@/interface/auth/require-page-session", () => ({ requirePageSession: vi.fn(async () => ({ kind: "user", role: "ADMIN", name: "Ana Pérez" })) }));
 vi.mock("@/interface/admin/board/actions", () => ({ trashBoardMember: vi.fn(), moveBoardMember: vi.fn(), setBoardMemberPublished: vi.fn() }));
 vi.mock("@/interface/admin/trash/actions", () => ({ restoreTrashed: vi.fn() }));
 vi.mock("@/interface/admin/bulk/actions", () => ({ bulkSetPublished: vi.fn(), bulkTrash: vi.fn() }));
@@ -28,23 +29,22 @@ beforeEach(() => {
 });
 
 describe("the board page", () => {
-  it("lists every member, not only the first few, with the count the head announces", async () => {
+  it("lists every member, not only the first few", async () => {
     listMock.mockResolvedValue(Array.from({ length: 7 }, (_, index) => member(index, true)));
 
     const html = renderToStaticMarkup(await AdminBoardPage());
 
-    expect(html).toContain("7 publicados");
     for (let index = 0; index < 7; index += 1) expect(html).toContain(`Integrante ${index}`);
   });
 
-  it("opens with the Contenido tabs, Directiva lit, and one '+ Crear' where the head used to have its own button", async () => {
+  it("opens under La página, with Directiva lit and one way to add a person", async () => {
     listMock.mockResolvedValue([member(0, true)]);
 
     const html = renderToStaticMarkup(await AdminBoardPage());
 
-    expect(html).toContain('aria-label="Tipo de contenido"');
+    expect(html).toMatch(/<h1[^>]*>La página<\/h1>/);
     expect(html).toMatch(/<a[^>]*href="\/admin\/board"[^>]*aria-current="page"|<a[^>]*aria-current="page"[^>]*href="\/admin\/board"/);
-    expect(html.match(/Crear<\/span><\/a>/g)).toHaveLength(1);
+    expect(html.match(/href="\/admin\/board\/new"/g)).toHaveLength(1);
   });
 });
 
@@ -65,7 +65,6 @@ describe("a board row streamed from the server", () => {
         OrderedRow,
         {
           id: "member-0",
-          published: true,
           position: 1,
           label: "Integrante 0",
           editHref: "/admin/board/member-0/edit",

@@ -66,10 +66,10 @@ describe("the board member editor", () => {
     expect(host.textContent).not.toContain("Los borradores no salen");
   });
 
-  it("groups its fields under «Contenido», with its purpose, and «Publicación» (S5)", async () => {
+  it("groups its fields under «Contenido» and «Publicación» (S5)", async () => {
     const found = groups(await mountMember());
 
-    expect(found.map(({ title, purpose }) => [title, purpose])).toEqual([["Contenido", "Cómo aparece en la directiva"], ["Publicación", null]]);
+    expect(found.map(({ title, purpose }) => [title, purpose])).toEqual([["Contenido", null], ["Publicación", null]]);
     expect(found[0]!.labels).toEqual(["Nombre", "Cargo", "Descripción de la foto"]);
     expect(found[1]!.labels.join()).toContain("Publicado");
   });
@@ -77,7 +77,7 @@ describe("the board member editor", () => {
   it("still says why a member without a photo cannot be published", async () => {
     const host = await mountMember(ok, { isPublished: false, photoAlt: "" }, { hasPhoto: false });
 
-    expect(host.textContent).toContain("Sin foto no se puede publicar");
+    expect(host.textContent).toContain("Primero agrega la foto.");
   });
 
   it("shows its counters only near the limit", async () => {
@@ -137,30 +137,30 @@ describe("the board member editor", () => {
     expect(action).toHaveBeenCalledTimes(1);
     expect((action.mock.calls[0]![1] as FormData).get("role")).toBe("Vicepresidenta");
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Publicado. El sitio se actualiza en un minuto.");
+    expect(host.textContent).toContain("Publicado. Se verá en la página en un minuto.");
   });
 
   it("closes the preview when the server refuses a member without a photo, so the error is in sight", async () => {
-    const host = await mountMember(async () => ({ fieldErrors: { photo: "Suba una foto antes de publicar." } }), { isPublished: false, photoAlt: "" }, { hasPhoto: false });
+    const host = await mountMember(async () => ({ fieldErrors: { photo: "Sube una foto antes de publicar." } }), { isPublished: false, photoAlt: "" }, { hasPhoto: false });
 
     await click(switchNamed(host, "Publicado"));
     await click(primary(host));
     await click(version("before"));
-    expect(dialog()!.textContent).toContain("Todavía no está en el sitio");
+    expect(dialog()!.textContent).toContain("Todavía no está en la página");
 
     await click(inDialog("Sí, publicar"));
     await settle();
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Suba una foto antes de publicar.");
+    expect(host.textContent).toContain("Sube una foto antes de publicar.");
   });
 });
 
 describe("the pillar editor", () => {
-  it("groups its fields under «Contenido», with its purpose, and «Publicación» (S5)", async () => {
+  it("groups its fields under «Contenido» and «Publicación» (S5)", async () => {
     const found = groups(await mountPillar());
 
-    expect(found.map(({ title, purpose }) => [title, purpose])).toEqual([["Contenido", "La tarjeta del pilar en la portada"], ["Publicación", null]]);
+    expect(found.map(({ title, purpose }) => [title, purpose])).toEqual([["Contenido", null], ["Publicación", null]]);
     expect(found[0]!.labels).toEqual(["Palabra", "Título", "Texto", "Descripción de la imagen"]);
     expect(found[1]!.labels.join()).toContain("Publicado");
   });
@@ -214,7 +214,7 @@ describe("the pillar editor", () => {
     await click(primary(host));
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
     expect(action).not.toHaveBeenCalled();
   });
 

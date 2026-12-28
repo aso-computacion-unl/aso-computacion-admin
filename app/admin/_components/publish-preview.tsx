@@ -9,7 +9,7 @@ import type { ActionResult } from "@/interface/admin/action-result";
 
 import { changeText, diffFields, type PublishField } from "./publish-diff";
 
-export const PUBLISHED_MESSAGE = "Publicado. El sitio se actualiza en un minuto.";
+export const PUBLISHED_MESSAGE = "Publicado. Se verá en la página en un minuto.";
 
 /** The props every publishable editor form takes (the event form types its own action). */
 export interface PublishFormProps<Values, Action = (prevState: ActionResult | null, formData: FormData) => Promise<ActionResult>> {
@@ -77,20 +77,15 @@ export function Changed({ on, children }: { on: boolean; children: ReactNode }) 
 
   return (
     <>
-      <mark className="rounded-xs bg-tint-blue px-0.5 text-on-tint-blue underline decoration-[1.5px] decoration-dotted underline-offset-4">{children}</mark>
-      <span className="ml-2 rounded-xs bg-on-tint-blue px-1.5 py-1 align-middle font-mono text-[0.625rem] leading-none font-bold tracking-wider text-tint-blue uppercase">Cambió</span>
+      <mark className="rounded-md bg-wash px-1 text-inherit underline decoration-blue decoration-2 decoration-dotted underline-offset-4">{children}</mark>
+      <span className="ad-chip ml-2 align-middle text-[0.8125rem]! tracking-normal">Cambió</span>
     </>
   );
 }
 
-/** The numbered section label of the landing ("01 Línea de tiempo"). */
-export function SiteSection({ number, children }: { number: string; children: ReactNode }) {
-  return (
-    <p className="mb-4 flex items-center gap-3 font-mono text-xs font-semibold tracking-widest uppercase">
-      <b className="grid h-6 min-w-8.5 place-items-center bg-ink font-semibold text-paper">{number}</b>
-      {children}
-    </p>
-  );
+/** The part of the page the item is in. */
+export function SiteSection({ children }: { children: ReactNode }) {
+  return <p className="mb-4 text-muted-foreground">{children}</p>;
 }
 
 const TABBABLE = 'button:not(:disabled), input[type="radio"]:checked';
@@ -126,7 +121,7 @@ export function PublishPreview<V extends { [K in keyof V]: string | boolean }>({
   const [opener] = useState(returnTo);
   const changes = before ? diffFields(before, after, fields) : [];
   const changed = new Set(shown === "after" ? changes.map((change) => change.name) : []);
-  const status = before === null ? "Nuevo en el sitio" : changes.length === 0 ? "Sin cambios" : `${changes.length} ${changes.length === 1 ? "cambio" : "cambios"}`;
+  const status = before === null ? "Nuevo en la página" : changes.length === 0 ? "Sin cambios" : `${changes.length} ${changes.length === 1 ? "cambio" : "cambios"}`;
 
   useEffect(() => {
     const overflow = document.body.style.overflow;
@@ -162,36 +157,33 @@ export function PublishPreview<V extends { [K in keyof V]: string | boolean }>({
   }
 
   return createPortal(
-    <div ref={root} data-area="admin" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={handleKeyDown} className="fixed inset-0 z-50 flex flex-col bg-muted pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] outline-none">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-[3px] border-foreground bg-card px-4 py-3 md:px-8">
-        <h2 id={titleId} className="font-display text-2xl leading-none md:text-3xl">
+    <div ref={root} data-area="admin" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={handleKeyDown} className="fixed inset-0 z-50 flex flex-col bg-wash pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] outline-none">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 bg-paper px-4 py-3 md:px-8">
+        <h2 id={titleId} className="font-display text-[clamp(1.5rem,2.3vw,2.25rem)] leading-tight">
           Así queda
         </h2>
-        <Segmented legend="Versión del sitio" name="preview-version" value={shown} options={VERSIONS} onChange={(value) => setShown(value as "before" | "after")} columnsClassName="grid-cols-2" className="w-full md:w-72" />
+        <Segmented legend={<span className="sr-only">Versión de la página</span>} name="preview-version" value={shown} options={VERSIONS} onChange={(value) => setShown(value as "before" | "after")} className="w-full md:w-80" />
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-8">
         <div className="mx-auto grid max-w-4xl gap-6">
           <p role="status" className="sr-only">
-            {shown === "after" ? "Mostrando Después: así queda el sitio." : "Mostrando Antes: así está el sitio ahora."}
+            {shown === "after" ? "Mostrando Después: así queda la página." : "Mostrando Antes: así está la página ahora."}
           </p>
-          <div data-slot="publish-site" className="overflow-hidden rounded-card bg-card shadow-[0_0_0_1.5px_var(--color-paper-ring)]">
-            <div className="bg-deep px-4 py-2.5 font-mono text-xs text-white">Sitio público</div>
-            <div className="p-4 md:p-8">
+          <div data-slot="publish-site" className="ad-sheet md:p-8">
               {shown === "before" && before === null ? (
-                <p className="rounded-control border-2 border-dashed border-dash p-8 text-center text-mist">Todavía no está en el sitio. Al publicar, aparecerá así: pase a «Después».</p>
+                <p className="text-muted-foreground">Todavía no está en la página.</p>
               ) : (
                 render(shown === "before" ? before! : after, changed, before)
               )}
-            </div>
           </div>
           {before !== null && changes.length > 0 ? (
-            <section data-slot="publish-changes" aria-labelledby={changesId} className="grid gap-2">
-              <h3 id={changesId} className="text-sm font-[650]">
+            <section data-slot="publish-changes" aria-labelledby={changesId} className="ad-sheet grid gap-3">
+              <h3 id={changesId} className="text-[1.3125rem] font-semibold tracking-[-0.02em]">
                 Qué cambia
               </h3>
-              <ul className="grid gap-1.5 text-sm">
+              <ul className="grid gap-1.5">
                 {changes.map((change) => (
-                  <li key={change.name} className="rounded-sm bg-tint-blue px-3 py-2 text-on-tint-blue">
+                  <li key={change.name} className="rounded-2xl bg-pale px-4 py-2.5 wrap-anywhere">
                     {changeText(change)}
                   </li>
                 ))}
@@ -200,7 +192,7 @@ export function PublishPreview<V extends { [K in keyof V]: string | boolean }>({
           ) : null}
         </div>
       </div>
-      <div className="grid gap-3 border-t-[3px] border-foreground bg-card px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:flex md:items-center md:px-8">
+      <div className="grid gap-3 bg-paper px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:flex md:items-center md:px-8">
         <p className="font-semibold">{status}</p>
         <div className="grid grid-cols-2 gap-2.5 md:ml-auto md:flex">
           <Button variant="line" aria-disabled={sending || undefined} onClick={() => (sending ? undefined : onKeepEditing())}>

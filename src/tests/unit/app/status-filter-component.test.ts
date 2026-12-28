@@ -21,9 +21,9 @@ describe("StatusFilter", () => {
   it("shows each option's count: all, published and drafts", () => {
     const html = render("todos");
 
-    expect(html).toMatch(/Todos<span[^>]*>5</);
-    expect(html).toMatch(/Publicados<span[^>]*>3</);
-    expect(html).toMatch(/Borradores<span[^>]*>2</);
+    expect(html).toMatch(/Todas <small[^>]*>5</);
+    expect(html).toMatch(/Publicadas <small[^>]*>3</);
+    expect(html).toMatch(/Borradores <small[^>]*>2</);
   });
 
   it("marks only the current option", () => {
@@ -40,11 +40,11 @@ describe("StatusFilter", () => {
 
 describe("FilterEmpty", () => {
   it("says which state has nothing and links back to the whole list", () => {
-    const published = renderToStaticMarkup(createElement(FilterEmpty, { path: "/admin/events", filter: "publicados", noun: "eventos" }));
-    const drafts = renderToStaticMarkup(createElement(FilterEmpty, { path: "/admin/events", filter: "borradores", noun: "eventos" }));
+    const published = renderToStaticMarkup(createElement(FilterEmpty, { path: "/admin/events", filter: "publicados" }));
+    const drafts = renderToStaticMarkup(createElement(FilterEmpty, { path: "/admin/events", filter: "borradores" }));
 
-    expect(published).toContain("No hay eventos publicados.");
-    expect(drafts).toContain("No hay eventos en borrador.");
+    expect(published).toContain("Nada publicado.");
+    expect(drafts).toContain("Ningún borrador.");
     expect(drafts).toContain('href="/admin/events"');
   });
 });

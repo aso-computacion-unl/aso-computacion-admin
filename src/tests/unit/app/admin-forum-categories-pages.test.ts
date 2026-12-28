@@ -44,52 +44,38 @@ describe("the forum categories list page", () => {
     expect(dynamic).toBe("force-dynamic");
   });
 
-  it("with no category: an empty state that says why it matters and offers to create the first one", async () => {
+  it("with no category: says why it matters, next to the way to add one", async () => {
     const html = await renderList();
 
-    expect(html).toContain("Categorías del foro");
-    expect(html).toContain("0 categorías");
+    expect(html).toMatch(/<h1[^>]*>Foro<\/h1>/);
     expect(html).toContain('data-slot="empty-state"');
-    expect(html).toContain("Todavía no hay categorías");
-    expect(html).toContain("no pueden abrir hilos");
+    expect(html).toContain("Sin categorías nadie puede preguntar.");
     expect(html).toContain('href="/admin/foro/categorias/new"');
-    expect(html).toContain("Crear la primera categoría");
-    expect(html).not.toContain('data-slot="category-row"');
-    expect(html).not.toContain("En el orden del foro");
+    expect(html).not.toContain('data-slot="list-row"');
   });
 
-  it("lists the categories in forum order with their slug, description, thread count and an edit link each", async () => {
+  it("lists the categories in forum order with their description, how many questions they hold and an edit link each", async () => {
     seed();
 
     const html = await renderList();
 
-    expect(html).toContain("2 categorías");
-    expect(html).not.toContain('data-slot="empty-state"');
-    expect(html.indexOf("Programación")).toBeLessThan(html.indexOf("Materias"));
-    expect(html).toContain("/foro?categoria=programacion");
-    expect(html).toContain("Código y errores");
-    expect(html).toContain("2 hilos");
-    expect(html).toContain("0 hilos");
-    expect(html).toContain('href="/admin/foro/categorias/c1/edit"');
-    expect(html).toContain('href="/admin/foro/categorias/c2/edit"');
-    expect(html).toContain("Eliminar: Programación");
-    expect(html).toContain('href="/admin/foro/categorias/new"');
-    expect(html).toContain("Agregar categoría");
-  });
-
-  it("groups the rows under a heading, in one ordered list numbered from 01 with a heading per category", async () => {
-    seed();
-
-    const html = await renderList();
-
-    expect(html).toMatch(/<section aria-labelledby="categories-group"/);
-    expect(html).toMatch(/<h2[^>]*id="categories-group"[^>]*>En el orden del foro<\/h2>/);
-    expect(html).toContain("La 01 se muestra primero");
     expect(html).toMatch(/<ol aria-label="Categorías del foro, en el orden en que se muestran"/);
-    expect(html.match(/data-slot="category-row"/g)).toHaveLength(2);
-    expect(html.indexOf(">01<")).toBeLessThan(html.indexOf(">02<"));
-    expect(html).toMatch(/<h3[^>]*><a [^>]*href="\/admin\/foro\/categorias\/c1\/edit"[^>]*>Programación<\/a><\/h3>/);
+    expect(html.match(/data-slot="list-row"/g)).toHaveLength(2);
+    expect(html.indexOf("Programación")).toBeLessThan(html.indexOf("Materias"));
+    expect(html).toContain("Código y errores");
+    expect(html).toContain("2 preguntas");
+    expect(html).toContain("0 preguntas");
+    expect(html).toMatch(/<h2><a [^>]*href="\/admin\/foro\/categorias\/c1\/edit"[^>]*>Programación<\/a><\/h2>/);
     expect(html).toContain('aria-label="Editar: Materias"');
+  });
+
+  it("offers to delete only an empty category", async () => {
+    seed();
+
+    const html = await renderList();
+
+    expect(html).toContain("Eliminar: Materias");
+    expect(html).not.toContain("Eliminar: Programación");
   });
 
   it("sends an editor to the restricted notice and a visitor to the login", async () => {
@@ -105,28 +91,11 @@ describe("the new forum category page", () => {
   it("shows an admin the form, framed like the other create pages", async () => {
     const html = await renderNew();
 
-    expect(html).toContain("Nueva categoría");
-    expect(html).toContain("Volver a categorías");
+    expect(html).toMatch(/<h1[^>]*>Agregar una categoría<\/h1>/);
     expect(html).toContain('href="/admin/foro/categorias"');
-    expect(html).toContain("sin guardar");
-    expect(html).toContain('name="name"');
-    expect(html).toContain('name="description"');
-    expect(html).toContain('name="slug"');
-    expect(html).toContain("Crear categoría");
-    expect(html).toContain('data-slot="action-bar"');
-  });
-
-  it("puts the fields in one group at one width, with the address prefix, and the card holds only the button", async () => {
-    const html = await renderNew();
-
-    expect(html).toMatch(/<p[^>]*>Categoría del foro<\/p><h1[^>]*>Nueva categoría<\/h1>/);
-    expect(html).toMatch(/<h2[^>]*>Cómo aparece en el foro<\/h2>/);
-    expect(html.match(/@xl:col-span-12/g)).toHaveLength(3);
+    for (const name of ["name", "description", "slug"]) expect(html).toContain(`name="${name}"`);
     expect(html).toContain("/foro?categoria=");
-    expect(html).toContain('data-slot="category-side"');
-    expect(html).not.toContain("En el foro<");
-    expect(html).not.toContain("Hilos en la categoría");
-    expect(html.indexOf('data-slot="category-side"')).toBeLessThan(html.indexOf("Crear categoría"));
+    expect(html).toContain('data-slot="action-bar"');
   });
 
   it("does not show an editor the form: it sends them away before rendering it", async () => {
@@ -143,7 +112,7 @@ describe("the new forum category page", () => {
 });
 
 describe("the edit forum category page", () => {
-  it("fills the form with the category and says how many threads it holds", async () => {
+  it("fills the form with the category, under its name", async () => {
     seed();
 
     const html = await renderEdit("c1");
@@ -152,30 +121,7 @@ describe("the edit forum category page", () => {
     expect(html).toContain('value="Programación"');
     expect(html).toContain('value="programacion"');
     expect(html).toContain("Código y errores");
-    expect(html).toMatch(/<dd[^>]*>2<span[^>]*>hilos<\/span><\/dd>/);
     expect(html).toContain("Guardar cambios");
-  });
-
-  it("names the category under the eyebrow without repeating its thread count in the header", async () => {
-    seed();
-
-    const html = await renderEdit("c1");
-    const header = html.slice(html.indexOf('data-slot="page-header"'), html.indexOf("</header>"));
-
-    expect(header).toMatch(/<p[^>]*>Categoría del foro<\/p><h1[^>]*>Programación<\/h1>/);
-    expect(header).not.toContain("hilos");
-  });
-
-  it("shows the «En el foro» card: threads first, then the current address, then the save button", async () => {
-    seed();
-
-    const html = await renderEdit("c1");
-    const card = html.slice(html.indexOf('data-slot="category-side"'));
-
-    expect(card).toMatch(/<section aria-labelledby="([^"]+)"[^>]*><h2[^>]*id="\1"[^>]*>En el foro<\/h2>/);
-    expect(card.indexOf("Hilos en la categoría")).toBeLessThan(card.indexOf("Dirección actual"));
-    expect(card).toMatch(/<dt[^>]*>Dirección actual<\/dt><dd[^>]*>\/foro\?categoria=(<!-- -->)?programacion<\/dd>/);
-    expect(card.indexOf("Dirección actual")).toBeLessThan(card.indexOf("Guardar cambios"));
   });
 
   it("is the admin's not-found page for an id that does not exist", async () => {

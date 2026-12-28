@@ -49,14 +49,14 @@ export function SectionJumps({ label, items }: SectionJumpsProps) {
   }, [items]);
 
   return (
-    <nav aria-label={label} className="-mb-2 flex flex-wrap gap-2 lg:hidden">
+    <nav aria-label={label} className="flex flex-wrap gap-2 lg:hidden">
       {items.map((item) => (
         <a
           key={item.href}
           href={item.href}
           aria-current={current === item.href ? "location" : undefined}
           onClick={() => setCurrent(item.href)}
-          className="inline-flex min-h-11 items-center rounded bg-card px-4 text-sm font-semibold transition-colors duration-150 ease-out hover:bg-foreground/8 aria-[current=location]:bg-foreground/14 focus-visible:outline-2 focus-visible:outline-sky"
+          className="inline-flex min-h-11 items-center rounded-full bg-paper px-4.5 font-semibold text-muted-foreground transition-colors aria-[current=location]:bg-ink aria-[current=location]:text-paper"
         >
           {item.label}
         </a>

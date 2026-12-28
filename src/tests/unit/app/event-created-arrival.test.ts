@@ -42,7 +42,7 @@ describe("EventCreatedArrival", () => {
     const host = await mount(page());
 
     // The toast reads its message, then the hidden label of its close button.
-    expect(toastsIn(host)).toEqual(["Evento creado. Agregue las fotos.Cerrar aviso"]);
+    expect(toastsIn(host)).toEqual(["Actividad guardada. Agrega las fotos.Cerrar aviso"]);
   });
 
   it("moves focus to the photo drop zone", async () => {

@@ -37,14 +37,14 @@ describe("deleteInBatches", () => {
   });
 
   it("keeps the results of the batches that finished when a later request is refused, and stops there", async () => {
-    const run = vi.fn(async (batch: string[]): Promise<OrphanDeleteResult> => (run.mock.calls.length === 1 ? okFor(batch) : { error: "Elija entre 1 y 5 imágenes." }));
+    const run = vi.fn(async (batch: string[]): Promise<OrphanDeleteResult> => (run.mock.calls.length === 1 ? okFor(batch) : { error: "Elige entre 1 y 5 imágenes." }));
 
     const outcome = await deleteInBatches(ids(ORPHAN_DELETE_MAX * 3), run);
 
     expect(run).toHaveBeenCalledTimes(2);
     expect(outcome.results.every((result) => result.ok)).toBe(true);
     expect(outcome.results).toHaveLength(ORPHAN_DELETE_MAX);
-    expect(outcome.problem).toBe("Elija entre 1 y 5 imágenes.");
+    expect(outcome.problem).toBe("Elige entre 1 y 5 imágenes.");
   });
 
   it("says deleted images may exist when a request never answers, without calling them failures", async () => {

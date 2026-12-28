@@ -23,10 +23,10 @@ export function CommandPreview({ values, changed }: CommandPreviewProps) {
 
   return (
     <>
-      <SiteSection number="01">Terminal</SiteSection>
-      <div className="grid max-w-2xl gap-1 rounded-control bg-muted p-4 font-code text-sm">
-        <p className="text-sky">
-          ❯ <Changed on={changed.has("command")}>{command || "…"}</Changed>
+      <SiteSection>Comandos</SiteSection>
+      <div className="grid max-w-2xl gap-1 rounded-[1.25rem] bg-pale p-5 text-sm">
+        <p className="font-semibold text-link">
+          <Changed on={changed.has("command")}>{command || "…"}</Changed>
         </p>
         {values.output.trim() ? (
           <p className="wrap-anywhere whitespace-pre-wrap">
@@ -35,8 +35,8 @@ export function CommandPreview({ values, changed }: CommandPreviewProps) {
         ) : null}
       </div>
       {command && description ? (
-        <p className="mt-3 font-code text-[0.8125rem] text-mist wrap-anywhere">
-          En la ayuda: {command} — <Changed on={changed.has("description")}>{description}</Changed>
+        <p className="mt-3 text-[0.9375rem] text-muted-foreground wrap-anywhere">
+          {command}: <Changed on={changed.has("description")}>{description}</Changed>
         </p>
       ) : null}
     </>
@@ -49,10 +49,10 @@ export function CommandCardPreview({ values }: { values: CommandFormValues }) {
   const description = values.description.trim();
 
   return (
-    <CardPreview label="Así se verá en la terminal del sitio" section="Terminal">
-      <p className="font-code text-sm text-sky wrap-anywhere">❯ {command || "…"}</p>
-      {values.output.trim() ? <p className="line-clamp-4 font-code text-[0.8125rem] whitespace-pre-wrap wrap-anywhere">{values.output}</p> : null}
-      {command && description ? <p className="font-code text-[0.8125rem] text-mist wrap-anywhere">En la ayuda: {command} — {description}</p> : null}
+    <CardPreview label="Así se verá en la página" section="Comandos">
+      <p className="text-sm text-link wrap-anywhere">{command || "…"}</p>
+      {values.output.trim() ? <p className="line-clamp-4 text-[0.8125rem] whitespace-pre-wrap wrap-anywhere">{values.output}</p> : null}
+      {command && description ? <p className="text-[0.9375rem] text-muted-foreground wrap-anywhere">{command}: {description}</p> : null}
     </CardPreview>
   );
 }

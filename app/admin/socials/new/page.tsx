@@ -7,11 +7,10 @@ export default function NewSocialLinkPage() {
   return (
     <FormLayout
       backHref="/admin/socials"
-      backLabel="Volver a redes"
-      title="Agregar red"
-      status="sin guardar"
+      backLabel="Redes"
+      title="Agregar una red"
     >
-      <SocialForm action={createSocialLink} submitLabel="Agregar red" note="Se agrega al final de la lista; luego puede moverla." />
+      <SocialForm action={createSocialLink} submitLabel="Guardar" />
     </FormLayout>
   );
 }

@@ -20,12 +20,9 @@ export interface CommandFormValues {
 
 export const EMPTY_COMMAND_FORM_VALUES: CommandFormValues = { command: "", description: "", output: "", isPublished: false };
 
-interface CommandFormProps extends PublishFormProps<CommandFormValues> {
-  /** A note at the foot of the publish panel (a new command: where it lands in the list). */
-  note?: string;
-}
+type CommandFormProps = PublishFormProps<CommandFormValues>;
 
-export function CommandForm({ action, submitLabel, initialValues = EMPTY_COMMAND_FORM_VALUES, autosave = false, note }: CommandFormProps) {
+export function CommandForm({ action, submitLabel, initialValues = EMPTY_COMMAND_FORM_VALUES, autosave = false }: CommandFormProps) {
   const { values, stored, bind, toggle, handleSubmit, review, submit, state, isPending, errors, formRef, autosaveStatus } = useControlledForm(action, initialValues, { fieldMessages: COMMAND_FIELD_MESSAGES, autosave });
   // A published command asks first, with the preview; a draft saves as it always did.
   const publishing = values.isPublished;
@@ -37,10 +34,9 @@ export function CommandForm({ action, submitLabel, initialValues = EMPTY_COMMAND
       onSubmit={publishing ? publish.ask : handleSubmit}
       preview={<CommandCardPreview values={values} />}
       state={<SwitchField label="Publicado" {...toggle("isPublished")} />}
-      note={note}
       status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}
       submit={
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12 lg:w-full" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="lg:w-full" />
       }
       dialog={
         publish.open ? (
@@ -54,19 +50,21 @@ export function CommandForm({ action, submitLabel, initialValues = EMPTY_COMMAND
         ) : null
       }
     >
-      <EditorGroup title="Contenido" purpose="Lo que la terminal del sitio responde">
-        <Field label="Comando" help="Minúsculas, números y guiones, de 2 a 28 caracteres." count={{ length: values.command.length, max: 28 }} error={errors.command} className={SPAN.text}>
-          {(control) => (
-            <Input {...control} {...bind("command")} required maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false} className="font-code" />
-          )}
-        </Field>
-        <Field label="Descripción" count={{ length: values.description.length, max: 80 }} error={errors.description} className={SPAN.text}>
-          {(control) => <Input {...control} {...bind("description")} required maxLength={80} />}
-        </Field>
-        <Field label="Respuesta" count={{ length: values.output.length, max: 600 }} error={errors.output} className={SPAN.row}>
-          {(control) => <Textarea {...control} {...bind("output")} rows={6} required maxLength={600} />}
-        </Field>
-      </EditorGroup>
+      <div className="ad-sheet">
+        <EditorGroup title="Contenido">
+          <Field label="Comando" help="Minúsculas, números y guiones, de 2 a 28 caracteres." count={{ length: values.command.length, max: 28 }} error={errors.command} className={SPAN.text}>
+            {(control) => (
+              <Input {...control} {...bind("command")} required maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false}  />
+            )}
+          </Field>
+          <Field label="Descripción" count={{ length: values.description.length, max: 80 }} error={errors.description} className={SPAN.text}>
+            {(control) => <Input {...control} {...bind("description")} required maxLength={80} />}
+          </Field>
+          <Field label="Respuesta" count={{ length: values.output.length, max: 600 }} error={errors.output} className={SPAN.row}>
+            {(control) => <Textarea {...control} {...bind("output")} rows={6} required maxLength={600} />}
+          </Field>
+        </EditorGroup>
+      </div>
     </EditorSplit>
   );
 }

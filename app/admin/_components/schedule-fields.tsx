@@ -13,10 +13,10 @@ interface ScheduleFieldsProps {
 export function ScheduleFields({ publishAt, unpublishAt, errors }: ScheduleFieldsProps) {
   return (
     <>
-      <Field label="Publicar el" help="Hora de Ecuador. Vacío: sale de inmediato." error={errors.publishAt}>
+      <Field label="Publicar el" hint="Hora de Ecuador. Vacío es de inmediato." error={errors.publishAt}>
         {(control) => <Input {...control} {...publishAt} type="datetime-local" />}
       </Field>
-      <Field label="Retirar el" help="Hora de Ecuador. Vacío: no se retira." error={errors.unpublishAt}>
+      <Field label="Retirar el" hint="Vacío es sin fecha de retiro." error={errors.unpublishAt}>
         {(control) => <Input {...control} {...unpublishAt} type="datetime-local" />}
       </Field>
     </>

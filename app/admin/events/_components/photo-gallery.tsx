@@ -44,26 +44,26 @@ function PhotoItem({ eventId, photo, position, total }: PhotoItemProps) {
 
     const formData = new FormData();
     formData.set("alt", alt);
-    altAction.run(() => updateEventPhotoAlt(eventId, photo.id, null, formData), undefined, "Descripción guardada.");
+    altAction.run(() => updateEventPhotoAlt(eventId, photo.id, null, formData), undefined, "Guardado.");
   }
 
   const message = resultMessage(altAction.result);
 
   return (
-    <li className="grid w-44 shrink-0 snap-start content-start gap-2.5 rounded-control bg-muted p-2 pb-2.5">
-      <div className="relative aspect-4/3 self-start overflow-hidden rounded-xs bg-navy">
+    <li className="grid w-56 shrink-0 snap-start content-start gap-2.5 rounded-[1.25rem] bg-pale p-2.5">
+      <div className="relative aspect-4/3 self-start overflow-hidden rounded-xl bg-wash">
         {/* Remote Cloudinary asset, requested at thumbnail size; a plain <img> is enough in the admin. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={thumbnailUrl(photo.url, 320)} alt={photo.alt} loading="lazy" decoding="async" width={320} height={Math.round((320 * photo.height) / photo.width)} className="size-full object-cover" />
-        <span className="absolute top-1 left-1 bg-muted px-1.5 py-0.75 font-mono text-[0.6875rem] leading-none">
+        <span className="absolute top-1.5 left-1.5 grid size-7 place-items-center rounded-full bg-paper text-[0.875rem] font-semibold">
           <span className="sr-only">Foto </span>
-          {String(position).padStart(2, "0")}
+          {position}
         </span>
       </div>
 
       <form onSubmit={saveAlt} noValidate className="grid min-w-0 content-start gap-1.5">
-        <Label htmlFor={altId} className="text-[0.8125rem]">
-          Descripción <span className="sr-only">({label})</span>
+        <Label htmlFor={altId} >
+          Qué se ve <span className="sr-only">({label})</span>
         </Label>
         <Textarea
           id={altId}
@@ -72,11 +72,11 @@ function PhotoItem({ eventId, photo, position, total }: PhotoItemProps) {
           maxLength={200}
           required
           onChange={(event) => setAlt(event.target.value)}
-          className="min-h-0 bg-navy px-2 py-1.5 text-sm pointer-coarse:text-base"
+          className="min-h-0"
         />
         {dirty || altAction.pending ? (
           <Button type="submit" variant="line" size="sm" busy={altAction.pending} aria-disabled={altAction.pending || undefined} className="justify-self-start">
-            Guardar descripción
+            Guardar
           </Button>
         ) : null}
       </form>
@@ -93,7 +93,7 @@ function PhotoItem({ eventId, photo, position, total }: PhotoItemProps) {
         <div className="ml-auto">
           <DeleteButton
             label={label}
-            warning="La foto deja de mostrarse en el evento."
+            warning="La foto deja de verse en la actividad."
             note="El archivo se conserva."
             triggerLabel="Quitar"
             confirmLabel="Sí, quitar"
@@ -125,14 +125,14 @@ export function PhotoGallery({ eventId, photos, minWidth }: PhotoGalleryProps) {
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <SectionTitle id="gallery-heading">Fotos</SectionTitle>
         {photos.length >= COUNT_FROM ? (
-          <p className="font-mono text-[0.8125rem] text-mist">
+          <p className="text-muted-foreground">
             {photos.length} de {MAX_ACTIVE_EVENT_PHOTOS}
           </p>
         ) : null}
       </div>
       <PhotoUploadForm eventId={eventId} activeCount={photos.length} minWidth={minWidth} />
       {photos.length > 0 ? (
-        <ol aria-label="Fotos del evento" className="flex snap-x gap-3 overflow-x-auto pb-2">
+        <ol aria-label="Fotos de la actividad" className="flex snap-x gap-3 overflow-x-auto pb-2">
           {photos.map((photo, index) => (
             <PhotoItem key={photo.id} eventId={eventId} photo={photo} position={index + 1} total={photos.length} />
           ))}

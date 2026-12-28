@@ -23,7 +23,7 @@ export default async function EditBoardMemberPage({ params }: EditBoardMemberPag
   return (
     <FormLayout
       backHref="/admin/board"
-      backLabel="Volver a la directiva"
+      backLabel="Directiva"
       title={member.name}
       status={recordStatus(member.isPublished, "m")}
       aside={<BoardMemberPhotoPanel key={member.photo?.url ?? "no-photo"} memberId={id} photo={member.photo} />}

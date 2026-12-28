@@ -65,7 +65,7 @@ export const EVENT_KIND_REGISTRATION = "registration";
 
 /** «Evento con inscripción» needs a way to sign up: `none` would make it an announcement. */
 const registrationKindSchema = z.object({
-  registrationMode: z.enum(["unl", "open"], { error: "Elija una forma de inscripción de la lista." }),
+  registrationMode: z.enum(["unl", "open"], { error: "Elige una forma de inscripción de la lista." }),
 });
 
 /**

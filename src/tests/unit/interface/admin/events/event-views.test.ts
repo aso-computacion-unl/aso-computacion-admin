@@ -62,7 +62,7 @@ describe("eventViewPage", () => {
     const second = await eventViewPage(rows, 2);
 
     expect(second).toMatchObject({ page: 2, pageCount: 2, total: PAGE_SIZE + 5, pageSize: PAGE_SIZE });
-    expect(ids(second.items)).toEqual(["e20", "e21", "e22", "e23", "e24"]);
+    expect(ids(second.items)).toEqual(["e10", "e11", "e12", "e13", "e14"]);
   });
 
   it("clamps a page past the end to the last one, and an empty tab to one empty page", async () => {

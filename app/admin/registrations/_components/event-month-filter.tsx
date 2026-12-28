@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/select";
 const ALL = "";
 
 interface EventMonthFilterProps {
-  /** One option per dated month of the list, in its order: "Diciembre · 3". */
+  /** One option per dated month of the list, in its order: "Diciembre (3)". */
   months: { key: string; label: string }[];
   /** The list's events, each with the key of its month (undated events show only under «Todos los meses»). */
   items: { id: string; month: string; node: ReactNode }[];
@@ -37,7 +37,7 @@ export function EventMonthFilter({ months, items }: EventMonthFilterProps) {
           </Select>
         </div>
       ) : null}
-      <ul className="grid gap-2">
+      <ul className="-mx-2 grid gap-1">
         {shown.map((item) => (
           <li key={item.id}>{item.node}</li>
         ))}

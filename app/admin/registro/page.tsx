@@ -6,11 +6,11 @@ import { Select } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { getAuditLogPage } from "@/interface/admin/audit/audit-admin-read";
 import { actorLabel, auditQuery, entityTypeLabel } from "@/interface/admin/audit/audit-labels";
-import { formatClock, groupByDay, shortId } from "@/interface/admin/day-groups";
-import { pluralize } from "@/interface/admin/publication-summary";
+import { formatClock, groupByDay } from "@/interface/admin/day-groups";
+import { initialsOf } from "@/interface/forum/forum-display";
+import { cn } from "@/lib/utils";
 
-import { AreaTabs } from "../_components/area-tabs";
-import { PageHeader } from "../_components/page-header";
+import { AreaHead } from "../_components/area-tabs";
 import { EmptyState } from "../_components/empty-state";
 import { SectionTitle } from "../_components/section-title";
 
@@ -19,75 +19,91 @@ export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<{ pagina?: string | string[]; tipo?: string | string[]; actor?: string | string[] }>;
 
-/** What the entry is about, in words; its internal code is only the tooltip, or the text when the type has no words. */
-function ActionLabel({ entityType, action }: { entityType: string; action: string }) {
-  const label = entityTypeLabel(entityType);
-
-  return <span title={action}>{label === entityType ? action : label}</span>;
-}
-
 export default async function AdminAuditPage({ searchParams }: { searchParams: SearchParams }) {
-  const { items, total, page, pageCount, entityTypes, filters, users } = await getAuditLogPage(await searchParams);
+  const { items, page, pageCount, entityTypes, filters, users } = await getAuditLogPage(await searchParams);
   const names = new Map(users.map((user) => [user.id, user.name]));
-  const activeFilters = [filters.entityType, filters.actor].filter(Boolean).length;
-  const filtered = activeFilters > 0;
+  const filtered = Boolean(filters.entityType || filters.actor);
   const days = groupByDay(items, (entry) => entry.at, new Date());
 
   return (
-    <div>
-      <AreaTabs area="ajustes" current="/admin/registro" role="ADMIN" />
-      <PageHeader
-        title="Registro de cambios"
-        status={`${pluralize(total, "entrada", "entradas")}${filtered ? " con este filtro" : ""} · lo más reciente primero`}
-        description="Quién cambió qué y cuándo. Solo guarda nombres e identificadores: nunca el contenido de los textos ni contraseñas."
-      />
+    <div className="ad-page">
+      <AreaHead area="ajustes" current="/admin/registro" role="ADMIN" />
 
-      {/* The log fills; the filter, the decision of the screen, lives in a 22rem panel that stays in sight (above the log on a phone). */}
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 content-start gap-10">
-          {items.length === 0 ? (
-            <EmptyState icon="list">{filtered ? "Ninguna entrada coincide con el filtro." : "Todavía no hay entradas en el registro."}</EmptyState>
-          ) : (
-            <div className="grid gap-10" aria-label="Entradas del registro" role="group">
-              {days.map((day) => (
-                <section key={day.key} aria-labelledby={`day-${day.key}`} className="grid gap-4">
-                  {/* The day as an 18px heading with its total on the same line, so the days stand apart while scrolling. */}
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <SectionTitle id={`day-${day.key}`} className="first-letter:uppercase">
-                      {day.label}
-                    </SectionTitle>
-                    <span className="font-mono text-[0.8125rem] text-mist">{pluralize(day.items.length, "entrada", "entradas")}</span>
-                  </div>
-                  <ol className="divide-y divide-border overflow-hidden rounded-card bg-card">
-                    {day.items.map((entry) => (
-                      <li key={entry.id} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-x-4 px-4 py-2.5">
-                        <time dateTime={entry.at.toISOString()} className="pt-px font-mono text-[0.8125rem] whitespace-nowrap text-mist tabular-nums">
-                          {formatClock(entry.at)}
-                        </time>
-                        <div className="grid min-w-0 gap-0.5">
-                          <p className="wrap-anywhere">
-                            <span className="font-bold">{actorLabel(entry, names)}</span> · {entry.summary}
-                          </p>
-                          <p className="font-mono text-xs text-mist">
-                            <ActionLabel entityType={entry.entityType} action={entry.action} />
-                            {/* A preview code row keeps its lifetime ("24h") as the entity id, which is not a record to point at. */}
-                            {entry.entityId && entry.entityType !== "preview" ? (
-                              <span title={entry.entityId}>
-                                {" · "}#{shortId(entry.entityId)}
-                              </span>
-                            ) : null}
+      <section className="ad-sheet grid gap-5">
+        <form method="get" action="/admin/registro" className="flex flex-wrap items-end gap-3" aria-label="Filtrar el historial">
+          <div className="grid min-w-0 flex-[1_1_12rem] gap-1.5 md:max-w-64">
+            <Label htmlFor="audit-type">Qué</Label>
+            <Select id="audit-type" name="tipo" defaultValue={filters.entityType ?? ""}>
+              <option value="">Todo</option>
+              {entityTypes.map((type) => (
+                <option key={type} value={type}>
+                  {entityTypeLabel(type)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="grid min-w-0 flex-[1_1_12rem] gap-1.5 md:max-w-64">
+            <Label htmlFor="audit-actor">Quién</Label>
+            <Select id="audit-actor" name="actor" defaultValue={filters.actor ?? ""}>
+              <option value="">Todos</option>
+              {users.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.name}
+                </option>
+              ))}
+              <option value="break_glass">Acceso de emergencia</option>
+              <option value="system">Sistema</option>
+            </Select>
+          </div>
+          <Button type="submit" variant="line" size="sm" className="min-h-13">
+            Filtrar
+          </Button>
+          {filtered ? (
+            <Link href="/admin/registro" className="ad-link min-h-13">
+              Quitar filtros
+            </Link>
+          ) : null}
+        </form>
+
+        {items.length === 0 ? (
+          <EmptyState icon="history">{filtered ? "Nada con ese filtro." : "Todavía no hay cambios."}</EmptyState>
+        ) : (
+          <div className="grid gap-7" aria-label="Historial de cambios" role="group">
+            {days.map((day) => (
+              <section key={day.key} aria-labelledby={`day-${day.key}`} className="grid gap-2">
+                <SectionTitle id={`day-${day.key}`} className="first-letter:uppercase">
+                  {day.label}
+                </SectionTitle>
+                <ol className="ad-rows">
+                  {day.items.map((entry) => {
+                    const who = actorLabel(entry, names);
+                    const emergency = entry.actorKind === "break_glass";
+
+                    return (
+                      <li key={entry.id} className="ad-row min-h-0 flex-nowrap! gap-x-2!">
+                        <span aria-hidden="true" className={cn("ad-avatar", emergency && "bg-danger-soft! text-danger!")}>
+                          {emergency ? <Icon name="alert" className="size-4" /> : initialsOf(who)}
+                        </span>
+                        <div className="ad-name flex-1!">
+                          <p className="text-base! text-foreground!">{entry.summary}</p>
+                          <p>
+                            {who}, <time dateTime={entry.at.toISOString()}>{formatClock(entry.at)}</time>.{" "}
+                            {/* The internal code of the change stays in the tooltip, for whoever has to trace it. */}
+                            <span title={entry.entityId ? `${entry.action} ${entry.entityId}` : entry.action}>{entityTypeLabel(entry.entityType)}</span>
                           </p>
                         </div>
                       </li>
-                    ))}
-                  </ol>
-                </section>
-              ))}
-            </div>
-          )}
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+          </div>
+        )}
 
-          {pageCount > 1 ? (
-            <nav aria-label="Páginas del registro" className="flex flex-wrap items-center gap-4">
+        {pageCount > 1 ? (
+          <nav aria-label="Páginas del historial" className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-[0.9375rem] text-muted-foreground">
+            <div className="justify-self-start">
               {page > 1 ? (
                 <Button asChild variant="line" size="sm">
                   <Link href={auditQuery(filters, page - 1)} rel="prev">
@@ -95,9 +111,11 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
                   </Link>
                 </Button>
               ) : null}
-              <span className="font-mono text-[0.8125rem] text-mist">
-                Página {page} de {pageCount}
-              </span>
+            </div>
+            <span className="text-center">
+              Página {page} de {pageCount}
+            </span>
+            <div className="justify-self-end">
               {page < pageCount ? (
                 <Button asChild variant="line" size="sm">
                   <Link href={auditQuery(filters, page + 1)} rel="next">
@@ -105,59 +123,10 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: S
                   </Link>
                 </Button>
               ) : null}
-            </nav>
-          ) : null}
-        </div>
-
-        <aside aria-labelledby="filter-title" className="grid gap-4 rounded-card bg-card px-4 py-2 max-lg:order-first md:px-5 lg:sticky lg:top-22 lg:py-5">
-          <SectionTitle id="filter-title" className="max-lg:hidden">Filtrar</SectionTitle>
-          {/* On a phone the filter folds, so the log comes first. From lg up its content always shows and the summary goes away; a
-              browser that cannot unfold it with CSS (`::details-content`) keeps the summary to open it. */}
-          <details open={filtered} className="group lg:details-content:[content-visibility:visible]">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky lg:supports-[selector(::details-content)]:hidden [&::-webkit-details-marker]:hidden">
-              <span className="font-bold">Filtros</span>
-              <span className="text-sm text-mist">{activeFilters === 0 ? "Ninguno activo" : pluralize(activeFilters, "activo", "activos")}</span>
-              <Icon name="chev" className="ml-auto size-4 transition-transform duration-150 group-open:rotate-180" />
-            </summary>
-            <form method="get" action="/admin/registro" className="grid gap-4 max-lg:pt-3 max-lg:pb-2" aria-label="Filtrar el registro">
-              <div className="grid gap-1.5">
-                <Label htmlFor="audit-type">Tipo</Label>
-                <Select id="audit-type" name="tipo" defaultValue={filters.entityType ?? ""}>
-                  <option value="">Todos</option>
-                  {entityTypes.map((type) => (
-                    <option key={type} value={type}>
-                      {entityTypeLabel(type)}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="audit-actor">Quién</Label>
-                <Select id="audit-actor" name="actor" defaultValue={filters.actor ?? ""}>
-                  <option value="">Todos</option>
-                  {users.map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.name}
-                    </option>
-                  ))}
-                  <option value="break_glass">Acceso de emergencia</option>
-                  <option value="system">Sistema</option>
-                </Select>
-              </div>
-              <div className="grid gap-2 border-t border-border pt-4">
-                <Button type="submit" variant="line" className="min-h-11 w-full">
-                  Filtrar
-                </Button>
-                {filtered ? (
-                  <Button asChild variant="quiet">
-                    <Link href="/admin/registro">Quitar filtros</Link>
-                  </Button>
-                ) : null}
-              </div>
-            </form>
-          </details>
-        </aside>
-      </div>
+            </div>
+          </nav>
+        ) : null}
+      </section>
     </div>
   );
 }

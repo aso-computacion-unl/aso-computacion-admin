@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 import AdminForumMembersPage, { dynamic } from "../../../../app/admin/foro/miembros/page";
 import { FORUM_MEMBERS_PAGE_SIZE } from "@/application/forum/forum-members.use-cases";
 import { cookieJar } from "@/tests/support/action-policy";
-import { makeForumMember } from "@/tests/fakes/in-memory-forum";
+import { makeForumMember, makeForumReply, makeForumThread } from "@/tests/fakes/in-memory-forum";
 import { signInAs } from "@/tests/support/test-auth";
 import { testForum } from "@/tests/support/test-forum";
 
@@ -26,18 +26,8 @@ const addMember = (id: string, overrides: Parameters<typeof makeForumMember>[0] 
 /** The text of a piece of markup, tags dropped and spaces collapsed. */
 const text = (markup: string) => markup.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
-/** The members table of the page: its labelled markup, or "" when the page has none. */
-const membersTable = (markup: string) => /<table aria-label="Miembros del foro"[\s\S]*?<\/table>/.exec(markup)?.[0] ?? "";
-
-const columnHeaders = (table: string) => [...table.matchAll(/<th scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((match) => text(match[1] ?? ""));
-
-/** A body row's header (name and email) and its cells, in column order, found by the member's name. */
-const rowOf = (table: string, name: string) =>
-  table
-    .split("<tr")
-    .filter((row) => row.includes('<th scope="row"'))
-    .map((row) => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((match) => text(match[1] ?? "")))
-    .find(([who]) => who?.includes(name));
+/** Each member's row as text, in order. */
+const rows = (markup: string) => markup.split('<li data-slot="list-row"').slice(1).map((row) => text(`<li ${row.split("</li>")[0]}`));
 
 beforeEach(async () => {
   vi.stubEnv("ADMIN_SECRET", "test-secret-test-secret-test-secret-1234");
@@ -49,29 +39,18 @@ describe("the forum members page", () => {
     expect(dynamic).toBe("force-dynamic");
   });
 
-  it("lists each member with name, email, status and when they joined and last signed in, and never the Google id", async () => {
-    addMember("ana", { displayName: "Ana Pérez", createdAt: new Date("2026-10-01T15:00:00.000Z"), lastLoginAt: new Date("2026-10-20T15:00:00.000Z") });
-    addMember("beto", { displayName: "Beto Ruiz", createdAt: new Date("2026-10-02T15:00:00.000Z") });
+  it("lists each member with name, email and how much they wrote, and never the Google id", async () => {
+    addMember("ana", { displayName: "Ana Pérez" });
+    addMember("beto", { displayName: "Beto Ruiz", createdAt: new Date("2026-09-02T15:00:00.000Z") });
+    testForum.store.threads.set("t1", makeForumThread({ id: "t1", authorId: "ana" }));
+    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "ana" }));
+    testForum.store.replies.set("r2", makeForumReply({ id: "r2", threadId: "t1", authorId: "beto" }));
 
     const html = await render();
-    const table = membersTable(html);
 
-    expect(html).toContain("Miembros del foro");
-    expect(columnHeaders(table)).toEqual(["Miembro", "Se unió", "Último ingreso", "Estado", "Acción"]);
-    expect(table.match(/<th scope="row"/g)).toHaveLength(2);
-
-    const [anaWho, anaJoined, anaLast, anaState, anaAction] = rowOf(table, "Ana Pérez") ?? [];
-
-    expect(anaWho).toContain("Ana Pérez");
-    expect(anaWho).toContain("ana@unl.edu.ec");
-    expect(anaJoined).toMatch(/^Se unió el [^·]*oct[^·]*2026$/);
-    expect(anaLast).toMatch(/^Último ingreso: [^·]*20[^·]*oct[^·]*2026$/);
-    expect(anaState).toBe("Activo");
-    expect(anaAction).toBe("");
-    expect(rowOf(table, "Beto Ruiz")?.[2]).toBe("Sin ingresos registrados");
+    expect(html).toMatch(/<h1[^>]*>Foro<\/h1>/);
+    expect(rows(html)).toEqual([expect.stringMatching(/Ana Pérez ?ana@unl\.edu\.ec ?2 publicaciones$/), expect.stringMatching(/Beto Ruiz ?beto@unl\.edu\.ec ?1 publicación$/)]);
     expect(html).not.toContain("sub-ana");
-    expect(html).toContain("2 miembros");
-    expect(html).toContain("Todas las cuentas");
   });
 
   it("escapes a display name written as markup", async () => {
@@ -83,22 +62,17 @@ describe("the forum members page", () => {
     expect(html).toContain("&lt;script&gt;");
   });
 
-  it("offers Reactivar la cuenta only for suspended members, and tags them as suspended", async () => {
+  it("offers Reactivar only for suspended members, and tags them as suspended", async () => {
     addMember("ana");
     addMember("cris", { displayName: "Cristina", status: "SUSPENDED", suspendedAt: new Date("2026-10-10T15:00:00.000Z") });
 
-    const html = await render();
-    const [, , , state, action] = rowOf(membersTable(html), "Cristina") ?? [];
+    const [ana, cris] = rows(await render());
 
-    expect(html.match(/>Reactivar la cuenta</g)).toHaveLength(1);
-    expect(state).toMatch(/^Suspendido\s*Suspendido el [^·]*oct[^·]*2026$/);
-    expect(action).toBe("Reactivar la cuenta");
-    expect(rowOf(membersTable(html), "ANA")?.[4]).toBe("");
-    expect(html).toContain('aria-label="Reactivar la cuenta: Cristina"');
-    expect(html).not.toContain("Suspender…");
+    expect(ana).not.toContain("Reactivar");
+    expect(cris).toMatch(/Suspendido ?Reactivar a Cristina$/);
   });
 
-  it("shows only the suspended members with ?estado=suspendidos, and marks the filter as current", async () => {
+  it("shows only the suspended members with ?estado=suspendidos, with the count of both filters", async () => {
     addMember("ana");
     addMember("cris", { displayName: "Cristina", status: "SUSPENDED", suspendedAt: new Date("2026-10-10T15:00:00.000Z") });
 
@@ -106,9 +80,8 @@ describe("the forum members page", () => {
 
     expect(html).toContain("Cristina");
     expect(html).not.toContain("ana@unl.edu.ec");
-    expect(html).toMatch(/aria-current="true"[^>]*>Suspendidos/);
-    expect(html).toContain('href="/admin/foro/miembros"');
-    expect(html).toContain("Cuentas suspendidas");
+    expect(html).toMatch(/aria-current="true"[^>]*>Suspendidos <small[^>]*>1</);
+    expect(html).toMatch(/href="\/admin\/foro\/miembros">Todos <small[^>]*>2</);
   });
 
   it("searches by name or email, keeps the filter in the form and offers the way back", async () => {
@@ -123,7 +96,7 @@ describe("the forum members page", () => {
     expect(byName).not.toContain("Beto Ruiz");
     expect(byName).toContain('role="search"');
     expect(byName).toContain('value="pérez"');
-    expect(byName).toContain("1 resultado para «pérez»");
+    expect(byName).toContain("1 resultado");
     expect(byEmail).toContain("Beto Ruiz");
     expect(byEmail).not.toContain("Ana Pérez");
     expect(filtered).toContain('type="hidden" name="estado" value="suspendidos"');
@@ -135,7 +108,7 @@ describe("the forum members page", () => {
 
     const html = await render({ q: "nadie" });
 
-    expect(html).toContain("No hay miembros que coincidan con «nadie»");
+    expect(html).toContain("Nadie con «nadie».");
     expect(html).toContain('href="/admin/foro/miembros"');
     expect(html).not.toContain("Reactivar");
   });
@@ -145,7 +118,7 @@ describe("the forum members page", () => {
 
     addMember("ana");
 
-    expect(await render({ estado: "suspendidos" })).toContain("No hay cuentas suspendidas.");
+    expect(await render({ estado: "suspendidos" })).toContain("Nadie está suspendido.");
   });
 
   it("paginates, keeping the filter and the search in the links", async () => {

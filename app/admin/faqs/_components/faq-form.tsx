@@ -24,7 +24,6 @@ type FaqFormProps = PublishFormProps<FaqFormValues>;
 
 export function FaqForm({ action, submitLabel, initialValues = EMPTY_FAQ_FORM_VALUES, autosave = false }: FaqFormProps) {
   const { values, stored, bind, toggle, handleSubmit, review, submit, state, isPending, errors, formRef, autosaveStatus } = useControlledForm(action, initialValues, { autosave });
-  const command = bind("command").value.trim();
   // A published question asks first, with the preview; a draft saves as it always did.
   const publishing = values.isPublished;
   const publish = usePublishFlow({ state, review, submit });
@@ -37,7 +36,7 @@ export function FaqForm({ action, submitLabel, initialValues = EMPTY_FAQ_FORM_VA
       state={<SwitchField label="Publicada" {...toggle("isPublished")} />}
       status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}
       submit={
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12 lg:w-full" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="lg:w-full" />
       }
       dialog={
         publish.open ? (
@@ -51,15 +50,15 @@ export function FaqForm({ action, submitLabel, initialValues = EMPTY_FAQ_FORM_VA
         ) : null
       }
     >
-      <EditorGroup title="Contenido" purpose="Lo que se lee en Preguntas frecuentes">
-        <Field label="Pregunta" count={{ length: values.question.length, max: 200 }} error={errors.question} className={SPAN.row}>
-          {(control) => <Input {...control} {...bind("question")} required maxLength={200} className="text-lg" />}
-        </Field>
-        <Field label="Respuesta" count={{ length: values.answer.length, max: 1000 }} error={errors.answer} className={SPAN.row}>
-          {(control) => <Textarea {...control} {...bind("answer")} rows={6} required maxLength={1000} />}
-        </Field>
-      </EditorGroup>
-      <div className="grid min-w-0 gap-1.5">
+      <div className="ad-sheet @container grid gap-6">
+        <EditorGroup title="Contenido">
+          <Field label="Pregunta" count={{ length: values.question.length, max: 200 }} error={errors.question} className={SPAN.row}>
+            {(control) => <Input {...control} {...bind("question")} required maxLength={200} className="text-lg font-semibold" />}
+          </Field>
+          <Field label="Respuesta" count={{ length: values.answer.length, max: 1000 }} error={errors.answer} className={SPAN.row}>
+            {(control) => <Textarea {...control} {...bind("answer")} rows={6} required maxLength={1000} />}
+          </Field>
+        </EditorGroup>
         <MoreOptions invalid={Boolean(errors.command)} className="@xl:grid-cols-1">
           <Field
             label="Comando (opcional)"
@@ -67,12 +66,10 @@ export function FaqForm({ action, submitLabel, initialValues = EMPTY_FAQ_FORM_VA
             error={errors.command}
           >
             {(control) => (
-              <Input {...control} {...bind("command")} maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false} className="font-code" />
+              <Input {...control} {...bind("command")} maxLength={28} autoCapitalize="off" autoComplete="off" spellCheck={false}  />
             )}
           </Field>
-          {command ? <p className="font-code text-[0.8125rem] text-mist">❯ git help {command}</p> : null}
         </MoreOptions>
-        <p className="text-[0.8125rem] text-mist">Comando para responder con «git help» en la terminal del sitio.</p>
       </div>
     </EditorSplit>
   );

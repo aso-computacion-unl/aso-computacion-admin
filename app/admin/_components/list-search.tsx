@@ -1,19 +1,18 @@
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Icon } from "@/components/icons";
 import { listHref, SEARCH_MAX_LENGTH } from "@/interface/admin/list-params";
 import type { StatusFilter } from "@/interface/admin/status-filter";
 
 interface ListSearchProps {
   /**
    * The list's own path: the form is a plain GET to it, so a search is a URL anyone can share and it works without
-   * scripts. Params it carries (the events tab, `?vista=`) are sent along as hidden fields.
+   * scripts. Params it carries (the dates of the activities, `?vista=`) are sent along as hidden fields.
    */
   path: string;
   filter: StatusFilter;
   search: string;
-  /** What the list holds, for the label: "eventos", "preguntas". */
+  /** What the list holds, for the label: "actividades", "preguntas". */
   label: string;
 }
 
@@ -23,8 +22,7 @@ export function ListSearch({ path, filter, search, label }: ListSearchProps) {
   const inputId = `search-${action.split("/").pop()}`;
 
   return (
-    // In a toolbar row it sits at the end (ml-auto) and, once the row wraps on a phone, fills its own line (grow).
-    <form role="search" method="get" action={action} className="mt-6 ml-auto flex grow flex-wrap items-center gap-1.5 sm:grow-0">
+    <form role="search" method="get" action={action} className="ml-auto flex min-w-0 flex-[1_1_16rem] flex-wrap items-center gap-x-3 md:max-w-140">
       {[...new URLSearchParams(fixed)].map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
@@ -32,12 +30,15 @@ export function ListSearch({ path, filter, search, label }: ListSearchProps) {
       <label htmlFor={inputId} className="sr-only">
         Buscar en {label}
       </label>
-      <Input id={inputId} type="search" name="q" defaultValue={search} maxLength={SEARCH_MAX_LENGTH} placeholder={`Buscar en ${label}`} autoComplete="off" className="min-h-11 min-w-0 flex-1 basis-40 sm:w-72 sm:flex-none" />
-      <Button type="submit" variant="line" className="shrink-0">
-        Buscar
-      </Button>
+      <div className="ad-search">
+        <button type="submit">
+          <Icon name="search" />
+          <span className="sr-only">Buscar</span>
+        </button>
+        <input id={inputId} type="search" name="q" defaultValue={search} maxLength={SEARCH_MAX_LENGTH} placeholder="Buscar" autoComplete="off" />
+      </div>
       {search === "" ? null : (
-        <Link href={listHref(path, { filter })} className="inline-flex min-h-11 items-center rounded-xs px-2 text-sm text-mist underline underline-offset-4 hover:text-foreground">
+        <Link href={listHref(path, { filter })} className="ad-link">
           Quitar búsqueda
         </Link>
       )}

@@ -7,7 +7,7 @@ import type { ToastAction } from "@/interface/admin/toasts";
 
 import { useToast } from "./toast";
 
-const UNEXPECTED_ERROR = "Ocurrió un error inesperado. Intente nuevamente.";
+const UNEXPECTED_ERROR = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 /** First message of a result, whichever way the server reported it. */
 export function resultMessage(result: ActionResult | null): string | undefined {

@@ -5,8 +5,8 @@ import { EventForm } from "../_components/event-form";
 
 export default function NewEventPage() {
   return (
-    <FormLayout backHref="/admin/events" backLabel="Volver a eventos" title="Nuevo evento" status="sin guardar">
-      <EventForm action={createEvent} submitLabel="Crear evento" />
+    <FormLayout backHref="/admin/events" backLabel="Actividades" title="Crear una actividad">
+      <EventForm action={createEvent} />
     </FormLayout>
   );
 }

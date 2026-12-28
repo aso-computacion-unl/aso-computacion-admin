@@ -12,58 +12,58 @@ import {
  * (`required`, `type="url"`) fail first, so a field reads the same whichever side caught it.
  */
 
-export const IMAGE_FORMAT_MESSAGE = "Elija una imagen JPEG, PNG o WebP de hasta 5 MB.";
+export const IMAGE_FORMAT_MESSAGE = "Elige una imagen JPEG, PNG o WebP de hasta 5 MB.";
 
 export const FIELD_MESSAGES: Record<string, string> = {
   title: "El título es obligatorio y admite hasta 120 caracteres.",
-  slug: "El identificador solo admite minúsculas, números y guiones, y no puede repetirse.",
+  slug: "La dirección solo admite minúsculas, números y guiones, y no puede repetirse.",
   description: "La descripción admite hasta 600 caracteres.",
-  date: "Indique una fecha válida.",
-  datePrecision: "Elija fecha exacta o solo mes.",
-  type: "Elija un tipo de la lista.",
+  date: "Indica una fecha válida.",
+  datePrecision: "Elige fecha exacta o solo mes.",
+  type: "Elige un tipo de la lista.",
   commitMessage: "El mensaje admite hasta 80 caracteres.",
   hora: "Admite hasta 80 caracteres.",
   lugar: "Admite hasta 80 caracteres.",
   para: "Admite hasta 80 caracteres.",
-  linkUrl: "Use un enlace que empiece con https://.",
+  linkUrl: "Usa un enlace que empiece con https://.",
   linkLabel: "El texto del enlace admite hasta 80 caracteres y requiere un enlace.",
   highlights: "Hasta 8 líneas de 80 caracteres como máximo.",
-  command: "Use de 2 a 28 caracteres: minúsculas, números y guiones simples, empezando con una letra.",
+  command: "Usa de 2 a 28 caracteres: minúsculas, números y guiones simples, empezando con una letra.",
   question: "La pregunta es obligatoria y admite hasta 200 caracteres.",
   answer: "La respuesta es obligatoria y admite hasta 1000 caracteres.",
-  platform: "Elija una red de la lista.",
+  platform: "Elige una red de la lista.",
   label: "El nombre es obligatorio y admite hasta 40 caracteres.",
   handle: "El usuario es obligatorio y admite hasta 60 caracteres.",
-  url: "Use un enlace que empiece con https://.",
+  url: "Usa un enlace que empiece con https://.",
   note: "La nota admite hasta 40 caracteres.",
   blurb: "La descripción corta admite hasta 80 caracteres.",
   word: "La palabra es obligatoria y admite hasta 20 caracteres.",
   text: "El texto es obligatorio y admite hasta 300 caracteres.",
-  imageAlt: "Describa la imagen en 1 a 200 caracteres.",
+  imageAlt: "Describe la imagen en 1 a 200 caracteres.",
   name: "El nombre es obligatorio y admite hasta 60 caracteres.",
   role: "El cargo es obligatorio y admite hasta 60 caracteres.",
-  photo: "Suba una foto antes de publicar al integrante.",
-  photoAlt: "Describa la foto en 1 a 200 caracteres.",
-  alt: "Describa la foto en 1 a 200 caracteres.",
+  photo: "Sube una foto antes de publicar al integrante.",
+  photoAlt: "Describe la foto en 1 a 200 caracteres.",
+  alt: "Describe la foto en 1 a 200 caracteres.",
   file: IMAGE_FORMAT_MESSAGE,
   value: "El valor es obligatorio y admite hasta 20 caracteres.",
   quote: "La cita es obligatoria y admite hasta 300 caracteres.",
-  logo: "Suba un logo antes de publicar al aliado.",
-  logoAlt: "Describa el logo en 1 a 200 caracteres.",
-  email: "Escriba un correo válido.",
-  publishAt: "Indique una fecha y hora válidas.",
+  logo: "Sube un logo antes de publicar al aliado.",
+  logoAlt: "Describe el logo en 1 a 200 caracteres.",
+  email: "Escribe un correo válido.",
+  publishAt: "Indica una fecha y hora válidas.",
   unpublishAt: "La fecha de retiro debe ser posterior a la de publicación.",
-  registrationMode: "Elija una forma de inscripción de la lista.",
-  registrationCapacity: "Indique un número entero de 1 a 5000.",
-  registrationDeadline: "Indique una fecha y hora válidas.",
-  photos: `El evento ya tiene ${MAX_ACTIVE_EVENT_PHOTOS} fotos activas. Quite una para subir otra.`,
+  registrationMode: "Elige una forma de inscripción de la lista.",
+  registrationCapacity: "Indica un número entero de 1 a 5000.",
+  registrationDeadline: "Indica una fecha y hora válidas.",
+  photos: `El evento ya tiene ${MAX_ACTIVE_EVENT_PHOTOS} fotos activas. Quita una para subir otra.`,
 };
 
 // Rules that share a field with a plain format check, so the domain's message (not the field) picks the text.
 export const RULE_MESSAGES: Record<string, string> = {
   [PAST_EVENT_REGISTRATION_MESSAGE]: "El evento ya pasó: su inscripción ya no se puede cambiar.",
   [DEADLINE_AFTER_EVENT_MESSAGE]: "El cierre de la inscripción no puede ser posterior al día del evento.",
-  [REGISTRATION_NOT_SET_MESSAGE]: "Este evento es un anuncio: no tiene inscripción. Para recibir inscripciones, cree un «Evento con inscripción».",
+  [REGISTRATION_NOT_SET_MESSAGE]: "Esta actividad no pide inscripción. Para recibir inscritos, crea otra con inscripción.",
   [EVENT_KIND_FIXED_MESSAGE]: "El tipo de evento se elige al crearlo y no cambia: un anuncio no recibe inscripción, y una inscripción solo se cierra.",
 };
 
@@ -79,13 +79,13 @@ export function fieldMessage(field: string, overrides?: Record<string, string>):
 export const NEWS_FIELD_MESSAGES = {
   summary: "El resumen es obligatorio y admite hasta 280 caracteres.",
   body: "El texto es obligatorio y admite hasta 10000 caracteres.",
-  publishedAt: "Indique una fecha de publicación válida.",
-  coverAlt: "Describa la portada en 1 a 200 caracteres.",
+  publishedAt: "Indica una fecha de publicación válida.",
+  coverAlt: "Describe la portada en 1 a 200 caracteres.",
 };
 
 export const PILLAR_FIELD_MESSAGES = { title: "El título es obligatorio y admite hasta 60 caracteres." };
 
-export const SPONSOR_FIELD_MESSAGES = { url: "Use un enlace que empiece con https:// y tenga hasta 300 caracteres." };
+export const SPONSOR_FIELD_MESSAGES = { url: "Usa un enlace que empiece con https:// y tenga hasta 300 caracteres." };
 
 export const FORUM_CATEGORY_FIELD_MESSAGES = {
   name: "El nombre es obligatorio y admite hasta 60 caracteres.",
@@ -93,7 +93,7 @@ export const FORUM_CATEGORY_FIELD_MESSAGES = {
 };
 
 export const USER_FIELD_MESSAGES = {
-  role: "Elija un rol de la lista.",
+  role: "Elige un rol de la lista.",
   name: "El nombre admite hasta 120 caracteres.",
 };
 

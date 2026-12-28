@@ -34,12 +34,9 @@ export const EMPTY_SOCIAL_FORM_VALUES: SocialFormValues = {
   isPublished: false,
 };
 
-interface SocialFormProps extends PublishFormProps<SocialFormValues> {
-  /** A note at the foot of the publish panel (a new link: where it lands in the list). */
-  note?: string;
-}
+type SocialFormProps = PublishFormProps<SocialFormValues>;
 
-export function SocialForm({ action, submitLabel, initialValues = EMPTY_SOCIAL_FORM_VALUES, autosave = false, note }: SocialFormProps) {
+export function SocialForm({ action, submitLabel, initialValues = EMPTY_SOCIAL_FORM_VALUES, autosave = false }: SocialFormProps) {
   const { values, stored, bind, toggle, handleSubmit, review, submit, state, isPending, errors, formRef, autosaveStatus } = useControlledForm(action, initialValues, { autosave });
   // A published link asks first, with the preview; a draft saves as it always did.
   const publishing = values.isPublished;
@@ -61,10 +58,9 @@ export function SocialForm({ action, submitLabel, initialValues = EMPTY_SOCIAL_F
       onSubmit={publishing ? publish.ask : handleSubmit}
       preview={<SocialCardPreview values={values} />}
       state={<SwitchField label="Publicada" {...toggle("isPublished")} />}
-      note={note}
       status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}
       submit={
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12 lg:w-full" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="lg:w-full" />
       }
       dialog={
         publish.open ? (
@@ -78,29 +74,29 @@ export function SocialForm({ action, submitLabel, initialValues = EMPTY_SOCIAL_F
         ) : null
       }
     >
-      <EditorGroup title="Contenido" purpose="Cómo aparece en Redes">
-        <Field label="Red" error={errors.platform} className={SPAN.text}>
-          {(control) => (
-            <Select {...control} {...platform} onChange={choosePlatform} required>
-              {SOCIAL_PLATFORMS.map((id) => (
-                <option key={id} value={id}>
-                  {socialPlatformLabel(id)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-        <Field label="Nombre" count={{ length: values.label.length, max: 40 }} error={errors.label} className={SPAN.text}>
-          {(control) => <Input {...control} {...label} required maxLength={40} />}
-        </Field>
-        <Field label="Usuario" help="Por ejemplo «@aso_computacion»." count={{ length: values.handle.length, max: 60 }} error={errors.handle} className={SPAN.text}>
-          {(control) => <Input {...control} {...bind("handle")} required maxLength={60} />}
-        </Field>
-        <Field label="Enlace" help="Empieza con https://." error={errors.url} className={SPAN.text}>
-          {(control) => <Input type="url" inputMode="url" {...control} {...bind("url")} required />}
-        </Field>
-      </EditorGroup>
-      <div className="grid min-w-0 gap-1.5">
+      <div className="ad-sheet @container grid gap-6">
+        <EditorGroup title="Contenido">
+          <Field label="Red" error={errors.platform} className={SPAN.text}>
+            {(control) => (
+              <Select {...control} {...platform} onChange={choosePlatform} required>
+                {SOCIAL_PLATFORMS.map((id) => (
+                  <option key={id} value={id}>
+                    {socialPlatformLabel(id)}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="Nombre" count={{ length: values.label.length, max: 40 }} error={errors.label} className={SPAN.text}>
+            {(control) => <Input {...control} {...label} required maxLength={40} />}
+          </Field>
+          <Field label="Usuario" help="Por ejemplo «@aso_computacion»." count={{ length: values.handle.length, max: 60 }} error={errors.handle} className={SPAN.text}>
+            {(control) => <Input {...control} {...bind("handle")} required maxLength={60} />}
+          </Field>
+          <Field label="Enlace" help="Empieza con https://." error={errors.url} className={SPAN.text}>
+            {(control) => <Input type="url" inputMode="url" {...control} {...bind("url")} required />}
+          </Field>
+        </EditorGroup>
         <MoreOptions invalid={Boolean(errors.note || errors.blurb)}>
           <Field label="Nota (opcional)" help="Etiqueta corta junto a la red." count={{ length: values.note.length, max: 40 }} error={errors.note}>
             {(control) => <Input {...control} {...bind("note")} maxLength={40} />}
@@ -109,7 +105,6 @@ export function SocialForm({ action, submitLabel, initialValues = EMPTY_SOCIAL_F
             {(control) => <Input {...control} {...bind("blurb")} maxLength={80} />}
           </Field>
         </MoreOptions>
-        <p className="text-[0.8125rem] text-mist">Nota y descripción corta.</p>
       </div>
     </EditorSplit>
   );

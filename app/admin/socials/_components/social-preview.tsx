@@ -28,7 +28,7 @@ export function SocialPreview({ values, changed }: SocialPreviewProps) {
     <>
       <Changed on={changed.has("label")}>{values.label}</Changed>
       {values.note.trim() ? (
-        <span className="ml-2 font-mono text-xs font-semibold text-sky">
+        <span className="ml-2 text-xs font-semibold text-link">
           <Changed on={changed.has("note")}>{values.note}</Changed>
         </span>
       ) : null}
@@ -37,9 +37,9 @@ export function SocialPreview({ values, changed }: SocialPreviewProps) {
 
   return (
     <>
-      <SiteSection number="01">Redes</SiteSection>
-      <div className="grid max-w-md gap-2 rounded-control border border-paper-ring p-5">
-        <p className="text-xl leading-tight font-extrabold wrap-anywhere text-foreground">
+      <SiteSection>Redes</SiteSection>
+      <div className="grid max-w-md gap-2 rounded-[1.25rem] bg-pale p-5">
+        <p className="text-xl leading-tight font-semibold wrap-anywhere text-foreground">
           {url ? (
             <a href={url} target="_blank" rel="noreferrer noopener" className="underline-offset-4 hover:underline">
               {name}
@@ -49,12 +49,12 @@ export function SocialPreview({ values, changed }: SocialPreviewProps) {
           )}
         </p>
         {values.handle.trim() ? (
-          <p className="font-mono text-sm wrap-anywhere text-mist">
+          <p className="text-sm wrap-anywhere text-muted-foreground">
             <Changed on={changed.has("handle")}>{values.handle}</Changed>
           </p>
         ) : null}
         {values.blurb.trim() ? (
-          <p className="text-mist wrap-anywhere">
+          <p className="text-muted-foreground wrap-anywhere">
             <Changed on={changed.has("blurb")}>{values.blurb}</Changed>
           </p>
         ) : null}
@@ -66,9 +66,9 @@ export function SocialPreview({ values, changed }: SocialPreviewProps) {
 /** The compact card of the publish panel, while it is typed. Not named after its section: «Red» is a field's label. */
 export function SocialCardPreview({ values }: { values: SocialFormValues }) {
   return (
-    <CardPreview label="Así se verá en el sitio" section="Redes">
+    <CardPreview label="Así se verá en la página" section="Redes">
       <b className="leading-[1.3] wrap-anywhere">{values.label || "Sin nombre"}</b>
-      {values.handle.trim() ? <p className="font-mono text-sm text-mist wrap-anywhere">{values.handle}</p> : null}
+      {values.handle.trim() ? <p className="text-sm text-muted-foreground wrap-anywhere">{values.handle}</p> : null}
     </CardPreview>
   );
 }

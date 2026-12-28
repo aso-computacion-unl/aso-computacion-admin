@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { openMoreOptions } from "./more-options";
+import { createEvent } from "./new-event";
 import { publish, PUBLISHED_TEXT } from "./publish";
-import { chooseRegistration } from "./registration";
 
 /*
  * S6: an unpublished draft that is being edited saves by itself once the typing stops ("Guardado");
@@ -34,7 +33,7 @@ async function openFaq(page: Page, question: string, published: boolean) {
     await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicada/ }) }).click();
     await publish(page);
   } else {
-    await page.getByRole("button", { name: "Crear pregunta" }).click();
+    await page.getByRole("button", { name: "Guardar" }).click();
   }
   await expect(page).toHaveURL(/\/admin\/faqs$/);
   await page.goto(`/admin/faqs?q=${STAMP}`);
@@ -81,7 +80,7 @@ test("a published item is not saved by itself: only 'Sí, publicar' stores the e
   await expect(other.getByLabel("Respuesta")).toHaveValue("Respuesta sin publicar");
 });
 
-test("a create page never saves by itself: nothing exists until 'Crear pregunta'", async ({ page, context }) => {
+test("a create page never saves by itself: nothing exists until 'Guardar'", async ({ page, context }) => {
   const question = `¿Sin crear ${STAMP}?`;
 
   await logInAsAdmin(page);
@@ -101,7 +100,7 @@ test("the rail asks before it leaves unsaved changes, and leaves only on 'Salir 
   await page.goto("/admin/faqs/new");
   await page.getByLabel("Pregunta", { exact: true }).fill(`¿Sin guardar ${STAMP}?`);
 
-  const rail = page.getByRole("navigation", { name: "Áreas" }).getByRole("link", { name: "Inscripciones" }).first();
+  const rail = page.getByRole("navigation", { name: "Áreas" }).getByRole("link", { name: "Novedades" }).first();
   const question = page.getByRole("alertdialog", { name: "¿Salir sin guardar?" });
 
   await rail.click();
@@ -116,29 +115,20 @@ test("the rail asks before it leaves unsaved changes, and leaves only on 'Salir 
 
   await rail.click();
   await question.getByRole("button", { name: "Salir sin guardar" }).click();
-  await expect(page).toHaveURL(/\/admin\/registrations$/);
+  await expect(page).toHaveURL(/\/admin\/news$/);
 });
 
 test("a link inside a page's own content asks before it leaves unsaved changes, and leaves only on 'Salir sin guardar'", async ({ page }) => {
   await logInAsAdmin(page);
 
-  // A published event with registration: its edit page links to «Gestionar inscripción» from its own content, and
+  // A published event with registration: its edit page links to «Cambiar cupos y cierre» from its own content, and
   // a published item never autosaves, so the change stays unsaved.
-  await page.goto("/admin/events/new", { waitUntil: "networkidle" });
-  await page.getByLabel("Título").fill(`E2E enlace ${STAMP}`);
-  await page.getByLabel("Fecha", { exact: true }).fill("2099-11-28");
-  await chooseRegistration(page, { mode: "open" });
-  await openMoreOptions(page);
-  await page.getByLabel("Hora").fill("09:00 - 11:00");
-  await page.getByLabel("Lugar").fill("Laboratorio 2");
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await publish(page);
-  await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
+  await createEvent(page, { title: `E2E enlace ${STAMP}`, date: "2099-11-28", registration: { mode: "open" } }, { publish: true });
   const id = /\/admin\/events\/([^/]+)\/edit/.exec(page.url())![1]!;
 
   await page.getByLabel("Título").fill(`E2E enlace ${STAMP} sin guardar`);
 
-  const link = page.getByRole("link", { name: "Gestionar inscripción" });
+  const link = page.getByRole("link", { name: "Cambiar cupos y cierre" });
   const question = page.getByRole("alertdialog", { name: "¿Salir sin guardar?" });
 
   await link.click();

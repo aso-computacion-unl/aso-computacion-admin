@@ -16,7 +16,7 @@ describe("OrphanCleanup", () => {
 
     expect(html).toContain('aria-label="Seleccionar: aso/old"');
     expect(html).not.toContain('aria-label="Seleccionar: aso/new"');
-    expect(html).toContain("menos de 24 horas");
+    expect(html).toContain("Recién subida");
   });
 
   it("starts with nothing selected and no way to delete yet", () => {
@@ -44,7 +44,7 @@ describe("OrphanCleanup", () => {
     const panel = html.match(/<aside aria-labelledby="selection-title"[\s\S]*<\/aside>/)?.[0] ?? "";
 
     expect(panel).toMatch(/<h2[^>]*>Selección<\/h2>/);
-    expect(panel).toContain("Seleccionar todas las que se pueden eliminar");
+    expect(panel).toContain("Seleccionar todas");
     expect(panel).toContain("Nada seleccionado");
     expect(panel).toContain(PAGER);
     expect(html.indexOf('aria-label="Seleccionar: aso/old"')).toBeLessThan(html.indexOf("<aside"));

@@ -5,9 +5,9 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
-const COPY_FAILED = "No se pudo copiar. Seleccione el link y cópielo a mano.";
+const COPY_FAILED = "No se pudo copiar. Selecciona el enlace y cópialo a mano.";
 
-export function CopyLink({ link, label = "Link de invitación" }: { link: string; label?: string }) {
+export function CopyLink({ link, label = "Enlace de invitación" }: { link: string; label?: string }) {
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
 
   async function copy() {
@@ -28,14 +28,14 @@ export function CopyLink({ link, label = "Link de invitación" }: { link: string
           value={link}
           aria-label={label}
           onFocus={(event) => event.currentTarget.select()}
-          className="min-h-11 min-w-0 flex-1 basis-72 rounded-control border border-border bg-card px-3 font-mono text-[0.8125rem] pointer-coarse:text-base"
+          className="min-h-11 min-w-0 flex-1 basis-72 rounded-control bg-pale px-4"
         />
-        <Button type="button" variant="line" onClick={copy} className="min-h-11">
-          <Icon name={copied === "yes" ? "check" : "share"} className="size-4" />
-          {copied === "yes" ? "Link copiado" : "Copiar link"}
+        <Button type="button" variant="line" size="sm" onClick={copy}>
+          <Icon name={copied === "yes" ? "check" : "copy"} className="size-4" />
+          {copied === "yes" ? "Enlace copiado" : "Copiar el enlace"}
         </Button>
       </div>
-      <p aria-live="polite" className="text-error empty:hidden">
+      <p aria-live="polite" className="text-danger empty:hidden">
         {copied === "failed" ? COPY_FAILED : null}
       </p>
     </div>

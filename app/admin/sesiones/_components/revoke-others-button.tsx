@@ -19,9 +19,10 @@ export function RevokeOthersButton({ userId, label, count, isOwn }: RevokeOthers
 
   return (
     <DeleteButton
+      icon="out"
       label={label}
       warning={isOwn ? `Se cerrarán ${sessions} en otros dispositivos. Esta sesión sigue abierta.` : `Se cerrarán ${sessions} de ${label}. Tendrá que iniciar sesión de nuevo.`}
-      note="Se puede volver a entrar cuando quiera."
+      note="Se puede volver a entrar cuando quieras."
       triggerLabel={isOwn ? "Cerrar las demás" : "Cerrar todas"}
       confirmLabel={isOwn ? "Sí, cerrar las demás" : "Sí, cerrar todas"}
       successMessage="Sesiones cerradas."

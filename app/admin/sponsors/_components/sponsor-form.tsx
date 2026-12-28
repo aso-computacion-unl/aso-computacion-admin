@@ -39,7 +39,7 @@ export function SponsorForm({ action, submitLabel, initialValues = EMPTY_SPONSOR
 
   return (
     <form ref={formRef} onSubmit={publishing ? publish.ask : handleSubmit} noValidate className="grid gap-6">
-      <EditorGroup title="Aliado" purpose="Cómo aparece en la sección Aliados">
+      <EditorGroup title="Aliado">
         <Field label="Nombre" count={{ length: values.name.length, max: 60 }} error={errors.name} className={SPAN.text}>
           {(control) => <Input {...control} {...bind("name")} required maxLength={60} />}
         </Field>
@@ -55,7 +55,7 @@ export function SponsorForm({ action, submitLabel, initialValues = EMPTY_SPONSOR
       <div className="grid gap-1">
         <SwitchField
           label="Publicado"
-          description={hasLogo ? undefined : "Sin logo no se puede publicar: suba el logo primero."}
+          description={hasLogo ? undefined : "Primero agrega el logo."}
           {...toggle("isPublished")}
           aria-describedby={errors.logo ? logoErrorId : undefined}
           aria-invalid={errors.logo ? true : undefined}
@@ -63,7 +63,7 @@ export function SponsorForm({ action, submitLabel, initialValues = EMPTY_SPONSOR
         {errors.logo ? <FieldError id={logoErrorId} announce={false}>{errors.logo}</FieldError> : null}
       </div>
       <ActionBar status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}>
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} />
       </ActionBar>
       {publish.open ? (
         <PublishPreview

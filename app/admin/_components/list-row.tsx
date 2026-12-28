@@ -3,32 +3,27 @@ import { Fragment, type CSSProperties, type ReactNode, type Ref } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 import { BulkCheckbox } from "./bulk-selection";
-import { TimelineItem } from "./timeline-parts";
 
 export interface ListRowProps {
   /** The item's id: what a bulk selection names it by. */
   id: string;
   /** Names the row in links and buttons, e.g. the question, the person or the event. */
   label: string;
-  published: boolean;
-  /** `next` paints the node in signal red: published and still to come. */
-  when?: "next";
-  /** `trunk` keeps a draft on the main line (ordered lists); events put drafts on their own branch. */
-  lane?: "trunk";
   /** The drag handle of a reorderable row. */
   handle?: ReactNode;
-  /** What places the row: a date stamp or its number in the list. */
+  /** What places the row at a glance: a photo, a date or its number in the list. */
   lead: ReactNode;
-  /** A thumbnail or avatar, left of the text. */
-  media?: ReactNode;
-  /** What the row says: its title and the lines of detail under it. */
+  /** What the row says: its title and one or two lines of detail under it. */
   children?: ReactNode;
+  /** A figure of the row, between the text and its state (the seats of an activity). */
+  aside?: ReactNode;
   toggle: ReactNode;
   /** Absent while the list is searched: moving a row past neighbours that are hidden would be a guess. */
   move?: ReactNode;
+  /** The row's own first action (see who signed up). */
+  action?: ReactNode;
   remove: ReactNode;
   editHref: string;
   itemRef?: Ref<HTMLLIElement>;
@@ -37,65 +32,47 @@ export interface ListRowProps {
 }
 
 /*
- * One row of every admin list (events, news, FAQ, board...). Below 84rem the three parts stack: the lead and its
- * checkbox on top, the text, then one actions area; from 84rem they sit in one line: lead | text | [move] | actions.
- * Every column but the text measures its data, and that data is the same width in every row (a stamp sized for its
- * longest value, a toggle of fixed width, Editar, an icon), so the columns line up from row to row. An error or a
- * removal's confirmation takes the actions area's width without widening it (contain-inline-size).
+ * One row of every admin list: what it is, whether it is public, and what can be done with it. What does not fit the
+ * line goes under it, and so does the question of a removal or an error.
  *
- * The slots (media, toggle, remove) are wrapped in keyed fragments: a row the server streams in pieces hands them
- * over as lazy elements without a key, and React's development build reports each one next to its siblings as a
- * list child ("Each child in a list should have a unique key") even though none of them is a list.
+ * The slots are wrapped in keyed fragments: a row the server streams in pieces hands them over as lazy elements without
+ * a key, and React's development build reports each one next to its siblings as a list child.
  */
-export function ListRow({ id, label, published, when, lane, handle, lead, media, children, toggle, move, remove, editHref, itemRef, style, dragging }: ListRowProps) {
+export function ListRow({ id, label, handle, lead, children, aside, toggle, move, action, remove, editHref, itemRef, style, dragging }: ListRowProps) {
   return (
-    <TimelineItem published={published} when={when} lane={lane} itemRef={itemRef} style={style} dragging={dragging}>
-      <div
-        data-slot="list-row"
-        className={cn(
-          "grid gap-2.5 p-4 md:px-5 min-[84rem]:items-center min-[84rem]:gap-x-6 min-[84rem]:py-3.5",
-          move ? "min-[84rem]:grid-cols-[auto_minmax(0,1fr)_auto_auto]" : "min-[84rem]:grid-cols-[auto_minmax(0,1fr)_auto]",
-        )}
-      >
-        <div className="flex items-center justify-between gap-3 min-[84rem]:contents">
-          <div className="flex items-center gap-2 min-[84rem]:order-1">
-            {handle}
-            <BulkCheckbox id={id} label={label} />
-            {lead}
-          </div>
-          {move ? <div className="min-[84rem]:order-3">{move}</div> : null}
-        </div>
-        <div className="flex min-w-0 items-start gap-4 min-[84rem]:order-2 min-[84rem]:items-center">
-          <Fragment key="media">{media}</Fragment>
-          <div className="grid min-w-0 flex-1 gap-1">{children}</div>
-        </div>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border pt-2 [&>small]:order-last [&>small]:basis-full min-[84rem]:order-4 min-[84rem]:mt-0 min-[84rem]:self-stretch min-[84rem]:border-t-0 min-[84rem]:gap-x-3 min-[84rem]:border-l min-[84rem]:pt-0 min-[84rem]:pl-6 min-[84rem]:[&>small]:contain-inline-size min-[84rem]:[&>[role=group]]:min-w-10 min-[84rem]:[&>[role=group]]:contain-inline-size">
-          <Fragment key="toggle">{toggle}</Fragment>
-          <Button asChild variant="line" size="sm" className="ml-auto min-[84rem]:ml-0">
-            <Link href={editHref} aria-label={`Editar: ${label}`}>
-              <Icon name="edit" className="size-4" />
-              Editar
-            </Link>
-          </Button>
-          <Fragment key="remove">{remove}</Fragment>
-        </div>
+    <li ref={itemRef} style={style} data-slot="list-row" data-dragging={dragging ? "" : undefined} className="ad-row">
+      <div className="ad-lead -mr-2 empty:hidden">
+        <BulkCheckbox id={id} label={label} />
       </div>
-    </TimelineItem>
+      <Fragment key="lead">{lead}</Fragment>
+      <div className="ad-name">{children}</div>
+      <Fragment key="aside">{aside}</Fragment>
+      <div className="ad-switch">
+        <Fragment key="toggle">{toggle}</Fragment>
+      </div>
+      <div className="ad-tools">
+        <Fragment key="handle">{handle}</Fragment>
+        <Fragment key="move">{move}</Fragment>
+        <Fragment key="action">{action}</Fragment>
+        <Button asChild variant="line" size="sm">
+          <Link href={editHref} aria-label={`Editar: ${label}`}>
+            Editar
+          </Link>
+        </Button>
+        <Fragment key="remove">{remove}</Fragment>
+      </div>
+    </li>
   );
 }
 
-/** The end of a short list: where the next row goes, instead of an empty page. Lines up with the cards of the timeline. */
+/** The end of the forum's category list: where the next one goes. */
 export function AddRow({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="tl mt-1.5">
-      <Link
-        href={href}
-        data-slot="add-row"
-        className="ml-(--lane) flex min-h-14 items-center gap-3 rounded-card border border-dashed border-foreground/45 px-5 font-semibold text-mist transition-colors duration-150 ease-out hover:border-sky hover:bg-sky/10 hover:text-foreground"
-      >
-        <Icon name="plus" className="size-4 text-foreground" />
+    <Button asChild variant="line" className="mt-4">
+      <Link href={href} data-slot="add-row">
+        <Icon name="plus" />
         {children}
       </Link>
-    </div>
+    </Button>
   );
 }

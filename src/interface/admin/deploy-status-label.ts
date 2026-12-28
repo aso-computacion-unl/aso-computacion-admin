@@ -27,17 +27,17 @@ const FAILURE_REASONS: Record<string, string> = {
 };
 
 function failureLabel(status: LastDeployStatus): string {
-  if (status.httpStatus !== null) return `Falló (HTTP ${status.httpStatus})`;
+  if (status.httpStatus !== null) return `HTTP ${status.httpStatus}`;
 
   const reason = status.errorKind ? FAILURE_REASONS[status.errorKind] : undefined;
 
-  return reason ? `Falló (${reason})` : "Falló";
+  return reason ?? "error desconocido";
 }
 
 /** The dashboard line for the last deploy-hook attempt, in the admin's language. */
 export function describeDeployStatus(status: LastDeployStatus | null, now: Date): DeployStatusDescription {
   if (!status) {
-    return { tone: "none", text: "Aún no se solicitó ningún despliegue." };
+    return { tone: "none", text: "Todavía no se ha actualizado." };
   }
 
   const elapsed = formatElapsed(status.attemptedAt, now);
@@ -45,14 +45,14 @@ export function describeDeployStatus(status: LastDeployStatus | null, now: Date)
   if (status.ok) {
     return {
       tone: "ok",
-      text: `Último despliegue: ${elapsed} · OK`,
-      hint: "El sitio puede tardar unos minutos en mostrar el cambio.",
+      text: `Al día. Se actualizó ${elapsed}.`,
+      hint: "La página puede tardar unos minutos en mostrar el cambio.",
     };
   }
 
   return {
     tone: "failed",
-    text: `Último despliegue: ${failureLabel(status)} · ${elapsed}`,
-    hint: "El cambio quedó guardado. El sitio lo mostrará con la reconstrucción diaria o con el próximo cambio que se guarde.",
+    text: `La última actualización falló ${elapsed}: ${failureLabel(status)}.`,
+    hint: "El cambio quedó guardado. La página lo mostrará con el próximo cambio que guardes o en la actualización diaria.",
   };
 }

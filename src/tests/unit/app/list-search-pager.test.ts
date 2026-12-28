@@ -29,15 +29,6 @@ describe("ListSearch", () => {
     expect(html).toContain('name="q"');
   });
 
-  it("keeps the button next to the field when it shares a row with the status tabs", () => {
-    const html = search();
-
-    expect(html).toMatch(/<input[^>]*class="[^"]*\bsm:w-72\b/);
-    expect(html).toMatch(/<input[^>]*class="[^"]*\bflex-1\b/);
-    expect(html).toMatch(/<input[^>]*class="[^"]*\bsm:flex-none\b/);
-    expect(html).toMatch(/<button[^>]*class="[^"]*\bshrink-0\b/);
-  });
-
   it("is labelled and bounded to the maximum search length", () => {
     const html = search();
 
@@ -87,20 +78,19 @@ describe("Pager", () => {
     expect(pager({ page: page({ page: 2 }) })).toContain('href="/admin/news"');
   });
 
-  it("disables the previous link on the first page and the next one on the last", () => {
+  it("offers no previous page on the first and no next one on the last", () => {
     const first = pager({ page: page({ page: 1 }) });
     const last = pager({ page: page({ page: 3 }) });
 
     expect(first).not.toContain('rel="prev"');
-    expect(first).toMatch(/aria-disabled="true"[^>]*>Anterior/);
+    expect(first).toContain('rel="next"');
     expect(last).not.toContain('rel="next"');
-    expect(last).toMatch(/aria-disabled="true"[^>]*>Siguiente/);
+    expect(last).toContain('rel="prev"');
   });
 
-  it("says which rows are shown out of how many, and the page out of how many pages", () => {
+  it("says the page out of how many pages", () => {
     const html = pager({ page: page({ page: 3, total: 45 }) });
 
-    expect(html).toContain("41–45 de 45");
     expect(html).toContain("Página 3 de 3");
   });
 
@@ -109,8 +99,8 @@ describe("Pager", () => {
   });
 
   it("states the number of results of a search even on a single page", () => {
-    expect(pager({ search: "git", page: page({ pageCount: 1, total: 1 }) })).toContain("1 resultado para «git»");
-    expect(pager({ search: "git", page: page({ pageCount: 1, total: 4 }) })).toContain("4 resultados para «git»");
+    expect(pager({ search: "git", page: page({ pageCount: 1, total: 1 }) })).toContain("1 resultado<");
+    expect(pager({ search: "git", page: page({ pageCount: 1, total: 4 }) })).toContain("4 resultados<");
   });
 
   it("is a labelled navigation", () => {
@@ -129,17 +119,17 @@ describe("StatusFilter with a search", () => {
 
 describe("FilterEmpty with a search", () => {
   it("names the search and offers to drop it, keeping the filter", () => {
-    const html = render(createElement(FilterEmpty, { path: "/admin/events", filter: "publicados", noun: "eventos", search: "zzz" }));
+    const html = render(createElement(FilterEmpty, { path: "/admin/events", filter: "publicados", search: "zzz" }));
 
-    expect(html).toContain("No hay eventos publicados que coincidan con «zzz».");
+    expect(html).toContain("Nada publicado con «zzz».");
     expect(html).toContain('href="/admin/events?estado=publicados"');
     expect(html).toContain("Quitar la búsqueda");
   });
 
   it("with no filter, only the search is dropped", () => {
-    const html = render(createElement(FilterEmpty, { path: "/admin/events", filter: "todos", noun: "eventos", search: "zzz" }));
+    const html = render(createElement(FilterEmpty, { path: "/admin/events", filter: "todos", search: "zzz" }));
 
-    expect(html).toContain("No hay eventos que coincidan con «zzz».");
+    expect(html).toContain("Nada con «zzz».");
     expect(html).toContain('href="/admin/events"');
   });
 });

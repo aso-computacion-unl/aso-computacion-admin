@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Actor } from "@/domain/user";
 
-const { cookiesMock, requirePageSessionMock } = vi.hoisted(() => ({ cookiesMock: vi.fn(), requirePageSessionMock: vi.fn() }));
+const { cookiesMock, requirePageSessionMock, reportsMock } = vi.hoisted(() => ({ cookiesMock: vi.fn(), requirePageSessionMock: vi.fn(), reportsMock: vi.fn() }));
 
 vi.mock("next/headers", () => ({ cookies: cookiesMock, headers: vi.fn(async () => new Headers()) }));
 vi.mock("next/navigation", () => ({
@@ -14,6 +14,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/interface/auth/require-page-session", () => ({ requirePageSession: requirePageSessionMock }));
+vi.mock("@/interface/admin/forum/forum-moderation-read", () => ({ getAdminForumReports: reportsMock }));
 vi.mock("@/interface/auth/actions", () => ({ logout: vi.fn() }));
 
 import AdminLayout from "../../../../app/admin/layout";
@@ -37,7 +38,7 @@ const renderAdmin = async (current: Actor) => {
 };
 const renderForum = async () => renderToStaticMarkup(await ForumLayout({ children: createElement("p", null, "contenido") }));
 
-/** The top bar is the one `<header>` of the page. */
+/** The top bar is the first `<header>` of the page. */
 const topBar = (html: string) => html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
 /** The rail is the `<aside>` of the page; the phone's tab bar is the fixed `<nav>` after it. */
 const rail = (html: string) => html.match(/<aside[\s\S]*?<\/aside>/)?.[0] ?? "";
@@ -54,15 +55,16 @@ beforeEach(() => {
   vi.clearAllMocks();
   stubForumSecrets();
   cookiesMock.mockResolvedValue(cookieJar({}));
+  reportsMock.mockResolvedValue({ total: 0 });
 });
 
 describe("who is signed in: the rail's card and the phone's account menu", () => {
-  it("names an administrator, with the short role on the rail and the full one in the phone's menu", async () => {
+  it("names an administrator, with the role, on the rail and in the phone's menu", async () => {
     const html = await renderAdmin(actor());
 
     expect(railCard(html)).toContain('aria-label="Sesión: Ana Pérez, Administrador"');
     expect(railCard(html)).toContain(">AP<");
-    expect(railCard(html)).toContain(">Admin<");
+    expect(railCard(html)).toContain(">Administrador<");
     expect(accountButton(html)).toContain(">AP<");
     expect(accountMenu(html)).toContain("Ana Pérez");
     expect(accountMenu(html)).toContain(">Administrador<");
@@ -86,21 +88,20 @@ describe("who is signed in: the rail's card and the phone's account menu", () =>
       expect(order).not.toContain(-1);
       expect(order).toEqual([...order].sort((a, b) => a - b));
       expect(place).toMatch(/<button [^>]*type="submit"[\s\S]*Cerrar sesión/);
-      expect(place).not.toContain("bg-tint-red");
     }
   });
 
-  it("turns the whole card tint-red in the emergency session, with «Emergencia» on signal, a danger sign-out and the notice", async () => {
+  it("marks the whole card in the emergency session, with the notice and no «Mis sesiones»", async () => {
     const html = await renderAdmin(emergencyActor());
-
     const card = railCard(html);
 
-    expect(card.match(/<section[^>]*>/)?.[0]).toContain("bg-tint-red");
+    expect(card.match(/<section[^>]*>/)?.[0]).toContain("data-emergency");
     expect(card).toContain('aria-label="Sesión: acceso de emergencia"');
-    expect(card).toMatch(/class="[^"]*bg-signal[^"]*"[^>]*>Emergencia</);
+    expect(card).toContain(">Acceso de emergencia<");
+    expect(accountMenu(html)).toMatch(/<button [^>]*class="[^"]*bg-destructive[^"]*"[\s\S]*Cerrar sesión/);
 
     for (const place of [card, accountMenu(html)]) {
-      expect(place).toMatch(/<button [^>]*class="[^"]*bg-destructive[^"]*"[\s\S]*Cerrar sesión/);
+      expect(place).toContain("Cerrar sesión");
       expect(place).toContain(BREAK_GLASS_NOTICE);
       expect(place).not.toContain("Mis sesiones");
       expect(place).not.toContain("Administrador");
@@ -122,37 +123,25 @@ describe("who is signed in: the rail's card and the phone's account menu", () =>
   });
 });
 
-describe("the full-width main", () => {
-  it("has no max-width and pads 16 · 24 · 32 · 40 · 48 px by breakpoint", async () => {
-    const main = (await renderAdmin(actor())).match(/<main[^>]*>/)?.[0] ?? "";
-
-    expect(main).not.toMatch(/max-w-|mx-auto/);
-
-    for (const padding of ["px-4", "sm:px-6", "lg:px-8", "min-[90rem]:px-10", "min-[120rem]:px-12"]) expect(main).toContain(padding);
-  });
-});
-
 describe("the navigation rail and the phone's tab bar", () => {
-  const AREAS = [
+  const SECTIONS = [
     ["/admin", "Inicio"],
-    ["/admin/events", "Landing"],
-    ["/admin/registrations", "Inscripciones"],
+    ["/admin/events", "Actividades"],
+    ["/admin/news", "Novedades"],
     ["/admin/foro/reportes", "Foro"],
+    ["/admin/faqs", "La página"],
     ["/admin/ajustes", "Ajustes"],
   ];
 
-  it.each(["ADMIN", "EDITOR"] as const)("offers %s the logo, Inicio and the four areas in the rail", async (role) => {
-    const links = linksOf(railNav(await renderAdmin(actor({ role }))));
+  it.each(["ADMIN", "EDITOR"] as const)("offers %s the six sections in the rail, under the brand", async (role) => {
+    const html = await renderAdmin(actor({ role }));
 
-    expect(links[0]?.[0]).toBe("/admin");
-    expect(links.slice(1)).toEqual(AREAS);
+    expect(linksOf(rail(html))[0]).toEqual(["/admin", "ASO Computación"]);
+    expect(linksOf(railNav(html))).toEqual(SECTIONS);
   });
 
-  it("puts the real isotype, white on the blue rail, in the logo link, with an accessible name", async () => {
-    const logo = rail(await renderAdmin(actor())).match(/<a [^>]*href="\/admin"[\s\S]*?<\/a>/)?.[0] ?? "";
-
-    expect(logo).toMatch(/aria-label="ASO Computación, inicio de la administración"/);
-    expect(logo).toMatch(/<img alt=""[^>]*src="data:image\/svg\+xml[^"]*fill:%23ffffff/);
+  it("names the brand link, the way to Inicio", async () => {
+    expect(rail(await renderAdmin(actor()))).toContain('aria-label="ASO Computación, inicio de la administración"');
   });
 
   it("opens the palette from the rail on every page, with a tooltip that says so and its key", async () => {
@@ -160,40 +149,51 @@ describe("the navigation rail and the phone's tab bar", () => {
 
     expect(button).toContain('title="Buscar o crear (Ctrl K)"');
     expect(button).toContain('aria-keyshortcuts="Control+K Meta+K"');
-    expect(button.replace(/<[^>]*>/g, "").trim()).toBe("Paleta de comandos");
+    expect(button.replace(/<kbd aria-hidden[\s\S]*?<\/kbd>/, "").replace(/<[^>]*>/g, "").trim()).toBe("Buscar o crear");
   });
 
-  it("floats the 88px rail 12px from the edges with the card radius, and fills the current area's pill", async () => {
+  it("marks the current section, in the rail and in the bar", async () => {
     const html = await renderAdmin(actor());
 
-    expect(html.match(/<aside[^>]*>/)?.[0]).toMatch(/\bpy-3\b[^"]*\bpl-3\b/);
-    expect(rail(html)).toMatch(/class="[^"]*\bw-22\b[^"]*\brounded-card\b[^"]*\bbg-deep\b/);
-    expect(railNav(html)).toMatch(/<a [^>]*href="\/admin"[^>]*aria-current="page"[^>]*>Inicio|<a [^>]*aria-current="page"[^>]*href="\/admin"/);
-    expect(railNav(html)).toContain("group-aria-[current=page]:bg-white");
-    expect(railNav(html)).toContain("h-8 w-14");
+    for (const nav of [railNav(html), tabBar(html)]) {
+      expect(nav.match(/aria-current="page"/g)).toHaveLength(1);
+      expect(nav).toMatch(/<a [^>]*href="\/admin"[^>]*aria-current="page"|<a [^>]*aria-current="page"[^>]*href="\/admin"/);
+    }
   });
 
-  it("offers the same five items on the phone's tab bar, Inscripciones shortened but named in full, with no «Más» sheet", async () => {
-    const html = await renderAdmin(actor({ role: "EDITOR" }));
-    const bar = tabBar(html);
+  it("gives the phone the same six, the last two behind «Más»", async () => {
+    const bar = tabBar(await renderAdmin(actor({ role: "EDITOR" })));
+    const [inSight = "", behind = ""] = bar.split("<button");
 
-    expect(linksOf(bar).map(([href]) => href)).toEqual(AREAS.map(([href]) => href));
-    expect(bar).toContain('<span aria-hidden="true">Inscrip.</span><span class="sr-only">Inscripciones</span>');
-    expect(html).not.toContain("<dialog");
-    expect(html).not.toContain("Más");
-
-    for (const label of ["landing/", "herramientas/", "cuenta/"]) expect(html).not.toContain(label);
+    expect(linksOf(inSight)).toEqual(SECTIONS.slice(0, 4));
+    expect(behind).toContain('aria-expanded="false"');
+    expect(linksOf(behind).map(([href]) => href)).toEqual(SECTIONS.slice(4).map(([href]) => href));
+    expect(behind).toMatch(/<ul [^>]*hidden=""/);
   });
 
-  it("hides the rail below the desktop breakpoint, and the tab bar and the top bar above it", async () => {
+  it("counts the open reports beside «Foro», in words for a screen reader", async () => {
+    reportsMock.mockResolvedValue({ total: 3 });
     const html = await renderAdmin(actor());
 
-    expect(html.match(/<aside[^>]*>/)?.[0]).toMatch(/\bhidden\b[^"]*\blg:/);
+    for (const nav of [railNav(html), tabBar(html)]) expect(linksOf(nav)).toContainEqual(["/admin/foro/reportes", "Foro3 por revisar"]);
+  });
+
+  it("shows no number, and the whole panel, when the report queue cannot be read", async () => {
+    reportsMock.mockRejectedValue(new Error("down"));
+    const html = await renderAdmin(actor());
+
+    expect(html).toContain("contenido");
+    expect(html).not.toContain("por revisar");
+  });
+
+  it("hides the tab bar and the top bar from the desktop breakpoint", async () => {
+    const html = await renderAdmin(actor());
+
     expect(tabBar(html)).toContain("lg:hidden");
     expect(topBar(html).match(/<header[^>]*>/)?.[0]).toContain("lg:hidden");
   });
 
-  it("gives the phone's top bar the logo (Inicio) and the name of the page's area", async () => {
+  it("gives the phone's top bar the logo (Inicio) and the name of the page's section", async () => {
     const bar = topBar(await renderAdmin(actor()));
 
     expect(bar).toMatch(/<a [^>]*href="\/admin"[^>]*aria-label="ASO Computación, inicio de la administración"|<a [^>]*aria-label="ASO Computación, inicio de la administración"[^>]*href="\/admin"/);

@@ -166,8 +166,10 @@ export class EventRegistrationPrismaRepository implements EventRegistrationRepos
     return new Map(groups.map((group) => [group.eventId, group._count._all]));
   }
 
-  async exists(eventId: string, email: string): Promise<boolean> {
-    return (await prisma.eventRegistration.findFirst({ where: { eventId, email, ...CONFIRMED }, select: { id: true } })) !== null;
+  async listOwn(email: string, eventIds: readonly string[]): Promise<Pick<EventRegistrationRecord, "eventId" | "name">[]> {
+    if (eventIds.length === 0) return [];
+
+    return prisma.eventRegistration.findMany({ where: { email, eventId: { in: [...eventIds] }, ...CONFIRMED }, select: { eventId: true, name: true } });
   }
 
   async listDueForReminder(eventId: string, limit: number): Promise<EventRegistrationRecord[]> {

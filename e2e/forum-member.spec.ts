@@ -154,7 +154,7 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, 
   // is named there by the registrations' own account menu (inscripciones-acceso S2), never as the forum.
   await page.goto("/foro/eventos");
   await expect(page).toHaveURL(/\/inscripciones$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Inscripciones" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Hola, Daniela." })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toBeVisible();
   await expect(page.getByRole("banner")).not.toContainText(/foro/i);
 

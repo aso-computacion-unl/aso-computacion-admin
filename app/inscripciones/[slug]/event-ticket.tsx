@@ -1,155 +1,114 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { RegistrationState } from "@/application";
-import { deadlineLabel, seatsOf, ticketDate } from "@/interface/event-registration/event-ticket";
-import type { EventFacts } from "@/interface/forum/event-registration-read";
+import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import type { EventRegistrationStatus } from "@/application";
+import { deadlineLabel, seatsText } from "@/interface/event-registration/event-ticket";
+import type { EventFacts, OpenRegistrationEvent } from "@/interface/forum/event-registration-read";
 
-import { MODE_LABELS } from "../_components/registration-card";
+import { EventList } from "../_components/registration-card";
+import { BackToList, EventDate, EventPhoto, WhenAndWhere, type EventPhotoFacts } from "../_components/ticket-parts";
+import { TicketBar } from "./ticket-bar";
 
-/** The registration side of an event; absent for one that takes none. */
-export interface TicketRegistration {
-  state: RegistrationState;
-  capacity: number | null;
-  registered: number;
-  deadline: Date | null;
-}
+type Seats = Pick<EventRegistrationStatus, "state" | "capacity" | "registered" | "deadline">;
 
-const KICKERS: Record<RegistrationState, { text: string; off: boolean }> = {
-  open: { text: "Inscripciones abiertas", off: false },
-  full: { text: "Cupos agotados", off: true },
-  closed: { text: "Inscripciones cerradas", off: true },
-};
+const seatsLeftOf = ({ capacity, registered }: Seats) => (capacity === null ? null : Math.max(0, capacity - registered));
 
-const FREE_KICKER = { text: "Evento", off: false };
-
-interface EventTicketProps {
-  event: EventFacts;
-  /** What decides the stub, the strip and the seats: the three ways an event takes (or does not take) registrations. */
-  mode: "unl" | "open" | "none";
-  registration?: TicketRegistration;
-  /** The stub: the action that depends on the mode. */
-  children: ReactNode;
-}
-
-/** The strip's ink tab: when registration closes or closed, the seats taken once it is full, or when a free event is. */
-function tabText(event: EventFacts, registration: TicketRegistration | undefined, free: boolean): string | null {
-  if (free) return [ticketDate(event.date, event.datePrecision).label, event.hora].filter(Boolean).join(" · ");
-  if (!registration) return null;
-  if (registration.state === "full") return seatsOf(registration)?.summary ?? null;
-  if (!registration.deadline) return null;
-
-  // Closed means the deadline is behind: the admin accepts none later than the event's day.
-  return `${registration.state === "open" ? "Cierra" : "Cerró el"} ${deadlineLabel(registration.deadline)}`;
-}
-
-/** The foot of the ticket: how many seats are left with a meter, or "Entrada libre"; null when there is nothing to say. */
-function seatsFoot(registration: TicketRegistration | undefined, free: boolean): ReactNode {
-  if (free) {
-    return (
-      <div className="ticket-seats">
-        <p className="ticket-left">Entrada libre</p>
-        <small>Sin cupos ni inscripción previa</small>
-      </div>
-    );
-  }
-
-  const seats = registration ? seatsOf(registration) : null;
-  const closing = registration?.state === "open" && registration.deadline ? `${deadlineLabel(registration.deadline)} (hora de Ecuador)` : null;
-  const note = seats ? [seats.summary, closing ? `cierra el ${closing}` : null].filter(Boolean).join(" · ") : closing ? `Cierra el ${closing}` : null;
-
-  if (!seats && !note) return null;
+/** What one gets, as in any ticket office: one entry, free, how many are left and until when. */
+export function TicketOrder({ status }: { status: Seats }) {
+  const { state, capacity, registered, deadline } = status;
 
   return (
-    <div className="ticket-seats">
-      {seats ? (
-        <>
-          <p className="ticket-left" aria-live="polite">
-            {seats.left}
-          </p>
-          <div className="ticket-meter" aria-hidden="true">
-            <i style={{ width: `${seats.filled}%` }} />
-          </div>
-        </>
+    <div className="ins-order">
+      <h2>
+        <span>1 entrada</span> <span>Gratis</span>
+      </h2>
+      <p>{seatsText({ state, seatsLeft: seatsLeftOf(status) })}</p>
+      {capacity !== null ? (
+        <span className="ins-seats" aria-hidden="true">
+          <i style={{ width: `${Math.min(100, Math.round((registered / capacity) * 100))}%` }} />
+        </span>
       ) : null}
-      <small>{note}</small>
+      {deadline ? <p>{`Cierra el ${deadlineLabel(deadline)} (hora de Ecuador)`}</p> : null}
     </div>
   );
 }
 
-/**
- * The landing's ticket at page scale (artboards «A · Boleto en grande»): the way back to the list and a strip with the
- * state, then the date, the title, the facts people plan around and the seats on one side of the perforation, and on
- * the other the stub where the visitor acts. The title is the page's only h1.
- */
-export function EventTicket({ event, mode, registration, children }: EventTicketProps) {
-  const date = ticketDate(event.date, event.datePrecision);
-  const kicker = registration ? KICKERS[registration.state] : FREE_KICKER;
-  const free = mode === "none";
-  const tab = tabText(event, registration, free);
+interface EventTicketProps {
+  event: EventFacts;
+  photo: EventPhotoFacts;
+  /** Other events to join, under this one. */
+  others: OpenRegistrationEvent[];
+  /** The seats, while there is a ticket to get here: a phone then keeps the way to it at its foot. */
+  onSale: Seats | null;
+  /** The ticket office: the action that depends on the event's mode and on who is asking. */
+  children: ReactNode;
+}
 
+/** The event's page, sold like any other ticket: the photo, what and when, the ticket office, and then what it is about. */
+export function EventTicket({ event, photo, others, onSale, children }: EventTicketProps) {
   return (
     <>
-      <Link href="/inscripciones" className="ticket-back">
-        <span aria-hidden="true">←</span> Todas las inscripciones
-      </Link>
+      <article className="ins-event" data-photo={photo ? "" : undefined}>
+        {photo ? (
+          <figure className="ins-event-photo">
+            <EventPhoto photo={photo} width={960} alt={photo.alt} eager />
+          </figure>
+        ) : null}
 
-      <div className="ticket-strip">
-        <p className="ticket-kicker" data-tone={kicker.off ? "off" : undefined}>
-          <i aria-hidden="true" />
-          {kicker.text}
-        </p>
-        <p className="ticket-strip-mode">{free ? "Entrada libre" : MODE_LABELS[mode]}</p>
-        {tab ? <p className="ticket-strip-tab">{tab}</p> : null}
-      </div>
-
-      <div className="ticket" data-mode={mode}>
-        <section className="ticket-top" aria-labelledby="event-title">
-          <div className="ticket-date" aria-hidden="true">
-            {date.weekday ? <span className="ticket-dow">{date.weekday}</span> : null}
-            <span className="ticket-day">{date.main}</span>
-            <span className="ticket-mon">{date.sub}</span>
-            {event.hora ? <span className="ticket-time">{event.hora}</span> : null}
+        <div className="ins-event-side">
+          <div className="ins-event-facts">
+            <BackToList />
+            <EventDate event={event} />
+            <h1>{event.title}</h1>
+            <WhenAndWhere event={event} />
+            {event.para ? <p className="ins-when">Para {event.para}</p> : null}
           </div>
+          <section id="cupo" className="ins-ticket" aria-label="Tu entrada">
+            {children}
+          </section>
+        </div>
 
-          <div className="ticket-event">
-            <p className="ticket-num">
-              <time dateTime={date.iso ?? undefined}>{date.label}</time>
-            </p>
-            <h1 id="event-title" className="ticket-title">
-              {event.title}
-            </h1>
+        {event.description || event.highlights.length > 0 ? (
+          <section className="ins-about">
+            <h2>De qué va</h2>
             {event.description ? (
-              <p data-slot="event-description" className="ticket-desc">
+              <p data-slot="event-description" className="ins-lead">
                 {event.description}
               </p>
             ) : null}
-            {event.hora || event.lugar ? (
-              <dl className="ticket-facts">
-                {event.hora ? (
-                  <div>
-                    <dt>Hora</dt>
-                    <dd>{event.hora}</dd>
-                  </div>
-                ) : null}
-                {event.lugar ? (
-                  <div>
-                    <dt>Lugar</dt>
-                    <dd>{event.lugar}</dd>
-                  </div>
-                ) : null}
-              </dl>
+            {event.highlights.length > 0 ? (
+              <ul>
+                {event.highlights.map((highlight) => (
+                  <li key={highlight}>
+                    <Icon name="check" className="size-5.5 text-link" />
+                    {highlight}
+                  </li>
+                ))}
+              </ul>
             ) : null}
-            {seatsFoot(registration, free)}
-          </div>
-        </section>
+          </section>
+        ) : null}
 
-        <div className="ticket-perf" aria-hidden="true" />
+        {others.length > 0 ? (
+          <section className="ins-also">
+            <h2>También vienen</h2>
+            <EventList events={others} />
+          </section>
+        ) : null}
+      </article>
 
-        <section className="ticket-stub" aria-label="Inscripción">
-          {children}
-        </section>
-      </div>
+      {onSale ? (
+        <TicketBar>
+          <span>
+            <b>Gratis</b>
+            <small>{seatsText({ state: onSale.state, seatsLeft: seatsLeftOf(onSale) })}</small>
+          </span>
+          <Button asChild className="px-5">
+            <a href="#cupo">Conseguir entrada</a>
+          </Button>
+        </TicketBar>
+      ) : null}
     </>
   );
 }

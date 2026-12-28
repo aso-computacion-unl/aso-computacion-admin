@@ -1,45 +1,62 @@
 /*
- * What the event's ticket says about the date, the deadline and the seats. Built by hand (no ICU), like
- * `formatEventDate`, so the page reads the same in every runtime. No server-only imports.
+ * What the sign-ups say about an event's date, deadline and seats. Built by hand (no ICU), like `formatEventDate`, so
+ * the pages read the same in every runtime. No server-only imports.
  */
 
+import type { RegistrationState } from "@/domain/event-registration";
 import { formatEventDate } from "@/interface/admin/events/event-timeline";
 
-const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"] as const;
+import { eventWhen } from "./registration-emails";
+
+const WEEKDAYS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"] as const;
+const DAY_MS = 86_400_000;
 
 /** Ecuador has no daylight saving time: its offset to UTC is a constant (the public API's dates say `-05:00` too). */
 const ECUADOR_OFFSET_MS = -5 * 3_600_000;
 
+type DatePrecision = "day" | "month";
+
 export interface TicketDate {
-  /** "Sáb": only for an exact day. */
+  /** "Sábado": only for an exact day. */
   weekday: string | null;
-  /** The big figure of the stub: the day, or the month when the event has no exact day. */
+  /** The big figure: the day, or the month when the event has no exact day. */
   main: string;
+  /** Beside it: the month, or the year. */
   sub: string;
-  /** The whole date as a sentence for the `<time>` element ("sáb 28 nov 2026"). */
+  /** The whole date in words ("sábado 28 de noviembre de 2026"). */
   label: string;
-  /** The machine-readable value for `<time datetime>`, or null when there is no date. */
-  iso: string | null;
+  /** The machine-readable value for `<time datetime>`. */
+  iso: string;
 }
 
-/** The date block of the ticket: weekday, day and month for an exact day; the month alone, or "por definir". */
-export function ticketDate(date: string | null, precision: "day" | "month" = "day"): TicketDate {
+/** The date of an event as its rows and tickets show it, or null while it has none. */
+export function ticketDate(date: string | null, precision: DatePrecision = "day"): TicketDate | null {
   const match = date === null ? null : /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
 
-  if (date === null || !match) {
-    return { weekday: null, main: "—", sub: "por definir", label: "Fecha por definir", iso: null };
-  }
+  if (date === null || !match) return null;
 
   const [month, year] = formatEventDate(date, "month").split(" ") as [string, string];
+  const label = eventWhen({ date, datePrecision: precision, hora: null });
 
-  if (precision === "month") {
-    return { weekday: null, main: month, sub: year, label: `${month} ${year}`, iso: `${match[1]}-${match[2]}` };
-  }
+  if (precision === "month") return { weekday: null, main: month, sub: year, label, iso: date.slice(0, 7) };
 
-  const weekday = WEEKDAYS[new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))).getUTCDay()]!;
-  const day = String(Number(match[3]));
+  return { weekday: WEEKDAYS[new Date(date).getUTCDay()]!, main: String(Number(match[3])), sub: month, label, iso: date };
+}
 
-  return { weekday, main: day, sub: `${month} ${year}`, label: `${weekday.toLowerCase()} ${day} ${month} ${year}`, iso: date };
+/** "Sábado, 09:00 - 11:00": the weekday and the hour, whichever the event has; empty with neither. */
+export function dayAndTime(event: { date: string | null; datePrecision: DatePrecision; hora: string | null }): string {
+  return [ticketDate(event.date, event.datePrecision)?.weekday, event.hora].filter(Boolean).join(", ");
+}
+
+/** How far away the day is, as one would say it; null without an exact day still to come. `today` is YYYY-MM-DD. */
+export function countdown(event: { date: string | null; datePrecision: DatePrecision }, today: string): string | null {
+  if (event.date === null || event.datePrecision !== "day" || event.date < today) return null;
+
+  const days = Math.round((Date.parse(event.date) - Date.parse(today)) / DAY_MS);
+
+  if (days === 0) return "Es hoy";
+
+  return days === 1 ? "Es mañana" : `Faltan ${days} días`;
 }
 
 /** "18 nov 2026, 18:00": the deadline in Ecuador's time, where the event and its students are. */
@@ -51,24 +68,12 @@ export function deadlineLabel(deadline: Date): string {
   return `${formatEventDate(day)}, ${time}`;
 }
 
-export interface TicketSeats {
-  /** "Quedan 8 cupos". */
-  left: string;
-  /** How full the meter is, 0 to 100. */
-  filled: number;
-  /** "32 de 40 inscritos". */
-  summary: string;
-}
+/** The seats of an event in a few words. `seatsLeft` is null for an event without a limit. */
+export function seatsText({ state, seatsLeft }: { state: RegistrationState | "free"; seatsLeft: number | null }): string {
+  if (state === "free") return "Entrada libre";
+  if (state === "closed") return "Inscripciones cerradas";
+  if (state === "full") return "Se llenó";
+  if (seatsLeft === null) return "Sin límite de cupos";
 
-/** The seat counter of the ticket, or null for an event without a limit: no counter at all. */
-export function seatsOf({ capacity, registered }: { capacity: number | null; registered: number }): TicketSeats | null {
-  if (capacity === null) return null;
-
-  const left = Math.max(0, capacity - registered);
-
-  return {
-    left: left === 1 ? "Queda 1 cupo" : `Quedan ${left} cupos`,
-    filled: capacity > 0 ? Math.min(100, Math.round((registered / capacity) * 100)) : 100,
-    summary: `${registered} de ${capacity} inscritos`,
-  };
+  return seatsLeft === 1 ? "Queda 1 cupo" : `Quedan ${seatsLeft} cupos`;
 }

@@ -1,67 +1,132 @@
 import Link from "next/link";
 
-import type { OpenRegistrationEvent } from "@/interface/forum/event-registration-read";
-import { ticketDate } from "@/interface/event-registration/event-ticket";
+import { Button } from "@/components/ui/button";
+import { countdown, dayAndTime, seatsText } from "@/interface/event-registration/event-ticket";
+import type { OpenRegistrationEvent, OwnRegistration } from "@/interface/forum/event-registration-read";
+import { cn } from "@/lib/utils";
 
-/** Who can register, as a tag on the row (S5) and in the ticket's strip. */
-export const MODE_LABELS = { unl: "Cuenta UNL", open: "Abierto al público" } as const satisfies Record<OpenRegistrationEvent["mode"], string>;
+import { CalendarLink, EventDate, EventPhoto, WhenAndWhere } from "./ticket-parts";
 
-function seatsText(seatsLeft: number | null): string {
-  if (seatsLeft === null) return "Sin límite de cupos";
-
-  return seatsLeft === 1 ? "Queda 1 cupo" : `Quedan ${seatsLeft} cupos`;
-}
+const hrefOf = (event: { slug: string }) => `/inscripciones/${event.slug}`;
 
 /**
- * The row's action (S6). Every row leads to the event's page, which owns the sign-in and the reservation: a visitor is
- * told a UNL event asks them to sign in first, a signed-in student is not.
+ * The activities one can still join, as the landing lists them: date, name, day and seats, and the way in, which takes
+ * the whole row. On a wide screen the photo of the row under the pointer stands beside the list.
  */
-function actionOf(mode: OpenRegistrationEvent["mode"], signedIn: boolean): { label: string; quiet: boolean } {
-  return mode === "unl" && !signedIn ? { label: "Entrar para inscribirme", quiet: true } : { label: "Inscribirme", quiet: false };
+export function EventList({ events, headings: Heading = "h3" }: { events: OpenRegistrationEvent[]; headings?: "h2" | "h3" }) {
+  return (
+    <ul className="ins-list">
+      {events.map((event) => {
+        const when = dayAndTime(event);
+
+        return (
+          <li key={event.slug} className="ins-row">
+            <div className="ins-row-in">
+              <EventDate event={event} />
+              <div>
+                <Heading className="ins-row-name">{event.title}</Heading>
+                <p className="ins-row-when">
+                  {when ? `${when}. ` : null}
+                  <b>{seatsText(event)}</b>
+                </p>
+              </div>
+              {/* Not scaled while pressed: that would pull the row's target (`::after`) in to the button, and the press would miss. */}
+              <Button asChild className={cn("active:scale-none", event.state === "free" && "bg-ink hover:bg-blue-deep")}>
+                <Link href={hrefOf(event)}>
+                  {event.state === "free" ? "Ver detalles" : "Conseguir entrada"}
+                  <span className="sr-only">: {event.title}</span>
+                </Link>
+              </Button>
+            </div>
+            <EventPhoto photo={event.photo} width={640} />
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
-/**
- * One event that takes registrations, as a compact row of the long list (S5): the date on a small stub, the title
- * with who can register and the facts on paper, and the action on the right. The title and the action both lead to
- * the event's page; the action names its event through the title (`aria-describedby`).
- */
-export function RegistrationCard({ event, signedIn = false }: { event: OpenRegistrationEvent; signedIn?: boolean }) {
-  const date = ticketDate(event.date, event.datePrecision);
-  const facts = [event.hora, event.lugar, seatsText(event.seatsLeft)].filter(Boolean).join(" · ");
-  const href = `/inscripciones/${event.slug}`;
-  const titleId = `reg-card-${event.slug}`;
-  const action = actionOf(event.mode, signedIn);
-  const [month] = date.sub.split(" ");
-  const stubLine = date.weekday ? `${month} · ${date.weekday}` : date.sub;
+/** The ones that filled up or closed: still there to read, after everything else. */
+export function ClosedList({ events }: { events: OpenRegistrationEvent[] }) {
+  return (
+    <ul className="ins-lines">
+      {events.map((event) => (
+        <li key={event.slug}>
+          <Link href={hrefOf(event)} className="ins-line">
+            <EventDate event={event} />
+            <span>
+              <b>{event.title}</b>
+              {event.lugar ? <small>{event.lugar}</small> : null}
+            </span>
+            <span className="ins-chip">{seatsText(event)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The nearest ticket of the signed-in person, large. */
+export function NearestTicket({ ticket, today, calendarHref }: { ticket: OwnRegistration; today: string; calendarHref: string | null }) {
+  const wait = countdown(ticket, today);
 
   return (
-    <li className="reg-card" data-mode={event.mode}>
-      <div className="reg-card-date" aria-hidden="true">
-        <span className="reg-card-day">{date.main}</span>
-        <span className="reg-card-mon">{stubLine}</span>
+    <article className="ins-next">
+      <EventPhoto photo={ticket.photo} width={640} eager />
+      <div className="ins-next-in">
+        {wait ? <p className="ins-wait">{wait}</p> : null}
+        <EventDate event={ticket} />
+        <h2>{ticket.title}</h2>
+        <WhenAndWhere event={ticket} />
+        {calendarHref ? <CalendarLink href={calendarHref} className="" /> : null}
       </div>
-
-      <div className="reg-card-body">
-        <h3 id={titleId} className="reg-card-title">
-          <Link href={href} className="reg-card-link">
-            {event.title}
-          </Link>
-        </h3>
-        <p className="reg-card-when">
-          <span className="reg-card-mode">{MODE_LABELS[event.mode]}</span>
-          <span>
-            <time className="sr-only" dateTime={date.iso ?? undefined}>
-              {`${date.label} · `}
-            </time>
-            {facts}
-          </span>
+      <div className="ins-next-stub" data-ground="blue">
+        <p>
+          <small>Entrada a nombre de</small>
+          <b>{ticket.name}</b>
         </p>
-        {event.description ? <p className="reg-card-desc">{event.description}</p> : null}
+        <Button asChild>
+          <Link href={hrefOf(ticket)}>
+            Ver mi entrada<span className="sr-only">: {ticket.title}</span>
+          </Link>
+        </Button>
       </div>
+    </article>
+  );
+}
 
-      <Link href={href} className="reg-card-go" data-tone={action.quiet ? "quiet" : undefined} aria-describedby={titleId}>
-        {action.label}
-      </Link>
-    </li>
+/** The rest of their tickets, beside each other. */
+export function TicketStubs({ tickets }: { tickets: OwnRegistration[] }) {
+  return (
+    <ul className="ins-stubs">
+      {tickets.map((ticket) => (
+        <li key={ticket.slug}>
+          <Link href={hrefOf(ticket)} className="ins-stub" data-ground="blue">
+            <EventDate event={ticket} />
+            <span>
+              <b>{ticket.title}</b>
+              <small>{dayAndTime(ticket)}</small>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What they already went to. */
+export function PastTickets({ tickets }: { tickets: OwnRegistration[] }) {
+  return (
+    <ul className="ins-lines">
+      {tickets.map((ticket) => (
+        <li key={ticket.slug} className="ins-line">
+          <EventDate event={ticket} />
+          <span>
+            <b>{ticket.title}</b>
+            {ticket.lugar ? <small>{ticket.lugar}</small> : null}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

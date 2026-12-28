@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const { pageMock, routerMock } = vi.hoisted(() => ({ pageMock: vi.fn(), routerMock: { push: vi.fn(), refresh: vi.fn(), replace: vi.fn() } }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/interface/forum/event-registration-read", () => ({ getEventRegistrationPage: pageMock }));
+vi.mock("@/interface/forum/event-registration-read", () => ({ getEventRegistrationPage: pageMock, getEventCover: async () => null }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
@@ -16,7 +16,7 @@ import { sealRegistrationConfirmToken } from "@/infrastructure/registration/regi
 
 import ConfirmRegistrationPage, { metadata } from "../../../../app/inscripciones/[slug]/confirmar/page";
 
-const event = { slug: "taller-docker", title: "Taller de Docker", description: null, date: "2099-11-20", datePrecision: "day" as const, hora: "15:00", lugar: "Laboratorio 2" };
+const event = { slug: "taller-docker", title: "Taller de Docker", description: null, date: "2099-11-20", datePrecision: "day" as const, hora: "15:00", lugar: "Laboratorio 2", para: null, highlights: [] };
 const open = (over: Record<string, unknown> = {}) => ({
   kind: "open",
   siteKey: undefined,
@@ -49,14 +49,14 @@ describe("the confirm page (server)", () => {
     expect(metadata).toMatchObject({ robots: { index: false }, referrer: "no-referrer" });
   });
 
-  it("shows the event's ticket and a Confirmar mi cupo button for a good link, and confirms nothing by merely being opened", async () => {
+  it("says what is being confirmed beside a Confirmar mi entrada button for a good link, and confirms nothing by merely being opened", async () => {
     const token = await sealRegistrationConfirmToken({ registrationId: "r1", eventId: "e1" });
     const html = await render(token);
 
     expect(html).toContain("Taller de Docker");
-    expect(html).toContain("Confirmar mi cupo");
+    expect(html).toContain("Confirmar mi entrada");
     expect(html).toContain("<button");
-    expect(html).not.toContain("Listo, su cupo");
+    expect(html).not.toContain("Ya tienes tu entrada");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -68,7 +68,7 @@ describe("the confirm page (server)", () => {
 
     expect(html).toContain("Este enlace no sirve");
     expect(html).toContain(`href="${FORM}"`);
-    expect(html).not.toContain("Confirmar mi cupo");
+    expect(html).not.toContain("Confirmar mi entrada");
   });
 
   it("says the link expired, with the way back to the form, once its 48 hours are over", async () => {
@@ -77,7 +77,7 @@ describe("the confirm page (server)", () => {
 
     expect(html).toContain("Este enlace venció");
     expect(html).toContain(`href="${FORM}"`);
-    expect(html).not.toContain("Confirmar mi cupo");
+    expect(html).not.toContain("Confirmar mi entrada");
   });
 
   it("S3: says the service is unavailable, without a button or the way back to the form, while the link secret is not usable", async () => {
@@ -87,7 +87,7 @@ describe("the confirm page (server)", () => {
 
     expect(html).toContain("El servicio no está disponible en este momento");
     expect(html).not.toContain("Este enlace no sirve");
-    expect(html).not.toContain("Confirmar mi cupo");
+    expect(html).not.toContain("Confirmar mi entrada");
   });
 
   describe("an event that no longer takes open-form registrations (D11)", () => {
@@ -104,9 +104,9 @@ describe("the confirm page (server)", () => {
 
       const html = await render(token);
 
-      expect(html).toContain("Este evento ya no recibe inscripciones");
+      expect(html).toContain("Esta actividad ya no recibe inscripciones");
       expect(html).toContain('href="/inscripciones"');
-      expect(html).not.toContain("Confirmar mi cupo");
+      expect(html).not.toContain("Confirmar mi entrada");
       expect(html).not.toContain("Este enlace no sirve");
       expect(fetchMock).not.toHaveBeenCalled();
     });
@@ -116,7 +116,7 @@ describe("the confirm page (server)", () => {
 
       arrange();
 
-      expect(await render(token)).toContain("Este evento ya no recibe inscripciones");
+      expect(await render(token)).toContain("Esta actividad ya no recibe inscripciones");
     });
 
     it("still says the link is no use for a bad token when the event is public but no longer open, without offering the form", async () => {
@@ -126,8 +126,8 @@ describe("the confirm page (server)", () => {
         const html = await render(token);
 
         expect(html).toContain("Este enlace no sirve");
-        expect(html).not.toContain("Este evento ya no recibe inscripciones");
-        expect(html).not.toContain("Volver al formulario");
+        expect(html).not.toContain("Esta actividad ya no recibe inscripciones");
+        expect(html).not.toContain("Volver a la actividad");
       }
     });
 
@@ -145,8 +145,8 @@ describe("the confirm page (server)", () => {
 
       const html = await render(token);
 
-      expect(html).toContain("Confirmar mi cupo");
-      expect(html).not.toContain("Este evento ya no recibe inscripciones");
+      expect(html).toContain("Confirmar mi entrada");
+      expect(html).not.toContain("Esta actividad ya no recibe inscripciones");
     });
   });
 });

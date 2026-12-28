@@ -91,6 +91,9 @@ async function fillForm(page: Page, values: Partial<Record<"name" | "email" | "i
   await page.getByLabel("Ciclo").selectOption(semester);
 }
 
+/** The ticket office of an event's page: the seats also show in a phone's bar and in the list of other events. */
+const office = (page: Page) => page.getByRole("region", { name: "Tu entrada" });
+
 /** Console errors, uncaught exceptions and server errors a page produced while it was open. */
 function watch(page: Page): string[] {
   const problems: string[] = [];
@@ -139,11 +142,10 @@ test.describe("the public event page", () => {
     expect(response?.status()).toBe(200);
     await widgetReady(page);
     await expect(page.getByRole("heading", { level: 1, name: event.title })).toBeVisible();
-    await expect(page.getByText("Quedan 30 cupos")).toBeVisible();
-    await expect(page.getByText("Inscripciones abiertas")).toBeVisible();
-    await expect(page.getByText("Laboratorio 2")).toBeVisible();
+    await expect(office(page).getByText("Quedan 30 cupos")).toBeVisible();
+    await expect(page.getByText("Laboratorio 2").first()).toBeVisible();
     await expect(page.getByText("Segunda línea")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeEnabled();
     expect(problems).toEqual([]);
   });
 
@@ -178,8 +180,7 @@ test.describe("the public event page", () => {
 
     for (const event of [todays, monthly, undated]) {
       await page.goto(`/inscripciones/${event.slug}`);
-      await expect(page.getByText("Inscripciones abiertas"), event.slug).toBeVisible();
-      await expect(page.getByRole("button", { name: "Reservar mi cupo" }), event.slug).toBeVisible();
+      await expect(page.getByRole("button", { name: "Conseguir entrada" }), event.slug).toBeVisible();
     }
   });
 
@@ -194,25 +195,21 @@ test.describe("the public event page", () => {
 
     for (const event of [past, deadline]) {
       await page.goto(`/inscripciones/${event.slug}`);
-      await expect(page.getByText("Inscripciones cerradas"), event.slug).toBeVisible();
-      await expect(page.getByText("Las inscripciones de este evento ya cerraron."), event.slug).toBeVisible();
-      await expect(page.getByRole("button", { name: "Reservar mi cupo" }), event.slug).toHaveCount(0);
-      await expect(page.getByText("cierra el"), event.slug).toHaveCount(0);
+      await expect(office(page).getByText("Las inscripciones cerraron."), event.slug).toBeVisible();
+      await expect(page.getByRole("button", { name: "Conseguir entrada" }), event.slug).toHaveCount(0);
+      await expect(page.getByText("Cierra el"), event.slug).toHaveCount(0);
     }
 
     await page.goto(`/inscripciones/${future.slug}`);
-    await expect(page.getByText("Inscripciones abiertas")).toBeVisible();
-    await expect(page.getByText("cierra el")).toBeVisible();
+    await expect(office(page).getByText("Cierra el")).toBeVisible();
 
     await page.goto(`/inscripciones/${full.slug}`);
-    await expect(page.getByText("Cupos agotados")).toBeVisible();
-    await expect(page.getByText("Quedan 0 cupos")).toBeVisible();
-    await expect(page.getByText("Ya no quedan cupos para este evento.")).toBeVisible();
+    await expect(office(page).getByText("Entradas agotadas.")).toBeVisible();
 
-    // No limit: no seat counter at all.
+    // No limit: it says so, and counts nothing.
     await page.goto(`/inscripciones/${open.slug}`);
-    await expect(page.getByText("Inscripciones abiertas")).toBeVisible();
-    await expect(page.getByText(/cupos$/)).toHaveCount(0);
+    await expect(office(page).getByText("Sin límite de cupos")).toBeVisible();
+    await expect(office(page).getByText(/Quedan?\b/)).toHaveCount(0);
   });
 
   test("S8 / R2: an event without registration renders cleanly, and a UNL one says its registration is not available while the Google login is not configured", async ({ page }) => {
@@ -221,16 +218,16 @@ test.describe("the public event page", () => {
     const problems = watch(page);
 
     await page.goto(`/inscripciones/${none.slug}`);
-    await expect(page.getByText("No necesita inscribirse: solo llegue.")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Añadir al calendario" })).toBeVisible();
+    await expect(office(page).getByText("Entrada libre: esta actividad no pide inscripción.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toBeVisible();
 
     // This server has no Google client: a sign-in would end in an error, so the page does not offer one.
     await page.goto(`/inscripciones/${unl.slug}`);
     await expect(page.getByRole("heading", { level: 1, name: unl.title })).toBeVisible();
-    await expect(page.getByText("Quedan 30 cupos")).toBeVisible();
-    await expect(page.getByRole("region", { name: "Inscripción" }).getByRole("status")).toHaveText("La inscripción con cuenta UNL no está disponible en este momento. Inténtelo de nuevo más tarde.");
-    await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
+    await expect(office(page).getByText("Quedan 30 cupos")).toBeVisible();
+    await expect(office(page).getByRole("status")).toHaveText("La inscripción con cuenta UNL no está disponible en este momento. Inténtalo de nuevo más tarde.");
+    await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 
@@ -254,19 +251,20 @@ test.describe("the public event page", () => {
 
     try {
       await page.goto(`/inscripciones/${event.slug}`);
-      await expect(page.getByRole("region", { name: "Inscripción" }).getByText(member.email)).toBeVisible();
-      await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-      await expect(page.getByText("Usted ya está inscrito en este evento.")).toBeVisible();
-      await expect(page.getByText("Quedan 4 cupos")).toBeVisible();
+      await expect(office(page).getByText(member.email)).toBeVisible();
+      await page.getByRole("button", { name: "Conseguir entrada" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Ya tienes tu entrada." })).toBeVisible();
       expect(await registrations(event)).toMatchObject([{ mode: "unl", name: "Lucía Ñ.", email: member.email, career: null, semester: null }]);
 
-      // The public list shows the event too, with the seat just taken.
+      // Their home greets them with that ticket, and the list below no longer offers the event.
       await page.goto("/inscripciones");
-      await expect(page.getByRole("link", { name: event.title })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Hola, Lucía." })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Tus entradas" }).getByRole("link", { name: event.title })).toBeVisible();
+      await expect(page.getByRole("link", { name: event.title })).toHaveCount(1);
 
       // Coming back never registers twice.
       await page.goto(`/inscripciones/${event.slug}`);
-      await expect(page.getByText("Usted ya está inscrito en este evento.")).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: "Ya tienes tu entrada." })).toBeVisible();
       expect(await registrations(event)).toHaveLength(1);
     } finally {
       await prisma.forumSession.deleteMany({ where: { memberId: member.memberId } });
@@ -276,22 +274,22 @@ test.describe("the public event page", () => {
 });
 
 test.describe("the public registrations list", () => {
-  test("D8 / R3: a visitor with no session sees every event taking registrations, UNL and open, soonest first, with live seats, under a bar that never says Foro", async ({ page }) => {
+  test("D8 / R3: a visitor with no session sees every upcoming event, UNL and open, soonest first, with live seats, under a bar that never says Foro", async ({ page }) => {
     const unl = await seedEvent("lista-unl", { registrationMode: "unl", date: new Date("2099-12-20"), registrationCapacity: 40, title: `Auditoría lista UNL ${STAMP}` });
     const open = await seedEvent("lista-abierta", { registrationMode: "open", date: new Date("2099-12-10"), registrationCapacity: 2, title: `Auditoría lista abierta ${STAMP}` });
     const undated = await seedEvent("lista-sinfecha", { registrationMode: "unl", date: null, title: `Auditoría lista sin fecha ${STAMP}` });
+    const free = await seedEvent("lista-libre", { registrationMode: "none", title: `Auditoría lista libre ${STAMP}` });
+    const late = await seedEvent("lista-plazo", { registrationMode: "unl", registrationDeadline: new Date(Date.now() - 60_000), title: `Auditoría lista plazo ${STAMP}` });
     const notListed = [
-      await seedEvent("lista-libre", { registrationMode: "none", title: `Auditoría lista libre ${STAMP}` }),
       await seedEvent("lista-borrador", { registrationMode: "unl", isPublished: false, title: `Auditoría lista borrador ${STAMP}` }),
       await seedEvent("lista-pasado", { registrationMode: "open", date: new Date("2020-01-15"), title: `Auditoría lista pasado ${STAMP}` }),
-      await seedEvent("lista-plazo", { registrationMode: "unl", registrationDeadline: new Date(Date.now() - 60_000), title: `Auditoría lista plazo ${STAMP}` }),
     ];
     const problems = watch(page);
 
     const response = await page.goto("/inscripciones");
 
     expect(response?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1, name: "Inscripciones" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "¿A cuál vienes?" })).toBeVisible();
     await expect(page).toHaveTitle("Inscripciones — ASO Computación");
 
     // Its own bar, named for the registrations, whose brand leads to this list; nothing of the forum around it.
@@ -299,37 +297,43 @@ test.describe("the public registrations list", () => {
 
     await expect(bar.getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toHaveAttribute("href", "/inscripciones");
     expect((await bar.textContent()) ?? "").not.toMatch(/foro/i);
-    expect(await page.locator("a[href^='/foro']").count()).toBe(0);
-    await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
-    await expect(page.locator("main")).not.toContainText(/foro/i);
+    // The one way to the forum is the proposal at the end.
+    await expect(page.locator("a[href^='/foro']")).toHaveText(["Proponer una actividad"]);
+    await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
 
     const card = (event: Seeded) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name: event.title }) });
 
     if (SCREENSHOT_DIR) await page.screenshot({ path: `${SCREENSHOT_DIR}/inscripciones-lista-escritorio.png`, fullPage: true });
 
-    await expect(card(unl)).toContainText("Cuenta UNL");
     await expect(card(unl)).toContainText("Quedan 40 cupos");
-    await expect(card(open)).toContainText("Abierto al público");
     await expect(card(open)).toContainText("Quedan 2 cupos");
     await expect(card(undated)).toContainText("Sin límite de cupos");
     await expect(card(unl).getByRole("link", { name: unl.title })).toHaveAttribute("href", `/inscripciones/${unl.slug}`);
     for (const event of notListed) await expect(page.getByRole("link", { name: event.title }), event.slug).toHaveCount(0);
 
-    // Soonest first, undated last (the events are h3 under their month's h2).
-    const titles = await page.getByRole("heading", { level: 3 }).allTextContents();
+    await expect(card(free)).toContainText("Entrada libre");
+
+    // What registration closed for is still there to read, apart and last.
+    const over = page.locator("section").filter({ has: page.getByRole("heading", { name: "Entradas agotadas o cerradas" }) });
+
+    await expect(over.getByRole("link", { name: late.title })).toContainText("Inscripciones cerradas");
+
+    // Soonest first, undated last.
+    const titles = await page.getByRole("heading", { level: 2 }).allTextContents();
     const at = (event: Seeded) => titles.indexOf(event.title);
 
     expect(at(open)).toBeGreaterThanOrEqual(0);
     expect(at(open)).toBeLessThan(at(unl));
     expect(at(unl)).toBeLessThan(at(undated));
 
-    // The seats are live: a confirmed person takes one, and a full event leaves the list.
+    // The seats are live: a confirmed person takes one, and a full event goes last, with nothing to get.
     await prisma.eventRegistration.create({ data: { id: `${open.id}-1`, eventId: open.id, mode: "open", institution: "UNL", confirmedAt: new Date(), name: "Eva Mora", email: "eva@example.com", career: "C", semester: 3 } });
     await page.reload();
     await expect(card(open)).toContainText("Queda 1 cupo");
     await prisma.eventRegistration.create({ data: { id: `${open.id}-2`, eventId: open.id, mode: "open", institution: "UNL", confirmedAt: new Date(), name: "Luis Mora", email: "luis@example.com", career: "C", semester: 3 } });
     await page.reload();
-    await expect(page.getByRole("link", { name: open.title })).toHaveCount(0);
+    await expect(over.getByRole("link", { name: open.title })).toContainText("Se llenó");
+    await expect(page.getByRole("link", { name: open.title }).filter({ hasText: "Conseguir entrada" })).toHaveCount(0);
 
     // A card leads to the event's page, under the same bar.
     await page.getByRole("link", { name: unl.title }).click();
@@ -367,7 +371,7 @@ test.describe("the public registrations list", () => {
 
     await page.goto("/foro/eventos");
     await expect(page).toHaveURL(/\/inscripciones$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Inscripciones" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "¿A cuál vienes?" })).toBeVisible();
   });
 
   test("D5 / R2: an expired session and a refused account are told in registration words, never as the forum, and nothing is stored", async ({ page, context }) => {
@@ -376,7 +380,7 @@ test.describe("the public registrations list", () => {
     const event = await seedEvent("unlpalabras", { registrationMode: "unl", registrationCapacity: 5 });
     const member = await plantForumMemberSession(prisma, { memberId: `${PREFIX}m-exp`, sessionId: `${PREFIX}s-exp`, displayName: "Lucía Ñ." });
     const outsider = await plantForumMemberSession(prisma, { memberId: `${PREFIX}m-out`, sessionId: `${PREFIX}s-out`, email: `${PREFIX}outsider@gmail.com`, displayName: "Persona Externa" });
-    const reserve = page.getByRole("button", { name: "Reservar mi cupo" });
+    const reserve = page.getByRole("button", { name: "Conseguir entrada" });
 
     try {
       // The session ends while the page is open.
@@ -385,17 +389,17 @@ test.describe("the public registrations list", () => {
       await expect(reserve).toBeVisible();
       await prisma.forumSession.update({ where: { id: member.sessionId }, data: { revokedAt: new Date() } });
       await reserve.click();
-      await expect(page.locator("main").getByRole("alert")).toHaveText("Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para reservar su cupo.");
+      await expect(page.locator("main").getByRole("alert")).toHaveText("Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para conseguir tu entrada.");
       await expect(page.locator("main")).not.toContainText(/foro/i);
       // This server has no Google client, so there is no sign-in to offer; where there is one it returns to this page (unit tests).
-      await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
+      await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
 
       // An account outside the institution.
       await context.clearCookies();
       await context.addCookies([outsider.cookie]);
       await page.goto(`/inscripciones/${event.slug}`);
       await reserve.click();
-      await expect(page.locator("main").getByRole("alert")).toHaveText("Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec.");
+      await expect(page.locator("main").getByRole("alert")).toHaveText("Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec.");
       await expect(page.locator("main")).not.toContainText(/foro/i);
       expect(await registrations(event)).toHaveLength(0);
     } finally {
@@ -417,7 +421,7 @@ test.describe("the open form in the browser", () => {
     });
     await openForm(page, event.slug);
 
-    const submit = page.getByRole("button", { name: "Reservar mi cupo" });
+    const submit = page.getByRole("button", { name: "Conseguir entrada" });
 
     // All empty: every field is flagged and the first one takes the focus.
     await submit.click();
@@ -429,27 +433,27 @@ test.describe("the open form in the browser", () => {
       await expect(page.getByLabel(label)).not.toHaveAttribute("aria-invalid", "true");
     }
     await expect(page.getByLabel("Nombre completo")).toBeFocused();
-    await expect(page.getByText("Escriba su correo.")).toBeVisible();
-    await expect(page.getByText("Escriba su institución.")).toBeVisible();
+    await expect(page.getByText("Escribe tu correo.")).toBeVisible();
+    await expect(page.getByText("Escribe tu institución.")).toBeVisible();
 
     // Spaces only are empty, too.
     await page.getByLabel("Nombre completo").fill("     ");
     await submit.click();
-    await expect(page.getByText("Escriba su nombre.")).toBeVisible();
+    await expect(page.getByText("Escribe tu nombre.")).toBeVisible();
 
     // Every shape of a bad email.
     for (const email of ["ana", "ana@", "@example.com", "ana@example", "ana @example.com", "ana@@example.com", "ana@.com", `${"a".repeat(250)}@x.co`]) {
       await fillForm(page, { email });
       await submit.click();
       await expect(page.getByLabel("Correo"), email.slice(0, 20)).toHaveAttribute("aria-invalid", "true");
-      await expect(page.getByText("Revise su correo: no parece una dirección válida."), email.slice(0, 20)).toBeVisible();
+      await expect(page.getByText("Revisa tu correo: no parece una dirección válida."), email.slice(0, 20)).toBeVisible();
     }
 
     // Length limits: 121 characters are too many, in the name and in the career.
     await fillForm(page, { name: "n".repeat(121), career: "c".repeat(121) });
     await submit.click();
-    await expect(page.getByText("Su nombre es muy largo: use hasta 120 caracteres.")).toBeVisible();
-    await expect(page.getByText("Su carrera es muy larga: use hasta 120 caracteres.")).toBeVisible();
+    await expect(page.getByText("Tu nombre es muy largo: usa hasta 120 caracteres.")).toBeVisible();
+    await expect(page.getByText("Tu carrera es muy larga: usa hasta 120 caracteres.")).toBeVisible();
 
     expect(sent).toBe(0);
   });
@@ -462,16 +466,14 @@ test.describe("the open form in the browser", () => {
     const stored = `josé.ñandú.${STAMP}@exámple.com`;
 
     await fillForm(page, { name: "  José   Ñandú 李雷 😀  ", email: `  ${typed} `, career: "Ingeniería en Sistemas / Computación — «UNL»", semester: "12" });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
 
-    const done = page.getByRole("status").filter({ hasText: "Revise su correo" });
+    const done = page.getByRole("status").filter({ hasText: "Revisa tu correo" });
 
     await expect(done).toBeFocused();
     await expect(done).toContainText(typed);
-    await expect(page.getByRole("link", { name: "Añadir al calendario" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
-    // No seat is taken until the link is used: the seats behind do not move.
-    await expect(page.getByText("Quedan 3 cupos")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
     // The confirmation really went out, to the address as the person wrote it once cleaned up, and carries the link.
     const [mail] = await waitForMail(stored);
 
@@ -490,18 +492,17 @@ test.describe("the open form in the browser", () => {
     await page.goto(`/inscripciones/${event.slug}`);
     // (Its frame sits in a closed shadow root, so it is found by the frames of the page, not by a selector.)
     await expect.poll(() => page.frames().some((frame) => frame.url().startsWith("https://challenges.cloudflare.com/cdn-cgi/")), { message: "Cloudflare's widget frame" }).toBe(true);
-    await expect(page.getByText("Quedan 2 cupos")).toBeVisible();
+    await expect(office(page).getByText("Quedan 2 cupos")).toBeVisible();
     await fillForm(page, { name: "Daniela Extremo", email: address });
 
     // The widget passes on its own a moment after it appears. Until the token arrives the form says the check is
     // missing (and sends nothing); the alert goes away with the token, so click again until the answer shows.
-    const done = page.getByRole("status").filter({ hasText: "Revise su correo" });
+    const done = page.getByRole("status").filter({ hasText: "Revisa tu correo" });
 
     await expect(async () => {
-      await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+      await page.getByRole("button", { name: "Conseguir entrada" }).click();
       await expect(done).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
-    await expect(page.getByText("Quedan 2 cupos")).toBeVisible();
     expect(await registrations(event)).toMatchObject([{ email: address, confirmedAt: null }]);
 
     // The person opens the link from their email; opening it confirms nothing, the button does.
@@ -510,16 +511,16 @@ test.describe("the open form in the browser", () => {
     expect(mails).toHaveLength(1);
     expect(mails[0]!.subject).toBe(`Confirme su cupo en «${event.title}»`);
     await page.goto(confirmationLink(mails[0]!), { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Confirmar mi cupo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmar mi entrada" })).toBeVisible();
     expect((await registrations(event))[0]!.confirmedAt).toBeNull();
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Listo, su cupo está reservado" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Añadir al calendario" })).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Ya tienes tu entrada" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toBeVisible();
     expect((await registrations(event))[0]!.confirmedAt).not.toBeNull();
 
     // The seat is taken now: the event page counts one fewer.
     await page.goto(`/inscripciones/${event.slug}`);
-    await expect(page.getByText("Queda 1 cupo")).toBeVisible();
+    await expect(office(page).getByText("Queda 1 cupo")).toBeVisible();
   });
 
   test("an email that is already confirmed (any case, with spaces) is a duplicate on the email field and stores one row; asking again while pending refreshes the same row", async ({ page }) => {
@@ -528,22 +529,22 @@ test.describe("the open form in the browser", () => {
     await prisma.eventRegistration.create({ data: { id: `${event.id}-c`, eventId: event.id, mode: "open", name: "Ana Pérez", email: ANA.email, institution: "UNL", confirmedAt: new Date() } });
     await openForm(page, event.slug);
     await fillForm(page, { name: "Otra Persona", email: " ANA@Example.com " });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
     await expect(page.getByLabel("Correo")).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByLabel("Correo")).toBeFocused();
-    await expect(page.getByText("Ya hay una inscripción con ese correo para este evento.")).toBeVisible();
+    await expect(page.getByText("Este correo ya tiene una entrada para esta actividad.")).toBeVisible();
     expect(await registrations(event)).toHaveLength(1);
 
     // A different address that asks twice while pending keeps one row, with the same id.
     await fillForm(page, { email: "luis@example.com" });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Revise su correo" })).toBeVisible();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Revisa tu correo" })).toBeVisible();
     const [pending] = (await registrations(event)).filter((row) => row.email === "luis@example.com");
 
     await openForm(page, event.slug);
     await fillForm(page, { email: "luis@example.com", name: "Luis Mora" });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Revise su correo" })).toBeVisible();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Revisa tu correo" })).toBeVisible();
     expect((await registrations(event)).filter((row) => row.email === "luis@example.com")).toMatchObject([{ id: pending!.id, name: "Luis Mora", confirmedAt: null }]);
   });
 
@@ -560,11 +561,11 @@ test.describe("the open form in the browser", () => {
     await openForm(page, event.slug);
     await fillForm(page);
 
-    const submit = page.getByRole("button", { name: /Reservar mi cupo|Enviando/ });
+    const submit = page.getByRole("button", { name: /Conseguir entrada|Enviando/ });
 
     await submit.dblclick();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("status").filter({ hasText: "Revise su correo" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Revisa tu correo" })).toBeVisible();
     expect(sent).toBe(1);
     expect(await registrations(event)).toHaveLength(1);
   });
@@ -573,15 +574,15 @@ test.describe("the open form in the browser", () => {
     const event = await seedEvent("ultimo", { registrationCapacity: 1 });
 
     await openForm(page, event.slug);
-    await expect(page.getByText("Queda 1 cupo")).toBeVisible();
+    await expect(office(page).getByText("Queda 1 cupo")).toBeVisible();
 
     // Somebody else confirms the last seat while this form is open.
     await prisma.eventRegistration.create({ data: { id: `${event.id}-c`, eventId: event.id, mode: "open", name: "Ana Pérez", email: ANA.email, institution: "UNL", confirmedAt: new Date() } });
 
     await fillForm(page, { name: "Luis Tarde", email: "luis@example.com" });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-    await expect(page.getByText("Ya no quedan cupos para este evento.")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
+    await expect(office(page).getByText("Entradas agotadas.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
     expect(await registrations(event)).toMatchObject([{ email: ANA.email }]);
   });
 
@@ -591,15 +592,15 @@ test.describe("the open form in the browser", () => {
     await openForm(page, event.slug);
     await fillForm(page);
     await page.route(OPEN_ENDPOINT, (route) => route.abort("connectionrefused"), { times: 1 });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "No pudimos enviar su inscripción." })).toBeVisible();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "No pudimos enviar tu inscripción." })).toBeVisible();
     await expect(page.getByLabel("Nombre completo")).toHaveValue(ANA.name);
 
     // An answer that is not JSON at all (a proxy's HTML page) is the same plain failure.
     await page.route(OPEN_ENDPOINT, (route) => route.fulfill({ status: 502, contentType: "text/html", body: "<h1>Bad gateway</h1>" }), { times: 1 });
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "No pudimos enviar su inscripción." })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeEnabled();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "No pudimos enviar tu inscripción." })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeEnabled();
   });
 
   // "A Turnstile secret without a site key closes the form with 'no disponible'" depends on the server's own
@@ -612,7 +613,7 @@ test.describe("the open form in the browser", () => {
     for (const viewport of [{ width: 320, height: 640 }, { width: 640, height: 360 }]) {
       await page.setViewportSize(viewport);
       await page.goto(`/inscripciones/${event.slug}`);
-      await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${viewport.width}px`).toBe(true);
     }
   });
@@ -750,24 +751,23 @@ test.describe("the registration endpoint", () => {
     const token = await confirmToken(row.id, event.id);
 
     await page.goto(`/inscripciones/${event.slug}/confirmar?token=${token}`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Confirmar mi cupo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmar mi entrada" })).toBeVisible();
     expect((await registrations(event))[0]!.confirmedAt).toBeNull();
     expect((await request.get(`/api/public/events/${event.slug}/registrations/confirm`, { headers: { "x-real-ip": nextIp() } })).status()).toBe(405);
 
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Listo, su cupo está reservado" })).toBeFocused();
-    await expect(page.getByRole("link", { name: "Añadir al calendario" })).toBeVisible();
-    await expect(page.getByText("Queda 1 cupo")).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Ya tienes tu entrada" })).toBeFocused();
+    await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toBeVisible();
     expect((await registrations(event))[0]!.confirmedAt).not.toBeNull();
 
     // The same link again shows the seat that is already theirs; a made-up link sends them back to the form.
     await page.goto(`/inscripciones/${event.slug}/confirmar?token=${token}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
-    await expect(page.getByRole("status").filter({ hasText: "Su cupo ya estaba reservado" })).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Ya tenías tu entrada" })).toBeVisible();
 
     await page.goto(`/inscripciones/${event.slug}/confirmar?token=basura`);
     await expect(page.getByText("Este enlace no sirve")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Volver al formulario" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
+    await expect(page.getByRole("link", { name: "Volver a la actividad" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
   });
 
   test("ten identical submissions at once store one pending registration and refresh it", async ({ request }) => {

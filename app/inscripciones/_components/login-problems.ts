@@ -5,10 +5,10 @@ import type { ForumLoginErrorCode } from "@/interface/forum/forum-login-errors";
  * nothing a person reads under `/inscripciones` does (D5, D8).
  */
 export const LOGIN_PROBLEM_MESSAGES: Record<ForumLoginErrorCode, string> = {
-  unavailable: "El acceso no está disponible ahora. Inténtelo más tarde.",
-  failed: "No se pudo completar el acceso con Google. Inténtelo de nuevo.",
-  denied: "Esa cuenta no puede entrar. Use su correo institucional @unl.edu.ec.",
-  verification: "No pudimos verificar su cuenta con Google en este momento. Inténtelo de nuevo en unos minutos.",
+  unavailable: "El acceso no está disponible ahora. Inténtalo más tarde.",
+  failed: "No se pudo completar el acceso con Google. Inténtalo de nuevo.",
+  denied: "Esa cuenta no puede entrar. Usa tu correo institucional @unl.edu.ec.",
+  verification: "No pudimos verificar tu cuenta con Google en este momento. Inténtalo de nuevo en unos minutos.",
 };
 
 /** The Google sign-in of the registrations: the forum's one flow under the hood, which returns to the event's page. */

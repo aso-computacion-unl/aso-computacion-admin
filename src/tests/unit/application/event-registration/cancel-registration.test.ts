@@ -70,7 +70,7 @@ describe("cancelling with the link of an email", () => {
     expect(outcome).toEqual({ status: "cancelled", eventId: event.id });
     expect(registrations.all()).toEqual([expect.objectContaining({ id: luis.id, email: "luis@example.com", confirmedAt: NOW })]);
     expect(await registrations.count(event.id)).toBe(1);
-    expect(await registrations.exists(event.id, "ana@example.com")).toBe(false);
+    expect(await registrations.listOwn("ana@example.com", [event.id])).toEqual([]);
   });
 
   it("gives the freed seat to the next person on a full event", async () => {

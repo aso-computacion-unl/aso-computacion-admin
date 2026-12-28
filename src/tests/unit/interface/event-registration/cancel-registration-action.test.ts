@@ -103,7 +103,7 @@ describe("cancelEventRegistration", () => {
 
     const before = stored();
 
-    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Usted no tiene una inscripción en este evento." });
+    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "No tienes una entrada para esta actividad." });
     expect(stored()).toEqual(before);
     expect(revalidatePathMock).toHaveBeenCalledWith("/inscripciones/taller-de-git");
   });
@@ -116,7 +116,7 @@ describe("cancelEventRegistration", () => {
 
     const before = stored();
 
-    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Usted no tiene una inscripción en este evento." });
+    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "No tienes una entrada para esta actividad." });
     expect(stored()).toEqual(before);
   });
 
@@ -124,14 +124,14 @@ describe("cancelEventRegistration", () => {
     await signIn({ id: "m1", email: "ana@unl.edu.ec" });
 
     for (let attempt = 0; attempt < REGISTRATION_RATE_LIMIT_MAX_REQUESTS; attempt += 1) {
-      expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Usted no tiene una inscripción en este evento." });
+      expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "No tienes una entrada para esta actividad." });
     }
 
     reserved(event.id, "ana@unl.edu.ec");
 
     const before = stored();
 
-    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Demasiados intentos. Espere unos minutos antes de intentarlo de nuevo." });
+    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Demasiados intentos. Espera unos minutos antes de intentarlo de nuevo." });
     expect(stored()).toEqual(before);
 
     reserved(event.id, "luis@unl.edu.ec", "Luis");
@@ -150,7 +150,7 @@ describe("cancelEventRegistration", () => {
     expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual(CANCELLATION_SESSION_EXPIRED_RESULT);
 
     await signIn({ id: "m2", email: "ana@gmail.com", googleSub: "sub-2" });
-    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Su cuenta no puede cancelar cupos. Use su cuenta institucional @unl.edu.ec." });
+    expect(await cancellation.cancelEventRegistration("taller-de-git")).toEqual({ error: "Tu cuenta no puede cancelar entradas. Usa tu cuenta institucional @unl.edu.ec." });
     expect(stored()).toEqual(before);
   });
 
@@ -159,7 +159,7 @@ describe("cancelEventRegistration", () => {
 
     const expired = await cancellation.cancelEventRegistration("taller-de-git");
 
-    expect(expired).toEqual({ error: "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para cancelar su inscripción.", sessionExpired: true });
+    expect(expired).toEqual({ error: "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para cancelar tu entrada.", sessionExpired: true });
     expect(expired.error).not.toMatch(/foro/i);
   });
 
@@ -176,11 +176,11 @@ describe("cancelEventRegistration", () => {
     const before = stored();
 
     expect(await cancellation.cancelEventRegistration("cerrado")).toEqual({
-      error: "Las inscripciones de este evento ya cerraron, así que ya no se puede cancelar desde aquí. Si no podrá asistir, escriba a la directiva de ASO.",
+      error: "Las inscripciones ya cerraron, así que no se puede cancelar desde aquí. Si no puedes venir, escribe a la directiva de ASO.",
     });
-    expect(await cancellation.cancelEventRegistration("borrador")).toEqual({ error: "No se encontró el evento." });
-    expect(await cancellation.cancelEventRegistration("papelera")).toEqual({ error: "No se encontró el evento." });
-    expect(await cancellation.cancelEventRegistration("nada")).toEqual({ error: "No se encontró el evento." });
+    expect(await cancellation.cancelEventRegistration("borrador")).toEqual({ error: "No encontramos esa actividad." });
+    expect(await cancellation.cancelEventRegistration("papelera")).toEqual({ error: "No encontramos esa actividad." });
+    expect(await cancellation.cancelEventRegistration("nada")).toEqual({ error: "No encontramos esa actividad." });
     expect(stored()).toEqual(before);
   });
 

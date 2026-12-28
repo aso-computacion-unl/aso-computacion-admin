@@ -77,8 +77,11 @@ export interface EventRegistrationRepository {
   count(eventId: string): Promise<number>;
   /** Confirmed registrations per event in ONE query; an event with none is absent from the map. For lists, where `count` per event would be N+1. */
   countByEvents(eventIds: readonly string[]): Promise<ReadonlyMap<string, number>>;
-  /** A confirmed registration with that email. */
-  exists(eventId: string, email: string): Promise<boolean>;
+  /**
+   * The confirmed registrations of one email among these events, in ONE query, in no given order: at most one per event,
+   * with the name it holds and nothing else about the person.
+   */
+  listOwn(email: string, eventIds: readonly string[]): Promise<Pick<EventRegistrationRecord, "eventId" | "name">[]>;
   /** Confirmed registrations of the event whose reminder has not gone out yet, oldest first, at most `limit`. */
   listDueForReminder(eventId: string, limit: number): Promise<EventRegistrationRecord[]>;
   /** Records when a reminder went out, once: true for the call that recorded it, false when it was already recorded or the row is not a confirmed registration of that event. */

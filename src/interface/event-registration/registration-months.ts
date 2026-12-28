@@ -1,5 +1,5 @@
 /*
- * The public registrations list split by month (S4, S5): the headings of the list and the words of its month filter.
+ * A list of events split by month, for the panel's registrations: the headings and the names of its month filter.
  * Built by hand (no ICU), like `formatEventDate`, so it reads the same in every runtime. No server-only imports.
  */
 
@@ -13,10 +13,8 @@ export interface MonthGroup<T> {
   key: string;
   /** The heading over the group: "Noviembre", "Noviembre 2026" when the list spans years, "Fecha por definir". */
   heading: string;
-  /** The month's stub in the filter, or null for the undated events, which have none (only "Todos" shows them). */
+  /** The month in the filter, or null for the undated events, which have none. */
   name: string | null;
-  /** The month in the status line ("Mostrando 4 eventos de noviembre"), or null for the undated events. */
-  ofMonth: string | null;
   events: T[];
 }
 
@@ -49,22 +47,10 @@ export function groupByMonth<T extends { date: string | null }>(events: readonly
     const year = key.slice(0, 4);
     const name = withYear ? `${capitalize(month)} ${year}` : capitalize(month);
 
-    groups.push({ key, heading: name, name, ofMonth: withYear ? `${month} de ${year}` : month, events: grouped });
+    groups.push({ key, heading: name, name, events: grouped });
   }
 
   const undated = byKey.get(UNDATED_KEY);
 
-  return undated ? [...groups, { key: UNDATED_KEY, heading: "Fecha por definir", name: null, ofMonth: null, events: undated }] : groups;
-}
-
-/** The count under a stub: "4 eventos", "1 evento". */
-export function eventsCountText(count: number): string {
-  return count === 1 ? "1 evento" : `${count} eventos`;
-}
-
-/** The status line under the filter: what the list shows right now. */
-export function showingText(count: number, ofMonth: string | null): string {
-  if (ofMonth === null) return `Mostrando los ${count} eventos`;
-
-  return `Mostrando ${eventsCountText(count)} de ${ofMonth}`;
+  return undated ? [...groups, { key: UNDATED_KEY, heading: "Fecha por definir", name: null, events: undated }] : groups;
 }

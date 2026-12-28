@@ -34,24 +34,24 @@ describe("cancelOutcomeFromResponse", () => {
 describe("cancelOutcomeMessage", () => {
   const KINDS = ["cancelled", "already_cancelled", "closed", "expired", "invalid", "not_found", "unavailable", "failed"] as const;
 
-  it("says every outcome in Spanish, addressed as usted, never the forum", () => {
+  it("says every outcome in Spanish, addressed as tú, never the forum", () => {
     for (const kind of KINDS) {
       const message = cancelOutcomeMessage({ kind });
 
       expect(message.title.length, kind).toBeGreaterThan(5);
-      expect(`${message.title} ${message.detail}`, kind).not.toMatch(/\b(tu|tus|tú|revisa|escribe|intenta|vuelve)\b|foro/i);
+      expect(`${message.title} ${message.detail}`, kind).not.toMatch(/\b(usted|su|sus|le|revise|escriba|inténtelo|vuelva|use|guarde|espere|complete|recargue)\b|foro/i);
     }
   });
 
   it("says the registration is cancelled, and its seat free, only for cancelled; already_cancelled says nothing is left to do", () => {
-    expect(cancelOutcomeMessage({ kind: "cancelled" }).title).toBe("Su inscripción quedó cancelada");
+    expect(cancelOutcomeMessage({ kind: "cancelled" }).title).toBe("Tu entrada quedó cancelada");
     expect(cancelOutcomeMessage({ kind: "cancelled" }).detail).toMatch(/cupo/);
-    expect(cancelOutcomeMessage({ kind: "already_cancelled" }).title).toBe("Su inscripción ya estaba cancelada");
-    expect(cancelOutcomeMessage({ kind: "already_cancelled" }).detail).toContain("No necesita hacer nada más");
+    expect(cancelOutcomeMessage({ kind: "already_cancelled" }).title).toBe("Esta entrada ya estaba cancelada");
+    expect(cancelOutcomeMessage({ kind: "already_cancelled" }).detail).toContain("No necesitas hacer nada más");
   });
 
   it("tells a person whose registration closed to write to the board, and a bad link that it is no use", () => {
-    expect(cancelOutcomeMessage({ kind: "closed" }).title).toBe("Las inscripciones de este evento ya cerraron");
+    expect(cancelOutcomeMessage({ kind: "closed" }).title).toBe("Las inscripciones ya cerraron");
     expect(cancelOutcomeMessage({ kind: "closed" }).detail).toContain("directiva de ASO");
     expect(cancelOutcomeMessage({ kind: "expired" }).detail).toContain("directiva de ASO");
     expect(cancelOutcomeMessage({ kind: "invalid" }).title).toBe("Este enlace no sirve");

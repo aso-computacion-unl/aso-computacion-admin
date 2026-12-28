@@ -37,29 +37,29 @@ export interface CancelMessage {
 }
 
 const DONE = { backToEvent: true, retry: false } as const;
-const WRITE_TO_THE_BOARD = "Si no podrá asistir, escriba a la directiva de ASO.";
+const WRITE_TO_THE_BOARD = "Si no puedes venir, escribe a la directiva de ASO.";
 
-/** What the page says for each outcome, addressed as usted like the rest of the registration page. */
+/** What the page says for each outcome, addressed as tú like the rest of the registration page. */
 export function cancelOutcomeMessage(outcome: CancelOutcome): CancelMessage {
   switch (outcome.kind) {
     case "cancelled":
-      return { ...DONE, title: "Su inscripción quedó cancelada", detail: "Liberamos su cupo y borramos sus datos de este evento. Si cambia de idea, puede volver a inscribirse mientras queden cupos." };
+      return { ...DONE, title: "Tu entrada quedó cancelada", detail: "Borramos tus datos de esta actividad. Si cambias de idea, puedes volver mientras queden cupos." };
     case "already_cancelled":
-      return { ...DONE, title: "Su inscripción ya estaba cancelada", detail: "No necesita hacer nada más." };
+      return { ...DONE, title: "Esta entrada ya estaba cancelada", detail: "No necesitas hacer nada más." };
     case "closed":
-      return { ...DONE, title: "Las inscripciones de este evento ya cerraron", detail: `Por eso ya no se puede cancelar desde aquí. ${WRITE_TO_THE_BOARD}` };
+      return { ...DONE, title: "Las inscripciones ya cerraron", detail: `Por eso ya no se puede cancelar desde aquí. ${WRITE_TO_THE_BOARD}` };
     case "expired":
       return { ...DONE, title: "Este enlace venció", detail: `El enlace ya no sirve para cancelar. ${WRITE_TO_THE_BOARD}` };
     case "invalid":
-      return { ...DONE, title: "Este enlace no sirve", detail: "El enlace está incompleto o no es de esta inscripción." };
+      return { ...DONE, title: "Este enlace no sirve", detail: "Está incompleto o no es de esta actividad." };
     case "not_found":
-      return { backToEvent: false, retry: false, title: "Este evento ya no está disponible", detail: `No hay nada que cancelar aquí. ${WRITE_TO_THE_BOARD}` };
+      return { backToEvent: false, retry: false, title: "Esta actividad ya no está disponible", detail: `No hay nada que cancelar aquí. ${WRITE_TO_THE_BOARD}` };
     case "rate_limited":
-      return { backToEvent: false, retry: true, title: "Demasiados intentos", detail: `Espere ${waitText(outcome.retryAfterSeconds)} antes de intentarlo de nuevo.` };
+      return { backToEvent: false, retry: true, title: "Demasiados intentos", detail: `Espera ${waitText(outcome.retryAfterSeconds)} antes de intentarlo de nuevo.` };
     case "unavailable":
-      return { backToEvent: false, retry: true, title: "No pudimos cancelar su inscripción", detail: "El servicio no está disponible en este momento. Inténtelo de nuevo en unos minutos." };
+      return { backToEvent: false, retry: true, title: "No pudimos cancelar tu entrada", detail: "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos." };
     case "failed":
-      return { backToEvent: false, retry: true, title: "No pudimos cancelar su inscripción", detail: "Revise su conexión e inténtelo de nuevo." };
+      return { backToEvent: false, retry: true, title: "No pudimos cancelar tu entrada", detail: "Revisa tu conexión e inténtalo de nuevo." };
   }
 }
 

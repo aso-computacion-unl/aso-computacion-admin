@@ -10,7 +10,7 @@ import { cancellationLink, confirmationLink, waitForMail } from "./support/mail-
  * D7 (docs/JOURNEYS.md R2, R4, R6): a registered person says they cannot attend and the seat is freed.
  *   - Open form (R4): the confirmation email carries a second link that cancels the registration; pending or
  *     confirmed, the row is deleted, the seat is free again, and the link never confirms (nor the confirm link cancel).
- *   - UNL student (R2): the event page offers "Cancelar mi inscripción" to a registered member, with a question first.
+ *   - UNL student (R2): the event page offers "Ya no puedo ir" to a registered member, with a question first.
  *   - Refusals (expired, tampered, foreign purpose, already cancelled, closed, draft, trashed) each leave the stored
  *     rows and the seat count exactly as they were.
  *   - Audit (T10b): every successful self-cancellation, by either channel, leaves one entry in the admin audit view with
@@ -58,6 +58,8 @@ function register(request: APIRequestContext, slug: string, who: string, name = 
   return request.post(`/api/public/events/${slug}/registrations`, { data: { ...ANA, name, email: who, turnstileToken: "audit-token" }, headers: { "x-real-ip": nextIp() } });
 }
 
+/** The ticket office of an event's page: the seats also show in a phone's bar and in the list of other events. */
+const office = (page: Page) => page.getByRole("region", { name: "Tu entrada" });
 const tokenOf = (link: string) => new URL(link, "http://127.0.0.1").searchParams.get("token")!;
 const result = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
 
@@ -139,15 +141,14 @@ test.describe("D7 (R4): cancelling with the link of the email", () => {
 
     // Opening the link (what a mail scanner does) shows the event and a button, and touches nothing.
     await page.goto(anaLinks.cancel, { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: event.title })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toBeVisible();
-    await expect(page.getByText("Quedan 3 cupos")).toBeVisible();
+    await expect(page.getByText(`«${event.title}»`)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sí, cancelar mi entrada" })).toBeVisible();
     expect(await registrations(event)).toEqual(before);
 
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(result(page, "Su inscripción quedó cancelada")).toBeVisible();
-    await expect(result(page, "Su inscripción quedó cancelada")).toContainText("Liberamos su cupo");
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(result(page, "Tu entrada quedó cancelada")).toBeVisible();
+    await expect(result(page, "Tu entrada quedó cancelada")).toContainText("Borramos tus datos de esta actividad");
+    await expect(page.getByRole("button", { name: "Sí, cancelar mi entrada" })).toHaveCount(0);
 
     // The row is gone, the other registration is exactly as it was, and the seat shows free on the event's page.
     const after = await registrations(event);
@@ -155,18 +156,18 @@ test.describe("D7 (R4): cancelling with the link of the email", () => {
     expect(after).toEqual(before.filter((row) => row.email === luis));
     expect(await seatsTaken(event)).toBe(1);
     await page.goto(`/inscripciones/${event.slug}`);
-    await expect(page.getByText("Quedan 4 cupos")).toBeVisible();
+    await expect(office(page).getByText("Quedan 4 cupos")).toBeVisible();
 
     // The same link again: already cancelled, nothing else changes.
     await page.goto(anaLinks.cancel, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(result(page, "Su inscripción ya estaba cancelada")).toBeVisible();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(result(page, "Esta entrada ya estaba cancelada")).toBeVisible();
     expect(await registrations(event)).toEqual(after);
     expect(await seatsTaken(event)).toBe(1);
 
     // Its confirm link finds nothing to confirm: the registration is gone, not re-created.
     await page.goto(anaLinks.confirm, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
     await expect(result(page, "Este enlace no sirve")).toBeVisible();
     expect(await registrations(event)).toEqual(after);
   });
@@ -199,8 +200,8 @@ test.describe("D7 (R4): cancelling with the link of the email", () => {
     expect(await registrations(event)).toMatchObject([{ email: who, confirmedAt: null }]);
 
     await page.goto(links.cancel, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(result(page, "Su inscripción quedó cancelada")).toBeVisible();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(result(page, "Tu entrada quedó cancelada")).toBeVisible();
     expect(await registrations(event)).toEqual([]);
 
     const confirmed = await confirmEndpoint(request, event.slug, tokenOf(links.confirm));
@@ -243,8 +244,8 @@ test.describe("D7 (T10b): a self-cancellation is audited without personal data",
     const started = Date.now();
 
     await page.goto(links.cancel, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(result(page, "Su inscripción quedó cancelada")).toBeVisible();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(result(page, "Tu entrada quedó cancelada")).toBeVisible();
 
     const entries = await auditEntries(event);
 
@@ -265,8 +266,8 @@ test.describe("D7 (T10b): a self-cancellation is audited without personal data",
 
     // The same link again is "already cancelled" and adds nothing.
     await page.goto(links.cancel, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(result(page, "Su inscripción ya estaba cancelada")).toBeVisible();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(result(page, "Esta entrada ya estaba cancelada")).toBeVisible();
     expect(await auditEntries(event)).toEqual(entries);
 
     const admin = await openAuditView(browser);
@@ -297,8 +298,8 @@ test.describe("D7 (T10b): a self-cancellation is audited without personal data",
     const [mail] = await waitForMail(who);
 
     await page.goto(cancellationLink(mail!), { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(result(page, "Su inscripción quedó cancelada")).toBeVisible();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(result(page, "Tu entrada quedó cancelada")).toBeVisible();
     expect(await registrations(event)).toEqual([]);
     expect((await auditEntries(event)).map((entry) => [entry.action, entry.summary])).toEqual([["event.registration_cancel", "Inscripción cancelada por la persona (enlace del correo)"]]);
   });
@@ -353,11 +354,11 @@ test.describe("D7 (R4): every refusal leaves the rows and the seats as they were
     // The same on the page: no button for a link that cannot work.
     await page.goto(`/inscripciones/${event.slug}/cancelar?token=${confirmToken}`);
     await expect(page.getByText("Este enlace no sirve")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sí, cancelar mi entrada" })).toHaveCount(0);
     await page.goto(`/inscripciones/${event.slug}/cancelar?token=${expired}`);
     await expect(page.getByText("Este enlace venció")).toBeVisible();
     await expect(page.getByText("directiva de ASO")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sí, cancelar mi entrada" })).toHaveCount(0);
     await page.goto(`/inscripciones/${event.slug}/cancelar`);
     await expect(page.getByText("Este enlace no sirve")).toBeVisible();
     expect(await registrations(event)).toEqual(before);
@@ -430,8 +431,8 @@ test.describe("D7 (R4): every refusal leaves the rows and the seats as they were
       const response = await page.goto(links.cancel, { waitUntil: "networkidle" });
 
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toHaveCount(0);
-      await expect(page.getByText(status === 409 ? "Las inscripciones de este evento ya cerraron" : "Este evento ya no está disponible").first()).toBeVisible();
+      await expect(page.getByRole("button", { name: "Sí, cancelar mi entrada" })).toHaveCount(0);
+      await expect(page.getByText(status === 409 ? "Las inscripciones ya cerraron" : "Esta actividad ya no está disponible").first()).toBeVisible();
       expect(await registrations(event)).toEqual(before);
     });
   }
@@ -460,30 +461,31 @@ test.describe("D7 (R2): a UNL student cancels from the event page", () => {
 
     await context.addCookies([ana.cookie]);
     await page.goto(`/inscripciones/${event.slug}`, { waitUntil: "networkidle" });
-    await expect(page.getByText("Usted ya está inscrito en este evento.")).toBeVisible();
-    await expect(page.getByText("Queda 1 cupo")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Ya tienes tu entrada." })).toBeVisible();
 
     // The first press only asks.
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await expect(page.getByText("Se liberará su cupo")).toBeVisible();
+    await page.getByRole("button", { name: "Ya no puedo ir" }).click();
+    await expect(page.getByText("Tu entrada queda libre para otra persona")).toBeVisible();
     expect(await registrations(event)).toEqual(before);
 
     // Keeping it leaves everything as it was.
     await page.getByRole("button", { name: "No, conservarla" }).click();
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ya no puedo ir" })).toBeVisible();
     expect(await registrations(event)).toEqual(before);
 
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await page.getByRole("button", { name: "Sí, cancelar mi inscripción" }).click();
+    await page.getByRole("button", { name: "Ya no puedo ir" }).click();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
 
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeVisible();
-    await expect(page.getByText("Quedan 2 cupos")).toBeVisible();
+    // The ticket gives way to the ticket office, which says so and takes the focus.
+    await expect(page.getByRole("status").filter({ hasText: "Tu entrada quedó cancelada." })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeVisible();
+    await expect(office(page).getByText("Quedan 2 cupos")).toBeVisible();
     expect(await registrations(event)).toEqual(before.filter((row) => row.email === luis.email));
     expect(await seatsTaken(event)).toBe(1);
 
     // They can reserve again: the seat was theirs to let go.
-    await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-    await expect(page.getByText("Usted ya está inscrito en este evento.")).toBeVisible();
+    await page.getByRole("button", { name: "Conseguir entrada" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Ya tienes tu entrada." })).toBeVisible();
     expect((await registrations(event)).map((row) => row.email).sort()).toEqual([ana.email, luis.email].sort());
   });
 
@@ -496,13 +498,13 @@ test.describe("D7 (R2): a UNL student cancels from the event page", () => {
     await page.goto(`/inscripciones/${event.slug}`, { waitUntil: "networkidle" });
 
     // Asking and then keeping it writes nothing.
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
+    await page.getByRole("button", { name: "Ya no puedo ir" }).click();
     await page.getByRole("button", { name: "No, conservarla" }).click();
     expect(await auditEntries(event)).toEqual([]);
 
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
-    await page.getByRole("button", { name: "Sí, cancelar mi inscripción" }).click();
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeVisible();
+    await page.getByRole("button", { name: "Ya no puedo ir" }).click();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeVisible();
 
     const entries = await auditEntries(event);
 
@@ -549,8 +551,8 @@ test.describe("D7 (R2): a UNL student cancels from the event page", () => {
 
     await context.addCookies([eva.cookie]);
     await page.goto(`/inscripciones/${event.slug}`, { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ya no puedo ir" })).toHaveCount(0);
     expect(await registrations(event)).toEqual(before);
   });
 
@@ -564,9 +566,9 @@ test.describe("D7 (R2): a UNL student cancels from the event page", () => {
 
     await context.addCookies([ana.cookie]);
     await page.goto(`/inscripciones/${event.slug}`, { waitUntil: "networkidle" });
-    await expect(page.getByText("Usted ya está inscrito en este evento.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Ya tienes tu entrada." })).toBeVisible();
     await expect(page.getByText("directiva de ASO")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Cancelar mi inscripción" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Ya no puedo ir" })).toHaveCount(0);
     expect(await registrations(event)).toEqual(before);
   });
 
@@ -580,13 +582,13 @@ test.describe("D7 (R2): a UNL student cancels from the event page", () => {
 
     await context.addCookies([ana.cookie]);
     await page.goto(`/inscripciones/${event.slug}`, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Cancelar mi inscripción" }).click();
+    await page.getByRole("button", { name: "Ya no puedo ir" }).click();
 
     // The session ends while the question is open.
     await prisma.forumSession.update({ where: { id: ana.sessionId }, data: { revokedAt: new Date() } });
-    await page.getByRole("button", { name: "Sí, cancelar mi inscripción" }).click();
+    await page.getByRole("button", { name: "Sí, cancelar mi entrada" }).click();
 
-    await expect(page.getByRole("alert").filter({ hasText: "Su sesión terminó" })).toHaveText("Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para cancelar su inscripción.");
+    await expect(page.getByRole("alert").filter({ hasText: "Tu sesión terminó" })).toHaveText("Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para cancelar tu entrada.");
     expect(await page.locator("body").innerText()).not.toMatch(/foro/i);
     expect(await registrations(event)).toEqual(before);
   });

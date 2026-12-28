@@ -18,11 +18,13 @@ export type { RegistrationState };
 
 /** What the registration page and the landing need about one event: no personal data, only counts. */
 export interface EventRegistrationStatus {
-  event: Pick<EventResult, "slug" | "title" | "description" | "date" | "datePrecision" | "hora" | "lugar">;
+  event: Pick<EventResult, "slug" | "title" | "description" | "date" | "datePrecision" | "hora" | "lugar" | "para" | "highlights">;
   mode: RegistrationMode;
   state: RegistrationState;
   /** This person (by email) is already registered. */
   alreadyRegistered: boolean;
+  /** The name of their registration, for their ticket; `null` when there is none. */
+  registeredName: string | null;
   capacity: number | null;
   /** People registered so far: with `capacity`, the seats left. */
   registered: number;
@@ -48,9 +50,9 @@ export class GetEventRegistrationStatusUseCase {
 
     const event = found.props;
     const person = email ?? (memberId ? (await this.members?.findById(memberId))?.email : undefined);
-    const [registered, alreadyRegistered] = await Promise.all([
+    const [registered, own] = await Promise.all([
       this.registrations.count(event.id),
-      person ? this.registrations.exists(event.id, person.trim().toLowerCase()) : false,
+      person ? this.registrations.listOwn(person.trim().toLowerCase(), [event.id]) : [],
     ]);
     const refusal = registrationRefusal({ event, mode, registered, alreadyRegistered: false, now });
 
@@ -59,10 +61,11 @@ export class GetEventRegistrationStatusUseCase {
     }
 
     return {
-      event: { slug: event.slug, title: event.title, description: event.description, date: event.date, datePrecision: event.datePrecision, hora: event.hora, lugar: event.lugar },
+      event: { slug: event.slug, title: event.title, description: event.description, date: event.date, datePrecision: event.datePrecision, hora: event.hora, lugar: event.lugar, para: event.para, highlights: [...event.highlights] },
       mode,
       state: refusal === "full" ? "full" : refusal === null ? "open" : "closed",
-      alreadyRegistered,
+      alreadyRegistered: own.length > 0,
+      registeredName: own[0]?.name ?? null,
       capacity: event.registrationCapacity,
       registered,
       deadline: event.registrationDeadline,

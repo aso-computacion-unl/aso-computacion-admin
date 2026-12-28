@@ -19,16 +19,15 @@ const SITE_LINKS = [{ href: `${LANDING_URL}/`, label: "Inicio", wide: true }];
 
 /**
  * The registrations' own shell, apart from the forum's (D8): a public section anyone can open from the landing, with
- * the white bar («Inscripciones» current, whose brand leads to the list of events) and the landing's
- * content width. The list and the event's page share it, and none of it says "Foro" or links into it.
- * The pill stays in view while the list scrolls (S3); on the list it carries the optional UNL access (S1, S2).
+ * the white bar («Inscripciones» current, whose brand leads to the list of events) and the account in it (S1, S2).
+ * Each page brings its own ground from edge to edge, lined up with the bar (`--ins-gutter`).
  */
 export default async function RegistrationLayout({ children }: { children: ReactNode }) {
   const access = await getRegistrationAccess();
 
   return (
     <div className="min-h-screen">
-      <a href="#registration-main" className="fixed top-[-4rem] left-3 z-100 rounded bg-action px-4 py-2.5 font-bold text-on-action focus:top-3">
+      <a href="#registration-main" className="fixed top-[-4rem] left-3 z-100 rounded-full bg-action px-5 py-3 font-semibold text-on-action focus:top-3">
         Saltar al contenido
       </a>
 
@@ -36,8 +35,7 @@ export default async function RegistrationLayout({ children }: { children: React
         <RegistrationHeaderAccess member={access.member} loginAvailable={access.loginAvailable} />
       </SitePill>
 
-      {/* Clipped sideways: a torn-off stub hangs tilted past its column (see .ticket-stub). */}
-      <main id="registration-main" className="mx-auto w-full max-w-[90rem] overflow-x-clip pr-[max(clamp(1.25rem,4.4vw,4rem),env(safe-area-inset-right))] pl-[max(clamp(1.25rem,4.4vw,4rem),env(safe-area-inset-left))] pt-[clamp(1.5rem,2.6vw,2.5rem)] pb-16">
+      <main id="registration-main" className="ins-main">
         {children}
       </main>
     </div>

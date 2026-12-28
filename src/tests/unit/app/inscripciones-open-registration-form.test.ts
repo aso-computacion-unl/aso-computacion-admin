@@ -22,7 +22,7 @@ vi.mock("../../../../app/inscripciones/[slug]/turnstile-widget", () => ({
 import { OpenRegistrationForm } from "../../../../app/inscripciones/[slug]/open-registration-form";
 import { click, mount, settle, typeInto, unmountAll } from "@/tests/support/dom";
 
-const PRIVACY = "Usamos sus datos solo para esta actividad y los eliminamos 90 días después de que termine. Le enviaremos un correo para confirmar su dirección.";
+const PRIVACY = "La confirmas desde tu correo. Usamos tus datos solo para esta actividad y los borramos 90 días después.";
 
 let fetchMock: ReturnType<typeof vi.fn>;
 
@@ -52,7 +52,7 @@ async function act(run: () => void) {
 }
 
 const open = (props: Partial<Parameters<typeof OpenRegistrationForm>[0]> = {}) =>
-  mount(createElement(OpenRegistrationForm, { slug: "taller-de-git", siteKey: undefined, ...props }));
+  mount(createElement(OpenRegistrationForm, { slug: "taller-de-git", siteKey: undefined, order: "1 entrada", ...props }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -78,14 +78,13 @@ describe("the open registration form", () => {
     expect(control<HTMLInputElement>(host, 'input[name="name"]').autocomplete).toBe("name");
     expect(control<HTMLSelectElement>(host, 'select[name="semester"]').options).toHaveLength(13);
     expect(host.textContent).toContain(PRIVACY);
-    expect(submit(host).className).toContain("ticket-cta");
-    expect(submit(host).textContent).toBe("Reservar mi cupo");
+    expect(submit(host).textContent).toBe("Conseguir entrada");
     expect(host.querySelector('[data-testid="widget"]')).toBeNull();
   });
 
   it("links the privacy policy beside the data it asks for, in another tab so that what was typed stays", async () => {
     const host = await open();
-    const link = [...host.querySelectorAll<HTMLAnchorElement>("form a")].find((entry) => entry.textContent?.startsWith("Política de privacidad"));
+    const link = [...host.querySelectorAll<HTMLAnchorElement>("form a")].find((entry) => entry.textContent?.includes("política de privacidad"));
 
     expect(link?.href).toBe("https://aso-computacion-landing.pages.dev/privacidad/");
     expect(link?.target).toBe("_blank");
@@ -103,10 +102,8 @@ describe("the open registration form", () => {
     expect(control(host, 'input[name="career"]').getAttribute("aria-invalid")).toBeNull();
     expect(control(host, 'select[name="semester"]').getAttribute("aria-invalid")).toBeNull();
     expect(document.activeElement).toBe(control(host, 'input[name="name"]'));
-    // The stylesheet sizes these icons, but the Icon's own `size-5` utility outranks a component-layer rule, so the size must be explicit.
-    expect(control(host, ".ticket-error svg").getAttribute("class")).toContain("size-3.5");
-    expect(host.textContent).toContain("Escriba su nombre.");
-    expect(host.textContent).toContain("Escriba su institución.");
+    expect(host.textContent).toContain("Escribe tu nombre.");
+    expect(host.textContent).toContain("Escribe tu institución.");
     expect(control(host, 'input[name="name"]').getAttribute("aria-describedby")).toBe(control(host, 'input[name="name"]').id + "-error");
   });
 
@@ -117,14 +114,14 @@ describe("the open registration form", () => {
     await typeInto(control(host, 'input[name="name"]'), "Ana");
 
     expect(control(host, 'input[name="name"]').getAttribute("aria-invalid")).toBeNull();
-    expect(host.textContent).not.toContain("Escriba su nombre.");
+    expect(host.textContent).not.toContain("Escribe tu nombre.");
     expect(control(host, 'input[name="email"]').getAttribute("aria-invalid")).toBe("true");
   });
 
   it("shows why registration is over, and no form, when the event is already full or closed", async () => {
-    const host = await open({ closedMessage: "Ya no quedan cupos para este evento." });
+    const host = await open({ closed: "full" });
 
-    expect(control(host, '[role="status"]').textContent).toBe("Ya no quedan cupos para este evento.");
+    expect(host.textContent).toContain("Entradas agotadas.");
     expect(host.querySelector("form")).toBeNull();
   });
 
@@ -133,17 +130,17 @@ describe("the open registration form", () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    const props = { slug: "taller-de-git", siteKey: undefined };
+    const props = { slug: "taller-de-git", siteKey: undefined, order: "1 entrada" };
     answer(201, { ok: true });
 
     await act(() => root.render(createElement(OpenRegistrationForm, props)));
     await fill(host);
     await click(submit(host));
     await settle();
-    await act(() => root.render(createElement(OpenRegistrationForm, { ...props, closedMessage: "Ya no quedan cupos para este evento." })));
+    await act(() => root.render(createElement(OpenRegistrationForm, { ...props, closed: "full" })));
 
-    expect(control(host, '[role="status"]').textContent).toContain("Revise su correo");
-    expect(host.textContent).not.toContain("Ya no quedan cupos");
+    expect(control(host, '[role="status"]').textContent).toContain("Revisa tu correo");
+    expect(host.textContent).not.toContain("Entradas agotadas");
     await act(() => root.unmount());
     host.remove();
   });
@@ -161,11 +158,11 @@ describe("the open registration form", () => {
     expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ name: "  Ana   Pérez ", email: "ANA@example.com", institution: "Universidad Nacional de Loja", career: "Computación", semester: 5 });
     const done = control(host, '[role="status"]');
 
-    expect(done.textContent).toContain("Revise su correo");
+    expect(done.textContent).toContain("Revisa tu correo");
     expect(done.textContent).toContain("ANA@example.com");
-    expect(done.textContent).toContain("Confirmar mi cupo");
+    expect(done.textContent).toContain("Confirmar mi entrada");
     expect(done.textContent).toContain("48 horas");
-    expect(done.textContent).not.toContain("Listo, su cupo está reservado");
+    expect(done.textContent).not.toContain("Ya tienes tu entrada");
     expect(done.textContent).not.toContain("no enviamos correo de confirmación");
     expect(host.querySelector("a[href$='calendar.ics']")).toBeNull();
     expect(host.querySelector("form")).toBeNull();
@@ -196,7 +193,7 @@ describe("the open registration form", () => {
 
     expect(email.getAttribute("aria-invalid")).toBe("true");
     expect(document.activeElement).toBe(email);
-    expect(host.textContent).toContain("Ya hay una inscripción con ese correo para este evento.");
+    expect(host.textContent).toContain("Este correo ya tiene una entrada para esta actividad.");
     expect(email.value).toBe("ana@example.com");
     expect(routerMock.refresh).not.toHaveBeenCalled();
   });
@@ -214,9 +211,9 @@ describe("the open registration form", () => {
   });
 
   it.each([
-    [409, { error: "full" }, "Ya no quedan cupos para este evento."],
-    [409, { error: "closed" }, "Las inscripciones de este evento ya cerraron."],
-    [404, { error: "not_found" }, "Este evento ya no recibe inscripciones desde aquí."],
+    [409, { error: "full" }, "Entradas agotadas."],
+    [409, { error: "closed" }, "Las inscripciones cerraron."],
+    [404, { error: "not_found" }, "Esta actividad ya no recibe inscripciones."],
   ])("replaces the form with the state when the answer is %i %j", async (status, body, message) => {
     answer(status, body);
     const host = await open();
@@ -231,12 +228,12 @@ describe("the open registration form", () => {
   });
 
   it.each([
-    [429, { error: "rate_limited" }, { "Retry-After": "300" }, "Vuelva a intentarlo en 5 minutos."],
+    [429, { error: "rate_limited" }, { "Retry-After": "300" }, "Vuelve a intentarlo en 5 minutos."],
     [503, { error: "unavailable" }, {}, "La inscripción no está disponible en este momento."],
-    [503, { error: "email_unavailable" }, {}, "No pudimos enviarle el correo de confirmación"],
-    [503, { error: "email_budget" }, {}, "Hoy ya enviamos todos los correos de confirmación que podemos. Inténtelo de nuevo mañana."],
-    [400, { error: "captcha" }, {}, "No pudimos comprobar que usted es una persona."],
-    [502, "<html>", {}, "No pudimos enviar su inscripción."],
+    [503, { error: "email_unavailable" }, {}, "No pudimos enviarte el correo de confirmación"],
+    [503, { error: "email_budget" }, {}, "Hoy ya enviamos todos los correos de confirmación que podemos. Inténtalo de nuevo mañana."],
+    [400, { error: "captcha" }, {}, "No pudimos comprobar que eres una persona."],
+    [502, "<html>", {}, "No pudimos enviar tu inscripción."],
   ])("keeps the form and its values and explains %i in an alert", async (status, body, headers, message) => {
     answer(status, body, headers);
     const host = await open();
@@ -246,7 +243,6 @@ describe("the open registration form", () => {
     await settle();
 
     expect(control(host, '[role="alert"]').textContent).toContain(message);
-    expect(control(host, ".stub-alert svg").getAttribute("class")).toContain("size-4");
     expect(document.activeElement).toBe(control(host, '[role="alert"]'));
     expect(control<HTMLInputElement>(host, 'input[name="name"]').value).toBe("Ana Pérez");
     expect(submit(host).getAttribute("aria-disabled")).toBeNull();
@@ -269,7 +265,7 @@ describe("the open registration form", () => {
 
     finish(new Response(JSON.stringify({ ok: true, confirm: "email" }), { status: 201 }));
     await settle();
-    expect(host.textContent).toContain("Revise su correo");
+    expect(host.textContent).toContain("Revisa tu correo");
   });
 });
 
@@ -282,7 +278,7 @@ describe("the open registration form with the Turnstile widget", () => {
     await settle();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(control(host, '[role="alert"]').textContent).toContain("Complete la verificación");
+    expect(control(host, '[role="alert"]').textContent).toContain("Completa la verificación");
   });
 
   it("sends the token it got, and asks the widget for a new one afterwards, whatever the answer", async () => {
@@ -301,7 +297,7 @@ describe("the open registration form with the Turnstile widget", () => {
     await click(submit(host));
     await settle();
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(host.textContent).toContain("Complete la verificación");
+    expect(host.textContent).toContain("Completa la verificación");
   });
 
   it("says so when the widget cannot start", async () => {
@@ -330,6 +326,6 @@ describe("the open registration form with the Turnstile widget", () => {
     await settle();
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(control(host, '[role="alert"]').textContent).toContain("No pudimos cargar la verificación");
-    expect(host.textContent).not.toContain("Complete la verificación");
+    expect(host.textContent).not.toContain("Completa la verificación");
   });
 });

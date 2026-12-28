@@ -9,12 +9,12 @@ import { ForumUnauthorizedError } from "@/interface/forum/require-forum-member";
  * `sessionExpired` lets the screen offer the sign-in, which returns to the same event page.
  */
 export const REGISTRATION_SESSION_EXPIRED_RESULT: ForumActionResult = {
-  error: "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para reservar su cupo.",
+  error: "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para conseguir tu entrada.",
   sessionExpired: true,
 };
 
-const REGISTRATION_ACCOUNT_MESSAGE = "Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec.";
-const EVENT_NOT_FOUND_MESSAGE = "No se encontró el evento.";
+const REGISTRATION_ACCOUNT_MESSAGE = "Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec.";
+const EVENT_NOT_FOUND_MESSAGE = "No encontramos esa actividad.";
 
 /** Maps whatever the UNL registration action caught to a Spanish result in registration words; anything else is the shared mapping's. */
 export function mapRegistrationActionError(error: unknown): ForumActionResult {
@@ -35,11 +35,11 @@ export function mapRegistrationActionError(error: unknown): ForumActionResult {
 
 /** The cancellation's own wording (D7) for the two refusals that name what the student was trying to do. */
 export const CANCELLATION_SESSION_EXPIRED_RESULT: ForumActionResult = {
-  error: "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para cancelar su inscripción.",
+  error: "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para cancelar tu entrada.",
   sessionExpired: true,
 };
 
-const CANCELLATION_ACCOUNT_MESSAGE = "Su cuenta no puede cancelar cupos. Use su cuenta institucional @unl.edu.ec.";
+const CANCELLATION_ACCOUNT_MESSAGE = "Tu cuenta no puede cancelar entradas. Usa tu cuenta institucional @unl.edu.ec.";
 
 /** Like `mapRegistrationActionError`, for the action that cancels: same rules, said about cancelling instead of reserving. */
 export function mapCancellationActionError(error: unknown): ForumActionResult {

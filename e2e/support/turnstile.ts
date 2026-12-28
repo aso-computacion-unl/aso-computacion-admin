@@ -35,7 +35,7 @@ export async function stubTurnstile(page: Page) {
 /** Waits until the stub widget is mounted: the page is hydrated and the form holds a token, the state a visitor reaches before typing. */
 export async function widgetReady(page: Page) {
   await expect(page.locator('[data-turnstile="ready"]')).toBeAttached();
-  await expect(page.getByRole("button", { name: /Reservar mi cupo/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeVisible();
 }
 
 /** Opens an event page's form with the stub widget and waits until it is ready. */

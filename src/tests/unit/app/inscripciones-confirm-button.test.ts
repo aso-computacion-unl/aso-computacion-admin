@@ -31,7 +31,7 @@ afterEach(async () => {
 
 describe("the confirm button", () => {
   const open_ = (props: Partial<Parameters<typeof ConfirmRegistration>[0]> = {}) =>
-    mount(createElement(ConfirmRegistration, { slug: "taller-docker", token: "tok.en", calendarHref: CALENDAR, formHref: FORM, ...props }));
+    mount(createElement(ConfirmRegistration, { slug: "taller-docker", token: "tok.en", summary: "Taller de Docker, viernes 20 de noviembre.", ticket: { calendarHref: CALENDAR, pass: "Tu entrada" }, formHref: FORM, ...props }));
   const button = (host: HTMLElement) => host.querySelector<HTMLButtonElement>("button")!;
 
   it("POSTs the token on click and not before", async () => {
@@ -39,7 +39,7 @@ describe("the confirm button", () => {
     const host = await open_();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(button(host).textContent).toContain("Confirmar mi cupo");
+    expect(button(host).textContent).toContain("Confirmar mi entrada");
 
     await click(button(host));
     await settle();
@@ -56,8 +56,8 @@ describe("the confirm button", () => {
     await click(button(host));
     await settle();
 
-    expect(status(host)).toContain("Listo, su cupo está reservado");
-    expect(host.querySelector<HTMLAnchorElement>(`a[href="${CALENDAR}"]`)?.textContent).toContain("Añadir al calendario");
+    expect(status(host)).toContain("Ya tienes tu entrada");
+    expect(host.querySelector<HTMLAnchorElement>(`a[href="${CALENDAR}"]`)?.textContent).toContain("Agregar a mi calendario");
     expect(host.querySelector("button")).toBeNull();
     expect(routerMock.refresh).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(host.querySelector('[role="status"]'));
@@ -70,23 +70,23 @@ describe("the confirm button", () => {
     await click(button(host));
     await settle();
 
-    expect(status(host)).toContain("Su cupo ya estaba reservado");
+    expect(status(host)).toContain("Ya tenías tu entrada");
     expect(host.querySelector(`a[href="${CALENDAR}"]`)).not.toBeNull();
   });
 
   it("leaves the calendar out when the event has no exact upcoming day", async () => {
     answer(200, { ok: true, status: "confirmed" });
-    const host = await open_({ calendarHref: null });
+    const host = await open_({ ticket: { calendarHref: null, pass: "Tu entrada" } });
 
     await click(button(host));
     await settle();
 
-    expect(status(host)).toContain("Listo, su cupo está reservado");
+    expect(status(host)).toContain("Ya tienes tu entrada");
     expect(host.querySelector("a[href$='calendar.ics']")).toBeNull();
   });
 
   it.each([
-    [409, { error: "full" }, "Cupos agotados"],
+    [409, { error: "full" }, "Entradas agotadas"],
     [409, { error: "closed" }, "Las inscripciones cerraron"],
   ])("says %j and offers neither the calendar nor the button", async (code, body, title) => {
     answer(code, body);
@@ -98,7 +98,7 @@ describe("the confirm button", () => {
     expect(status(host)).toContain(title);
     expect(host.querySelector("button")).toBeNull();
     expect(host.querySelector(`a[href="${CALENDAR}"]`)).toBeNull();
-    expect(host.textContent).not.toContain("Listo, su cupo");
+    expect(host.textContent).not.toContain("Ya tienes tu entrada");
   });
 
   it.each([
@@ -123,15 +123,15 @@ describe("the confirm button", () => {
     await click(button(host));
     await settle();
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("No pudimos confirmar su cupo");
-    expect(button(host).textContent).toContain("Confirmar mi cupo");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("No pudimos confirmar tu entrada");
+    expect(button(host).textContent).toContain("Confirmar mi entrada");
     expect(routerMock.refresh).not.toHaveBeenCalled();
 
     answer(200, { ok: true, status: "confirmed" });
     await click(button(host));
     await settle();
 
-    expect(status(host)).toContain("Listo, su cupo está reservado");
+    expect(status(host)).toContain("Ya tienes tu entrada");
   });
 
   it("sends one request for a double click", async () => {
@@ -149,6 +149,6 @@ describe("the confirm button", () => {
     release(new Response(JSON.stringify({ ok: true, status: "confirmed" }), { status: 200 }));
     await settle();
 
-    expect(status(host)).toContain("Listo, su cupo está reservado");
+    expect(status(host)).toContain("Ya tienes tu entrada");
   });
 });

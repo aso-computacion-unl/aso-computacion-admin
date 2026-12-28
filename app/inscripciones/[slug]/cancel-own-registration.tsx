@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 
-import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { cancelEventRegistration } from "@/interface/event-registration/cancel-registration-action";
 
+import { expectArrival } from "../_components/arrival";
 import { PassGoogleButton } from "../_components/pass-google-button";
+import { Problem } from "../_components/ticket-parts";
 
 interface CancelOwnRegistrationProps {
   slug: string;
@@ -14,53 +16,55 @@ interface CancelOwnRegistrationProps {
 }
 
 /**
- * The registered student lets their own seat go (D7). Asking comes first: one press cannot delete a registration by
- * accident, and on a full event the seat may not come back. On success the page behind refreshes by itself and shows
- * the reserve button again; a refusal is said here, and a gone session (D5) offers the sign-in that returns to this page.
+ * The person lets their own seat go (D7). Asking comes first: one press cannot delete a registration by accident, and
+ * on a full event the seat may not come back. On success the ticket office takes the place of the ticket; a refusal is
+ * said here, and a gone session (D5) offers the sign-in that returns to this page.
  */
 export function CancelOwnRegistration({ slug, signInHref }: CancelOwnRegistrationProps) {
   const [isPending, startTransition] = useTransition();
-  const [asking, setAsking] = useState(false);
+  // "kept": they were asked and kept it, so the button that comes back takes the focus the answer had.
+  const [asking, setAsking] = useState<"no" | "yes" | "kept">("no");
   const [error, setError] = useState<{ message: string; sessionExpired: boolean } | null>(null);
 
   function cancel() {
     setError(null);
+    expectArrival("cancelled");
     startTransition(async () => {
-      const result = await cancelEventRegistration(slug);
+      const result = await cancelEventRegistration(slug).catch((reason: unknown) => {
+        expectArrival(null);
+        throw reason;
+      });
 
       if (result.error) {
+        expectArrival(null);
         setError({ message: result.error, sessionExpired: result.sessionExpired === true });
-        setAsking(false);
+        setAsking("no");
       }
     });
   }
 
   return (
-    <div className="stub-cancel">
-      {asking ? (
-        <>
-          <p className="stub-text">Se liberará su cupo y se borrarán sus datos de este evento. Si el evento se llena, no podrá recuperarlo.</p>
-          <div className="stub-cancel-actions">
-            <button type="button" className="stub-cancel-button" data-danger aria-disabled={isPending || undefined} onClick={isPending ? undefined : cancel}>
-              {isPending ? "Cancelando…" : "Sí, cancelar mi inscripción"}
-            </button>
-            <button type="button" className="stub-cancel-button" disabled={isPending} onClick={() => setAsking(false)}>
+    <>
+      {asking === "yes" ? (
+        <div className="ins-ask">
+          <h2>¿Ya no puedes venir?</h2>
+          <p>Tu entrada queda libre para otra persona y borramos tus datos de esta actividad. Si se llena, no podrás recuperarla.</p>
+          <div className="ins-actions">
+            <Button variant="danger" aria-disabled={isPending || undefined} onClick={isPending ? undefined : cancel}>
+              {isPending ? "Cancelando…" : "Sí, cancelar mi entrada"}
+            </Button>
+            <Button variant="line" autoFocus disabled={isPending} onClick={() => setAsking("kept")}>
               No, conservarla
-            </button>
+            </Button>
           </div>
-        </>
+        </div>
       ) : (
-        <button type="button" className="stub-cancel-button" onClick={() => setAsking(true)}>
-          Cancelar mi inscripción
+        <button type="button" className="ins-link is-quiet" autoFocus={asking === "kept"} onClick={() => setAsking("yes")}>
+          Ya no puedo ir
         </button>
       )}
-      {error ? (
-        <p role="alert" className="stub-alert">
-          <Icon name="alert" className="size-4" />
-          {error.message}
-        </p>
-      ) : null}
+      {error ? <Problem>{error.message}</Problem> : null}
       {error?.sessionExpired && signInHref ? <PassGoogleButton href={signInHref}>Entrar con Google</PassGoogleButton> : null}
-    </div>
+    </>
   );
 }

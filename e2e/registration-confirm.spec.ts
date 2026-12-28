@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { SignJWT } from "jose";
 
 /*
- * R5 (docs/JOURNEYS.md): every answer of the confirm page, as the person sees it after pressing «Confirmar mi cupo».
+ * R5 (docs/JOURNEYS.md): every answer of the confirm page, as the person sees it after pressing «Confirmar mi entrada».
  * audit-registration.spec.ts and registration-rules.spec.ts cover the happy path, the already-confirmed link and the
  * links that "no sirven"; this one covers what is left of the R5 table: the seats gone or the registration closed
  * between opening the link and pressing the button, the link or the row older than 48 h, the rate limit (the real one),
@@ -60,7 +60,7 @@ function signToken(registrationId: string, eventId: string, { issuedHoursAgo = 0
 
 const row = (id: string) => prisma.eventRegistration.findUniqueOrThrow({ where: { id } });
 const result = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
-const confirmButton = (page: Page) => page.getByRole("button", { name: "Confirmar mi cupo" });
+const confirmButton = (page: Page) => page.getByRole("button", { name: "Confirmar mi entrada" });
 
 /** Opens the link of the email and waits until the page is hydrated, so the button does something when pressed. */
 async function openLink(page: Page, event: Seeded, token: string) {
@@ -81,28 +81,26 @@ test.afterAll(async () => {
   await prisma.$disconnect();
 });
 
-test("the last seat taken while the person had the link open: «Cupos agotados», and the registration stays pending", async ({ page }) => {
+test("the last seat taken while the person had the link open: «Entradas agotadas», and the registration stays pending", async ({ page }) => {
   const event = await seedEvent("agotado", { registrationCapacity: 1 });
   const { row: pending, token } = await pendingPerson(event, "tarde");
 
   await openLink(page, event, token);
-  await expect(page.getByText("Queda 1 cupo")).toBeVisible();
 
   // Somebody else confirms the only seat after the page was loaded.
   await prisma.eventRegistration.create({ data: { id: `${event.id}-primero`, eventId: event.id, mode: "open", name: "Luis Mora", email: `primero-${STAMP}@example.com`, institution: "UNL", confirmedAt: new Date() } });
 
   await confirmButton(page).click();
-  // The ticket behind may say «Cupos agotados» too, so the answer is found by its own sentence.
-  const answer = result(page, "Mientras usted confirmaba");
+  const answer = result(page, "Entradas agotadas");
 
-  await expect(answer).toContainText("Cupos agotados");
-  await expect(answer).toContainText("los cupos de este evento se agotaron y no pudimos reservarle uno");
+  await expect(answer).toContainText("Los cupos se agotaron mientras confirmabas y no pudimos guardarte uno.");
   await expect(answer).toBeFocused();
   await expect(confirmButton(page)).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Añadir al calendario" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toHaveCount(0);
   expect((await row(pending.id)).confirmedAt).toBeNull();
-  // The ticket behind the message was refreshed with the real count.
-  await expect(page.getByText("Queda 1 cupo")).toHaveCount(0);
+  // The event's page has the real count.
+  await page.goto(`/inscripciones/${event.slug}`);
+  await expect(page.getByRole("region", { name: "Tu entrada" }).getByText("Entradas agotadas.")).toBeVisible();
 });
 
 test("registration closed while the person had the link open: «Las inscripciones cerraron», and the registration stays pending", async ({ page }) => {
@@ -113,7 +111,7 @@ test("registration closed while the person had the link open: «Las inscripcione
   await prisma.event.update({ where: { id: event.id }, data: { registrationDeadline: new Date(Date.now() - HOUR_MS) } });
 
   await confirmButton(page).click();
-  await expect(result(page, "cerraron antes de que usted confirmara")).toContainText("Las inscripciones cerraron");
+  await expect(result(page, "Cerraron antes de que confirmaras")).toContainText("Las inscripciones cerraron");
   await expect(confirmButton(page)).toHaveCount(0);
   expect((await row(pending.id)).confirmedAt).toBeNull();
 });
@@ -124,8 +122,9 @@ test("a link older than 48 hours says it expired and offers the way back to the 
   const old = await signToken(pending.id, event.id, { issuedHoursAgo: 50 });
 
   await page.goto(`/inscripciones/${event.slug}/confirmar?token=${old}`);
-  await expect(result(page, "Este enlace venció")).toContainText("El enlace vale 48 horas");
-  await expect(page.getByRole("link", { name: "Volver al formulario" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
+  await expect(page.getByRole("heading", { level: 1, name: "Este enlace venció." })).toBeVisible();
+  await expect(page.getByText("Valía 48 horas.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Volver a la actividad" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
   await expect(confirmButton(page)).toHaveCount(0);
 
   const answer = await request.post(`/api/public/events/${event.slug}/registrations/confirm`, { data: { token: old }, headers: { "x-real-ip": nextIp() } });
@@ -142,7 +141,7 @@ test("a fresh link for a registration sent more than 48 hours ago is refused whe
   await openLink(page, event, token);
   await confirmButton(page).click();
   await expect(result(page, "Este enlace venció")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Volver al formulario" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
+  await expect(page.getByRole("link", { name: "Volver a la actividad" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
   expect((await row(pending.id)).confirmedAt).toBeNull();
 });
 
@@ -162,7 +161,7 @@ test("after five attempts from one address the sixth press is held back with the
   await confirmButton(page).click();
   const alert = page.getByRole("alert").filter({ hasText: "Demasiados intentos." });
 
-  await expect(alert).toContainText(/Espere (9|10) minutos antes de intentarlo de nuevo\./);
+  await expect(alert).toContainText(/Espera (9|10) minutos antes de intentarlo de nuevo\./);
   await expect(confirmButton(page)).toBeVisible();
   expect((await row(pending.id)).confirmedAt).toBeNull();
 });
@@ -175,18 +174,18 @@ test("a service that is down and a network that fails are told apart from a refu
 
   await page.route(CONFIRM_ENDPOINT, (route) => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "unavailable" }) }), { times: 1 });
   await confirmButton(page).click();
-  await expect(page.getByRole("alert").filter({ hasText: "No pudimos confirmar su cupo." })).toContainText("El servicio no está disponible en este momento. Inténtelo de nuevo en unos minutos.");
+  await expect(page.getByRole("alert").filter({ hasText: "No pudimos confirmar tu entrada." })).toContainText("El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.");
   await expect(confirmButton(page)).toBeEnabled();
 
   await page.route(CONFIRM_ENDPOINT, (route) => route.abort("connectionrefused"), { times: 1 });
   await confirmButton(page).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Revise su conexión e inténtelo de nuevo." })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Revisa tu conexión e inténtalo de nuevo." })).toBeVisible();
   await expect(confirmButton(page)).toBeEnabled();
   expect((await row(pending.id)).confirmedAt).toBeNull();
 
   // The same link, pressed once the service is back, takes the seat.
   await confirmButton(page).click();
-  await expect(result(page, "Listo, su cupo está reservado")).toBeFocused();
-  await expect(page.getByRole("alert").filter({ hasText: "No pudimos confirmar su cupo." })).toHaveCount(0);
+  await expect(result(page, "Ya tienes tu entrada")).toBeFocused();
+  await expect(page.getByRole("alert").filter({ hasText: "No pudimos confirmar tu entrada." })).toHaveCount(0);
   expect((await row(pending.id)).confirmedAt).not.toBeNull();
 });

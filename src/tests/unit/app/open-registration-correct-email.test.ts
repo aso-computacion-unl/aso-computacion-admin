@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: 
 import { OpenRegistrationForm } from "../../../../app/inscripciones/[slug]/open-registration-form";
 import { click, mount, settle, typeInto, unmountAll } from "@/tests/support/dom";
 
-const CORRECT = "¿Correo equivocado? Corregirlo";
+const CORRECT = "¿Correo equivocado? Corrígelo";
 const FIELDS = { name: "Ana Pérez", email: "ana@exmaple.com", institution: "Universidad Nacional de Loja", career: "Computación" };
 
 /** Cloudflare's script, already loaded: every rendered widget passes its check at once with a token of its own. */
@@ -56,7 +56,7 @@ afterEach(async () => {
 
 describe("correcting a mistyped email after the open registration went out", () => {
   it("names the address and goes back to the form with every value kept and the focus on the email", async () => {
-    const host = await mount(createElement(OpenRegistrationForm, { slug: "taller-de-git", siteKey: undefined }));
+    const host = await mount(createElement(OpenRegistrationForm, { slug: "taller-de-git", siteKey: undefined, order: null }));
 
     await fill(host);
     await submit(host);
@@ -70,7 +70,7 @@ describe("correcting a mistyped email after the open registration went out", () 
   });
 
   it("sends the corrected address with a new captcha token, never the spent one", async () => {
-    const host = await mount(createElement(OpenRegistrationForm, { slug: "taller-de-git", siteKey: "0x4AAAA" }));
+    const host = await mount(createElement(OpenRegistrationForm, { slug: "taller-de-git", siteKey: "0x4AAAA", order: null }));
 
     await settle();
     await fill(host);
@@ -90,15 +90,15 @@ describe("correcting a mistyped email after the open registration went out", () 
   it("offers no correction once the event takes no more registrations: there is no form to go back to", async () => {
     const host = document.createElement("div");
     const root = createRoot(host);
-    const props = { slug: "taller-de-git", siteKey: undefined };
+    const props = { slug: "taller-de-git", siteKey: undefined, order: null };
 
     document.body.append(host);
     await act(async () => root.render(createElement(OpenRegistrationForm, props)));
     await fill(host);
     await submit(host);
-    await act(async () => root.render(createElement(OpenRegistrationForm, { ...props, closedMessage: "Ya no quedan cupos para este evento." })));
+    await act(async () => root.render(createElement(OpenRegistrationForm, { ...props, closed: "full" })));
 
-    expect(host.textContent).toContain("Revise su correo");
+    expect(host.textContent).toContain("Revisa tu correo");
     expect(correctButton(host)).toBeUndefined();
     await act(async () => root.unmount());
     host.remove();

@@ -76,7 +76,7 @@ describe("registerForEvent", () => {
     await registration.registerForEvent("taller-de-git");
     const [first] = stored();
 
-    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Ya está inscrito en este evento." });
+    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Ya tienes tu entrada para esta actividad." });
     expect(stored()).toEqual([first]);
   });
 
@@ -86,7 +86,7 @@ describe("registerForEvent", () => {
 
     testEventRegistration.registrations.clear();
     await signIn({ id: "m2", email: "ana@gmail.com", googleSub: "sub-2" });
-    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec." });
+    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec." });
     expect(stored()).toHaveLength(0);
   });
 
@@ -97,7 +97,7 @@ describe("registerForEvent", () => {
     await signIn({ id: "m2", email: "ana@gmail.com", googleSub: "sub-2" });
     const refused = await registration.registerForEvent("taller-de-git");
 
-    expect(expired).toEqual({ error: "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para reservar su cupo.", sessionExpired: true });
+    expect(expired).toEqual({ error: "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para conseguir tu entrada.", sessionExpired: true });
 
     for (const result of [expired, refused]) {
       expect(result.error).not.toMatch(/foro/i);
@@ -115,10 +115,10 @@ describe("registerForEvent", () => {
     await registration.registerForEvent("lleno");
     await signIn({ id: "m3", email: "eva@unl.edu.ec", googleSub: "sub-m3" });
 
-    expect(await registration.registerForEvent("lleno")).toEqual({ error: "Ya no quedan cupos para este evento." });
-    expect(await registration.registerForEvent("cerrado")).toEqual({ error: "Las inscripciones de este evento ya cerraron." });
-    expect(await registration.registerForEvent("formulario")).toEqual({ error: "Este evento no admite inscripción con cuenta UNL." });
-    expect(await registration.registerForEvent("nada")).toEqual({ error: "No se encontró el evento." });
+    expect(await registration.registerForEvent("lleno")).toEqual({ error: "Ya no quedan cupos para esta actividad." });
+    expect(await registration.registerForEvent("cerrado")).toEqual({ error: "Las inscripciones de esta actividad ya cerraron." });
+    expect(await registration.registerForEvent("formulario")).toEqual({ error: "Esta actividad no admite inscripción con cuenta UNL." });
+    expect(await registration.registerForEvent("nada")).toEqual({ error: "No encontramos esa actividad." });
     expect(stored()).toHaveLength(1);
   });
 });
@@ -133,6 +133,19 @@ describe("getEventRegistrationPage", () => {
     await registration.registerForEvent("taller-de-git");
 
     expect(await getEventRegistrationPage("taller-de-git")).toMatchObject({ kind: "unl", member: { memberId: "m1" }, status: { alreadyRegistered: true } });
+  });
+
+  it("keeps the ticket of an event known only by its month for as long as it takes registrations, and drops it once closed and over", async () => {
+    await addTestEvent({ title: "Solo mes", registrationMode: "unl", date: "2099-03-01", datePrecision: "month" });
+    await addTestEvent({ title: "Con día", registrationMode: "unl", date: "2099-03-01", datePrecision: "day" });
+    await signIn({ id: "m1", displayName: "María Cuenca" });
+    await registration.registerForEvent("solo-mes");
+    await registration.registerForEvent("con-dia");
+
+    const after = new Date("2099-04-10T15:00:00Z");
+
+    expect(await getEventRegistrationPage("solo-mes", after)).toMatchObject({ status: { state: "open", alreadyRegistered: true }, ticketName: "María Cuenca" });
+    expect(await getEventRegistrationPage("con-dia", after)).toMatchObject({ status: { state: "closed", alreadyRegistered: true }, ticketName: null });
   });
 
   it("S1: gives the UNL page the signed-in member's own email, and only their public name when the account cannot be read", async () => {

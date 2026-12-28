@@ -75,18 +75,18 @@ async function fillForm(page: Page, name: string, who: string) {
   await page.getByLabel("Ciclo").selectOption(String(ANA.semester));
 }
 
-/** The visitor registers through the page, as a person would: the form is answered with "Revise su correo". */
+/** The visitor registers through the page, as a person would: the form is answered with "Revisa tu correo". */
 async function registerThroughThePage(page: Page, event: Seeded, name: string, who: string) {
   await openForm(page, event.slug);
   await fillForm(page, name, who);
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
 
   // Same Turnstile network check as `post`: on that exact message the form keeps what was typed, so one more click retries.
-  const sent = page.getByRole("status").filter({ hasText: "Revise su correo" });
+  const sent = page.getByRole("status").filter({ hasText: "Revisa tu correo" });
   const unavailable = page.getByRole("alert").filter({ hasText: "La inscripción no está disponible en este momento." });
 
   await sent.or(unavailable).first().waitFor();
-  if (await unavailable.isVisible()) await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  if (await unavailable.isVisible()) await page.getByRole("button", { name: "Conseguir entrada" }).click();
 
   await expect(sent).toBeVisible();
 }
@@ -147,19 +147,19 @@ test.describe("D9 (R4, R5): only the latest confirmation link works", () => {
 
     // The first link: the page opens, the click is refused, the row stays as it was.
     await page.goto(oldLink, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
     await expect(result(page, "Este enlace no sirve")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Volver al formulario" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
-    await expect(result(page, "Listo, su cupo está reservado")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Volver a la actividad" })).toHaveAttribute("href", `/inscripciones/${event.slug}`);
+    await expect(result(page, "Ya tienes tu entrada")).toHaveCount(0);
     expect(await registrations(event)).toEqual([pending]);
 
     await page.goto(`/inscripciones/${event.slug}`);
-    await expect(page.getByText("Quedan 5 cupos")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tu entrada" }).getByText("Quedan 5 cupos")).toBeVisible();
 
     // The newest link confirms the same row.
     await page.goto(newLink, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
-    await expect(result(page, "Listo, su cupo está reservado")).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
+    await expect(result(page, "Ya tienes tu entrada")).toBeVisible();
 
     const [confirmed, ...rest] = await registrations(event);
 
@@ -168,11 +168,11 @@ test.describe("D9 (R4, R5): only the latest confirmation link works", () => {
 
     // Afterwards the old link is still no use, while the new one finds its seat already taken.
     await page.goto(oldLink, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
     await expect(result(page, "Este enlace no sirve")).toBeVisible();
     await page.goto(newLink, { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: "Confirmar mi cupo" }).click();
-    await expect(result(page, "Su cupo ya estaba reservado")).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar mi entrada" }).click();
+    await expect(result(page, "Ya tenías tu entrada")).toBeVisible();
     expect(await registrations(event)).toEqual([confirmed]);
   });
 
@@ -208,7 +208,7 @@ test.describe("D11 (R5): the confirm page of an event that no longer takes regis
   ];
 
   for (const [index, [label, change]] of GONE.entries()) {
-    test(`says "Este evento ya no recibe inscripciones", not a 404, with no button and the registration untouched, when the event was ${label}`, async ({ page, request }) => {
+    test(`says "Esta actividad ya no recibe inscripciones", not a 404, with no button and the registration untouched, when the event was ${label}`, async ({ page, request }) => {
       const event = await seedEvent(`gone${index}`, { registrationCapacity: 5 });
       const who = email(`gone${index}`);
 
@@ -222,9 +222,9 @@ test.describe("D11 (R5): the confirm page of an event that no longer takes regis
       const response = await page.goto(link, { waitUntil: "networkidle" });
 
       expect(response?.status()).toBe(200);
-      await expect(page.getByRole("heading", { name: "Este evento ya no recibe inscripciones", level: 1 })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Ver las inscripciones abiertas" })).toHaveAttribute("href", "/inscripciones");
-      await expect(page.getByRole("button", { name: "Confirmar mi cupo" })).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: "Esta actividad ya no recibe inscripciones", level: 1 })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Ver otras actividades" })).toHaveAttribute("href", "/inscripciones");
+      await expect(page.getByRole("button", { name: "Confirmar mi entrada" })).toHaveCount(0);
       await expect(page.getByText("Este enlace no sirve")).toHaveCount(0);
 
       // Nothing could be confirmed through the endpoint either: the same refusal, the row as it was.
@@ -244,7 +244,7 @@ test.describe("D11 (R5): the confirm page of an event that no longer takes regis
 
     expect(response?.status()).toBe(200);
     await expect(page.getByText("Este enlace no sirve")).toBeVisible();
-    await expect(page.getByText("Este evento ya no recibe inscripciones")).toHaveCount(0);
+    await expect(page.getByText("Esta actividad ya no recibe inscripciones")).toHaveCount(0);
 
     expect((await request.get(`/inscripciones/${trashed.slug}/confirmar?token=basura`)).status()).toBe(404);
     expect((await request.get("/inscripciones/no-existe-nunca/confirmar?token=basura")).status()).toBe(404);
@@ -256,11 +256,11 @@ test.describe("D11 (R5): the confirm page of an event that no longer takes regis
 
     expect((await post(request, event.slug, who)).status()).toBe(201);
     await page.goto(confirmationLink((await waitForMail(who))[0]!), { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "Confirmar mi cupo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Confirmar mi entrada" })).toBeVisible();
 
     await page.goto(`/inscripciones/${event.slug}/confirmar?token=basura`);
     await expect(page.getByText("Este enlace no sirve")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Confirmar mi cupo" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Confirmar mi entrada" })).toHaveCount(0);
   });
 });
 

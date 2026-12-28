@@ -246,7 +246,7 @@ describe("email confirmation", () => {
     expect(only().confirmedAt).toBeNull();
     expect(await registrations.count(event.id)).toBe(0);
     expect(await registrations.countByEvents([event.id])).toEqual(new Map());
-    expect(await registrations.exists(event.id, "ana@example.com")).toBe(false);
+    expect(await registrations.listOwn("ana@example.com", [event.id])).toEqual([]);
     expect(await registrations.list(event.id)).toEqual([]);
     expect((await openForm().execute({ slug: "taller-de-git", form: { ...FORM, email: "luis@example.com" }, now: NOW })).status).toBe("registered");
   });
@@ -270,7 +270,7 @@ describe("email confirmation", () => {
 
     expect(await registrations.confirm(event.id, only().id, later)).toEqual({ status: "confirmed", registration: expect.objectContaining({ confirmedAt: later }) });
     expect(await registrations.count(event.id)).toBe(1);
-    expect(await registrations.exists(event.id, "ana@example.com")).toBe(true);
+    expect(await registrations.listOwn("ana@example.com", [event.id])).toHaveLength(1);
     expect(await registrations.confirm(event.id, only().id, new Date(later.getTime() + HOUR))).toEqual({ status: "already_confirmed", registration: expect.objectContaining({ confirmedAt: later }) });
     expect(only().confirmedAt).toEqual(later);
   });

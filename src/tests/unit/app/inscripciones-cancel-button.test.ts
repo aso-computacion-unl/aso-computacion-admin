@@ -29,7 +29,7 @@ afterEach(async () => {
 });
 
 describe("the cancel button of the email link", () => {
-  const open_ = () => mount(createElement(CancelRegistration, { slug: "taller-docker", token: "tok.en", eventHref: EVENT_HREF }));
+  const open_ = () => mount(createElement(CancelRegistration, { slug: "taller-docker", token: "tok.en", title: "Taller de Docker", eventHref: EVENT_HREF }));
   const button = (host: HTMLElement) => host.querySelector<HTMLButtonElement>("button")!;
 
   it("POSTs the token on click and not before", async () => {
@@ -37,7 +37,7 @@ describe("the cancel button of the email link", () => {
     const host = await open_();
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(button(host).textContent).toContain("Cancelar mi inscripción");
+    expect(button(host).textContent).toContain("Sí, cancelar mi entrada");
 
     await click(button(host));
     await settle();
@@ -54,7 +54,7 @@ describe("the cancel button of the email link", () => {
     await click(button(host));
     await settle();
 
-    expect(status(host)).toContain("Su inscripción quedó cancelada");
+    expect(status(host)).toContain("Tu entrada quedó cancelada");
     expect(host.querySelector("button")).toBeNull();
     expect(host.querySelector<HTMLAnchorElement>(`a[href="${EVENT_HREF}"]`)).not.toBeNull();
     expect(routerMock.refresh).toHaveBeenCalledOnce();
@@ -68,15 +68,15 @@ describe("the cancel button of the email link", () => {
     await click(button(host));
     await settle();
 
-    expect(status(host)).toContain("Su inscripción ya estaba cancelada");
+    expect(status(host)).toContain("Esta entrada ya estaba cancelada");
     expect(routerMock.refresh).not.toHaveBeenCalled();
   });
 
   it.each([
-    [409, { error: "closed" }, "Las inscripciones de este evento ya cerraron"],
+    [409, { error: "closed" }, "Las inscripciones ya cerraron"],
     [410, { error: "expired" }, "Este enlace venció"],
     [400, { error: "invalid" }, "Este enlace no sirve"],
-    [404, { error: "not_found" }, "Este evento ya no está disponible"],
+    [404, { error: "not_found" }, "Esta actividad ya no está disponible"],
   ])("ends with the reason for %i %j, without a button to press again", async (code, body, title) => {
     answer(code, body);
     const host = await open_();
@@ -89,8 +89,8 @@ describe("the cancel button of the email link", () => {
   });
 
   it.each([
-    [503, { error: "unavailable" }, "No pudimos cancelar su inscripción"],
-    [500, null, "Revise su conexión"],
+    [503, { error: "unavailable" }, "No pudimos cancelar tu entrada"],
+    [500, null, "Revisa tu conexión"],
   ])("keeps the button, with an alert, after the transient failure %i, so it can be tried again", async (code, body, text) => {
     answer(code, body);
     const host = await open_();
@@ -121,7 +121,7 @@ describe("the cancel button of the email link", () => {
     await click(button(host));
     await settle();
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Revise su conexión");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Revisa tu conexión");
     expect(button(host)).not.toBeNull();
   });
 });

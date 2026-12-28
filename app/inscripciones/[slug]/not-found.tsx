@@ -1,10 +1,20 @@
-import { NotFoundState } from "../../_components/not-found-state";
+import Link from "next/link";
 
-// Only events that take registrations on this site have a page here: one that registers elsewhere, or that does not exist, ends up on this 404.
+import { Button } from "@/components/ui/button";
+
+import { ScreenMessage } from "../_components/ticket-parts";
+
 export default function EventNotFound() {
   return (
-    <NotFoundState title="No encontrado" href="/inscripciones" actionLabel="Ver las inscripciones abiertas">
-      Este evento no tiene una página de inscripción: puede que se inscriba en otro lugar, que todavía no esté publicado o que la dirección haya cambiado.
-    </NotFoundState>
+    <ScreenMessage
+      title="No encontramos esa actividad."
+      actions={
+        <Button asChild>
+          <Link href="/inscripciones">Ver las que vienen</Link>
+        </Button>
+      }
+    >
+      <p>Puede que ya no esté publicada o que el enlace esté incompleto.</p>
+    </ScreenMessage>
   );
 }

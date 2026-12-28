@@ -31,7 +31,7 @@ describe("the category form", () => {
 
     await typeInto(field(host, "name"), "Eventos");
     await typeInto(field(host, "description"), "Charlas y talleres");
-    await click(button(host, "Crear categoría"));
+    await click(button(host, "Guardar"));
     await settle();
 
     const [, formData] = createMock.mock.calls[0] as [unknown, FormData];
@@ -47,7 +47,7 @@ describe("the category form", () => {
     createMock.mockResolvedValue({ fieldErrors: { name: "El nombre es obligatorio y admite hasta 60 caracteres." } });
     const host = await mount(inToasts(createElement(CategoryForm, { mode: "create" })));
 
-    await click(button(host, "Crear categoría"));
+    await click(button(host, "Guardar"));
     await settle();
 
     expect(host.textContent).toContain("El nombre es obligatorio y admite hasta 60 caracteres.");
@@ -57,7 +57,7 @@ describe("the category form", () => {
 
   it("edits: starts from the category, saves for its id and says the changes were saved without leaving", async () => {
     updateMock.mockResolvedValue({ success: true });
-    const host = await mount(inToasts(createElement(CategoryForm, { mode: "edit", id: "c1", initialValues: { name: "Programación", description: "Código", slug: "programacion" }, threadCount: 2 })));
+    const host = await mount(inToasts(createElement(CategoryForm, { mode: "edit", id: "c1", initialValues: { name: "Programación", description: "Código", slug: "programacion" } })));
 
     expect(field(host, "name").value).toBe("Programación");
     expect(field(host, "slug").value).toBe("programacion");
@@ -73,21 +73,6 @@ describe("the category form", () => {
     expect(pushMock).not.toHaveBeenCalled();
   });
 
-  it("edits: the «En el foro» card lists the threads and the stored address, and holds the submit button", async () => {
-    const host = await mount(inToasts(createElement(CategoryForm, { mode: "edit", id: "c1", initialValues: { name: "Programación", description: "", slug: "programacion" }, threadCount: 1 })));
-    const card = [...host.querySelectorAll<HTMLElement>("section[aria-labelledby]")].find((section) => document.getElementById(section.getAttribute("aria-labelledby")!)?.textContent === "En el foro")!;
-    const fact = (term: string) => [...card.querySelectorAll("dt")].find((dt) => dt.textContent === term)?.nextElementSibling?.textContent;
-
-    expect(card).toBeDefined();
-    expect(fact("Hilos en la categoría")).toBe("1hilo");
-    expect(fact("Dirección actual")).toBe("/foro?categoria=programacion");
-
-    // The address shown is the stored one, not what is being typed.
-    await typeInto(field(host, "slug"), "otra");
-    expect(fact("Dirección actual")).toBe("/foro?categoria=programacion");
-    expect(host.querySelector('[data-slot="category-side"]')!.contains(button(host, "Guardar cambios"))).toBe(true);
-  });
-
   it("counts the description's characters once it nears its limit", async () => {
     const host = await mount(inToasts(createElement(CategoryForm, { mode: "create" })));
 
@@ -96,11 +81,19 @@ describe("the category form", () => {
     expect(host.textContent).toContain("170 / 200");
   });
 
-  it("creates: no «En el foro» facts yet, only the button in the side card", async () => {
+  it("keeps the address folded until it is asked for or refused", async () => {
+    createMock.mockResolvedValue({ fieldErrors: { slug: "Dirección no válida." } });
     const host = await mount(inToasts(createElement(CategoryForm, { mode: "create" })));
+    const folded = field(host, "slug").closest("details")!;
 
-    expect(host.textContent).not.toContain("En el foro");
-    expect(host.querySelector('[data-slot="category-side"]')!.contains(button(host, "Crear categoría"))).toBe(true);
+    expect(folded.open).toBe(false);
+
+    await typeInto(field(host, "name"), "Eventos");
+    await click(button(host, "Guardar"));
+    await settle();
+
+    expect(folded.open).toBe(true);
+    expect(folded.textContent).toContain("Dirección no válida.");
   });
 });
 
@@ -120,14 +113,14 @@ describe("the category delete button", () => {
   });
 
   it("shows the refusal on the row when the category still has threads", async () => {
-    deleteMock.mockResolvedValue({ error: "La categoría todavía tiene hilos y no se puede eliminar." });
+    deleteMock.mockResolvedValue({ error: "Todavía tiene preguntas, quizá ocultas: no se puede eliminar." });
     const host = await mount(inToasts(createElement(CategoryDeleteButton, { id: "c1", name: "Programación" })));
 
     await click(button(host, "Eliminar"));
     await click(button(host, "Sí, eliminar"));
     await settle();
 
-    expect(host.textContent).toContain("La categoría todavía tiene hilos y no se puede eliminar.");
+    expect(host.textContent).toContain("Todavía tiene preguntas, quizá ocultas: no se puede eliminar.");
     expect(document.body.textContent).not.toContain("Categoría eliminada.");
   });
 });

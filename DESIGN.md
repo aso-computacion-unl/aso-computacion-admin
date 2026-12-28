@@ -30,8 +30,8 @@ Components read the roles that follow the ground (`background`, `foreground`, `m
 - Coral belongs to the landing, only for the way into the sign-ups or the forum. There is none in this repository's base.
 - No gold, no brackets, no terminal voice, no uppercase tracked labels.
 - `design-roles.test.ts` computes every text pair (4.5:1) and every control edge (3:1). Add the pair there with the role.
-- The old names listed in `app/globals.css` (`mist`, `sky`, `navy`, `tint-*`…) keep a few screens coherent, mostly the
-  panel's forum pages. No new use: replace them when you touch a screen.
+- The old names listed in `app/globals.css` (`mist`, `sky`, `navy`, `tint-*`…) keep a few screens coherent, none of
+  them in the panel. No new use: replace them when you touch a screen.
 
 ## Type and shape
 
@@ -58,7 +58,10 @@ Its styles are `app/admin/admin.css` (`ad-` prefix), on the roles of `app/global
 - Inscritos shows how full each activity is and its people. A UNL event has only name and email: no empty columns.
 - What cannot be undone asks first; what can offers «Deshacer» in the toast. Errors stay where they happened.
 - Empty, error and not-found pages say what happened in one line and give the way on.
-- `/admin/foro` has the shell and the tokens, not yet its own redesign. `.tl`, `TimelineItem` and `Stamp` wait for it.
+- Foro is one card per reported post, however many reports it has. From 1100 px what was said is at the left, on the amber
+  of what waits, and why and the decision at the right; on a phone they stack. Two buttons decide, «Dejar» and «Ocultar»; the
+  rest is behind «…». Once decided the card turns pale and says how it ended, who and when. Members are two columns from 1300 px.
+- «Deshacer» also answers to Ctrl+Z while its toast is up, and after a decision the focus passes to the next card.
 
 ## The sign-ups
 

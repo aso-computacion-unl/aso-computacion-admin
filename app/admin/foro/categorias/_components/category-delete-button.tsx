@@ -4,7 +4,7 @@ import { deleteForumCategory } from "@/interface/admin/forum/actions";
 
 import { DeleteButton } from "../../../_components/row-actions";
 
-/** Deleting a category is permanent and the server refuses it while the category still has threads. */
+/** Deleting a category is permanent and the server refuses it while the category still has threads, hidden ones included. */
 export function CategoryDeleteButton({ id, name }: { id: string; name: string }) {
   return (
     <DeleteButton
@@ -13,7 +13,7 @@ export function CategoryDeleteButton({ id, name }: { id: string; name: string })
       iconOnly
       confirmLabel="Sí, eliminar"
       warning={`¿Eliminar la categoría «${name}»?`}
-      note="No se puede deshacer. Solo se puede eliminar si no tiene hilos."
+      note="No se puede deshacer."
       successMessage="Categoría eliminada."
       action={() => deleteForumCategory(id)}
     />

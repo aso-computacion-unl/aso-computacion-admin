@@ -25,6 +25,9 @@ test.afterAll(async () => {
   await prisma.newsItem.deleteMany(mine);
   await prisma.faq.deleteMany(mine);
   await prisma.boardMember.deleteMany(mine);
+  await prisma.forumThread.deleteMany(mine);
+  await prisma.forumCategory.deleteMany(mine);
+  await prisma.forumMember.deleteMany(mine);
   await prisma.$disconnect();
 });
 
@@ -131,10 +134,73 @@ test("the screens of the panel, for review", async ({ page }) => {
   await visit("/admin/registro", "historial");
   await visit("/admin/papelera", "papelera");
   await visit("/admin/papelera/imagenes", "imagenes");
-  await visit("/admin/foro/reportes", "foro-reportes");
   await visit("/admin/no-existe", "no-encontrada");
   await page.goto("/admin", { waitUntil: "networkidle" });
   await page.keyboard.press("Control+k");
   await expect(page.getByRole("dialog")).toBeVisible();
   await shoot(page, "buscador");
+});
+
+test("the forum screens, for review", async ({ page }) => {
+  const id = (name: string) => `${PREFIX}${name}`;
+  const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+  const people = ["Sofía Ochoa", "Emily Castillo", "Paola Jiménez", "Kevin Loaiza", "María Guamán", "Bryan Sarango", "Daniela Paz", "Mateo Ríos", "Lucía Armijos", "Ana Torres", "Carlos Vélez"];
+
+  for (const [index, name] of people.entries())
+    await prisma.forumMember.create({ data: { id: id(`m${index}`), email: `${name.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(" ", ".")}@unl.edu.ec`, googleSub: id(`s${index}`), displayName: name, createdAt: ago(index), ...(index === 4 ? { status: "SUSPENDED" as const, suspendedAt: ago(5) } : {}) } });
+  for (const [index, [name, description]] of ([["Materias", "Lo que no quedó claro en clase, tareas y exámenes."], ["Equipos", "Busca gente para un proyecto, un concurso o estudiar."], ["Propuestas", "Lo que te gustaría que haga la ASO."]] as const).entries())
+    await prisma.forumCategory.create({ data: { id: id(`c${index}`), slug: id(`c${index}`), name, description, sortOrder: index, updatedAt: now } });
+
+  const thread = (name: string, author: number, category: number, title: string, body: string, more = {}) =>
+    prisma.forumThread.create({ data: { id: id(name), categoryId: id(`c${category}`), authorId: id(`m${author}`), title, body, createdAt: ago(120), updatedAt: now, lastActivityAt: now, ...more } });
+  const report = (name: string, reporter: number, reason: string, more = {}) => prisma.forumReport.create({ data: { id: id(name), reporterId: id(`m${reporter}`), reason, createdAt: ago(20), ...more } });
+
+  await thread("t1", 0, 0, "Horario de los laboratorios en enero", "¿Alguien sabe si abren los sábados?");
+  await thread("t2", 5, 1, "Grupo de estudio para Bases de Datos", "Nos juntamos los martes.", { lockedAt: ago(3) });
+  await thread("t3", 7, 0, "Vendo apuntes de todas las materias, escríbeme al privado", `${"Tengo apuntes de todos los ciclos, con ejercicios resueltos y exámenes anteriores. ".repeat(6)}Precio por interno.`);
+  await prisma.forumReply.create({ data: { id: id("r1"), threadId: id("t2"), authorId: id("m1"), body: "¿Puedo ir aunque esté en un ciclo menor?", createdAt: ago(70), updatedAt: now } });
+  await report("p1", 2, "Otro motivo: Ya existe una pregunta igual.", { threadId: id("t1"), createdAt: ago(30) });
+  await report("p2", 3, "Fuera de tema", { replyId: id("r1"), createdAt: ago(4) });
+  await report("p3", 0, "Spam", { threadId: id("t3") });
+  await report("p4", 8, "Spam: vende cosas en cada hilo", { threadId: id("t3"), createdAt: ago(2) });
+
+  await page.goto("/login");
+  await page.getByLabel("Contraseña").fill(process.env.ADMIN_PASSWORD ?? "");
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+
+  const card = page.getByRole("article", { name: /^Vendo apuntes/ });
+  const more = card.getByRole("button", { name: /^Más opciones/ });
+
+  await page.goto("/admin/foro/reportes", { waitUntil: "networkidle" });
+  await shoot(page, "foro-por-revisar");
+  await page.getByRole("button", { name: /^Más opciones/ }).first().click();
+  await shoot(page, "foro-mas-opciones");
+  await page.keyboard.press("Escape");
+  await more.click();
+  await card.getByRole("button", { name: "Nota para el equipo" }).click();
+  await card.getByLabel("Nota para el equipo").fill("Ya se le avisó en octubre");
+  await shoot(page, "foro-nota");
+  await page.getByRole("button", { name: /^Más opciones/ }).first().click();
+  await page.getByRole("button", { name: "Suspender a Sofía Ochoa" }).click();
+  await shoot(page, "foro-suspender");
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await card.getByRole("button", { name: /^Ocultar/ }).click();
+  await expect(page.getByText("Pregunta oculta")).toBeVisible();
+  await shoot(page, "foro-deshacer");
+  await page.getByRole("button", { name: /^Dejar la pregunta/ }).click();
+  await expect(page.getByText("Se queda en el foro")).toBeVisible();
+
+  for (const [path, name] of [["/admin/foro/reportes?estado=cerrados", "foro-revisados"], ["/admin/foro/miembros", "foro-miembros"], ["/admin/foro/miembros?q=nadie", "foro-miembros-sin-resultado"], ["/admin/foro/categorias", "foro-categorias"]] as const) {
+    await page.goto(path, { waitUntil: "networkidle" });
+    await shoot(page, name);
+  }
+  await page.getByRole("link", { name: "Editar: Equipos" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await shoot(page, "foro-categoria-en-dialogo");
+  await page.goto("/admin/foro/categorias/new", { waitUntil: "networkidle" });
+  await shoot(page, "foro-categoria-nueva");
+  await prisma.forumReport.deleteMany({ where: { id: { startsWith: PREFIX } } });
+  await page.goto("/admin/foro/reportes", { waitUntil: "networkidle" });
+  await shoot(page, "foro-al-dia");
 });

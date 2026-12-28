@@ -13,12 +13,15 @@ import {
   ReplyToForumThreadUseCase,
 } from "./forum-threads.use-cases";
 import {
-  CloseForumReportUseCase,
+  DecideForumReportsUseCase,
   ListForumReportsUseCase,
   ReportForumPostUseCase,
   SetForumMemberSuspendedUseCase,
   SetForumPostHiddenUseCase,
   SetForumThreadLockedUseCase,
+  UndoForumDecisionUseCase,
+  UndoForumMemberSuspensionUseCase,
+  UndoForumThreadLockUseCase,
 } from "./forum-moderation.use-cases";
 import { MarkForumBestAnswerUseCase } from "./forum-best-answer.use-case";
 import { GetForumReactionsUseCase, ToggleForumReactionUseCase } from "./forum-reactions.use-cases";
@@ -58,10 +61,13 @@ export function buildForumServices({ members, sessions, categories, posts, moder
     reportPost: new ReportForumPostUseCase(members, posts, moderation, now),
     listMembers: new ListForumMembersUseCase(members),
     listReports: new ListForumReportsUseCase(moderation),
-    closeReport: new CloseForumReportUseCase(moderation, now),
+    decideReports: new DecideForumReportsUseCase(moderation, now),
+    undoDecision: new UndoForumDecisionUseCase(moderation),
     setPostHidden: new SetForumPostHiddenUseCase(moderation, now),
     setThreadLocked: new SetForumThreadLockedUseCase(moderation, now),
+    undoThreadLock: new UndoForumThreadLockUseCase(moderation),
     setMemberSuspended: new SetForumMemberSuspendedUseCase(moderation, now),
+    undoMemberSuspension: new UndoForumMemberSuspensionUseCase(moderation),
     toggleReaction: new ToggleForumReactionUseCase(members, posts, reactions, now),
     getReactions: new GetForumReactionsUseCase(posts, reactions),
     markBestAnswer: new MarkForumBestAnswerUseCase(members, posts),

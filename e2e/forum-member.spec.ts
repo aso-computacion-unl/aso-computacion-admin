@@ -296,19 +296,18 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   await admin.getByRole("button", { name: "Iniciar sesión" }).click();
   await expect(admin).toHaveURL(/\/admin$/);
 
-  // The categories are a small link inside the Foro area; the URL is the stable way in.
   await admin.goto("/admin/foro/categorias");
   await expect(admin).toHaveURL(/\/admin\/foro\/categorias$/);
-  await expect(admin.getByRole("heading", { level: 1, name: "Categorías del foro" })).toBeVisible();
+  await expect(admin.getByRole("heading", { level: 1, name: "Foro" })).toBeVisible();
   await expect(admin.getByRole("link", { name: "Editar: Programación" })).toBeVisible();
 
   // An empty name is told next to its field; a valid one is saved and the list comes back with it.
-  await admin.getByRole("link", { name: "Nueva categoría" }).first().click();
-  await admin.getByRole("button", { name: "Crear categoría" }).click();
+  await admin.getByRole("link", { name: "Agregar una categoría" }).click();
+  await admin.getByRole("button", { name: "Guardar" }).click();
   await expect(admin.getByLabel("Nombre", { exact: true })).toHaveAttribute("aria-invalid", "true");
   await admin.getByLabel("Nombre", { exact: true }).fill("Eventos del e2e");
   await admin.getByLabel("Descripción (opcional)").fill("Charlas y talleres");
-  await admin.getByRole("button", { name: "Crear categoría" }).click();
+  await admin.getByRole("button", { name: "Guardar" }).click();
   await expect(admin).toHaveURL(/\/admin\/foro\/categorias$/);
   await expect(admin.getByText("Categoría creada.")).toBeVisible();
   await expect(admin.getByRole("link", { name: "Editar: Eventos del e2e" })).toBeVisible();
@@ -327,17 +326,25 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   await admin.getByRole("link", { name: "Editar: Eventos del e2e" }).click();
   await admin.getByLabel("Nombre", { exact: true }).fill("Eventos y charlas");
   await admin.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(admin.locator('[data-slot="form-feedback"]').getByText("Cambios guardados.")).toBeVisible();
+  await expect(admin.getByRole("status").getByText("Cambios guardados.")).toBeVisible();
+  await expect(admin).toHaveURL(/\/admin\/foro\/categorias$/);
   await member.reload();
   await expect(index.getByRole("link", { name: /Eventos y charlas/ })).toBeVisible();
   await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toHaveCount(0);
 
-  // A category that still has threads stays; an empty one goes.
+  // Only an empty category offers to be deleted, and one that got a thread meanwhile stays.
   await admin.goto("/admin/foro/categorias");
-  await admin.getByRole("button", { name: "Eliminar: Programación" }).click();
+  await expect(admin.getByRole("button", { name: "Eliminar: Programación" })).toHaveCount(0);
+
+  const { id: categoryId } = await prisma.forumCategory.findUniqueOrThrow({ where: { slug: "eventos-del-e2e" } });
+  const { authorId } = await prisma.forumThread.findUniqueOrThrow({ where: { id: "t-open" } });
+
+  await prisma.forumThread.create({ data: { id: "t-late", categoryId, authorId, title: "Llegó tarde", body: "Texto", updatedAt: new Date(), lastActivityAt: new Date() } });
+  await admin.getByRole("button", { name: "Eliminar: Eventos y charlas" }).click();
   await admin.getByRole("button", { name: "Sí, eliminar" }).click();
-  await expect(admin.getByText("La categoría todavía tiene hilos y no se puede eliminar.")).toBeVisible();
+  await expect(admin.getByText("Todavía tiene preguntas, quizá ocultas: no se puede eliminar.")).toBeVisible();
   await admin.getByRole("button", { name: "No, conservar" }).click();
+  await prisma.forumThread.delete({ where: { id: "t-late" } });
 
   await admin.getByRole("button", { name: "Eliminar: Eventos y charlas" }).click();
   await admin.getByRole("button", { name: "Sí, eliminar" }).click();

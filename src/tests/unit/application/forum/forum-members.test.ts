@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { FORUM_MEMBERS_PAGE_SIZE, ListForumMembersUseCase } from "@/application/forum/forum-members.use-cases";
-import { InMemoryForumMemberRepository, makeForumMember } from "@/tests/fakes/in-memory-forum";
+import { InMemoryForumMemberRepository, InMemoryForumStore, makeForumMember, makeForumReply, makeForumThread } from "@/tests/fakes/in-memory-forum";
 
 const NOW = new Date("2026-10-27T12:00:00.000Z");
 
@@ -33,7 +33,22 @@ describe("ListForumMembersUseCase", () => {
       suspendedAt: null,
       createdAt: new Date("2026-10-01T00:00:00.000Z"),
       lastLoginAt: new Date("2026-10-20T00:00:00.000Z"),
+      postCount: 0,
     });
+  });
+
+  it("counts what each member has written, questions and answers", async () => {
+    const store = new InMemoryForumStore(members);
+
+    store.threads.set("t1", makeForumThread({ id: "t1", authorId: "ana" }));
+    store.replies.set("r1", makeForumReply({ id: "r1", authorId: "ana" }));
+    store.replies.set("r2", makeForumReply({ id: "r2", authorId: "beto" }));
+
+    expect((await list()).items.map((item) => [item.id, item.postCount])).toEqual([
+      ["beto", 1],
+      ["cris", 0],
+      ["ana", 2],
+    ]);
   });
 
   it("never hands out the Google id", async () => {

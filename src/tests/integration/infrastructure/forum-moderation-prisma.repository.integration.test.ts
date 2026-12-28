@@ -31,6 +31,21 @@ async function seed() {
   await posts.addReply(makeForumReply({ id: "r1", threadId: "t1", authorId: "beto", body: "Pruebe con map" }));
 }
 
+const THREAD = { kind: "thread", id: "t1" } as const;
+const REPLY = { kind: "reply", id: "r1" } as const;
+type Change = Parameters<typeof moderation.decideReports>[1];
+const decide = (target: typeof THREAD | typeof REPLY, reportIds: string[], change: Partial<Change> = {}, when = stamp()) =>
+  moderation.decideReports(target, { reportIds, hide: false, status: "RESOLVED", note: null, ...change }, when);
+/** A decision that must have gone through. */
+const decided = async (...input: Parameters<typeof decide>) => {
+  const outcome = await decide(...input);
+
+  if (typeof outcome === "string") throw new Error(outcome);
+
+  return outcome;
+};
+const everything = async () => ({ reports: await prisma.forumReport.findMany({ orderBy: { id: "asc" } }), threads: await prisma.forumThread.findMany(), replies: await prisma.forumReply.findMany({ orderBy: { id: "asc" } }) });
+
 const report = (overrides: Parameters<typeof makeForumReport>[0] = {}) => makeForumReport({ createdAt: T0, reporterId: "beto", threadId: "t1", ...overrides });
 
 describe("ForumModerationPrismaRepository reports (integration)", () => {
@@ -49,7 +64,7 @@ describe("ForumModerationPrismaRepository reports (integration)", () => {
   it("takes a new report once the earlier one is closed", async () => {
     await seed();
     await moderation.createReport(report({ id: "p1" }));
-    await moderation.closeReport("p1", { status: "DISMISSED", note: null, ...stamp() });
+    await decided(THREAD, ["p1"], { status: "DISMISSED" });
 
     expect(await moderation.createReport(report({ id: "p2" }))).toBe(true);
   });
@@ -60,23 +75,23 @@ describe("ForumModerationPrismaRepository reports (integration)", () => {
     await moderation.createReport(report({ id: "early", createdAt: later(1000), threadId: null, replyId: "r1", reporterId: "ana", reason: "Ofensivo" }));
     await moderation.createReport(report({ id: "old", createdAt: later(100), threadId: null, replyId: "r1" }));
     await moderation.createReport(report({ id: "new", createdAt: later(200), reporterId: "ana" }));
-    await moderation.closeReport("old", { status: "DISMISSED", note: "Sin motivo", ...stamp(1000) });
-    await moderation.closeReport("new", { status: "RESOLVED", note: "Ocultado", ...stamp(2000, null) });
+    await decided(REPLY, ["old"], { status: "DISMISSED", note: "Sin motivo" }, stamp(1000));
+    await decided(THREAD, ["new"], { note: "Ocultado" }, stamp(2000, null));
 
     const open = await moderation.listReports("open", { offset: 0, limit: 10 });
     const closed = await moderation.listReports("closed", { offset: 0, limit: 10 });
 
-    expect(open.items.map((row) => row.report.id)).toEqual(["early", "late"]);
+    expect(open.items.map((group) => group.reports[0]?.report.id)).toEqual(["early", "late"]);
     expect(open).toMatchObject({ total: 2 });
     expect(open.items[0]).toMatchObject({
-      reporterName: "Ana",
-      post: { kind: "reply", threadId: "t1", threadTitle: "Duda de arrays", body: "Pruebe con map", authorId: "beto", authorName: "Beto", authorSuspended: false, hidden: false, locked: false },
+      reports: [{ reporterName: "Ana" }],
+      post: { kind: "reply", id: "r1", categoryName: "Programación", postedAt: makeForumReply().createdAt, threadId: "t1", threadTitle: "Duda de arrays", body: "Pruebe con map", authorId: "beto", authorName: "Beto", authorSuspended: false, hidden: false, locked: false },
     });
-    expect(open.items[1]).toMatchObject({ reporterName: "Beto", post: { kind: "thread", body: "Cuerpo del hilo", authorName: "Ana" } });
-    expect(closed.items.map((row) => row.report.id)).toEqual(["new", "old"]);
-    expect(closed.items[0]?.report).toMatchObject({ status: "RESOLVED", resolvedAt: later(2000), resolvedBy: null, resolutionNote: "Ocultado" });
+    expect(open.items[1]).toMatchObject({ reports: [{ reporterName: "Beto" }], post: { kind: "thread", id: "t1", body: "Cuerpo del hilo", authorName: "Ana" } });
+    expect(closed.items.map((group) => group.reports[0]?.report.id)).toEqual(["new", "old"]);
+    expect(closed.items[0]?.reports[0]?.report).toMatchObject({ status: "RESOLVED", resolvedAt: later(2000), resolvedBy: null, resolutionNote: "Ocultado" });
     expect(JSON.stringify([open, closed])).not.toContain("@unl");
-    expect((await moderation.listReports("open", { offset: 1, limit: 1 })).items.map((row) => row.report.id)).toEqual(["late"]);
+    expect((await moderation.listReports("open", { offset: 1, limit: 1 })).items.map((group) => group.reports[0]?.report.id)).toEqual(["late"]);
   });
 
   it("reflects the post's state: hidden, locked thread and a suspended author", async () => {
@@ -91,26 +106,196 @@ describe("ForumModerationPrismaRepository reports (integration)", () => {
     expect(row?.post).toMatchObject({ hidden: true, locked: true, authorSuspended: true });
   });
 
-  it("closes an open report once: the second attempt, and an unknown id, are told apart", async () => {
+  it("pages the reported posts, not their reports, and the decisions, not what each one closed", async () => {
+    await seed();
+    await moderation.createReport(report({ id: "a", createdAt: later(1) }));
+    await moderation.createReport(report({ id: "b", createdAt: later(2), threadId: null, replyId: "r1" }));
+    await moderation.createReport(report({ id: "c", createdAt: later(3), reporterId: "ana" }));
+
+    const ids = (page: Awaited<ReturnType<typeof moderation.listReports>>) => page.items.map((group) => group.reports.map(({ report: { id } }) => id));
+
+    expect(await moderation.listReports("open", { offset: 0, limit: 1 })).toMatchObject({ total: 2 });
+    expect(ids(await moderation.listReports("open", { offset: 0, limit: 1 }))).toEqual([["a", "c"]]);
+    expect(ids(await moderation.listReports("open", { offset: 1, limit: 1 }))).toEqual([["b"]]);
+
+    await decided(THREAD, ["a", "c"], {}, stamp(10));
+    await moderation.createReport(report({ id: "d", createdAt: later(20) }));
+    await decided(THREAD, ["d"], { status: "DISMISSED" }, stamp(30, null));
+
+    expect(ids(await moderation.listReports("closed", { offset: 0, limit: 10 }))).toEqual([["d"], ["a", "c"]]);
+    expect(await moderation.listReports("closed", { offset: 1, limit: 1 })).toMatchObject({ total: 2, items: [{ reports: [{ report: { resolvedBy: "u1" } }, { report: { resolvedBy: "u1" } }] }] });
+    expect(await moderation.listReports("open", { offset: 5, limit: 1 })).toMatchObject({ total: 1, items: [] });
+  });
+});
+
+describe("ForumModerationPrismaRepository decisions (integration)", () => {
+  it("closes the reports given and no other: one filed meanwhile, or about another post, stays open", async () => {
     await seed();
     await moderation.createReport(report({ id: "p1" }));
+    await moderation.createReport(report({ id: "meanwhile", reporterId: "ana" }));
+    await moderation.createReport(report({ id: "other", threadId: null, replyId: "r1" }));
 
-    expect(await moderation.closeReport("p1", { status: "RESOLVED", note: "Hecho", ...stamp(10, "u1") })).toBe("ok");
-    expect(await moderation.closeReport("p1", { status: "DISMISSED", note: null, ...stamp(20, "u2") })).toBe("closed");
-    expect(await moderation.closeReport("ghost", { status: "DISMISSED", note: null, ...stamp() })).toBe("not-found");
+    expect(await decide(THREAD, ["p1", "other"], { note: "Hecho" }, stamp(10))).toEqual({ at: later(10), reportIds: ["p1"], hidden: false, wasBest: false });
     expect(await prisma.forumReport.findUniqueOrThrow({ where: { id: "p1" } })).toMatchObject({ status: "RESOLVED", resolvedBy: "u1", resolvedAt: later(10), resolutionNote: "Hecho" });
+    expect(await prisma.forumReport.findMany({ where: { status: "OPEN" }, select: { id: true }, orderBy: { id: "asc" } })).toEqual([{ id: "meanwhile" }, { id: "other" }]);
   });
 
-  it("lets only one of two moderators closing at once win", async () => {
+  it("tells a report somebody closed from an unknown one, and hides nothing in either case", async () => {
+    await seed();
+    await moderation.createReport(report({ id: "p1" }));
+    await decided(THREAD, ["p1"], { status: "DISMISSED" }, stamp(10));
+
+    const before = await everything();
+
+    expect(await decide(THREAD, ["p1"], { hide: true }, stamp(20, "u2"))).toBe("closed");
+    expect(await decide(THREAD, ["ghost"], { hide: true })).toBe("not-found");
+    expect(await everything()).toEqual(before);
+  });
+
+  it("hides and closes in one transaction: when the hiding fails the reports stay open", async () => {
+    await seed();
+    await moderation.createReport(report({ id: "p1" }));
+    await prisma.$executeRawUnsafe(`CREATE FUNCTION refuse_hide() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'refused'; END $$`);
+    await prisma.$executeRawUnsafe(`CREATE TRIGGER refuse_hide BEFORE UPDATE OF "hiddenAt" ON "ForumThread" FOR EACH ROW EXECUTE FUNCTION refuse_hide()`);
+
+    try {
+      await expect(decide(THREAD, ["p1"], { hide: true })).rejects.toThrow();
+    } finally {
+      await prisma.$executeRawUnsafe(`DROP TRIGGER refuse_hide ON "ForumThread"`);
+      await prisma.$executeRawUnsafe(`DROP FUNCTION refuse_hide()`);
+    }
+
+    expect(await prisma.forumReport.findUniqueOrThrow({ where: { id: "p1" } })).toMatchObject({ status: "OPEN", resolvedAt: null });
+  });
+
+  it("lets only one of two moderators deciding at once win, and the loser hides nothing", async () => {
+    await seed();
+
+    for (let round = 0; round < 10; round += 1) {
+      await prisma.forumReport.deleteMany();
+      await prisma.forumThread.update({ where: { id: "t1" }, data: { hiddenAt: null, hiddenBy: null } });
+      await moderation.createReport(report({ id: "p1" }));
+
+      const [hide, keep] = await Promise.all([decide(THREAD, ["p1"], { hide: true }, stamp(1, "u1")), decide(THREAD, ["p1"], { status: "DISMISSED" }, stamp(2, "u2"))]);
+      const { hiddenBy } = await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } });
+
+      expect([hide, keep].filter((outcome) => outcome === "closed")).toHaveLength(1);
+      expect(hiddenBy).toBe(hide === "closed" ? null : "u1");
+    }
+  });
+});
+
+describe("ForumModerationPrismaRepository undo (integration)", () => {
+  /** Two reports on the best answer, hidden and resolved by u1. */
+  const hideBest = async () => {
+    await seed();
+    await posts.setBestReply("t1", "r1");
+    await moderation.createReport(report({ id: "p1", threadId: null, replyId: "r1" }));
+    await moderation.createReport(report({ id: "p2", threadId: null, replyId: "r1", reporterId: "ana" }));
+
+    return decided(REPLY, ["p1", "p2"], { hide: true, note: "Spam" }, stamp(10));
+  };
+
+  it("puts the reports, the post and the best answer back", async () => {
+    const decision = await hideBest();
+
+    expect(decision).toMatchObject({ hidden: true, wasBest: true });
+    expect((await moderation.undoDecision(REPLY, decision, "u1"))?.sort()).toEqual(["p1", "p2"]);
+    expect(await prisma.forumReport.findMany({ select: { status: true, resolvedAt: true, resolvedBy: true, resolutionNote: true } })).toEqual(Array(2).fill({ status: "OPEN", resolvedAt: null, resolvedBy: null, resolutionNote: null }));
+    expect(await prisma.forumReply.findUniqueOrThrow({ where: { id: "r1" } })).toMatchObject({ hiddenAt: null, hiddenBy: null });
+    expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } })).bestReplyId).toBe("r1");
+  });
+
+  it("shows a thread again, and undoes what an emergency session decided", async () => {
     await seed();
     await moderation.createReport(report({ id: "p1" }));
 
-    const outcomes = await Promise.all([
-      moderation.closeReport("p1", { status: "RESOLVED", note: null, ...stamp(1, "u1") }),
-      moderation.closeReport("p1", { status: "DISMISSED", note: null, ...stamp(2, "u2") }),
-    ]);
+    const decision = await decided(THREAD, ["p1"], { hide: true }, stamp(10, null));
 
-    expect(outcomes.sort()).toEqual(["closed", "ok"]);
+    expect(await moderation.undoDecision(THREAD, decision, "u1")).toBeNull();
+    expect(await moderation.undoDecision(THREAD, decision, null)).toEqual(["p1"]);
+    expect(await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } })).toMatchObject({ hiddenAt: null });
+  });
+
+  it("keeps the best answer chosen since", async () => {
+    const decision = await hideBest();
+
+    await posts.addReply(makeForumReply({ id: "r2", threadId: "t1", authorId: "ana" }));
+    await posts.setBestReply("t1", "r2");
+
+    expect(await moderation.undoDecision(REPLY, decision, "u1")).not.toBeNull();
+    expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } })).bestReplyId).toBe("r2");
+  });
+
+  it("leaves closed the report of who reported again, and reopens the others", async () => {
+    const decision = await hideBest();
+
+    await moderation.createReport(report({ id: "again", threadId: null, replyId: "r1" }));
+
+    expect(await moderation.undoDecision(REPLY, decision, "u1")).toEqual(["p2"]);
+    expect(await prisma.forumReport.findUniqueOrThrow({ where: { id: "p1" } })).toMatchObject({ status: "RESOLVED", resolvedBy: "u1" });
+  });
+
+  it("copes with a report that arrives while it is undoing", async () => {
+    const decision = await hideBest();
+    let undoing: Promise<string[] | null> = Promise.resolve(null);
+
+    // The new report is stored but not committed when the undo reads the queue: the unique index makes the undo wait, then refuses it.
+    await prisma.$transaction(async (tx) => {
+      await tx.forumReport.create({ data: report({ id: "again", threadId: null, replyId: "r1" }) });
+      undoing = moderation.undoDecision(REPLY, decision, "u1");
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    });
+
+    expect(await undoing).toEqual(["p2"]);
+    expect((await prisma.forumReply.findUniqueOrThrow({ where: { id: "r1" } })).hiddenAt).toBeNull();
+  });
+
+  it("changes nothing when the decision is another person's, or somebody hid the post again since", async () => {
+    const decision = await hideBest();
+    const refused = async (by: string) => {
+      const before = await everything();
+
+      expect(await moderation.undoDecision(REPLY, decision, by)).toBeNull();
+      expect(await everything()).toEqual(before);
+    };
+
+    await refused("u2");
+    await moderation.setPostHidden(REPLY, false, stamp(20, "u2"));
+    await refused("u1");
+    await moderation.setPostHidden(REPLY, true, stamp(30, "u1"));
+    await refused("u1");
+  });
+
+  it("goes through once, even twice at once", async () => {
+    const decision = await hideBest();
+    const outcomes = await Promise.all([moderation.undoDecision(REPLY, decision, "u1"), moderation.undoDecision(REPLY, decision, "u1")]);
+
+    expect(outcomes.filter((outcome) => outcome === null)).toHaveLength(1);
+    expect(await moderation.undoDecision(REPLY, decision, "u1")).toBeNull();
+  });
+
+  it("opens a thread only while the lock is the one to undo", async () => {
+    await seed();
+    await moderation.setThreadLocked("t1", true, stamp(10));
+
+    expect(await moderation.undoThreadLock("t1", stamp(10, "u2"))).toBe(false);
+    expect(await moderation.undoThreadLock("t1", stamp(11))).toBe(false);
+    expect((await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } })).lockedAt).toEqual(later(10));
+    expect(await moderation.undoThreadLock("t1", stamp(10))).toBe(true);
+    expect(await prisma.forumThread.findUniqueOrThrow({ where: { id: "t1" } })).toMatchObject({ lockedAt: null, lockedBy: null });
+  });
+
+  it("reactivates an account only while the suspension is the one to undo, and its sessions stay closed", async () => {
+    await seed();
+    await sessions.create({ id: "s1", memberId: "ana", createdAt: T0, expiresAt: later(3_600_000), revokedAt: null, lastSeenAt: T0, userAgent: null, ipHash: null });
+    await moderation.setMemberSuspended("ana", true, stamp(10));
+
+    expect(await moderation.undoMemberSuspension("ana", stamp(10, "u2"))).toBe(false);
+    expect(await moderation.undoMemberSuspension("ana", stamp(11))).toBe(false);
+    expect(await moderation.undoMemberSuspension("ana", stamp(10))).toBe(true);
+    expect(await prisma.forumMember.findUniqueOrThrow({ where: { id: "ana" } })).toMatchObject({ status: "ACTIVE", suspendedAt: null, suspendedBy: null });
+    expect((await prisma.forumSession.findUniqueOrThrow({ where: { id: "s1" } })).revokedAt).toEqual(later(10));
   });
 });
 

@@ -555,8 +555,9 @@ flowchart TD
         m["/admin/foro/miembros"]
     end
     queue --> q
-    q --> acts["Hide or show, lock or unlock,<br/>suspend or reactivate, close report"]
-    m --> react2["Reactivar la cuenta"]
+    q --> acts["Leave or hide, closing the reports shown,<br/>show, lock or unlock, suspend or reactivate"]
+    acts -->|"undo: only while it is as the same person left it"| acts
+    m --> react2["Reactivar"]
     acts --> audit["Admin guard first, then AuditLog with ids only"]
     react2 --> audit
     acts --> eff["Suspend revokes the member's sessions<br/>Hide clears a best answer"]

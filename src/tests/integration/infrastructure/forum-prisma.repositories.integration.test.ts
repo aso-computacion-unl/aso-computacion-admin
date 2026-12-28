@@ -68,15 +68,24 @@ describe("ForumMemberPrismaRepository.list (integration)", () => {
     const first = await members.list({ filter: "all", search: "" }, { offset: 0, limit: 2 });
 
     expect(first.total).toBe(3);
-    expect(first.items.map((member) => member.id)).toEqual(["beto", "cris"]);
-    expect((await members.list({ filter: "all", search: "" }, { offset: 2, limit: 2 })).items.map((member) => member.id)).toEqual(["ana"]);
+    expect(first.items.map(({ member }) => member.id)).toEqual(["beto", "cris"]);
+    expect((await members.list({ filter: "all", search: "" }, { offset: 2, limit: 2 })).items.map(({ member }) => member.id)).toEqual(["ana"]);
+  });
+
+  it("counts what each member wrote", async () => {
+    await seedMembers();
+    await categories.create(makeForumCategory({ id: "c1" }));
+    await posts.create(makeForumThread({ id: "t1", categoryId: "c1", authorId: "ana" }));
+    await posts.addReply(makeForumReply({ id: "r1", threadId: "t1", authorId: "ana" }));
+
+    expect((await members.list({ filter: "all", search: "" }, { offset: 0, limit: 10 })).items.map(({ member, postCount }) => [member.id, postCount])).toEqual([["beto", 0], ["cris", 0], ["ana", 2]]);
   });
 
   it("filters the suspended ones and searches the name or the email, ignoring case", async () => {
     await seedMembers();
 
-    expect((await members.list({ filter: "suspended", search: "" }, { offset: 0, limit: 10 })).items.map((member) => member.id)).toEqual(["cris"]);
-    expect((await members.list({ filter: "all", search: "BETO@unl" }, { offset: 0, limit: 10 })).items.map((member) => member.id)).toEqual(["beto"]);
+    expect((await members.list({ filter: "suspended", search: "" }, { offset: 0, limit: 10 })).items.map(({ member }) => member.id)).toEqual(["cris"]);
+    expect((await members.list({ filter: "all", search: "BETO@unl" }, { offset: 0, limit: 10 })).items.map(({ member }) => member.id)).toEqual(["beto"]);
     expect((await members.list({ filter: "all", search: "cristina" }, { offset: 0, limit: 10 })).total).toBe(1);
     expect((await members.list({ filter: "suspended", search: "ana" }, { offset: 0, limit: 10 })).total).toBe(0);
   });
@@ -84,7 +93,7 @@ describe("ForumMemberPrismaRepository.list (integration)", () => {
   it("treats % and _ in a search as plain text", async () => {
     await seedMembers();
 
-    expect((await members.list({ filter: "all", search: "%" }, { offset: 0, limit: 10 })).items.map((member) => member.id)).toEqual(["cris"]);
+    expect((await members.list({ filter: "all", search: "%" }, { offset: 0, limit: 10 })).items.map(({ member }) => member.id)).toEqual(["cris"]);
     expect((await members.list({ filter: "all", search: "_" }, { offset: 0, limit: 10 })).total).toBe(0);
   });
 });

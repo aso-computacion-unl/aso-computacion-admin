@@ -95,7 +95,7 @@ describe("Pendiente", () => {
     reads.events.mockResolvedValue([draftEvent]);
     const html = section(await render(), "home-pending");
 
-    expect(html).toContain("9 reportes");
+    expect(html).toContain("9 por revisar");
     expect(html).toContain('href="/admin/foro/reportes"');
     expect(html).toContain("Charla");
     expect(html).toContain('href="/admin/events/e1/edit"');

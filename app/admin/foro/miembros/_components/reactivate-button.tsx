@@ -4,32 +4,20 @@ import { Button } from "@/components/ui/button";
 import { setForumMemberSuspended } from "@/interface/admin/forum/moderation-actions";
 
 import { FieldError } from "../../../_components/form-parts";
-import { useToast } from "../../../_components/toast";
-import { resultMessage, useRunAction } from "../../../_components/use-run-action";
-import { ALREADY_DONE_MESSAGE } from "../../reportes/_components/report-controls";
+import { useModeration } from "../../_components/use-moderation";
 
-/**
- * «Reactivar la cuenta» for a suspended member: the report queue's own action, so the rules, the audit entry and the
- * messages are the same. A second moderator who got there first is told nothing changed instead of being thanked.
- */
+/** «Reactivar» for a suspended member: the report card's own action, so the rules, the audit entry and the words are the same. */
 export function ReactivateButton({ memberId, name }: { memberId: string; name: string }) {
-  const { pending, result, run } = useRunAction();
-  const { notify } = useToast();
-  const message = resultMessage(result);
-  const reactivate = async () => {
-    const outcome = await setForumMemberSuspended(memberId, false);
-
-    if (outcome.success) notify(outcome.unchanged ? ALREADY_DONE_MESSAGE : "Cuenta reactivada.");
-
-    return outcome;
-  };
+  const { pending, error, step } = useModeration();
 
   return (
-    <div className="grid justify-items-start gap-2 lg:justify-items-end">
-      <Button variant="line" size="sm" busy={pending} aria-disabled={pending || undefined} aria-label={`Reactivar la cuenta: ${name}`} onClick={() => !pending && run(reactivate)}>
-        Reactivar la cuenta
+    <>
+      <Button variant="line" size="sm" className="px-3.5" busy={pending} aria-disabled={pending || undefined} onClick={() => step(() => setForumMemberSuspended(memberId, false), () => ({ text: `${name} puede entrar otra vez` }))}>
+        <span>
+          Reactivar<span className="sr-only"> a {name}</span>
+        </span>
       </Button>
-      {message ? <FieldError>{message}</FieldError> : null}
-    </div>
+      {error ? <FieldError>{error}</FieldError> : null}
+    </>
   );
 }

@@ -61,7 +61,7 @@ export function buildAttention({ openReports, upcoming, drafts, now }: Attention
   const reports: AttentionItem[] =
     openReports === null || openReports === 0
       ? []
-      : [{ id: "reports", title: openReports === 1 ? "1 reporte en el foro" : `${openReports} reportes en el foro`, href: "/admin/foro/reportes", action: "Revisar" }];
+      : [{ id: "reports", title: `${openReports} por revisar en el foro`, href: "/admin/foro/reportes", action: "Revisar" }];
 
   return [
     ...reports,

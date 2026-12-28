@@ -31,7 +31,7 @@ const PAGE_PATH = "/admin/foro/categorias";
 
 function mapActionError(error: unknown): ActionResult {
   if (error instanceof ForumCategoryNotEmptyError) {
-    return { error: "La categoría todavía tiene hilos y no se puede eliminar." };
+    return { error: "Todavía tiene preguntas, quizá ocultas: no se puede eliminar." };
   }
 
   if (error instanceof NotFoundError) {

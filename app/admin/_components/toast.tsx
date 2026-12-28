@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import { dismissToast, pushToast, type Toast, type ToastAction } from "@/interfa
 import { IDENTITY_MENU_OPEN_ATTRIBUTE } from "../../_components/identity-chip";
 
 const DISMISS_AFTER_MS = 5000;
+/** With something to press there is more to read, and to reach. */
+const DISMISS_ACTION_AFTER_MS = 7000;
 
 interface ToastApi {
   /**
@@ -42,12 +44,12 @@ function useIdentityMenuOpen(): boolean {
   );
 }
 
-function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
+function ToastItem({ toast, undoable, onDismiss }: { toast: Toast; /** Its button answers to Ctrl+Z. */ undoable: boolean; onDismiss: (id: number) => void }) {
   const [paused, setPaused] = useState(false);
   const [acted, setActed] = useState(false);
 
   const menuOpen = useIdentityMenuOpen();
-  const remaining = useRef(DISMISS_AFTER_MS);
+  const remaining = useRef(toast.action ? DISMISS_ACTION_AFTER_MS : DISMISS_AFTER_MS);
 
   // Hovering or focusing a toast, or opening the identity menu over it, stops its clock; it resumes with the time left.
   useEffect(() => {
@@ -61,6 +63,31 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       remaining.current = Math.max(0, remaining.current - (Date.now() - startedAt));
     };
   }, [paused, menuOpen, toast.id, onDismiss]);
+
+  function act() {
+    if (acted) return;
+
+    setActed(true);
+    toast.action?.onAction();
+    onDismiss(toast.id);
+  }
+
+  // The toasts are the last thing in the page, too far to tab to in time: Ctrl+Z presses the button of the newest one.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!undoable || event.defaultPrevented || event.key.toLowerCase() !== "z" || !(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+    if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
+
+    event.preventDefault();
+    act();
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => onKeyDown(event);
+
+    document.addEventListener("keydown", listener);
+
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
 
   return (
     <li
@@ -78,13 +105,9 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
           size="sm"
           className="px-3 text-paper underline underline-offset-4 hover:bg-paper/15 hover:text-paper"
           disabled={acted}
-          onClick={() => {
-            if (acted) return;
-
-            setActed(true);
-            toast.action?.onAction();
-            onDismiss(toast.id);
-          }}
+          aria-keyshortcuts={undoable ? "Control+Z" : undefined}
+          title={undoable ? "Ctrl+Z" : undefined}
+          onClick={act}
         >
           {toast.action.label}
         </Button>
@@ -117,7 +140,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+1rem+env(safe-area-inset-bottom))] z-50 grid justify-items-center px-4 in-[html:has([data-slot=action-bar])]:max-lg:bottom-[calc(var(--tab-bar-space)+7rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:pl-62">
         <ul className="grid max-w-full gap-2">
           {toasts.map((toast) => (
-            <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
+            <ToastItem key={toast.id} toast={toast} undoable={toast.id === toasts.findLast(({ action }) => action)?.id} onDismiss={dismiss} />
           ))}
         </ul>
       </div>

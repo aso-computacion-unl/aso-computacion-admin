@@ -52,6 +52,14 @@ export const ACTIVIDADES_TABS: readonly TabItem[] = [
   { href: "/admin/registrations", label: "Inscritos" },
 ];
 
+/** What students reported, what was decided, who takes part and where they write. */
+export const FORO_TABS: readonly TabItem[] = [
+  { href: "/admin/foro/reportes", label: "Por revisar" },
+  { href: "/admin/foro/reportes?estado=cerrados", label: "Revisados" },
+  { href: "/admin/foro/miembros", label: "Miembros" },
+  { href: "/admin/foro/categorias", label: "Categorías", adminOnly: true },
+];
+
 /** What else the public page shows, most used first. */
 export const PAGINA_TABS: readonly TabItem[] = [
   { href: "/admin/faqs", label: "Preguntas" },

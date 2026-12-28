@@ -13,8 +13,8 @@ export interface ForumMemberCriteria {
 
 /** The members of the forum as a moderator browses them; the write side (suspend, reactivate) is `ForumModerationRepository`. */
 export interface ForumMemberDirectory {
-  /** Newest account first. `search` matches the display name or the email as plain text, ignoring case. */
-  list(criteria: ForumMemberCriteria, page: { offset: number; limit: number }): Promise<{ items: ForumMember[]; total: number }>;
+  /** Newest account first, each with how many questions and answers it wrote (hidden ones too). `search` matches the display name or the email as plain text, ignoring case. */
+  list(criteria: ForumMemberCriteria, page: { offset: number; limit: number }): Promise<{ items: { member: ForumMember; postCount: number }[]; total: number }>;
 }
 
 /**
@@ -29,6 +29,7 @@ export interface ForumMemberListItemResult {
   suspendedAt: Date | null;
   createdAt: Date;
   lastLoginAt: Date | null;
+  postCount: number;
 }
 
 export interface ForumMembersPage {
@@ -38,7 +39,7 @@ export interface ForumMembersPage {
   pageCount: number;
 }
 
-function toListItem(member: ForumMember): ForumMemberListItemResult {
+function toListItem({ member, postCount }: { member: ForumMember; postCount: number }): ForumMemberListItemResult {
   return {
     id: member.id,
     displayName: member.displayName,
@@ -47,6 +48,7 @@ function toListItem(member: ForumMember): ForumMemberListItemResult {
     suspendedAt: member.suspendedAt,
     createdAt: member.createdAt,
     lastLoginAt: member.lastLoginAt,
+    postCount,
   };
 }
 

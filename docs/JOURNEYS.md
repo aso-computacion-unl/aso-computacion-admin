@@ -100,23 +100,25 @@ Conventions:
 
 ### F10. A student is suspended while signed in
 
-- **Expected** (D1): the next page shows the suspension notice of F1 ("Tu cuenta del foro está suspendida.") instead of the sign-in gate, and the member still gets no forum content: the guard keeps refusing the session, so no read or action succeeds. Actions in flight answer "Inicia sesión para participar en el foro." (with the same way back to the page, F6/F7). Signing in again with the same Google account ends at `/foro?error=suspended`; the member can enter with another account from the notice. A moderator's «Reactivar la cuenta» brings the member back at their next sign-in.
+- **Expected** (D1): the next page shows the suspension notice of F1 ("Tu cuenta del foro está suspendida.") instead of the sign-in gate, and the member still gets no forum content: the guard keeps refusing the session, so no read or action succeeds. Actions in flight answer "Inicia sesión para participar en el foro." (with the same way back to the page, F6/F7). Signing in again with the same Google account ends at `/foro?error=suspended`; the member can enter with another account from the notice. A moderator's «Reactivar» brings the member back at their next sign-in.
 
 ### F11. A moderator works the report queue
 
 - **Actor**: editor or admin. **Entry**: `/admin/foro/reportes`.
-- **Sees**: tabs Abiertos / Cerrados with counts; one report at a time ("N de M", Anterior / Siguiente) with the post excerpt («Ver el texto completo» unfolds a longer one), author, reporter and reason. A closed report unfolds the same with «Ver lo reportado».
-- **Actions**: Ocultar / Mostrar (the report stays open), Ocultar y resolver, Ignorar, Suspender… (with confirmation) / Reactivar la cuenta, Marcar como resuelto, Cerrar / Reabrir el hilo, «Ver el hilo completo» (new tab, needs a student account). Optional note ≤ 500 ("La nota admite hasta 500 caracteres.").
-- **Expected**: each change is applied and audited; suspending ends the member's sessions.
-- **Concurrency**: "Sin cambios: otra persona ya lo había hecho." (nothing audited); "Otra persona ya cerró este reporte."; "No se encontró la publicación, el reporte o la cuenta. Puede que ya no exista."
-- **Empty**: "No hay reportes abiertos" / "Todavía no se cerró ningún reporte."
-- **Members list** (`/admin/foro/miembros`, same roles, reached from the report queue): every member newest first, 20 per page, with display name, email, status (Activo / Suspendido, and the day it was suspended), the day they joined and their last sign-in ("Sin ingresos registrados" when none). A search by name or email (`?q=`, ignores case; shareable URL) and the "Todos / Suspendidos" filter (`?estado=suspendidos`) combine; «Quitar búsqueda» clears it. A suspended member has «Reactivar la cuenta», the same action as on a report card (same rules, same audit entry `forum.member.reactivate`, "Cuenta reactivada." / "Sin cambios: otra persona ya lo había hecho."). Nothing else: suspending stays on the report card, and there is no delete or ban.
-- **Members empty states**: "Todavía no hay miembros. Aparecen aquí cuando un estudiante entra al foro con su cuenta de la UNL."; "No hay cuentas suspendidas."; "No hay miembros que coincidan con «texto»." with «Quitar la búsqueda».
+- **Sees**: the section's tabs (Por revisar with its count, Revisados, Miembros and, for an admin, Categorías). One card per reported post, the one that has waited longest first, 20 per page: author, category, what was written («Ver todo» unfolds a long one), and every open report on it with its reason and reporter ("2 reportes").
+- **Actions**: «Dejar» (dismisses the reports) and «Ocultar» (hides the post and resolves them, in one step). Behind «…»: Cerrar / Reabrir conversación, Suspender a … (asks first) / Reactivar a …, Resolver sin ocultar, Nota para el equipo (≤ 500, saved with the decision: "La nota admite hasta 500 caracteres."), Ver en el foro (new tab, needs a student account). A decision closes the reports that were on the card: one filed meanwhile stays open.
+- **Undo**: the toast of a decision, a lock or a suspension offers «Deshacer» (also Ctrl+Z). It puts everything back only while it is as this same person left it: "Ya cambió desde entonces. No se deshizo nada." otherwise. A best answer comes back if none was chosen since; a reporter who reported again is already in the queue; a suspended member has to sign in again. It writes its own audit entries. Showing a post, reopening a conversation and reactivating an account have no undo: once done, nothing records whose step it was.
+- **Revisados**: one card per decision, newest first: how it ended (Oculta, Se quedó, Resuelto), who decided and when ("Acceso de emergencia", "Usuario eliminado"), the note, and «Mostrar» or «Reabrir» while the post is hidden or the conversation closed.
+- **Expected**: each change is applied and audited, one entry per report; suspending ends the member's sessions.
+- **Concurrency**: "Sin cambios: otra persona ya lo había hecho." (nothing audited); "Otra persona ya cerró este reporte." (the post is not hidden either); "Reporte resuelto. Ya estaba oculta"; "No se encontró la publicación, el reporte o la cuenta. Puede que ya no exista."
+- **Empty**: "Todo al día." / "Nada revisado todavía."
+- **Members list** (`/admin/foro/miembros`, same roles): every member newest first, 20 per page, in two columns on a wide screen, with display name, email and how much they wrote, or «Suspendido». A search by name or email (`?q=`, ignores case; shareable URL) and the "Todos / Suspendidos" filter (`?estado=suspendidos`), with their counts, combine; «Quitar búsqueda» clears it. A suspended member has «Reactivar», the same action as on a report card (same rules, same audit entry `forum.member.reactivate`, "… puede entrar otra vez" / "Sin cambios: otra persona ya lo había hecho."). Nothing else: suspending stays on the report card, and there is no delete or ban.
+- **Members empty states**: "Todavía no hay miembros. Aparecen al entrar al foro."; "Nadie está suspendido."; "Nadie con «texto»." with «Quitar la búsqueda».
 
 ### F12. An admin manages categories
 
 - **Actor**: admin only (an editor is sent home). **Entry**: `/admin/foro/categorias`.
-- **Steps**: list with thread counts, create (goes last), edit (blank slug or description keeps the current value), delete.
+- **Steps**: list with how many questions each holds, create (goes last), edit (blank slug or description keeps the current value), both in a dialog over the list, delete (offered for an empty one, asks first, no undo).
 - Form errors and delete rules: see "F12 categories" at the end of [Decisions](#decisions).
 
 ## Registrations
@@ -282,5 +284,5 @@ Taken with the product owner on 2026-11-09. The journeys above describe today's 
 Found while mapping coverage:
 
 - **UNL mode with Google not configured** (S8, **built**: `e2e/event-page.spec.ts`, `e2e/audit-registration.spec.ts`). The page used to offer "Entrar con Google", which ended at the `unavailable` error, though `docs/DEPLOY.md` said it did not. It now asks `isForumEnabled` (`src/infrastructure/forum/forum-config.ts`) and says the UNL registration is not available right now instead of offering a sign-in that cannot work (R2).
-- **F12 categories**: name required, ≤ 60; description optional, ≤ 200; blank slug derived from the name on create and kept on edit; invalid or taken slug → error on the slug field; new category goes last; delete refused while it has any thread, hidden ones too: "La categoría todavía tiene hilos y no se puede eliminar."
+- **F12 categories**: name required, ≤ 60; description optional, ≤ 200; blank slug derived from the name on create and kept on edit; invalid or taken slug → error on the slug field; new category goes last; delete refused while it has any thread, hidden ones too: "Todavía tiene preguntas, quizá ocultas: no se puede eliminar."
 - **Display name**: set once from Google at sign-up and never updated; there is no way to change it.

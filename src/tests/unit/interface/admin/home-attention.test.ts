@@ -50,7 +50,7 @@ describe("what is pending on the home", () => {
     const draft = { id: "n1", kind: "Noticia" as const, title: "Convocatoria", href: "/admin/news/n1/edit", scheduled: false };
     const items = buildAttention({ openReports: 2, upcoming: [row({ registered: 50, state: "full" })], drafts: [draft], now });
 
-    expect(items.map((item) => item.title)).toEqual(["2 reportes en el foro", "Taller", "Convocatoria"]);
+    expect(items.map((item) => item.title)).toEqual(["2 por revisar en el foro", "Taller", "Convocatoria"]);
     expect(items[2]).toMatchObject({ detail: "Sin publicar.", action: "Revisar y publicar", href: "/admin/news/n1/edit" });
   });
 

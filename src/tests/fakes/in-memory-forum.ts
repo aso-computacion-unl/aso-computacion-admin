@@ -15,12 +15,13 @@ import type {
 } from "@/application/ports/forum.ports";
 import type { ForumReactionRepository, ForumThreadReactions } from "@/application/ports/forum-reactions.ports";
 import type {
+  ForumDecision,
   ForumModerationRepository,
   ForumModerationChange,
   ForumModerationStamp,
   ForumPostTarget,
+  ForumReportGroup,
   ForumReportQueue,
-  ForumReportRow,
 } from "@/application/ports/forum-moderation.ports";
 import type { ForumMemberCriteria, ForumMemberDirectory } from "@/application/forum/forum-members.use-cases";
 import { NotFoundError } from "@/application/use-cases/use-case-error";
@@ -97,6 +98,8 @@ export function makeForumReport(overrides: Partial<ForumReport> = {}): ForumRepo
 
 export class InMemoryForumMemberRepository implements ForumMemberRepository, ForumMemberDirectory {
   readonly members = new Map<string, ForumMember>();
+  /** How many threads and replies a member wrote: the store that holds them answers. */
+  countPosts: (memberId: string) => number = () => 0;
 
   constructor(initial: ForumMember[] = []) {
     for (const member of initial) this.members.set(member.id, member);
@@ -132,7 +135,7 @@ export class InMemoryForumMemberRepository implements ForumMemberRepository, For
       .filter((member) => text === "" || member.displayName.toLowerCase().includes(text) || member.email.toLowerCase().includes(text))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || a.id.localeCompare(b.id));
 
-    return { items: wanted.slice(page.offset, page.offset + page.limit), total: wanted.length };
+    return { items: wanted.slice(page.offset, page.offset + page.limit).map((member) => ({ member, postCount: this.countPosts(member.id) })), total: wanted.length };
   }
 }
 
@@ -176,7 +179,9 @@ export class InMemoryForumStore {
   /** One entry per «me sirvió»: the member and the post it is on. */
   readonly reactions = new Map<string, { memberId: string; threadId: string | null; replyId: string | null }>();
 
-  constructor(readonly members: InMemoryForumMemberRepository) {}
+  constructor(readonly members: InMemoryForumMemberRepository) {
+    members.countPosts = (memberId) => [...this.threads.values(), ...this.replies.values()].filter((post) => post.authorId === memberId).length;
+  }
 }
 
 export class InMemoryForumCategoryRepository implements ForumCategoryRepository {
@@ -351,8 +356,13 @@ export class InMemoryForumPostRepository implements ForumPostRepository {
   }
 }
 
+const isAbout = (report: ForumReport, target: ForumPostTarget) => (target.kind === "thread" ? report.threadId : report.replyId) === target.id;
+
 /** Keeps the rule the partial unique indexes keep: one OPEN report per reporter per target. */
 export class InMemoryForumModerationRepository implements ForumModerationRepository {
+  /** Who hid, locked or suspended, by target id: the domain types do not carry it, the tables do. */
+  private readonly doneBy = new Map<string, string | null>();
+
   constructor(
     private readonly store: InMemoryForumStore,
     private readonly sessions: InMemoryForumSessionRepository,
@@ -368,22 +378,24 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
     return true;
   }
 
-  private row(report: ForumReport): ForumReportRow | null {
-    const reply = report.replyId ? this.store.replies.get(report.replyId) : undefined;
-    const thread = this.store.threads.get(report.threadId ?? reply?.threadId ?? "");
+  private group(reports: ForumReport[]): ForumReportGroup | null {
+    const about = reports[0];
+    const reply = about?.replyId ? this.store.replies.get(about.replyId) : undefined;
+    const thread = this.store.threads.get(about?.threadId ?? reply?.threadId ?? "");
     const post = reply ?? thread;
     const author = post && this.store.members.members.get(post.authorId);
-    const reporter = this.store.members.members.get(report.reporterId);
 
-    if (!thread || !post || !author || !reporter) return null;
+    if (!thread || !post || !author) return null;
 
     return {
-      report,
-      reporterName: reporter.displayName,
+      reports: reports.map((report) => ({ report, reporterName: this.store.members.members.get(report.reporterId)?.displayName ?? "" })),
       post: {
         kind: reply ? "reply" : "thread",
+        id: post.id,
         threadId: thread.id,
         threadTitle: thread.title,
+        categoryName: this.store.categories.get(thread.categoryId)?.name ?? "",
+        postedAt: post.createdAt,
         body: post.body,
         authorId: author.id,
         authorName: author.displayName,
@@ -395,23 +407,62 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
   }
 
   async listReports(queue: ForumReportQueue, page: { offset: number; limit: number }) {
-    const wanted = [...this.store.reports.values()]
-      .filter((report) => (queue === "open") === (report.status === "OPEN"))
-      .sort((a, b) => (queue === "open" ? a.createdAt.getTime() - b.createdAt.getTime() : (b.resolvedAt?.getTime() ?? 0) - (a.resolvedAt?.getTime() ?? 0) || b.createdAt.getTime() - a.createdAt.getTime()));
-    const rows = wanted.map((report) => this.row(report)).filter((row): row is ForumReportRow => row !== null);
+    const groups = new Map<string, ForumReport[]>();
+    const wanted = [...this.store.reports.values()].filter((report) => (queue === "open") === (report.status === "OPEN")).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
 
-    return { items: rows.slice(page.offset, page.offset + page.limit), total: rows.length };
+    for (const report of wanted) {
+      const key = JSON.stringify([report.threadId, report.replyId, report.resolvedAt, report.resolvedBy]);
+
+      groups.set(key, [...(groups.get(key) ?? []), report]);
+    }
+
+    const ordered = [...groups.values()];
+
+    if (queue === "closed") ordered.sort((a, b) => (b[0]?.resolvedAt?.getTime() ?? 0) - (a[0]?.resolvedAt?.getTime() ?? 0));
+
+    const items = ordered.map((reports) => this.group(reports)).filter((group) => group !== null);
+
+    return { items: items.slice(page.offset, page.offset + page.limit), total: items.length };
   }
 
-  async closeReport(id: string, change: ForumModerationStamp & { status: "RESOLVED" | "DISMISSED"; note: string | null }) {
-    const report = this.store.reports.get(id);
+  async decideReports(target: ForumPostTarget, change: { reportIds: readonly string[]; hide: boolean; status: "RESOLVED" | "DISMISSED"; note: string | null }, stamp: ForumModerationStamp) {
+    const asked = change.reportIds.flatMap((id) => this.store.reports.get(id) ?? []).filter((report) => isAbout(report, target));
+    const open = asked.filter((report) => report.status === "OPEN");
 
-    if (!report) return "not-found";
-    if (report.status !== "OPEN") return "closed";
+    if (asked.length === 0) return "not-found";
+    if (open.length === 0) return "closed";
 
-    this.store.reports.set(id, { ...report, status: change.status, resolvedAt: change.at, resolvedBy: change.by, resolutionNote: change.note });
+    for (const report of open) this.store.reports.set(report.id, { ...report, status: change.status, resolvedAt: stamp.at, resolvedBy: stamp.by, resolutionNote: change.note });
 
-    return "ok";
+    const wasBest = change.hide && target.kind === "reply" && [...this.store.threads.values()].some((thread) => thread.bestReplyId === target.id);
+    const hidden = change.hide && (await this.setPostHidden(target, true, stamp)) === "changed";
+
+    return { at: stamp.at, reportIds: open.map((report) => report.id), hidden, wasBest };
+  }
+
+  async undoDecision(target: ForumPostTarget, decision: ForumDecision, by: string | null) {
+    const { reports, threads, replies } = this.store;
+    const mine = decision.reportIds
+      .flatMap((id) => reports.get(id) ?? [])
+      .filter((report) => isAbout(report, target) && report.status !== "OPEN" && report.resolvedAt?.getTime() === decision.at.getTime() && report.resolvedBy === by);
+    const post = target.kind === "thread" ? threads.get(target.id) : replies.get(target.id);
+
+    if (mine.length !== decision.reportIds.length) return null;
+    if (decision.hidden && (post?.hiddenAt?.getTime() !== decision.at.getTime() || this.doneBy.get(`hide ${target.id}`) !== by)) return null;
+
+    const queued = new Set([...reports.values()].filter((report) => isAbout(report, target) && report.status === "OPEN").map((report) => report.reporterId));
+    const back = mine.filter((report) => !queued.has(report.reporterId));
+
+    for (const report of back) reports.set(report.id, { ...report, status: "OPEN", resolvedAt: null, resolvedBy: null, resolutionNote: null });
+
+    if (decision.hidden) {
+      await this.setPostHidden(target, false, { at: decision.at, by });
+
+      const thread = target.kind === "reply" ? threads.get(replies.get(target.id)?.threadId ?? "") : undefined;
+      if (decision.wasBest && thread && thread.bestReplyId === null) threads.set(thread.id, { ...thread, bestReplyId: target.id });
+    }
+
+    return back.map((report) => report.id);
   }
 
   async setPostHidden(target: ForumPostTarget, hidden: boolean, stamp: ForumModerationStamp): Promise<ForumModerationChange> {
@@ -421,6 +472,7 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
       if (!thread) return "not-found";
       if ((thread.hiddenAt !== null) === hidden) return "unchanged";
       this.store.threads.set(thread.id, { ...thread, hiddenAt: hidden ? stamp.at : null });
+      this.doneBy.set(`hide ${target.id}`, stamp.by);
 
       return "changed";
     }
@@ -430,6 +482,7 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
     if (!reply) return "not-found";
     if ((reply.hiddenAt !== null) === hidden) return "unchanged";
     this.store.replies.set(reply.id, { ...reply, hiddenAt: hidden ? stamp.at : null });
+    this.doneBy.set(`hide ${target.id}`, stamp.by);
 
     const thread = this.store.threads.get(reply.threadId);
     if (hidden && thread?.bestReplyId === reply.id) this.store.threads.set(thread.id, { ...thread, bestReplyId: null });
@@ -443,8 +496,21 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
     if (!thread) return "not-found";
     if ((thread.lockedAt !== null) === locked) return "unchanged";
     this.store.threads.set(threadId, { ...thread, lockedAt: locked ? stamp.at : null });
+    this.doneBy.set(`lock ${threadId}`, stamp.by);
 
     return "changed";
+  }
+
+  async undoThreadLock(threadId: string, stamp: ForumModerationStamp) {
+    if (this.store.threads.get(threadId)?.lockedAt?.getTime() !== stamp.at.getTime() || this.doneBy.get(`lock ${threadId}`) !== stamp.by) return false;
+
+    return (await this.setThreadLocked(threadId, false, stamp)) === "changed";
+  }
+
+  async undoMemberSuspension(memberId: string, stamp: ForumModerationStamp) {
+    if (this.store.members.members.get(memberId)?.suspendedAt?.getTime() !== stamp.at.getTime() || this.doneBy.get(`suspend ${memberId}`) !== stamp.by) return false;
+
+    return (await this.setMemberSuspended(memberId, false, stamp)) === "changed";
   }
 
   async setMemberSuspended(memberId: string, suspended: boolean, stamp: ForumModerationStamp): Promise<ForumModerationChange> {
@@ -455,6 +521,7 @@ export class InMemoryForumModerationRepository implements ForumModerationReposit
     const changed = (member.status === "SUSPENDED") !== suspended;
 
     if (changed) {
+      this.doneBy.set(`suspend ${memberId}`, stamp.by);
       this.store.members.members.set(memberId, suspended ? { ...member, status: "SUSPENDED", suspendedAt: stamp.at } : { ...member, status: "ACTIVE", suspendedAt: null });
     }
 

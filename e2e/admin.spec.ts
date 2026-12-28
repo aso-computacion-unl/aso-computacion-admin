@@ -267,12 +267,12 @@ test("an editor opens the forum report queue from the Foro area, and a visitor i
   await editorPage.goto("/admin");
   await editorPage.getByRole("link", { name: "Foro", exact: true }).first().click();
   await expect(editorPage).toHaveURL(/\/admin\/foro\/reportes$/);
-  await expect(editorPage.getByRole("heading", { name: "Reportes del foro" })).toBeVisible();
-  await expect(editorPage.getByText("No hay reportes abiertos")).toBeVisible();
+  await expect(editorPage.getByRole("heading", { level: 1, name: "Foro" })).toBeVisible();
+  await expect(editorPage.getByText("Todo al día.")).toBeVisible();
 
-  await editorPage.getByRole("link", { name: "Cerrados" }).click();
+  await editorPage.getByRole("link", { name: "Revisados" }).click();
   await expect(editorPage).toHaveURL(/estado=cerrados$/);
-  await expect(editorPage.getByText("Todavía no se cerró ningún reporte.")).toBeVisible();
+  await expect(editorPage.getByText("Nada revisado todavía.")).toBeVisible();
   await editorContext.close();
 
   const visitorContext = await browser.newContext({ baseURL: BASE_URL });

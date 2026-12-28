@@ -35,6 +35,10 @@ const SCREENS = [
   "/admin/papelera",
   "/admin/papelera/imagenes",
   "/admin/foro/reportes",
+  "/admin/foro/reportes?estado=cerrados",
+  "/admin/foro/miembros",
+  "/admin/foro/categorias",
+  "/admin/foro/categorias/new",
 ];
 
 test.use({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { "x-real-ip": `198.51.100.${(Date.now() % 250) + 1}` } });
@@ -75,6 +79,8 @@ test("a field reached with the keyboard is not hidden behind the save bar and th
   await logInAsAdmin(page);
   await page.goto("/admin/foro/categorias/new", { waitUntil: "networkidle" });
   await page.getByLabel("Descripción (opcional)").focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
 
   const field = page.getByLabel("Dirección (opcional)");

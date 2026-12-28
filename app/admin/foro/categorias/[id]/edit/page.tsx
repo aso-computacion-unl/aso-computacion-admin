@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 
 import { getAdminForumCategory } from "@/interface/admin/forum/forum-admin-read";
 
-import { PageFrame } from "../../../../_components/form-layout";
-import { CategoryForm, CategoryHeader } from "../../_components/category-form";
+import { FormLayout } from "../../../../_components/form-layout";
+import { CategoryForm } from "../../_components/category-form";
 
 export const dynamic = "force-dynamic";
 
@@ -18,14 +18,8 @@ export default async function EditForumCategoryPage({ params }: EditForumCategor
   if (!category) notFound();
 
   return (
-    <PageFrame>
-      <CategoryHeader title={category.name} />
-      <CategoryForm
-        mode="edit"
-        id={id}
-        initialValues={{ name: category.name, description: category.description ?? "", slug: category.slug }}
-        threadCount={category.threadCount}
-      />
-    </PageFrame>
+    <FormLayout backHref="/admin/foro/categorias" backLabel="Categorías" title={category.name}>
+      <CategoryForm mode="edit" id={id} initialValues={{ name: category.name, description: category.description ?? "", slug: category.slug }} />
+    </FormLayout>
   );
 }

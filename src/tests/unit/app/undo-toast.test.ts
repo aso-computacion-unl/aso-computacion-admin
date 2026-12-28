@@ -21,6 +21,17 @@ describe("undoAction", () => {
     expect(notify).toHaveBeenCalledWith(RESTORED_MESSAGE);
   });
 
+  it("uses the caller's words when what is undone is not a trip to the trash", async () => {
+    const notify = vi.fn();
+    const words = { done: "Decisión deshecha", failed: "No se pudo deshacer." };
+
+    undoAction(async () => ({ success: true }), notify, words).onAction();
+    undoAction(async () => Promise.reject(new Error("offline")), notify, words).onAction();
+    await settle();
+
+    expect(notify.mock.calls).toEqual([["Decisión deshecha"], ["No se pudo deshacer."]]);
+  });
+
   it("does nothing until it is pressed", () => {
     const undo = vi.fn(async () => ({ success: true as const }));
 

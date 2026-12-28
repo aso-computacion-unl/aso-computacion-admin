@@ -68,14 +68,15 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex items-center gap-3 rounded-card border-2 border-foreground bg-background py-2 pr-1.5 pl-4 text-sm font-semibold"
+      className="pointer-events-auto flex items-center min-h-13 gap-3 rounded-[1.75rem] bg-ink py-1 pr-1.5 pl-5 font-semibold text-paper shadow-[0_0.75rem_2.25rem_color-mix(in_srgb,var(--color-ink)_28%,transparent)] [&_:focus-visible]:outline-paper [&_:focus-visible]:-outline-offset-3"
     >
-      <Icon name="check" className="size-4 shrink-0 stroke-[2.25] text-success" />
+      <Icon name="check" className="size-4 shrink-0 stroke-[2.25] text-bracket" />
       <span className="min-w-0 flex-1 wrap-anywhere">{toast.message}</span>
       {toast.action ? (
         <Button
-          variant="line"
+          variant="quiet"
           size="sm"
+          className="px-3 text-paper underline underline-offset-4 hover:bg-paper/15 hover:text-paper"
           disabled={acted}
           onClick={() => {
             if (acted) return;
@@ -88,7 +89,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
           {toast.action.label}
         </Button>
       ) : null}
-      <Button variant="quiet" size="icon-sm" onClick={() => onDismiss(toast.id)} className="border-transparent">
+      <Button variant="quiet" size="icon-sm" onClick={() => onDismiss(toast.id)} className="text-paper hover:bg-paper/15 hover:text-paper">
         <Icon name="x" className="size-4" />
         <span className="sr-only">Cerrar aviso</span>
       </Button>
@@ -112,9 +113,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      {/* The live region is always mounted, so a message added to it is announced. It stacks under the top bar (z-30), so the open identity menu is drawn over it. */}
-      <div aria-live="polite" role="status" className="pointer-events-none fixed top-[calc(4rem+env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] left-[max(1rem,env(safe-area-inset-left))] z-20 lg:top-18 lg:right-6 lg:left-auto lg:w-96">
-        <ul className="grid gap-2">
+      {/* The live region is always mounted, so a message added to it is announced. It stands over the save bar and the tab bar. */}
+      <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tab-bar-space)+1rem+env(safe-area-inset-bottom))] z-50 grid justify-items-center px-4 in-[html:has([data-slot=action-bar])]:max-lg:bottom-[calc(var(--tab-bar-space)+7rem+env(safe-area-inset-bottom))] lg:bottom-6 lg:pl-62">
+        <ul className="grid max-w-full gap-2">
           {toasts.map((toast) => (
             <ToastItem key={toast.id} toast={toast} onDismiss={dismiss} />
           ))}

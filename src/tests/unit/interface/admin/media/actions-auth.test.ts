@@ -22,7 +22,7 @@ import { registerPolicyCases } from "@/tests/support/action-policy";
 import { expectGuardFirstInEveryAction } from "@/tests/support/guard-first";
 import { signInAs } from "@/tests/support/test-auth";
 
-const SESSION_EXPIRED = { error: "Su sesión expiró. Inicie sesión de nuevo." };
+const SESSION_EXPIRED = { error: "Tu sesión expiró. Inicia sesión de nuevo." };
 
 // One entry per exported action: the test below fails when an action is added without a case here.
 const ACTION_CALLS: Record<string, () => Promise<unknown>> = {
@@ -59,7 +59,7 @@ describe("the orphan cleanup action requires an admin session", () => {
   it("an editor is refused before anything is built or destroyed", async () => {
     cookieJar(await signInAs("EDITOR"));
 
-    expect(await actions.deleteOrphanImages(["aso/pillars/old"])).toEqual({ error: "No tiene permiso para realizar esta acción." });
+    expect(await actions.deleteOrphanImages(["aso/pillars/old"])).toEqual({ error: "No tienes permiso para hacer esto." });
     expect(getOrphanDeletionMock).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
+import { createEvent } from "./new-event";
 import { openSchedule } from "./more-options";
 import { PUBLISHED_TEXT, publish } from "./publish";
 import { E2E_ORIGIN } from "./support/app-origin";
@@ -40,19 +41,14 @@ test("a wrong password shows the error and keeps the login screen", async ({ pag
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test("the home greets, orders what waits in three tiers and offers the quick actions to create", async ({ page }) => {
+test("the home asks what to do, with the four jobs first, and lists what is coming", async ({ page }) => {
   await logInAsAdmin(page);
 
-  await expect(page.getByRole("heading", { level: 1, name: /^Hola/ })).toBeVisible();
-  for (const tier of ["Necesita atención", "Tu trabajo", "Estado"]) await expect(page.getByRole("heading", { name: tier, exact: true })).toBeVisible();
-  // The old module grid is gone: the areas are the way around.
-  await expect(page.getByText("Contenido del sitio")).toHaveCount(0);
-
-  const quick = page.getByRole("region", { name: "Acciones rápidas" });
-  await expect(quick.getByRole("link", { name: "Nuevo evento" })).toBeVisible();
-  await expect(quick.getByRole("link", { name: "Nueva novedad" })).toBeVisible();
-  await quick.getByRole("link", { name: "Nueva pregunta" }).click();
-  await expect(page).toHaveURL(/\/admin\/faqs\/new$/);
+  await expect(page.getByRole("heading", { level: 1, name: "¿Qué quieres hacer?" })).toBeVisible();
+  for (const job of ["Crear una actividad", "Ver quién se inscribió", "Publicar una novedad", "Revisar el foro"]) await expect(page.getByRole("main").getByRole("link", { name: job })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Lo que viene" })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Crear una actividad" }).click();
+  await expect(page).toHaveURL(/\/admin\/events\/new$/);
 });
 
 test("an event published in the admin appears in the public content API", async ({ page, request }) => {
@@ -61,24 +57,19 @@ test("an event published in the admin appears in the public content API", async 
   await logIn(page, PASSWORD);
   await expect(page).toHaveURL(/\/admin$/);
   // Fresh database, no deploy hook configured: the dashboard (and its new table) renders the empty state.
-  await expect(page.getByText("Aún no se solicitó ningún despliegue.")).toBeVisible();
+  await expect(page.getByText("Todavía no se ha actualizado.")).toBeVisible();
 
-  await page.goto("/admin/events/new");
-  await page.getByLabel("Título").fill(title);
-  // Click the visible switch: forcing a click on the hidden input can land on the sticky action bar.
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await expect(page.getByRole("switch", { name: /Publicado/ })).toBeChecked();
-  await publish(page);
+  await createEvent(page, { title }, { publish: true });
 
   // Creating continues on the edit page of the new event: a toast says what is next and the photo drop zone has focus.
   await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
-  await expect(page.getByText("Evento creado. Agregue las fotos.")).toBeVisible();
+  await expect(page.getByText("Actividad guardada. Agrega las fotos.")).toBeVisible();
   await expect(page.getByLabel("Elegir fotos para subir")).toBeFocused();
   // The one-time flag leaves the URL, so a reload does not show the toast again.
   await expect(page).toHaveURL(/\/edit#fotos$/);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Fotos", exact: true })).toBeVisible();
-  await expect(page.getByText("Evento creado. Agregue las fotos.")).toHaveCount(0);
+  await expect(page.getByText("Actividad guardada. Agrega las fotos.")).toHaveCount(0);
 
   const response = await request.get("/api/public/content");
   const body = await response.json();
@@ -101,17 +92,12 @@ test("a published event moved to the trash leaves the public API, undo brings it
 
   await logIn(page, PASSWORD);
   await expect(page).toHaveURL(/\/admin$/);
-  await page.goto("/admin/events/new");
-  await page.getByLabel("Título").fill(title);
-  // Click the visible switch: forcing a click on the hidden input can land on the sticky action bar.
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await expect(page.getByRole("switch", { name: /Publicado/ })).toBeChecked();
-  await publish(page);
+  await createEvent(page, { title }, { publish: true });
   await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
   expect(await publicTitles()).toContain(title);
 
   // Move to the trash: gone from the public content at once, and the toast offers to undo. Published and undated, the
-  // event is in the Pasados tab.
+  // event is under «Ya pasaron».
   await page.goto("/admin/events?vista=pasados");
   await page.getByRole("button", { name: `Mover a la papelera: ${title}` }).click();
   await page.getByRole("button", { name: "Sí, mover" }).click();
@@ -119,7 +105,7 @@ test("a published event moved to the trash leaves the public API, undo brings it
   await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
   expect(await publicTitles()).not.toContain(title);
 
-  // Undo restores it, but as a draft: still not public, and a draft is listed under Próximos.
+  // Undo restores it, but as a draft: still not public, and a draft is listed under «Lo que viene».
   await page.getByRole("button", { name: "Deshacer" }).click();
   await expect(page.getByRole("status").getByText("Restaurado como borrador.")).toBeVisible();
   await page.goto("/admin/events");
@@ -178,8 +164,8 @@ test("the emergency login is flagged on every page, as the session of the emerge
   const card = page.getByRole("region", { name: "Sesión: acceso de emergencia" });
 
   await expect(card).toBeVisible();
-  await expect(card).toContainText("Emergencia");
-  await expect(card).toHaveAccessibleDescription(/acceso de emergencia con contraseña/i);
+  await expect(card).toContainText("Acceso de emergencia");
+  await expect(card).toHaveAccessibleDescription(/contraseña de emergencia/i);
 
   await page.goto("/admin/sesiones");
   await expect(page.getByRole("region", { name: "Sesión: acceso de emergencia" })).toBeVisible();
@@ -198,9 +184,7 @@ test("an editor cannot open the admin-only pages, and an action refused for thei
 
   // As an admin: a published-then-trashed event waiting in the trash, and its permanent-delete confirmation open.
   await logInAsAdmin(page);
-  await page.goto("/admin/events/new");
-  await page.getByLabel("Título").fill(title);
-  await page.getByRole("button", { name: "Crear evento" }).click();
+  await createEvent(page, { title }, { publish: false });
   await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
   await page.goto("/admin/events");
   await page.getByRole("button", { name: `Mover a la papelera: ${title}` }).click();
@@ -214,7 +198,7 @@ test("an editor cannot open the admin-only pages, and an action refused for thei
   // The same page, the same button, but the browser now carries an editor's session: the action is refused.
   await actAsEditor(context);
   await page.getByRole("button", { name: "Sí, eliminar definitivamente" }).click();
-  await expect(page.getByText("No tiene permiso para realizar esta acción.")).toBeVisible();
+  await expect(page.getByText("No tienes permiso para hacer esto.")).toBeVisible();
 
   // Nothing changed: the event is still in the trash, and the editor has no delete-for-good button at all.
   await page.goto("/admin/papelera");
@@ -228,8 +212,8 @@ test("an editor cannot open the admin-only pages, and an action refused for thei
     await expect(page).toHaveURL(/\/admin\?acceso=restringido$/);
     await expect(page.getByText("Esa sección es solo para administradores.")).toBeVisible();
   }
-  await expect(page.getByRole("link", { name: "Usuarios" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Registro" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Equipo" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Historial" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Categorías del foro" })).toHaveCount(0);
 
   // Ajustes is open to the editor and lands on the first tab they can use, their sessions.
@@ -263,7 +247,7 @@ test("the users page invites by link instead of adding people, and the public in
   await page.getByRole("button", { name: "Crear invitación" }).click();
   await expect(page.getByText(/falta configurar AUTH_URL/)).toHaveCount(0);
   await expect(page.getByText("Invitación creada.")).toBeVisible();
-  await expect(page.getByLabel("Link de invitación")).toHaveValue(new RegExp(`^${BASE_URL}/invitacion/[A-Za-z0-9_-]{43}$`));
+  await expect(page.getByLabel("Enlace de invitación")).toHaveValue(new RegExp(`^${BASE_URL}/invitacion/[A-Za-z0-9_-]{43}$`));
   await expect(page.getByRole("heading", { name: "Invitaciones pendientes" })).toBeVisible();
 
   // Anyone may open an invitation link; an unknown one only says it is not valid, and is never indexed.
@@ -330,19 +314,12 @@ test("scheduled events: a future window reads Programado and stays out of the pu
 
   await logInAsAdmin(page);
 
-  await page.goto("/admin/events/new");
-  await page.getByLabel("Título").fill(scheduled);
-  await openSchedule(page);
-  await page.getByLabel("Publicar el").fill("2999-01-01T08:00");
-  // Click the visible switch: forcing a click on the hidden input can land on the sticky action bar.
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await expect(page.getByRole("switch", { name: /Publicado/ })).toBeChecked();
-  await publish(page);
+  await createEvent(page, { title: scheduled, publishAt: "2999-01-01T08:00" }, { publish: true });
   await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
   await openSchedule(page);
   await expect(page.getByLabel("Publicar el")).toHaveValue("2999-01-01T08:00");
 
-  // Published but not open yet: not public, and the list says why. Undated, it is in the Pasados tab.
+  // Published but not open yet: not public, and the list says why. Undated, it is under «Ya pasaron».
   expect(await publicTitles()).not.toContain(scheduled);
   await page.goto("/admin/events?vista=pasados");
   const row = page.getByRole("listitem").filter({ hasText: scheduled });
@@ -360,15 +337,7 @@ test("scheduled events: a future window reads Programado and stays out of the pu
   expect(await publicTitles()).toContain(scheduled);
 
   // A window that already closed: published, yet retired.
-  await page.goto("/admin/events/new");
-  await page.getByLabel("Título").fill(expired);
-  await openSchedule(page);
-  await page.getByLabel("Publicar el").fill("2019-01-01T08:00");
-  await page.getByLabel("Retirar el").fill("2020-01-01T08:00");
-  // Click the visible switch: forcing a click on the hidden input can land on the sticky action bar.
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await expect(page.getByRole("switch", { name: /Publicado/ })).toBeChecked();
-  await publish(page);
+  await createEvent(page, { title: expired, publishAt: "2019-01-01T08:00", unpublishAt: "2020-01-01T08:00" }, { publish: true });
   await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
 
   expect(await publicTitles()).not.toContain(expired);
@@ -385,7 +354,7 @@ test("a window that closes before it opens is refused with a message on the fiel
   await openSchedule(page);
   await page.getByLabel("Publicar el").fill("2030-02-01T08:00");
   await page.getByLabel("Retirar el").fill("2030-01-01T08:00");
-  await page.getByRole("button", { name: "Crear noticia" }).click();
+  await page.getByRole("button", { name: "Guardar" }).click();
 
   await expect(page.getByText("La fecha de retiro debe ser posterior a la de publicación.")).toBeVisible();
   await expect(page).toHaveURL(/\/admin\/news\/new$/);
@@ -420,10 +389,10 @@ test("a create on the full page of a short form lands on the full edit page, not
   await page.getByLabel("Palabra").fill("VOZ");
   await page.getByLabel("Título").fill(title);
   await page.getByLabel("Texto").fill("Texto");
-  await page.getByRole("button", { name: "Crear pilar" }).click();
+  await page.getByRole("button", { name: "Guardar" }).click();
 
   await expect(page).toHaveURL(/\/admin\/pillars\/[^/]+\/edit$/);
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Crear pilar" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Guardar", exact: true })).toHaveCount(0);
 });

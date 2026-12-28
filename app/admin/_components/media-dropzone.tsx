@@ -49,26 +49,26 @@ export function MediaDropzone({ title, rules, accept, multiple = false, disabled
       onDragLeave={drag(false)}
       onDrop={drag(false)}
       className={cn(
-        "relative grid cursor-pointer justify-items-center gap-1.5 rounded-control border-2 border-dashed border-foreground/45 bg-muted/55 px-4 py-5 text-center",
-        "transition-colors duration-150 ease-out hover:border-action hover:bg-foreground/8 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-sky",
-        "data-[dragging=true]:border-solid data-[dragging=true]:border-action data-[dragging=true]:bg-action/15",
-        invalid && "border-error/70",
+        "relative grid cursor-pointer justify-items-center gap-1.5 rounded-[1.25rem] border-2 border-dashed border-input bg-pale px-4 py-6 text-center",
+        "transition-colors duration-150 ease-out hover:border-action hover:bg-wash has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-ring",
+        "data-[dragging=true]:border-solid data-[dragging=true]:border-action data-[dragging=true]:bg-wash",
+        invalid && "border-danger",
         disabled && "pointer-events-none opacity-50",
       )}
     >
-      <Icon name={chosen ? "check" : "upload"} className="size-7" />
+      <Icon name={chosen ? "check" : "upload"} className="size-7 text-link" />
       {chosen ? (
         <span className="max-w-full">
-          <strong className="block truncate font-bold">{chosen.name}</strong>
-          <span className="font-mono text-xs text-mist">{chosen.size} · elija otra</span>
+          <strong className="block truncate font-semibold">{chosen.name}</strong>
+          <span className="text-[0.9375rem] text-muted-foreground">{chosen.size}. Elegir otra</span>
         </span>
       ) : (
         <span>
-          <strong className="font-bold">{title}</strong>
+          <strong className="font-semibold">{title}</strong>
           <span className="hidden md:inline"> {multiple ? "o arrastrarlas aquí" : "o arrastrarla aquí"}</span>
         </span>
       )}
-      <span id={rulesId} className="text-xs leading-snug text-mist">
+      <span id={rulesId} className="text-[0.9375rem] leading-snug text-muted-foreground">
         {rules}
       </span>
       <input

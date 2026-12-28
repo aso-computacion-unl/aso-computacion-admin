@@ -2,7 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState } from "react";
 
-import { Icon } from "@/components/icons";
+import { Icon, type IconName } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/interface/admin/action-result";
@@ -60,14 +60,14 @@ export function PublishedToggle({ label, isPublished, action }: PublishedToggleP
         aria-busy={pending || undefined}
         aria-label={`Publicado: ${label}`}
         onClick={toggle}
-        className="group inline-flex min-h-11 items-center min-[84rem]:min-w-34 gap-2.5 rounded pr-1 text-sm font-semibold text-mist transition-colors duration-150 ease-out hover:text-foreground aria-checked:text-foreground"
+        className="group inline-flex min-h-11 items-center min-w-37 gap-3 rounded-full pr-2 text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-checked:text-foreground"
       >
         <span
           aria-hidden="true"
           className={cn(
-            "relative block h-6 w-11 shrink-0 rounded-full border border-input bg-background transition-colors duration-200 ease-out",
-            "after:absolute after:top-0.5 after:left-0.5 after:size-[1.125rem] after:rounded-full after:bg-muted-foreground after:transition-[translate,background-color] after:duration-200 after:ease-(--ease-reveal) after:content-['']",
-            "group-aria-checked:border-action group-aria-checked:bg-action group-aria-checked:after:translate-x-5 group-aria-checked:after:bg-on-action",
+            "relative block h-8 w-13 shrink-0 rounded-full bg-input transition-colors duration-200 ease-out",
+            "after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-paper after:transition-[translate] after:duration-200 after:ease-(--ease-reveal) after:content-['']",
+            "group-aria-checked:bg-action group-aria-checked:after:translate-x-5",
             pending && "opacity-60",
           )}
         />
@@ -119,7 +119,7 @@ export function MoveButtons({ label, isFirst, isLast, position, total, action }:
   }
 
   return (
-    <div role="group" aria-label={`Orden: ${label}`} className="flex flex-wrap items-center gap-1">
+    <div role="group" aria-label={`Orden: ${label}`} className="flex flex-wrap items-center">
       <Button ref={up} variant="quiet" size="icon-sm" disabled={isFirst} aria-disabled={pending || undefined} onClick={() => move("up")}>
         <Icon name="up" />
         <span className="sr-only">Subir</span>
@@ -147,6 +147,8 @@ interface DeleteButtonProps {
   compactOnMobile?: boolean;
   /** The trigger is always just its icon (the word stays for assistive tech and as a tooltip): for a row's action area. */
   iconOnly?: boolean;
+  /** What the removal is, when it is not a deletion (closing a session). */
+  icon?: IconName;
   confirmLabel: string;
   note: string;
   /** Toast shown once the removal went through. */
@@ -163,6 +165,7 @@ export function DeleteButton({
   triggerClassName,
   compactOnMobile = true,
   iconOnly = false,
+  icon = "trash",
   confirmLabel,
   note,
   successMessage,
@@ -180,18 +183,18 @@ export function DeleteButton({
         aria-label={`${triggerLabel}: ${label}`}
         title={iconOnly ? triggerLabel : undefined}
         onClick={() => setConfirming(true)}
-        className={cn(iconOnly ? "min-w-10 px-0" : compactOnMobile && "max-sm:min-w-10 max-sm:px-0", triggerClassName)}
+        className={cn(iconOnly ? "min-w-11 px-0" : compactOnMobile && "max-sm:min-w-11 max-sm:px-0", triggerClassName)}
       >
-        <Icon name="trash" className="size-4" />
+        <Icon name={icon} className="size-4" />
         <span className={cn(iconOnly ? "sr-only" : compactOnMobile && "max-sm:sr-only")}>{triggerLabel}</span>
       </Button>
     );
   }
 
   return (
-    <div role="group" aria-label={`Confirmar: ${triggerLabel.toLowerCase()} ${label}`} className="grid basis-full gap-3 rounded-control bg-muted p-3 text-sm">
+    <div role="group" aria-label={`Confirmar: ${triggerLabel.toLowerCase()} ${label}`} className="grid basis-full gap-3 rounded-[1.25rem] bg-wash p-4">
       <p>
-        {warning} <span className="text-mist">{note}</span>
+        {warning} <span className="text-muted-foreground">{note}</span>
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="danger" size="sm" busy={pending} aria-disabled={pending || undefined} onClick={() => !pending && run(action, undefined, successMessage, undo && undoAction(undo, notify))}>
@@ -216,7 +219,7 @@ export function TrashButton(props: TrashButtonProps) {
       triggerLabel="Mover a la papelera"
       iconOnly
       confirmLabel="Sí, mover"
-      note="Podrá restaurarlo desde la papelera; volverá como borrador."
+      note="Puedes recuperarlo desde la papelera."
       successMessage="Movido a la papelera"
     />
   );

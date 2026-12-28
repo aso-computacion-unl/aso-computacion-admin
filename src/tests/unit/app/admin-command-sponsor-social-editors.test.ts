@@ -19,7 +19,7 @@ type Action = (previous: ActionResult | null, formData: FormData) => Promise<Act
 
 const ok: Action = async () => ({ success: true });
 
-const COMMAND: CommandFormValues = { command: "ayuda", description: "Lista los comandos", output: "Escriba un comando", isPublished: true };
+const COMMAND: CommandFormValues = { command: "ayuda", description: "Lista los comandos", output: "Escribe un comando", isPublished: true };
 const SPONSOR: SponsorFormValues = { name: "Acme", url: "https://acme.example", logoAlt: "Logo de Acme", isPublished: true };
 const SOCIAL: SocialFormValues = {
   platform: "instagram",
@@ -34,8 +34,8 @@ const LOGO = "https://res.cloudinary.com/demo/image/upload/v1/acme.png";
 
 const wrap = (form: ReturnType<typeof createElement>) => createElement(ToastProvider, null, form);
 
-const mountCommand = (action: Action = ok, initial: Partial<CommandFormValues> = {}, submitLabel = "Guardar cambios", note?: string) =>
-  mount(wrap(createElement(CommandForm, { action, submitLabel, note, initialValues: { ...COMMAND, ...initial } })));
+const mountCommand = (action: Action = ok, initial: Partial<CommandFormValues> = {}, submitLabel = "Guardar cambios") =>
+  mount(wrap(createElement(CommandForm, { action, submitLabel, initialValues: { ...COMMAND, ...initial } })));
 
 const mountSponsor = (action: Action = ok, initial: Partial<SponsorFormValues> = {}, props: { submitLabel?: string; hasLogo?: boolean; logoUrl?: string | null } = {}) =>
   mount(
@@ -50,8 +50,8 @@ const mountSponsor = (action: Action = ok, initial: Partial<SponsorFormValues> =
     ),
   );
 
-const mountSocial = (action: Action = ok, initial: Partial<SocialFormValues> = {}, submitLabel = "Guardar cambios", note?: string) =>
-  mount(wrap(createElement(SocialForm, { action, submitLabel, note, initialValues: { ...SOCIAL, ...initial } })));
+const mountSocial = (action: Action = ok, initial: Partial<SocialFormValues> = {}, submitLabel = "Guardar cambios") =>
+  mount(wrap(createElement(SocialForm, { action, submitLabel, initialValues: { ...SOCIAL, ...initial } })));
 
 const labelled = (host: HTMLElement, text: string) => [...host.querySelectorAll("label")].find((label) => label.textContent === text);
 const field = (host: HTMLElement, text: string) => host.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[id="${labelled(host, text)!.htmlFor}"]`)!;
@@ -79,28 +79,27 @@ describe("the command editor", () => {
     expect(host.textContent).not.toContain("Vista previa");
   });
 
-  it("lays out the content in a «Contenido» group and Publicado, the terminal preview and the one button in the publish panel", async () => {
-    const host = await mountCommand(ok, {}, "Crear comando", "Se agrega al final de la lista; luego puede moverlo.");
+  it("lays out the content in a «Contenido» group and Publicado, the preview and the one button in the publish panel", async () => {
+    const host = await mountCommand(ok, {}, "Crear comando");
     const content = group(host, "Contenido")!;
 
     for (const label of ["Comando", "Descripción", "Respuesta"]) expect(content.contains(field(host, label)), label).toBe(true);
     expect(publication(host)!.contains(switchNamed(host, "Publicado"))).toBe(true);
     expect(publication(host)!.contains(primary(host))).toBe(true);
-    expect(publication(host)!.textContent).toContain("Se agrega al final de la lista; luego puede moverlo.");
     expect(host.querySelectorAll('[role="switch"]')).toHaveLength(1);
     expect(stateRow(host).contains(switchNamed(host, "Publicado"))).toBe(true);
     expect(stateRow(host).className).toContain("order-first");
   });
 
-  it("previews the terminal and the help line in the panel while it is typed", async () => {
+  it("previews the command and its line in the help in the panel while it is typed", async () => {
     const host = await mountCommand();
-    const card = () => host.querySelector('[aria-label="Así se verá en la terminal del sitio"]')!.textContent;
+    const card = () => host.querySelector('[aria-label="Así se verá en la página"]')!.textContent;
 
-    expect(card()).toBe("Terminal❯ ayudaEscriba un comandoEn la ayuda: ayuda — Lista los comandos");
+    expect(card()).toBe("ComandosayudaEscribe un comandoayuda: Lista los comandos");
 
     await typeInto(field(host, "Respuesta"), "Use ayuda");
 
-    expect(card()).toBe("Terminal❯ ayudaUse ayudaEn la ayuda: ayuda — Lista los comandos");
+    expect(card()).toBe("ComandosayudaUse ayudaayuda: Lista los comandos");
   });
 
   it("keeps a short help for the command behind its \"?\"", async () => {
@@ -144,7 +143,7 @@ describe("the command editor", () => {
     expect(action).toHaveBeenCalledTimes(1);
   });
 
-  it("previews the terminal, lists the change and submits once with \"Sí, publicar\"", async () => {
+  it("previews the command, lists the change and submits once with \"Sí, publicar\"", async () => {
     const action = vi.fn(ok);
     const host = await mountCommand(action);
 
@@ -152,13 +151,13 @@ describe("the command editor", () => {
     await click(primary(host));
 
     expect(action).not.toHaveBeenCalled();
-    expect(site().textContent).toContain("❯ ayuda");
+    expect(site().textContent).toContain("ayuda");
     expect(site().textContent).toContain("Use ayuda");
-    expect(site().textContent).toContain("En la ayuda: ayuda — Lista los comandos");
-    expect(changes()).toEqual(["Respuesta: Escriba un comando → Use ayuda"]);
+    expect(site().textContent).toContain("ayuda: Lista los comandos");
+    expect(changes()).toEqual(["Respuesta: Escribe un comando → Use ayuda"]);
 
     await click(version("before"));
-    expect(site().textContent).toContain("Escriba un comando");
+    expect(site().textContent).toContain("Escribe un comando");
     expect(site().textContent).not.toContain("Use ayuda");
 
     const confirm = inDialog("Sí, publicar");
@@ -169,7 +168,7 @@ describe("the command editor", () => {
     expect(action).toHaveBeenCalledTimes(1);
     expect((action.mock.calls[0]![1] as FormData).get("output")).toBe("Use ayuda");
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Publicado. El sitio se actualiza en un minuto.");
+    expect(host.textContent).toContain("Publicado. Se verá en la página en un minuto.");
   });
 
   it("shows the errors instead of the preview when the form is invalid", async () => {
@@ -180,7 +179,7 @@ describe("the command editor", () => {
     await click(primary(host));
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
     expect(action).not.toHaveBeenCalled();
   });
 });
@@ -199,7 +198,6 @@ describe("the sponsor editor", () => {
     const host = await mountSponsor();
     const sponsor = group(host, "Aliado")!;
 
-    expect(sponsor.textContent).toContain("Cómo aparece en la sección Aliados");
     for (const label of ["Nombre", "Enlace (opcional)", "Descripción del logo"]) expect(sponsor.contains(field(host, label)), label).toBe(true);
     expect(sponsor.contains(switchNamed(host, "Publicado"))).toBe(false);
     expect(publication(host)).toBeNull();
@@ -208,7 +206,7 @@ describe("the sponsor editor", () => {
   it("still says why a sponsor without a logo cannot be published", async () => {
     const host = await mountSponsor(ok, { isPublished: false, logoAlt: "" }, { hasLogo: false, logoUrl: null });
 
-    expect(host.textContent).toContain("Sin logo no se puede publicar");
+    expect(host.textContent).toContain("Primero agrega el logo.");
   });
 
   it("shows its counters only near the limit", async () => {
@@ -280,18 +278,18 @@ describe("the sponsor editor", () => {
   });
 
   it("closes the preview when the server refuses a sponsor without a logo, so the error is in sight", async () => {
-    const host = await mountSponsor(async () => ({ fieldErrors: { logo: "Suba un logo antes de publicar." } }), { isPublished: false, logoAlt: "" }, { hasLogo: false, logoUrl: null });
+    const host = await mountSponsor(async () => ({ fieldErrors: { logo: "Sube un logo antes de publicar." } }), { isPublished: false, logoAlt: "" }, { hasLogo: false, logoUrl: null });
 
     await click(switchNamed(host, "Publicado"));
     await click(primary(host));
     await click(version("before"));
-    expect(dialog()!.textContent).toContain("Todavía no está en el sitio");
+    expect(dialog()!.textContent).toContain("Todavía no está en la página");
 
     await click(inDialog("Sí, publicar"));
     await settle();
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Suba un logo antes de publicar.");
+    expect(host.textContent).toContain("Sube un logo antes de publicar.");
   });
 });
 
@@ -305,13 +303,12 @@ describe("the social link editor", () => {
   });
 
   it("lays out the content in a «Contenido» group and Publicada, the preview and the one button in the publish panel", async () => {
-    const host = await mountSocial(ok, {}, "Agregar red", "Se agrega al final de la lista; luego puede moverla.");
+    const host = await mountSocial(ok, {}, "Agregar red");
     const content = group(host, "Contenido")!;
 
     for (const label of ["Red", "Nombre", "Usuario", "Enlace"]) expect(content.contains(field(host, label)), label).toBe(true);
     expect(publication(host)!.contains(switchNamed(host, "Publicada"))).toBe(true);
     expect(publication(host)!.contains(primary(host))).toBe(true);
-    expect(publication(host)!.textContent).toContain("Se agrega al final de la lista; luego puede moverla.");
     expect(host.querySelectorAll('[role="switch"]')).toHaveLength(1);
     expect(stateRow(host).contains(switchNamed(host, "Publicada"))).toBe(true);
     expect(stateRow(host).className).toContain("order-first");
@@ -319,7 +316,7 @@ describe("the social link editor", () => {
 
   it("previews the link in the panel while it is typed", async () => {
     const host = await mountSocial();
-    const card = () => host.querySelector('[aria-label="Así se verá en el sitio"]')!.textContent;
+    const card = () => host.querySelector('[aria-label="Así se verá en la página"]')!.textContent;
 
     expect(card()).toBe("RedesInstagram@aso");
 

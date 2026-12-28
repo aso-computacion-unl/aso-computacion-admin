@@ -22,7 +22,7 @@ export default async function EditFaqPage({ params }: EditFaqPageProps) {
   return (
     <FormLayout
       backHref="/admin/faqs"
-      backLabel="Volver a preguntas"
+      backLabel="Preguntas"
       title={faq.question}
       status={recordStatus(faq.isPublished, "f")}
     >

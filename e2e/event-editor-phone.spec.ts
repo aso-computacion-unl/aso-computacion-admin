@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { answerNewEvent, createEvent } from "./new-event";
+
 /*
  * The event editor on a phone: the content first, then the «Publicación» panel, and the save bar always in reach
- * above the tab bar, with nothing wider than the screen. The same form serves Eventos (new and edit) and Inscripciones (new).
+ * above the tab bar, with nothing wider than the screen. A new event asks one question at a time.
  * On the edit page the page owns the columns (08): Fotos follows the content, then «Publicación», then Inscripción.
  */
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
@@ -37,7 +39,7 @@ async function expectFitsAPhone(page: Page, { submitLabel, segmented }: { submit
   // Publicado/Destacado first, under the title and in the first screen; then the content; then «Publicación» (preview
   // and schedule). All read in one go, so a scroll between them cannot skew it.
   const order = await page.evaluate(() => {
-    const content = document.querySelector("form > section")!.getBoundingClientRect();
+    const content = document.querySelector("form > .ad-stack")!.getBoundingClientRect();
     const state = document.querySelector('[data-slot="publish-state"]')!.getBoundingClientRect();
     const panel = document.querySelector('[data-slot="publish-side"] section')!.getBoundingClientRect();
 
@@ -53,8 +55,8 @@ async function expectFitsAPhone(page: Page, { submitLabel, segmented }: { submit
 
     expect(
       await cells.evaluate((element) => {
-        const outer = element.closest("form > section")!.getBoundingClientRect();
-        const labels = [...element.querySelectorAll<HTMLElement>("label > span")];
+        const outer = element.closest(".ad-sheet")!.getBoundingClientRect();
+        const labels = [...element.querySelectorAll<HTMLElement>("label")];
 
         return (
           element.getBoundingClientRect().right <= outer.right + 0.5 &&
@@ -80,7 +82,7 @@ async function expectFitsAPhone(page: Page, { submitLabel, segmented }: { submit
   for (const target of targets) expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
   // The preview card keeps every line, the registration chip included, inside the panel.
-  const preview = page.getByRole("group", { name: "Así se verá en la línea de tiempo" });
+  const preview = page.getByRole("group", { name: "Así se verá en la página" });
   expect(await preview.evaluate((card) => [...card.children].every((line) => line.getBoundingClientRect().right <= card.getBoundingClientRect().right + 0.5))).toBe(true);
 
   // The save bar is in reach at the top of the page and halfway down it.
@@ -90,40 +92,40 @@ async function expectFitsAPhone(page: Page, { submitLabel, segmented }: { submit
   await expectSaveBarInReach(page, submitLabel);
 }
 
-test("a new event fits a phone, with the save bar in reach above the tab bar", async ({ page }) => {
-  await logInAsAdmin(page);
-  await page.goto("/admin/events/new", { waitUntil: "networkidle" });
-  // The registration group adds «Quién se inscribe» and the chip in the preview.
-  await page.getByRole("radio", { name: "Evento con inscripción", exact: true }).check();
-  await page.getByLabel("Lugar").fill("Laboratorio de redes del bloque de Computación, segundo piso");
+for (const [name, path, registration] of [
+  ["a new event", "/admin/events/new", { mode: "open", capacity: 120 }],
+  ["a new event with registration", "/admin/registrations/new", { mode: "unl", capacity: 120, deadline: "2099-11-20T18:00" }],
+] as const) {
+  test(`${name} fits a phone on each of its questions, with the next step in reach above the tab bar`, async ({ page }) => {
+    await logInAsAdmin(page);
+    await page.goto(path, { waitUntil: "networkidle" });
 
-  await expectFitsAPhone(page, { submitLabel: /Crear evento/, segmented: ["Tipo de evento", "Tipo", "Tipo de fecha", "Quién se inscribe"] });
-});
+    const fits = async (submitLabel: RegExp) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await expectSaveBarInReach(page, submitLabel);
+    };
 
-test("a new registration fits a phone, with the save bar in reach above the tab bar", async ({ page }) => {
-  await logInAsAdmin(page);
-  await page.goto("/admin/registrations/new", { waitUntil: "networkidle" });
-  await page.getByLabel("Cupos").fill("120");
-  await page.getByLabel("Cierre", { exact: true }).fill("2099-11-20T18:00");
-
-  await expectFitsAPhone(page, { submitLabel: /Crear inscripción/, segmented: ["Tipo", "Tipo de fecha", "Quién se inscribe"] });
-});
+    await fits(/Continuar/);
+    await answerNewEvent(page, { title: "Taller de redes", date: "2099-11-28", lugar: "Laboratorio de redes del bloque de Computación, segundo piso", registration }, null);
+    await fits(/Publicar ahora/);
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "¿Hay que inscribirse?" })).toBeVisible();
+    await fits(/Continuar/);
+  });
+}
 
 test("an event's edit page fits a phone, with the save bar in reach above the tab bar", async ({ page }) => {
   await logInAsAdmin(page);
-  await page.goto("/admin/events/new", { waitUntil: "networkidle" });
-  await page.getByLabel("Título").fill(`E2E editor celular ${Date.now()}`);
-  await page.getByLabel("Fecha", { exact: true }).fill("2099-11-28");
-  await page.getByRole("button", { name: "Crear evento" }).click();
-  await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit/);
+  await createEvent(page, { title: `E2E editor celular ${Date.now()}`, date: "2099-11-28" }, { publish: false });
   await page.goto(new URL(page.url()).pathname, { waitUntil: "networkidle" });
 
-  await expectFitsAPhone(page, { submitLabel: /Guardar cambios/, segmented: ["Tipo", "Tipo de fecha"] });
+  await expectFitsAPhone(page, { submitLabel: /Guardar cambios/, segmented: ["Tipo", "¿Ya tienen el día?"] });
 
   // Content, Fotos, Inscripción, «Publicación»: read in one go. Fotos stays outside the event's form (no nested forms).
   const order = await page.evaluate(() => {
     const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-    const content = box("form > section");
+    const content = box("form > .ad-stack");
     const photos = box("#fotos");
     const panel = box('[data-slot="publish-side"] section');
     const registration = box("#inscripciones");

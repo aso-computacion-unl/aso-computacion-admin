@@ -21,7 +21,7 @@ export function UserRoleSelect({ id, name, role }: { id: string; name: string; r
   const message = resultMessage(result);
 
   return (
-    <div className="grid gap-1">
+    <div className="grid w-full gap-1 sm:w-52">
       <Select
         aria-label={`Rol de ${name}`}
         value={shownRole({ stored: role, choice, pending })}
@@ -56,11 +56,11 @@ export function UserActiveControl({ id, name, active }: { id: string; name: stri
       <DeleteButton
         label={name}
         warning={`«${name}» ya no podrá entrar y se cerrarán todas sus sesiones.`}
-        note="Podrá volver a activarlo cuando quiera."
-        triggerLabel="Desactivar"
-        triggerClassName="sm:min-w-32"
-        confirmLabel="Sí, desactivar"
-        successMessage="Usuario desactivado."
+        note="Puedes devolverle el acceso cuando quieras."
+        triggerLabel="Quitar acceso"
+        compactOnMobile={false}
+        confirmLabel="Sí, quitar"
+        successMessage="Ya no entra al panel."
         action={() => setUserActive(id, false)}
       />
     );
@@ -68,9 +68,9 @@ export function UserActiveControl({ id, name, active }: { id: string; name: stri
 
   return (
     <>
-      <Button variant="line" size="sm" className="sm:min-w-32" busy={pending} aria-label={`Reactivar: ${name}`} aria-disabled={pending || undefined} onClick={() => !pending && run(() => setUserActive(id, true), undefined, "Usuario reactivado.")}>
+      <Button variant="line" size="sm" busy={pending} aria-label={`Dar acceso: ${name}`} aria-disabled={pending || undefined} onClick={() => !pending && run(() => setUserActive(id, true), undefined, "Ya puede entrar.")}>
         <Icon name="undo" className="size-4" />
-        Reactivar
+        Dar acceso
       </Button>
       {message ? <FieldError>{message}</FieldError> : null}
     </>

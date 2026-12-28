@@ -88,7 +88,7 @@ test("an editor sees each member with name, email, status and dates, and can rea
 test("searching finds a member by name or by email, says when nobody matches and clears the search", async ({ page }) => {
   await page.goto(LIST);
   await page.getByRole("searchbox", { name: "Buscar por nombre o correo" }).fill("marta activa");
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("search").getByRole("button", { name: "Buscar" }).click();
 
   await expect(page).toHaveURL(/\?q=marta\+activa$/);
   await expect(rows(page)).toHaveCount(1);

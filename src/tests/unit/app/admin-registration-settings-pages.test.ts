@@ -9,8 +9,8 @@ vi.mock("@/interface/admin/event-registrations/actions", () => ({ updateEventReg
 vi.mock("@/interface/admin/events/actions", () => ({ createEventWithRegistration: createEventWithRegistrationMock }));
 // The event form has its own tests (admin-event-editor.test.ts); here it shows what the page hands it.
 vi.mock("../../../../app/admin/events/_components/event-form", () => ({
-  EventForm: ({ action, fixedKind, submitLabel }: Record<string, unknown>) =>
-    createElement("form", { "data-event-form": "", "data-fixed-kind": String(fixedKind), "data-action": action === createEventWithRegistrationMock ? "createEventWithRegistration" : "other" }, submitLabel as string),
+  EventForm: ({ action, fixedKind }: Record<string, unknown>) =>
+    createElement("form", { "data-event-form": "", "data-fixed-kind": String(fixedKind), "data-action": action === createEventWithRegistrationMock ? "createEventWithRegistration" : "other" }),
 }));
 // The form has its own tests; here it shows what the page hands it.
 vi.mock("../../../../app/admin/registrations/_components/registration-form", () => ({
@@ -40,10 +40,9 @@ describe("creating a registration (event-kinds S3, S4)", () => {
   it("is one form for a new event with its registration, the kind already fixed: no event to pick", async () => {
     const html = await renderNew();
 
-    expect(html).toMatch(/<h1[^>]*>Crear inscripción<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Crear una actividad con inscripción<\/h1>/);
     expect(html).toContain('data-fixed-kind="registration"');
     expect(html).toContain('data-action="createEventWithRegistration"');
-    expect(html).toContain(">Crear inscripción</form>");
     expect(html).toContain('href="/admin/registrations"');
     expect(html).not.toContain("?evento=");
     expect(eventMock).not.toHaveBeenCalled();
@@ -59,7 +58,7 @@ describe("editing a registration", () => {
     const html = await renderEdit();
 
     expect(eventMock).toHaveBeenCalledWith("e1");
-    expect(html).toMatch(/<h1[^>]*>Configurar inscripción<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*>Cupos y cierre<\/h1>/);
     expect(html).toContain("Taller de Git");
     expect(html).toContain('href="/admin/events/e1/edit"');
     expect(html).toContain('href="/admin/registrations?evento=e1"');

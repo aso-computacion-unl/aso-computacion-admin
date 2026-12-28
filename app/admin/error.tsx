@@ -20,11 +20,11 @@ export default function AdminError({ error, retry }: AdminErrorProps) {
   }, [error]);
 
   return (
-    <div role="alert" className="mx-auto mt-8 grid max-w-xl justify-items-center gap-4 border-t-2 border-dashed border-signal pt-5 text-center">
-      <h1 className="font-display text-[2rem] leading-[1.1]">Algo salió mal</h1>
-      <p className="text-mist">No pudimos cargar esta página. Sus cambios guardados no se perdieron. Intente nuevamente en unos segundos.</p>
-      {error.digest ? <p className="font-mono text-[0.8125rem] text-mist">Código: {error.digest}</p> : null}
-      <Button onClick={retry}>Reintentar</Button>
+    <div role="alert" className="ad-sheet mx-auto grid max-w-xl justify-items-center gap-4 py-10! text-center">
+      <h1 className="font-display text-[clamp(1.75rem,2.3vw,2.5rem)] leading-[1.1]">Algo salió mal</h1>
+      <p className="text-muted-foreground">No pudimos cargar esta página. Lo que guardaste sigue ahí.</p>
+      {error.digest ? <p className="text-[0.9375rem] text-muted-foreground">Código: {error.digest}</p> : null}
+      <Button onClick={retry}>Probar de nuevo</Button>
     </div>
   );
 }

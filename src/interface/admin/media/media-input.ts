@@ -11,7 +11,7 @@ const isWellFormed = (id: string) => id.length <= PUBLIC_ID_MAX_LENGTH && PUBLIC
 
 export type OrphanDeleteResult = { error: string; results?: undefined } | { results: BulkItemResult[]; error?: undefined };
 
-export const ORPHAN_IDS_MESSAGE = `Elija entre 1 y ${ORPHAN_DELETE_MAX} imágenes.`;
+export const ORPHAN_IDS_MESSAGE = `Elige entre 1 y ${ORPHAN_DELETE_MAX} imágenes.`;
 
 /** A list of 1..ORPHAN_DELETE_MAX well-formed image ids. Repeats are dropped (order kept); anything else null. */
 export function parseOrphanIds(value: unknown): string[] | null {
@@ -28,7 +28,7 @@ const OUTCOME_ERROR: Record<Exclude<OrphanOutcome, "deleted">, string> = {
   not_managed: "Está en una carpeta que esta revisión no cubre, no se eliminó.",
   too_recent: "Se subió hace menos de 24 horas: puede estar en uso todavía.",
   in_use: "Ahora se usa en un contenido, no se eliminó.",
-  failed: "No se pudo eliminar. Intente nuevamente.",
+  failed: "No se pudo eliminar. Inténtalo de nuevo.",
 };
 
 export function outcomeResult(publicId: string, outcome: OrphanOutcome): BulkItemResult {

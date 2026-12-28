@@ -13,7 +13,7 @@ const ITEMS = [
 ];
 
 const row = (item: { id: string; label: string }, index: number) =>
-  createElement(OrderedRow, { key: item.id, id: item.id, published: true, position: index + 1, label: item.label, editHref: `/x/${item.id}`, toggle: null, remove: null }, createElement("h2", null, item.label));
+  createElement(OrderedRow, { key: item.id, id: item.id, position: index + 1, label: item.label, editHref: `/x/${item.id}`, toggle: null, remove: null }, createElement("h2", null, item.label));
 
 const list = (enabled: boolean, items = ITEMS) =>
   renderToStaticMarkup(createElement(ReorderableList, { kind: "faq", items, offset: 0, total: items.length, enabled, label: "Preguntas" }, items.map(row)));
@@ -56,7 +56,7 @@ describe("ReorderableList", () => {
   it("finds a row by its id when the key is lost on the way from the server", () => {
     // In development the server streams rows past the first few as separate chunks, and the browser hands them over
     // with an index key (".3") instead of their id: a list keyed by key alone silently lost them.
-    const unkeyed = ITEMS.map((item, index) => createElement(OrderedRow, { id: item.id, published: true, position: index + 1, label: item.label, editHref: `/x/${item.id}`, toggle: null, remove: null }, createElement("h2", null, item.label)));
+    const unkeyed = ITEMS.map((item, index) => createElement(OrderedRow, { id: item.id, position: index + 1, label: item.label, editHref: `/x/${item.id}`, toggle: null, remove: null }, createElement("h2", null, item.label)));
     const html = renderToStaticMarkup(createElement(ReorderableList, { kind: "faq", items: ITEMS, offset: 0, total: ITEMS.length, enabled: true, label: "Preguntas" }, ...unkeyed));
 
     expect(html).toContain("Primera");

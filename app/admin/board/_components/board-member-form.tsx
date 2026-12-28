@@ -39,9 +39,9 @@ export function BoardMemberForm({ action, submitLabel, initialValues = EMPTY_BOA
 
   return (
     <form ref={formRef} onSubmit={publishing ? publish.ask : handleSubmit} noValidate className="grid">
-      <div className="grid gap-10">
+      <div className="grid gap-8">
         {/* Spans by data type: name and role are short text (6 + 6), the photo's description a full row. */}
-        <EditorGroup title="Contenido" purpose="Cómo aparece en la directiva">
+        <EditorGroup title="Contenido">
           <Field label="Nombre" count={{ length: values.name.length, max: 60 }} error={errors.name} className={SPAN.text}>
             {(control) => <Input {...control} {...bind("name")} required maxLength={60} />}
           </Field>
@@ -58,7 +58,7 @@ export function BoardMemberForm({ action, submitLabel, initialValues = EMPTY_BOA
           <div className={cn("grid gap-1", SPAN.row)}>
             <SwitchField
               label="Publicado"
-              description={hasPhoto ? undefined : "Sin foto no se puede publicar: suba la foto primero."}
+              description={hasPhoto ? undefined : "Primero agrega la foto."}
               {...toggle("isPublished")}
               aria-describedby={errors.photo ? photoErrorId : undefined}
               aria-invalid={errors.photo ? true : undefined}
@@ -68,7 +68,7 @@ export function BoardMemberForm({ action, submitLabel, initialValues = EMPTY_BOA
         </EditorGroup>
       </div>
       <ActionBar className="mt-6" status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}>
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} />
       </ActionBar>
       {publish.open ? (
         <PublishPreview

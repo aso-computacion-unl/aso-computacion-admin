@@ -18,7 +18,7 @@ export const NEWS_PUBLISH_FIELDS: readonly PublishField<NewsFormValues>[] = [
   { name: "publishedAt", label: "Fecha de publicación", format: (values) => (values.publishedAt ? formatEventDate(values.publishedAt) : "Hoy") },
   { name: "publishAt", label: "Publicar el" },
   { name: "unpublishAt", label: "Retirar el" },
-  { name: "slug", label: "Identificador" },
+  { name: "slug", label: "Dirección" },
 ];
 
 interface NewsPreviewProps {
@@ -42,7 +42,7 @@ function renderInline(nodes: InlineNode[]): ReactNode[] {
         return <em key={index}>{renderInline(node.children)}</em>;
       case "link":
         return (
-          <a key={index} href={node.href} target="_blank" rel="noopener noreferrer" className="text-sky underline underline-offset-4">
+          <a key={index} href={node.href} target="_blank" rel="noopener noreferrer" className="text-link underline underline-offset-4">
             {renderInline(node.children)}
           </a>
         );
@@ -57,15 +57,15 @@ export function NewsPreview({ values, cover, changed }: NewsPreviewProps) {
 
   return (
     <>
-      <SiteSection number="01">Novedades</SiteSection>
-      <article className="grid gap-3 rounded-control border border-paper-ring p-5">
+      <SiteSection>Novedades</SiteSection>
+      <article className="grid gap-3 rounded-[1.25rem] bg-pale p-5">
         {cover ? (
           // Remote Cloudinary asset, requested at thumbnail size; a plain <img> is enough in the admin.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumbnailUrl(cover.url, 400, 267)} alt={values.coverAlt} loading="lazy" decoding="async" width={cover.width} height={cover.height} className="aspect-3/2 w-full max-w-md rounded-xs object-cover" />
+          <img src={thumbnailUrl(cover.url, 400, 267)} alt={values.coverAlt} loading="lazy" decoding="async" width={cover.width} height={cover.height} className="aspect-3/2 w-full max-w-md rounded-xl object-cover" />
         ) : null}
         {date ? (
-          <p className="font-mono text-xs font-semibold text-sky tabular-nums">
+          <p className="text-xs font-semibold text-link tabular-nums">
             <Changed on={changed.has("publishedAt")}>{date}</Changed>
           </p>
         ) : null}
@@ -75,7 +75,7 @@ export function NewsPreview({ values, cover, changed }: NewsPreviewProps) {
           </h3>
         ) : null}
         {values.summary.trim() ? (
-          <p className="text-mist wrap-anywhere">
+          <p className="text-muted-foreground wrap-anywhere">
             <Changed on={changed.has("summary")}>{values.summary}</Changed>
           </p>
         ) : null}
@@ -85,7 +85,7 @@ export function NewsPreview({ values, cover, changed }: NewsPreviewProps) {
               block.type === "paragraph" ? (
                 <p key={index}>{renderInline(block.children)}</p>
               ) : (
-                <ul key={index} className="grid list-disc gap-1 pl-5 marker:text-sky">
+                <ul key={index} className="grid list-disc gap-1 pl-5 marker:text-link">
                   {block.items.map((item, itemIndex) => (
                     <li key={itemIndex}>{renderInline(item)}</li>
                   ))}
@@ -104,9 +104,9 @@ export function NewsCardPreview({ values }: { values: NewsFormValues }) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(values.publishedAt) ? formatEventDate(values.publishedAt) : "Hoy";
 
   return (
-    <CardPreview label="Así se verá en Novedades" section={`Novedades · ${date}`}>
+    <CardPreview label="Así se verá en Novedades" section={date}>
       <b className="leading-[1.3] wrap-anywhere">{values.title || "Sin título"}</b>
-      {values.summary.trim() ? <p className="line-clamp-3 text-sm text-mist wrap-anywhere">{values.summary}</p> : null}
+      {values.summary.trim() ? <p className="line-clamp-3 text-sm text-muted-foreground wrap-anywhere">{values.summary}</p> : null}
     </CardPreview>
   );
 }

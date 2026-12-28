@@ -5,26 +5,22 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "../../../../app/admin");
 const RAW_STYLES = [
-  "text-lg font-bold",
-  "text-[0.8125rem] font-bold tracking-[0.04em] text-mist uppercase",
+  "text-[1.3125rem] font-semibold",
+  "text-[1.3125rem] leading-tight font-semibold",
 ];
 
 const SCREENS = [
-  // The home's headings live in its parts: the tiers and cards, and the quick actions card.
-  "_components/dashboard-parts.tsx",
-  "_components/quick-actions.tsx",
+  "page.tsx",
+  "_components/editor-split.tsx",
   "_components/single-image-panel.tsx",
   "events/page.tsx",
   "events/_components/photo-gallery.tsx",
   "papelera/page.tsx",
+  "registro/page.tsx",
+  "sesiones/page.tsx",
   "usuarios/page.tsx",
   "registrations/_components/event-list.tsx",
   "registrations/_components/people-pane.tsx",
-  "pillars/page.tsx",
-  "board/page.tsx",
-  "sponsors/page.tsx",
-  "news/page.tsx",
-  "socials/page.tsx",
 ];
 
 describe("section headings", () => {

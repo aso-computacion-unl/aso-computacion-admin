@@ -8,11 +8,13 @@ export function RevokeInviteButton({ id, email }: { id: string; email: string })
   return (
     <DeleteButton
       label={`invitación de ${email}`}
-      triggerLabel="Revocar"
-      confirmLabel="Sí, revocar"
-      warning={`El link enviado a ${email} dejará de funcionar.`}
-      note="Podrá crear otra invitación cuando quiera."
-      successMessage="Invitación revocada."
+      triggerLabel="Anular"
+      compactOnMobile={false}
+      triggerClassName="-ml-3"
+      confirmLabel="Sí, anular"
+      warning={`El enlace de ${email} dejará de funcionar.`}
+      note="Puedes crear otra cuando quieras."
+      successMessage="Invitación anulada."
       action={() => revokeAdminInvite(id)}
     />
   );

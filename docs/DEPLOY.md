@@ -112,24 +112,24 @@ Use a password manager to store the password and share it with the board. A long
 
 Change `ADMIN_PASSWORD` in Vercel and redeploy. What that does:
 
-- **Existing sessions are not affected by the password.** Every session is a row in the database; to cut someone off at once, revoke it in **Sesiones activas** (an admin sees everyone's, including emergency ones) or deactivate the user in **Usuarios**.
+- **Existing sessions are not affected by the password.** Every session is a row in the database; to cut someone off at once, revoke it in **Mis sesiones** (an admin sees everyone's, including emergency ones) or deactivate the user in **Equipo**.
 - **"Known device" cookies stop matching** (they carry a fingerprint of the password), so those browsers fall back to the per-IP login throttle until their next login. That is harmless; it only affects the throttle.
 - Rotating `ADMIN_SECRET` invalidates every session cookie and every device cookie at once: everyone, including you, logs in again.
 
 ## 4a. Sign-in with Google, users and roles
 
-People log in with their Google account; only emails on the **Usuarios** list get in, with the role they were given. New people are added by invitation (see "Inviting people" below).
+People log in with their Google account; only emails on the **Equipo** list get in, with the role they were given. New people are added by invitation (see "Inviting people" below).
 
 | Role | Can |
 |------|-----|
 | `EDITOR` | Create, edit, publish, reorder, move to the trash and restore content; see and close their own sessions. |
-| `ADMIN` | Everything an editor can, plus: the site texts (**Sitio**), delete for good from the trash, **Usuarios**, other people's sessions, and the **Registro de cambios** (audit log). |
+| `ADMIN` | Everything an editor can, plus: the site texts (**La página → Textos**), delete for good from the trash, **Equipo**, other people's sessions, and the **Historial** (audit log). |
 
 The role is checked on the server in every action (and on every page read), against the database: demoting, deactivating or revoking takes effect on the person's next request. The last active admin can be neither demoted nor deactivated.
 
 ### Inviting people
 
-An `ADMIN` adds someone in **Usuarios → Invitar a una persona**: enter their email and a role (`EDITOR` or `ADMIN`). The app shows a link (`<AUTH_URL>/invitacion/<token>`) once; copy it and send it by any channel. There is no email sending yet. The person opens it, signs in with Google, and only then does their user exist.
+An `ADMIN` adds someone in **Equipo → Invitar a una persona**: enter their email and a role (`EDITOR` or `ADMIN`). The app shows a link (`<AUTH_URL>/invitacion/<token>`) once; copy it and send it by any channel. There is no email sending yet. The person opens it, signs in with Google, and only then does their user exist.
 
 - The link is **single use**, **expires after 7 days**, and is **bound to that email**: a Google account with a different email, or an unverified one, is refused (the page only says the invitation is not valid, never why).
 - The database keeps only a SHA-256 hash of the token, so a leaked database does not leak working links, and the link cannot be shown again: if it is lost, create another invitation (a new one for the same email revokes the older pending one).
@@ -161,7 +161,7 @@ If Google says "No pudimos verificar tu cuenta de Google. Intenta de nuevo en un
 
 1. Apply the migration (see "The users, sessions and audit migration" in section 8) **before** deploying this version.
 2. Deploy with the Google variables **unset**: login is the shared password, exactly as before, but each login is now a revocable session (listed as "emergencia") and the page shows a warning banner.
-3. Set the Google variables and `ADMIN_BOOTSTRAP_EMAILS`, redeploy, and log in with Google. Your first login creates your ADMIN user. Invite the rest of the board from **Usuarios** (see "Inviting people").
+3. Set the Google variables and `ADMIN_BOOTSTRAP_EMAILS`, redeploy, and log in with Google. Your first login creates your ADMIN user. Invite the rest of the board from **Equipo** (see "Inviting people").
 4. Once Google works, the password login switches off by itself (it needs `BREAK_GLASS_PASSWORD_LOGIN=1` from then on), and every emergency session still open is rejected at its next request.
 
 ### Emergency procedure (break-glass)
@@ -170,7 +170,7 @@ Use it only when Google login is unavailable (Google outage, a mistyped redirect
 
 1. In Vercel set `BREAK_GLASS_PASSWORD_LOGIN=1` and redeploy. `/login` then shows **Acceso de emergencia**.
 2. Log in with `ADMIN_PASSWORD`. You act as a synthetic admin ("Acceso de emergencia"); a warning banner shows on every page, and the login is written to the audit log.
-3. Fix the cause (for example add or reactivate a user in **Usuarios**), then **log out**, remove `BREAK_GLASS_PASSWORD_LOGIN` and redeploy. Switching it off also invalidates any emergency session still open. Rotate `ADMIN_PASSWORD` if more people than you saw it.
+3. Fix the cause (for example add or reactivate a user in **Equipo**), then **log out**, remove `BREAK_GLASS_PASSWORD_LOGIN` and redeploy. Switching it off also invalidates any emergency session still open. Rotate `ADMIN_PASSWORD` if more people than you saw it.
 
 ## 4b. Student forum (`/foro`)
 
@@ -289,7 +289,7 @@ What never leaves the server: `sendDefaultPii` is off, and a `beforeSend` scrubb
 
 - A wrong or missing variable shows up in the Vercel function logs, never on screen: `ADMIN_PASSWORD is not set...`, `ADMIN_SECRET is invalid...`. If nobody can log in right after a deploy, read the logs first.
 - Failed deletes in Cloudinary never fail an admin action; the leftover `publicId`s are logged and can be removed in the Cloudinary console. Cloudinary assets are destroyed only when an item is deleted for good from the trash, never when it is moved there.
-- The dashboard shows the outcome of the last landing rebuild request ("Último despliegue"). A failure there means the content is saved but the site was not asked to rebuild: wait for the daily cron or save another change. Check `CLOUDFLARE_DEPLOY_HOOK_URL` if it keeps failing. Remember to run `prisma migrate deploy` (the `DeployStatus` table) before the first deploy that includes this.
+- The home shows the outcome of the last landing rebuild request («La página»). A failure there means the content is saved but the site was not asked to rebuild: wait for the daily cron or save another change. Check `CLOUDFLARE_DEPLOY_HOOK_URL` if it keeps failing. Remember to run `prisma migrate deploy` (the `DeployStatus` table) before the first deploy that includes this.
 - The login throttle lives in the database (table `LoginAttempt`), so it holds across Vercel instances. The password login and the Google callback spend the same throttle.
 - Sessions live in the `Session` table (24 h, revocable). Only a keyed hash of the client address and a shortened user agent are stored. Old rows are not purged automatically; they are small and expired ones are never listed.
 - The audit log (`AuditLog`) holds who did what to which record, by name and id: never content bodies, passwords, tokens or emails. A failure to write an entry never fails the action it describes; it is logged and reported to Sentry.
@@ -409,7 +409,7 @@ Run this with the **direct** connection string. Assets of items already deleted 
 - [ ] Vercel project: Next.js preset, Node 22.x, `npm ci` / `npm run build`.
 - [ ] Production variables set: `DATABASE_URL` (pooled), `ADMIN_PASSWORD`, `ADMIN_SECRET`, `CLOUDINARY_*`, `PUBLIC_CORS_ORIGINS`, and `CLOUDFLARE_DEPLOY_HOOK_URL` once the hook exists. Secrets marked Sensitive.
 - [ ] Deployed; `GET /api/health` returns 200; `/admin` redirects to `/login`.
-- [ ] Logged in (with Google, or with the password while Google is not configured); the Vercel logs show no `ADMIN_*` error. **Usuarios**, **Sesiones activas** and **Registro de cambios** open for an admin, and an editor is sent back to the home page from **Usuarios**.
+- [ ] Logged in (with Google, or with the password while Google is not configured); the Vercel logs show no `ADMIN_*` error. **Equipo**, **Mis sesiones** and **Historial** open for an admin, and an editor is sent back to the home page from **Equipo**.
 - [ ] Uploaded one test photo to a draft event, moved the event to the trash and deleted it for good from `/admin/papelera` (checks Cloudinary and the pooled connection end to end).
 - [ ] Seed: dry run read, then `--apply`; the printed `database:` host was the Neon one.
 - [ ] `/api/public/content` shows the seeded content; the board has 7 entries.
@@ -452,6 +452,6 @@ moment are lost; to recover only some rows, create a branch from that past momen
 2. `pg_restore --no-owner -d '<new direct string>' aso-YYYY-MM-DD.dump`
 3. `DATABASE_URL='<new direct string>' npx prisma migrate deploy`, for any migration newer than the dump.
 4. Set `DATABASE_URL` (pooled) in Vercel and `MIGRATE_DATABASE_URL` (direct) in GitHub to the new strings, and redeploy.
-5. Check `GET /api/health`, sign in, open **Inscripciones** and `/api/public/content`.
+5. Check `GET /api/health`, sign in, open **Actividades → Inscritos** and `/api/public/content`.
 
 Rehearse steps 1 to 3 once with a throwaway Neon project, so the first restore is not the day of the emergency.

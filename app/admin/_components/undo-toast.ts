@@ -5,7 +5,7 @@ import { resultMessage } from "./use-run-action";
 
 export const UNDO_LABEL = "Deshacer";
 export const RESTORED_MESSAGE = "Restaurado como borrador.";
-const UNDO_FAILED = "No se pudo deshacer. Revise la papelera.";
+const UNDO_FAILED = "No se pudo deshacer. Revisa la papelera.";
 
 /**
  * The "Deshacer" button of a removal toast: it restores the item and says so in a new toast.

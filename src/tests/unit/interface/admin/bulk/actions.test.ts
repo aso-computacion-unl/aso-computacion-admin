@@ -83,7 +83,7 @@ describe("bulk actions", () => {
           { id: "a", ok: true },
           { id: "b", ok: false, error: "No se encontró la pregunta frecuente." },
           { id: "c", ok: false, error: expect.stringContaining("foto") },
-          { id: "d", ok: false, error: "Ocurrió un error inesperado. Intente nuevamente." },
+          { id: "d", ok: false, error: "Ocurrió un error inesperado. Inténtalo de nuevo." },
           { id: "e", ok: true },
         ],
       });
@@ -118,7 +118,7 @@ describe("bulk actions", () => {
 
       expect(await bulkSetPublished("forum", ["a"], true)).toEqual({ error: "El tipo de elemento no es válido." });
       for (const ids of [[], "a", null, Array.from({ length: 51 }, (_, index) => `id-${index}`)]) {
-        expect(await bulkSetPublished("faq", ids as string[], true)).toEqual({ error: "Elija entre 1 y 50 elementos." });
+        expect(await bulkSetPublished("faq", ids as string[], true)).toEqual({ error: "Elige entre 1 y 50 elementos." });
       }
       expect(target.setPublished.execute).not.toHaveBeenCalled();
       expect(testAuth.audit.entries).toEqual([]);

@@ -63,15 +63,15 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
 
   if (shown.length === 0) {
     return (
-      <div className="mt-6 grid gap-4">
-        <p className="text-mist">No hay imágenes sin uso en esta página.</p>
+      <div className="ad-sheet grid gap-4">
+        <p className="text-muted-foreground">No hay imágenes sin uso en esta página.</p>
         {pager}
       </div>
     );
   }
 
   return (
-    <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="ad-beside">
       <section aria-label="Imágenes sin uso" className="min-w-0">
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-4">
           {shown.map((item) => (
@@ -85,16 +85,16 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
                 decoding="async"
                 width={240}
                 height={160}
-                className="aspect-3/2 w-full rounded-xs bg-muted object-cover"
+                className="aspect-3/2 w-full rounded-2xl bg-muted object-cover"
               />
               <div className="grid gap-1">
-                <p className="font-mono text-xs break-all text-mist">{item.publicId}</p>
-                <p className="font-mono text-xs text-mist">
-                  {item.width}×{item.height} · {formatBytes(item.bytes)} · {item.uploaded}
+                <p className="text-[0.875rem] break-all text-muted-foreground">{item.publicId}</p>
+                <p className="text-[0.875rem] text-muted-foreground">
+                  {item.width}×{item.height}, {formatBytes(item.bytes)}, {item.uploaded}
                 </p>
               </div>
               {item.deletable ? (
-                <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
                   <input
                     type="checkbox"
                     checked={selected.has(item.publicId)}
@@ -106,17 +106,17 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
                   Eliminar
                 </label>
               ) : (
-                <p className="text-sm text-mist">Subida hace menos de 24 horas: puede estar en uso todavía.</p>
+                <p className="text-[0.9375rem] text-muted-foreground">Recién subida</p>
               )}
             </li>
           ))}
         </ul>
       </section>
 
-      <aside aria-labelledby="selection-title" className="grid gap-4 rounded-card bg-card p-4 md:p-5 lg:sticky lg:top-22">
+      <aside aria-labelledby="selection-title" className="ad-sheet grid gap-4 lg:sticky lg:top-5">
         <SectionTitle id="selection-title">Selección</SectionTitle>
         <div className="grid gap-2">
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
             <input
               type="checkbox"
               checked={allSelected}
@@ -124,9 +124,9 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
               onChange={() => setSelected(selectAll(deletable, !allSelected))}
               className="size-5 shrink-0 cursor-pointer accent-action"
             />
-            Seleccionar todas las que se pueden eliminar
+            Seleccionar todas
           </label>
-          <p role="status" className="font-mono text-[0.8125rem] text-mist">
+          <p role="status" className="text-muted-foreground">
             {selected.size === 0 ? "Nada seleccionado" : pluralize(selected.size, "seleccionada", "seleccionadas")}
           </p>
         </div>
@@ -136,10 +136,9 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
           </Button>
         ) : null}
         {confirming ? (
-          <div role="group" aria-label="Confirmar: eliminar imágenes" className="grid gap-3 rounded-control bg-muted p-3 text-sm">
+          <div role="group" aria-label="Confirmar: eliminar imágenes" className="grid gap-3 rounded-[1.25rem] bg-wash p-4">
             <p>
-              ¿Eliminar {pluralize(selected.size, "imagen", "imágenes")} para siempre? Los archivos se borran del almacén y esto no se puede deshacer. Antes de borrar cada una se
-              vuelve a comprobar que nada la use.
+              ¿Eliminar {pluralize(selected.size, "imagen", "imágenes")} para siempre? Esto no se puede deshacer.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="danger" size="sm" busy={pending} aria-disabled={pending || undefined} onClick={() => !pending && run()}>
@@ -153,13 +152,13 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
         ) : null}
 
         {problem ? (
-          <p role="alert" className="text-sm font-semibold text-error">
+          <p role="alert" className="font-semibold text-danger">
             {problem}
           </p>
         ) : null}
         {failures.length > 0 ? (
-          <div role="alert" className="grid gap-1.5 text-sm">
-            <p className="font-semibold text-error">{failures.length === 1 ? "1 imagen no se eliminó:" : `${failures.length} imágenes no se eliminaron:`}</p>
+          <div role="alert" className="grid gap-1.5">
+            <p className="font-semibold text-danger">{failures.length === 1 ? "1 imagen no se eliminó:" : `${failures.length} imágenes no se eliminaron:`}</p>
             <ul className="grid gap-1 pl-4">
               {failures.map((failure) => (
                 <li key={failure.id} className="list-disc wrap-anywhere">
@@ -169,7 +168,7 @@ export function OrphanCleanup({ items, pager }: { items: readonly OrphanItem[]; 
             </ul>
           </div>
         ) : null}
-        <div className="border-t border-border pt-4">{pager}</div>
+        {pager}
       </aside>
     </div>
   );

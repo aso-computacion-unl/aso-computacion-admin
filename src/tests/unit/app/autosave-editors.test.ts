@@ -43,7 +43,7 @@ const EDITORS: { name: string; form: (props: EditorProps) => ReactElement }[] = 
   { name: "news", form: (props) => createElement(NewsForm, { ...props, isEditing: true, cover: null, initialValues: { ...EMPTY_NEWS_FORM_VALUES, title: "Becas 2026", slug: "becas-2026", summary: "Se abren las becas.", body: "Texto.", publishedAt: "2026-11-02", ...props.initialValues } }) },
   { name: "board", form: (props) => createElement(BoardMemberForm, { ...props, initialValues: { ...EMPTY_BOARD_MEMBER_FORM_VALUES, name: "Ana Torres", role: "Presidenta", ...props.initialValues } }) },
   { name: "pillars", form: (props) => createElement(PillarForm, { ...props, initialValues: { ...EMPTY_PILLAR_FORM_VALUES, word: "VOZ", title: "Representación", text: "Llevamos su voz.", ...props.initialValues } }) },
-  { name: "commands", form: (props) => createElement(CommandForm, { ...props, initialValues: { ...EMPTY_COMMAND_FORM_VALUES, command: "ayuda", description: "Lista los comandos", output: "Escriba un comando", ...props.initialValues } }) },
+  { name: "commands", form: (props) => createElement(CommandForm, { ...props, initialValues: { ...EMPTY_COMMAND_FORM_VALUES, command: "ayuda", description: "Lista los comandos", output: "Escribe un comando", ...props.initialValues } }) },
   { name: "sponsors", form: (props) => createElement(SponsorForm, { ...props, initialValues: { ...EMPTY_SPONSOR_FORM_VALUES, name: "Acme", url: "https://acme.example", ...props.initialValues } }) },
   { name: "socials", form: (props) => createElement(SocialForm, { ...props, initialValues: { ...EMPTY_SOCIAL_FORM_VALUES, platform: "instagram", label: "Instagram", handle: "@aso", url: "https://instagram.com/aso", ...props.initialValues } }) },
 ];

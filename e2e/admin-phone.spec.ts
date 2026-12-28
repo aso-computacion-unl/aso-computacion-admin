@@ -62,6 +62,15 @@ async function logInAsAdmin(page: Page) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
+test("the strip of a section starts at the current page, even when it is the last one", async ({ page }) => {
+  await logInAsAdmin(page);
+
+  for (const [path, label] of [["/admin/papelera", "Papelera"], ["/admin/settings", "Textos"]] as const) {
+    await page.goto(path);
+    await expect(page.locator('[data-slot="area-tabs"]').getByRole("link", { name: label })).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("a field reached with the keyboard is not hidden behind the save bar and the tab bar on a phone", async ({ page }) => {
   await logInAsAdmin(page);
   await page.goto("/admin/foro/categorias/new", { waitUntil: "networkidle" });

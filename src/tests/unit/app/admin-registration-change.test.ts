@@ -9,7 +9,7 @@ import { click, mount, settle, typeInto, unmountAll } from "@/tests/support/dom"
 
 /*
  * D14 (R8): in «Configurar inscripción», changing the registration mode, or lowering the seats below the people already
- * registered, asks "Este evento ya tiene N inscritos…" before saving and states the consequence. Nothing is sent
+ * registered, asks "Ya tiene N inscritos…" before saving and states the consequence. Nothing is sent
  * until the admin confirms, and the confirmation travels as a flag the server requires.
  */
 afterEach(async () => {
@@ -41,8 +41,8 @@ describe("asking before a change that affects the people already registered (D14
     await settle();
 
     expect(dialog(host)).not.toBeNull();
-    expect(dialog(host)!.textContent).toContain("Este evento ya tiene 12 inscritos.");
-    expect(dialog(host)!.textContent).toMatch(/Cuenta UNL/);
+    expect(dialog(host)!.textContent).toContain("Ya tiene 12 inscritos.");
+    expect(dialog(host)!.textContent).toMatch(/solo para estudiantes UNL/);
     expect(dialog(host)!.textContent).toMatch(/conservan su cupo/);
     expect(action).not.toHaveBeenCalled();
   });
@@ -76,7 +76,7 @@ describe("asking before a change that affects the people already registered (D14
     expect(radio(host, "unl").checked).toBe(true);
 
     await click(radio(host, "open"));
-    await typeInto(field(host, "Cierre"), "2099-11-27T18:00");
+    await typeInto(field(host, "Hasta cuándo se inscriben"), "2099-11-27T18:00");
     await save(host);
     await settle();
 
@@ -93,9 +93,9 @@ describe("asking before a change that affects the people already registered (D14
     await save(host);
     await settle();
 
-    expect(dialog(host)!.textContent).toContain("Este evento ya tiene 12 inscritos.");
+    expect(dialog(host)!.textContent).toContain("Ya tiene 12 inscritos.");
     expect(dialog(host)!.textContent).toMatch(/11 cupos/);
-    expect(dialog(host)!.textContent).toMatch(/agotado/);
+    expect(dialog(host)!.textContent).toMatch(/se agotan las entradas/);
     expect(action).not.toHaveBeenCalled();
 
     await click(button(host, "Seguir editando"));
@@ -115,12 +115,12 @@ describe("asking before a change that affects the people already registered (D14
     await save(host);
     await settle();
 
-    expect(dialog(host)!.textContent).toContain("Este evento ya tiene 1 inscrito.");
+    expect(dialog(host)!.textContent).toContain("Ya tiene 1 inscrito.");
   });
 
   it.each([
     ["nobody is registered yet", 0, async (host: HTMLElement) => click(radio(host, "unl"))],
-    ["only the deadline changes", 12, async (host: HTMLElement) => typeInto(field(host, "Cierre"), "2099-11-27T18:00")],
+    ["only the deadline changes", 12, async (host: HTMLElement) => typeInto(field(host, "Hasta cuándo se inscriben"), "2099-11-27T18:00")],
     ["the seats go up", 12, async (host: HTMLElement) => typeInto(field(host, "Cupos"), "40")],
     ["the limit is lifted", 12, async (host: HTMLElement) => typeInto(field(host, "Cupos"), "")],
   ])("saves at once, without a flag, when %s", async (_label, registered, edit) => {
@@ -144,7 +144,7 @@ describe("asking before a change that affects the people already registered (D14
     await save(host);
     await click(button(host, "Guardar el cambio"));
     await settle();
-    await typeInto(field(host, "Cierre"), "2099-11-27T18:00");
+    await typeInto(field(host, "Hasta cuándo se inscriben"), "2099-11-27T18:00");
     await save(host);
     await settle();
 
@@ -169,7 +169,7 @@ describe("asking before a change that affects the people already registered (D14
   });
 
   it("shows the server's refusal as the form's error when it did not take the confirmation", async () => {
-    const refusal = "Este evento ya tiene 13 inscritos. Confirme el cambio para guardarlo.";
+    const refusal = "Ya tiene 13 inscritos. Confirma el cambio para guardarlo.";
     const host = await mountForm(async () => ({ error: refusal }), 12);
 
     await click(radio(host, "unl"));

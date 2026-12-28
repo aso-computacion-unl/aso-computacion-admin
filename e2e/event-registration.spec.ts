@@ -1,8 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
-import { openMoreOptions } from "./more-options";
-import { publish } from "./publish";
-import { chooseRegistration } from "./registration";
+import { createEvent } from "./new-event";
 import { E2E_ORIGIN } from "./support/app-origin";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
@@ -26,21 +24,9 @@ async function actAsEditor(context: BrowserContext) {
   await context.addCookies([{ name: "admin_session", value: EDITOR_SESSION, url: BASE_URL }]);
 }
 
-/** Creates a published «Evento con inscripción» with the open form and two seats; returns its id and public slug. */
+/** Creates a published event with the open form and two seats; returns its id and public slug. */
 async function createRegistrableEvent(page: Page, title: string) {
-  // Wait for the form to hydrate: a switch clicked before that is reset when React takes the form over.
-  await page.goto("/admin/events/new", { waitUntil: "networkidle" });
-  await page.getByLabel("Título").fill(title);
-  await page.getByLabel("Fecha", { exact: true }).fill("2099-11-28");
-  await chooseRegistration(page, { mode: "open", capacity: 2 });
-  await openMoreOptions(page);
-  await page.getByLabel("Hora").fill("09:00 - 11:00");
-  await page.getByLabel("Lugar").fill("Laboratorio 2");
-  // Click the visible switch: forcing a click on the hidden input can land on the sticky action bar.
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await expect(page.getByRole("switch", { name: /Publicado/ })).toBeChecked();
-  await publish(page);
-  await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/);
+  await createEvent(page, { title, date: "2099-11-28", hora: "09:00 - 11:00", lugar: "Laboratorio 2", registration: { mode: "open", capacity: 2 } }, { publish: true });
 
   const id = /\/admin\/events\/([^/]+)\/edit(?:[?#].*)?$/.exec(page.url())![1]!;
   const slug = title.toLowerCase().replaceAll(" ", "-");
@@ -61,10 +47,10 @@ test("an event with the open form: the settings stick, the public API and the ca
 
   // The settings were saved: the event's editor shows them read-only, with the ways to change them and to the registrations.
   await page.goto(`/admin/events/${id}/edit`);
-  const registration = page.getByRole("region", { name: "Inscripción", exact: true });
-  await expect(registration).toContainText("Inscripción: Formulario abierto · 2 cupos");
-  await expect(registration.getByRole("link", { name: "Gestionar inscripción" })).toHaveAttribute("href", `/admin/registrations/${id}/edit`);
-  await expect(registration.getByRole("link", { name: "Ver inscripciones" })).toHaveAttribute("href", `/admin/events/${id}/registrations`);
+  const registration = page.getByRole("region", { name: "¿Hay que inscribirse?" });
+  await expect(registration).toContainText("Sí, 2 cupos. Cualquier persona.");
+  await expect(registration.getByRole("link", { name: "Cambiar cupos y cierre" })).toHaveAttribute("href", `/admin/registrations/${id}/edit`);
+  await expect(registration.getByRole("link", { name: "Ver inscritos" })).toHaveAttribute("href", `/admin/events/${id}/registrations`);
   await expect(page.getByLabel("Cupos")).toHaveCount(0);
 
   // The public API adds the registration; everything it already had is still there.
@@ -94,8 +80,8 @@ test("an event with the open form: the settings stick, the public API and the ca
   expect((await request.post(`/api/public/events/${slug}/registrations`, { data: "{not json", headers: { "content-type": "application/json" } })).status()).toBe(400);
 
   await page.goto(`/admin/registrations?evento=${id}`);
-  await expect(page.getByText("Todavía no hay inscripciones.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Exportar CSV" })).toBeVisible();
+  await expect(page.getByText("Todavía no hay inscritos.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Descargar la lista" })).toBeVisible();
 
   // The old per-event address still works: it lands on the same screen with the event selected.
   await page.goto(`/admin/events/${id}/registrations`);
@@ -121,9 +107,9 @@ test("the registrations belong to the admin and the editor, but only an admin ca
   // An editor sees the page, without the export or any delete control, and the export itself is refused.
   await actAsEditor(context);
   await page.goto(`/admin/registrations?evento=${id}`);
-  await expect(page.getByRole("heading", { name: "Inscripciones", level: 1 })).toBeVisible();
-  await expect(page.getByText("Solo un administrador puede exportar o eliminar.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Exportar CSV" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Actividades", level: 1 })).toBeVisible();
+  await expect(page.getByText("Solo quien administra puede descargarlos o quitar a alguien.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Descargar la lista" })).toHaveCount(0);
   expect((await page.request.get(`/admin/events/${id}/registrations/export`)).status()).toBe(403);
 
   // Nobody signed in gets sent to the login, for the page and for the download.
@@ -147,24 +133,23 @@ test("the seats endpoint counts a registrable event for anyone, and the admin ov
   expect(seats.headers()["cache-control"]).toBe("public, max-age=0, s-maxage=5, must-revalidate");
   expect(body.events).toContainEqual({ slug, capacity: 2, registered: 0, seatsLeft: 2, status: "open" });
 
-  // The screen is one click from the rail and lists the event; its link selects that event and shows its people.
+  // The screen is one click from the home and lists the event; its link selects that event and shows its people.
   // Events and people sit side by side on wide screens (80rem and up); narrower ones show one at a time.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Inscripciones", exact: true }).first().click();
+  await page.getByRole("main").getByRole("link", { name: "Ver quién se inscribió" }).click();
   await expect(page).toHaveURL(/\/admin\/registrations$/);
-  await expect(page.getByRole("heading", { name: "Inscripciones", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Actividades", level: 1 })).toBeVisible();
 
   const row = page.getByRole("navigation", { name: "Eventos con inscripción" }).getByRole("link", { name: new RegExp(title) });
 
-  await expect(row).toContainText("0 / 2");
-  await expect(row).toContainText("Abierta");
+  await expect(row).toContainText("0 de 2 inscritos");
   await row.click();
   await expect(page).toHaveURL(new RegExp(`/admin/registrations\\?evento=${id}$`));
   await expect(row).toHaveAttribute("aria-current", "true");
   await expect(page.getByRole("heading", { name: title, level: 2 })).toBeVisible();
-  await expect(page.getByText("Formulario abierto").first()).toBeVisible();
-  await expect(page.getByText("Todavía no hay inscripciones.")).toBeVisible();
+  await expect(page.getByText("Inscripciones abiertas")).toBeVisible();
+  await expect(page.getByText("Todavía no hay inscritos.")).toBeVisible();
 });
 
 test("the UNL-account registration page answers 404 for an unknown event", async ({ request }) => {

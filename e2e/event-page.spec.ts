@@ -1,9 +1,7 @@
 import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Page } from "@playwright/test";
 
-import { openMoreOptions } from "./more-options";
-import { publish } from "./publish";
-import { chooseRegistration } from "./registration";
+import { createEvent as createNewEvent } from "./new-event";
 import { openForm } from "./support/turnstile";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
@@ -20,22 +18,9 @@ async function logInAsAdmin(page: Page) {
   await expect(page).toHaveURL(/\/admin$/);
 }
 
-/** Creates a published event through the admin form, as «Evento con inscripción» unless `mode` is "none"; returns its id and public slug. The browser stays signed in as admin. */
+/** Creates a published event through the admin form, with registration unless `mode` is "none"; returns its id and public slug. The browser stays signed in as admin. */
 async function createEvent(page: Page, title: string, { mode, date = "2099-11-28", capacity }: { mode: Mode; date?: string; capacity?: number }) {
-  // Wait for the form to hydrate: a switch clicked before that is reset when React takes the form over.
-  await page.goto("/admin/events/new", { waitUntil: "networkidle" });
-  await page.getByLabel("Título").fill(title);
-  await page.getByLabel("Fecha", { exact: true }).fill(date);
-  if (mode !== "none") await chooseRegistration(page, { mode, capacity });
-  await openMoreOptions(page);
-  await page.getByLabel("Hora").fill("09:00 - 11:00");
-  await page.getByLabel("Lugar").fill("Laboratorio 2");
-
-  // Click the visible switch: forcing a click on the hidden input can land on the sticky action bar.
-  await page.locator("label").filter({ has: page.getByRole("switch", { name: /Publicado/ }) }).click();
-  await expect(page.getByRole("switch", { name: /Publicado/ })).toBeChecked();
-  await publish(page);
-  await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit#fotos$/);
+  await createNewEvent(page, { title, date, hora: "09:00 - 11:00", lugar: "Laboratorio 2", registration: mode === "none" ? undefined : { mode, capacity } }, { publish: true });
 
   const id = /\/admin\/events\/([^/]+)\/edit(?:#fotos)?$/.exec(page.url())![1]!;
 

@@ -2,52 +2,25 @@ import type { CSSProperties, ReactNode, Ref } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** A small tag: a date, a position or a type. `solid` is the ink fill, reserved for what is yet to come. */
-export function Stamp({ children, solid = false, className }: { children: ReactNode; solid?: boolean; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex h-6 items-center whitespace-nowrap px-2.5 font-mono text-xs leading-none font-semibold tracking-[0.02em] tabular-nums",
-        solid ? "bg-ink text-paper" : "text-mist shadow-[inset_0_0_0_1px_var(--color-sky)]",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
+/** A small tag: a date, a position or a type. */
+export function Stamp({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn("ad-chip tabular-nums", className)}>{children}</span>;
 }
 
 interface TimelineItemProps {
-  published: boolean;
-  /** `next` paints the node sky blue: published and still to come. */
-  when?: "next";
-  /** `trunk` keeps a draft on the main line (ordered lists); events put drafts on their own branch. */
-  lane?: "trunk";
-  /** For a row that can be dragged: the list item is what moves. */
   itemRef?: Ref<HTMLLIElement>;
   style?: CSSProperties;
-  dragging?: boolean;
   children: ReactNode;
+  /** What the forum's list still passes; the panel's rows say their state in words. */
+  published?: boolean;
+  lane?: "trunk";
 }
 
-/** One commit: a node on the line, a link to the card, and the card itself. */
-export function TimelineItem({ published, when, lane, itemRef, style, dragging, children }: TimelineItemProps) {
+/** One row of the forum's category list, which lays out its own columns. */
+export function TimelineItem({ itemRef, style, children }: TimelineItemProps) {
   return (
-    <li ref={itemRef} style={style} className="tl-item" data-state={published ? "published" : "draft"} data-when={when} data-lane={lane} data-dragging={dragging ? "" : undefined}>
-      <span className="tl-node" aria-hidden="true" />
-      <span className="tl-link" aria-hidden="true" />
+    <li ref={itemRef} style={style} className="tl-item">
       <article className="tl-card">{children}</article>
     </li>
-  );
-}
-
-/** A list whose order is the order on the public site: one lane, one commit per item. */
-export function OrderedList({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="tl mt-6">
-      <ol aria-label={label} className="tl-trunk pb-6">
-        {children}
-      </ol>
-    </div>
   );
 }

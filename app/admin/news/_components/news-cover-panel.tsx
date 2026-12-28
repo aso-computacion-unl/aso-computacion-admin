@@ -19,13 +19,13 @@ export function NewsCoverPanel({ newsId, cover }: NewsCoverPanelProps) {
       upload={(formData) => uploadNewsCover(newsId, null, formData)}
       remove={() => removeNewsCover(newsId)}
       copy={{
-        empty: "Esta noticia no tiene foto de portada. Es opcional.",
+        empty: "Sin foto todavía.",
         add: "Elegir foto de portada",
         replace: "Elegir otra foto de portada",
         altLabel: "Descripción de la foto nueva",
         removeTrigger: "Quitar portada",
         removeWarning: "¿Quitar la foto de portada?",
-        removeNote: "Se borra del almacenamiento y no se puede deshacer.",
+        removeNote: "Esto no se puede deshacer.",
         rules: "JPEG, PNG o WebP, hasta 5 MB, mínimo 1200 px de ancho.",
         saved: "Portada guardada.",
         uploading: "Subiendo…",

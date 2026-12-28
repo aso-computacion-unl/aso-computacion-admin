@@ -3,7 +3,7 @@ import type { ListCriteria } from "@/application";
 import { filterHref, statusCriteria, type StatusFilter } from "./status-filter";
 
 /** Rows per page of every admin list. */
-export const PAGE_SIZE = 20;
+export const PAGE_SIZE = 10;
 export const SEARCH_MAX_LENGTH = 80;
 /** Far beyond any real list; it only keeps `(page - 1) * PAGE_SIZE` far from overflowing. */
 export const MAX_PAGE = 10_000;

@@ -47,7 +47,7 @@ interface NewsFormProps extends PublishFormProps<NewsFormValues> {
   cover?: { url: string; width: number; height: number } | null;
 }
 
-const MARKDOWN_HELP = "Separe los párrafos con una línea en blanco. **negrita**, *cursiva*, [texto](https://enlace) y listas con «- » al inicio de cada línea.";
+const MARKDOWN_HELP = "Separa los párrafos con una línea en blanco. **negrita**, *cursiva*, [texto](https://enlace) y listas con «- » al inicio de cada línea.";
 
 /** The fields under "Más opciones": an error in one of them opens it. */
 const MORE_OPTIONS_FIELDS = ["publishedAt", "slug"] as const;
@@ -74,10 +74,10 @@ export function NewsForm({ action, submitLabel, initialValues = EMPTY_NEWS_FORM_
           <ScheduleFields publishAt={bind("publishAt")} unpublishAt={bind("unpublishAt")} errors={errors} />
         </MoreOptions>
       }
-      note={isEditing ? null : "La foto de portada se agrega después de crear la noticia."}
+      note={isEditing ? null : "La foto se agrega al guardarla."}
       status={<FormFeedback state={state} autosave={autosaveStatus} savedMessage={stored.isPublished ? PUBLISHED_MESSAGE : undefined} />}
       submit={
-        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="min-h-12 lg:w-full" />
+        <PublishSubmitButton isPending={isPending} publishing={publishing} label={submitLabel} className="lg:w-full" />
       }
       dialog={
         publish.open ? (
@@ -91,36 +91,35 @@ export function NewsForm({ action, submitLabel, initialValues = EMPTY_NEWS_FORM_
         ) : null
       }
     >
-      <EditorGroup title="Contenido" purpose="Lo que el público lee">
-        <Field label="Título" count={{ length: values.title.length, max: 120 }} error={errors.title} className={SPAN.row}>
-          {(control) => <Input {...control} {...bind("title")} required maxLength={120} className="text-lg" />}
-        </Field>
-        <Field label="Resumen" count={{ length: values.summary.length, max: 280 }} error={errors.summary} className={SPAN.row}>
-          {(control) => <Textarea {...control} {...bind("summary")} rows={3} required maxLength={280} />}
-        </Field>
-        <Field label="Texto" help={MARKDOWN_HELP} count={{ length: values.body.length, max: 10000 }} error={errors.body} className={SPAN.row}>
-          {(control) => <Textarea {...control} {...bind("body")} rows={12} required maxLength={10000} />}
-        </Field>
-        {cover ? (
-          <Field label="Descripción de la foto de portada" count={{ length: values.coverAlt.length, max: 200 }} error={errors.coverAlt} className={SPAN.row}>
-            {(control) => <Input {...control} {...bind("coverAlt")} required maxLength={200} />}
+      <div className="ad-sheet @container grid gap-6">
+        <EditorGroup title="Contenido">
+          <Field label="Título" count={{ length: values.title.length, max: 120 }} error={errors.title} className={SPAN.row}>
+            {(control) => <Input {...control} {...bind("title")} required maxLength={120} className="text-lg font-semibold" />}
           </Field>
-        ) : null}
-      </EditorGroup>
-      <div className="grid min-w-0 gap-1.5">
+          <Field label="Resumen" count={{ length: values.summary.length, max: 280 }} error={errors.summary} className={SPAN.row}>
+            {(control) => <Textarea {...control} {...bind("summary")} rows={3} required maxLength={280} />}
+          </Field>
+          <Field label="Texto" help={MARKDOWN_HELP} count={{ length: values.body.length, max: 10000 }} error={errors.body} className={SPAN.row}>
+            {(control) => <Textarea {...control} {...bind("body")} rows={12} required maxLength={10000} />}
+          </Field>
+          {cover ? (
+            <Field label="Descripción de la foto de portada" count={{ length: values.coverAlt.length, max: 200 }} error={errors.coverAlt} className={SPAN.row}>
+              {(control) => <Input {...control} {...bind("coverAlt")} required maxLength={200} />}
+            </Field>
+          ) : null}
+        </EditorGroup>
         <MoreOptions invalid={moreOptionsInvalid}>
-          <Field label="Fecha de publicación" help={isEditing ? "La fecha que se muestra en el sitio." : "Vacío: la de hoy."} error={errors.publishedAt}>
+          <Field label="Fecha de publicación" hint={isEditing ? undefined : "Vacía es la de hoy."} error={errors.publishedAt}>
             {(control) => <Input {...control} {...bind("publishedAt")} type="date" />}
           </Field>
           <Field
-            label="Identificador (slug)"
-            help={isEditing ? "Cambiarlo cambia el enlace público de la noticia." : "Vacío: se genera desde el título."}
+            label="Dirección en la página"
+            help={isEditing ? "Si la cambias, el enlace anterior deja de servir." : "Vacía sale del título."}
             error={errors.slug}
           >
             {(control) => <Input {...control} {...bind("slug")} maxLength={80} />}
           </Field>
         </MoreOptions>
-        <p className="text-[0.8125rem] text-mist">Fecha de publicación e identificador.</p>
       </div>
     </EditorSplit>
   );

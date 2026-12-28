@@ -21,7 +21,7 @@ export default async function EditRegistrationPage({ params }: { params: Promise
   if (event.registrationMode === "none") redirect(REGISTRATIONS_PATH);
 
   return (
-    <FormLayout backHref={registrationsPanelPath(id)} backLabel="Volver a inscripciones" title="Configurar inscripción" status={event.title}>
+    <FormLayout backHref={registrationsPanelPath(id)} backLabel="Inscritos" title="Cupos y cierre">
       <RegistrationEventSummary event={event} />
       {/* The form's own «Inscripción» heading names its group; the panel adds no second region of that name. */}
       <Panel>

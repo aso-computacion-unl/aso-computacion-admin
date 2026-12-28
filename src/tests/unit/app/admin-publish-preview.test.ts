@@ -24,7 +24,7 @@ const PUBLISHED: Partial<EventFormValues> = {
   description: "Un día de código",
 };
 const mountEvent = (action: Action = ok, initial: Partial<EventFormValues> = PUBLISHED) =>
-  mount(createElement(ToastProvider, null, createElement(EventForm, { action, submitLabel: "Guardar cambios", initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...initial } })));
+  mount(createElement(ToastProvider, null, createElement(EventForm, { action, initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...initial } })));
 const mountFaq = (action: Action = ok, initial: Partial<FaqFormValues> = {}) =>
   mount(
     createElement(
@@ -149,26 +149,15 @@ describe("publishing an event", () => {
     expect(dialog()!.querySelectorAll("mark")).toHaveLength(0);
   });
 
-  it("says a new event is not on the site yet, in Antes, and lists no changes", async () => {
-    const host = await mountEvent(ok, { ...EMPTY_EVENT_FORM_VALUES });
-
-    await typeInto(field(host, "Título"), "Taller de Git");
-    await click(switchNamed(host, "Publicado"));
-    await click(primary(host));
-    await click(version("before"));
-
-    expect(dialog()!.textContent).toContain("Todavía no está en el sitio");
-    expect(dialog()!.querySelector("[data-slot='publish-changes']")).toBeNull();
-  });
-
-  it("treats a stored draft as not on the site yet", async () => {
+  it("says a stored draft is not on the page yet, in Antes, and lists no changes", async () => {
     const host = await mountEvent(ok, { ...PUBLISHED, isPublished: false });
 
     await click(switchNamed(host, "Publicado"));
     await click(primary(host));
     await click(version("before"));
 
-    expect(dialog()!.textContent).toContain("Todavía no está en el sitio");
+    expect(dialog()!.textContent).toContain("Todavía no está en la página");
+    expect(dialog()!.querySelector("[data-slot='publish-changes']")).toBeNull();
   });
 
   it("shows the errors instead of the preview when the form is invalid", async () => {
@@ -179,7 +168,7 @@ describe("publishing an event", () => {
     await click(primary(host));
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
     expect(field(host, "Título").getAttribute("aria-invalid")).toBe("true");
     expect(action).not.toHaveBeenCalled();
   });
@@ -200,7 +189,7 @@ describe("publishing an event", () => {
     expect(action).toHaveBeenCalledTimes(1);
     expect((action.mock.calls[0]![1] as FormData).get("description")).toBe("Dos días de código");
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Publicado. El sitio se actualiza en un minuto.");
+    expect(host.textContent).toContain("Publicado. Se verá en la página en un minuto.");
   });
 
   it("closes when the server refuses, so the errors are in sight", async () => {
@@ -222,7 +211,7 @@ describe("the registration ticket in the event preview (registrations-followups-
       createElement(
         ToastProvider,
         null,
-        createElement(EventForm, { action: ok, submitLabel: "Guardar cambios", initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...initial }, registration }),
+        createElement(EventForm, { action: ok, initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...initial }, registration }),
       ),
     );
 
@@ -231,10 +220,9 @@ describe("the registration ticket in the event preview (registrations-followups-
 
     await click(primary(host));
 
-    expect(ticket()?.textContent).toContain("Formulario abierto");
-    expect(ticket()?.textContent).toContain("Hackathon UNL 2026");
-    expect(ticket()?.textContent).toContain("Inscripciones hasta 20 nov 2026, 23:59");
-    expect(ticket()?.textContent).toContain("40cupos");
+    expect(ticket()?.textContent).toContain("Cualquier persona");
+    expect(ticket()?.textContent).toContain("Hasta el 20 nov 2026, 23:59");
+    expect(ticket()?.textContent).toContain("40 cupos");
     expect(ticket()!.querySelector("input, select, textarea, button")).toBeNull();
   });
 
@@ -243,8 +231,8 @@ describe("the registration ticket in the event preview (registrations-followups-
 
     await click(primary(host));
 
-    expect(ticket()?.textContent).toContain("Cuenta UNL");
-    expect(ticket()?.textContent).toContain("Inscripciones hasta el final del 21 nov 2026");
+    expect(ticket()?.textContent).toContain("Solo estudiantes UNL");
+    expect(ticket()?.textContent).toContain("Hasta el 21 nov 2026");
     expect(ticket()?.textContent).not.toContain("Sin fecha de cierre");
     expect(ticket()?.textContent).toContain("Sin límite de cupos");
   });
@@ -255,27 +243,6 @@ describe("the registration ticket in the event preview (registrations-followups-
     await click(primary(host));
 
     expect(ticket()?.textContent).toContain("Sin fecha de cierre");
-  });
-
-  it("shows the ticket a new event with registration is created with, from what was typed", async () => {
-    const host = await mount(
-      createElement(
-        ToastProvider,
-        null,
-        createElement(EventForm, {
-          action: ok,
-          submitLabel: "Crear",
-          fixedKind: "registration",
-          initialValues: { ...EMPTY_EVENT_FORM_VALUES, ...PUBLISHED, slug: "", registrationMode: "open", registrationCapacity: "25", registrationDeadline: "2026-11-20T18:00" },
-        }),
-      ),
-    );
-
-    await click(primary(host));
-
-    expect(ticket()?.textContent).toContain("Formulario abierto");
-    expect(ticket()?.textContent).toContain("25cupos");
-    expect(ticket()?.textContent).toContain("Inscripciones hasta 20 nov 2026, 18:00");
   });
 
   it("shows no ticket for an event without registration", async () => {
@@ -289,7 +256,7 @@ describe("the registration ticket in the event preview (registrations-followups-
 });
 
 describe("publishing a FAQ", () => {
-  it("shows the question card with its command line, and what changed", async () => {
+  it("shows the question card with its command, and what changed", async () => {
     const host = await mountFaq();
 
     await typeInto(field(host, "Respuesta"), "Con su cuenta UNL.");
@@ -300,11 +267,11 @@ describe("publishing a FAQ", () => {
     expect(primary(host).textContent).toBe("Publicar");
     expect(site()).toContain("¿Cómo entro?");
     expect(site()).toContain("Con su cuenta UNL.");
-    expect(site()).toContain("❯ git help inscribirme");
+    expect(site()).toContain("Comando: inscribirme");
     expect(changes()).toEqual(["Respuesta: Con su cuenta. → Con su cuenta UNL.", "Comando: Sin comando → inscribirme"]);
 
     await click(version("before"));
-    expect(site()).not.toContain("git help");
+    expect(site()).not.toContain("inscribirme");
   });
 
   it("does not submit on open or on \"Seguir editando\", and submits once on \"Sí, publicar\"", async () => {
@@ -320,7 +287,7 @@ describe("publishing a FAQ", () => {
     await settle();
 
     expect(action).toHaveBeenCalledTimes(1);
-    expect(host.textContent).toContain("Publicado. El sitio se actualiza en un minuto.");
+    expect(host.textContent).toContain("Publicado. Se verá en la página en un minuto.");
   });
 
   it("keeps its save label for a draft and saves it straight away", async () => {
@@ -342,6 +309,6 @@ describe("publishing a FAQ", () => {
     await click(primary(host));
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
   });
 });

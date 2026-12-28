@@ -21,7 +21,7 @@ import type { ReorderKind } from "@/interface/admin/reorder/reorder-input";
 
 import { useToast } from "./toast";
 
-const UNEXPECTED_ERROR = "Ocurrió un error inesperado. Intente nuevamente.";
+const UNEXPECTED_ERROR = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 const DRAG_DISTANCE = 6;
 
 const ReorderContext = createContext(false);
@@ -36,7 +36,7 @@ const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 const INSTRUCTIONS: ScreenReaderInstructions = {
   draggable:
-    "Para reordenar, pulse la barra espaciadora y mueva el elemento con las flechas arriba y abajo. Vuelva a pulsar la barra espaciadora para soltarlo en su nuevo lugar, o Escape para cancelar.",
+    "Para reordenar, pulsa la barra espaciadora y mueve el elemento con las flechas arriba y abajo. Vuelve a pulsar la barra espaciadora para soltarlo en su nuevo lugar, o Escape para cancelar.",
 };
 
 interface ReorderableListProps {
@@ -137,11 +137,10 @@ export function ReorderableList({ kind, items, offset, total, enabled, label, ch
   return (
     <ReorderContext.Provider value={enabled}>
       {problem ? (
-        <p role="alert" className="mt-4 text-sm font-semibold text-error">
+        <p role="alert" className="mb-3 font-semibold text-danger">
           {problem}
         </p>
       ) : null}
-      <div className="tl mt-6">
         <DndContext
           id={dndId}
           sensors={sensors}
@@ -154,12 +153,11 @@ export function ReorderableList({ kind, items, offset, total, enabled, label, ch
           }}
         >
           <SortableContext items={order} strategy={verticalListSortingStrategy} disabled={!enabled}>
-            <ol aria-label={label} className="tl-trunk pb-6">
+            <ol aria-label={label} className="ad-rows">
               {rows}
             </ol>
           </SortableContext>
         </DndContext>
-      </div>
     </ReorderContext.Provider>
   );
 }

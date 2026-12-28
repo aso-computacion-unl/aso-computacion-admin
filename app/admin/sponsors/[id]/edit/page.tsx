@@ -23,7 +23,7 @@ export default async function EditSponsorPage({ params }: EditSponsorPageProps) 
   return (
     <FormLayout
       backHref="/admin/sponsors"
-      backLabel="Volver a los aliados"
+      backLabel="Aliados"
       title={sponsor.name}
       status={recordStatus(sponsor.isPublished, "m")}
       aside={<SponsorLogoPanel key={sponsor.logo?.url ?? "no-logo"} sponsorId={id} logo={sponsor.logo} />}

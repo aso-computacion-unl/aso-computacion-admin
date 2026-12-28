@@ -5,23 +5,20 @@ import { Icon, type IconName } from "@/components/icons";
 interface EmptyStateProps {
   /** The module's own icon: what is missing, at a glance. */
   icon: IconName;
-  /** One sentence: what the list is for, or why nothing shows. */
+  /** One short sentence: why nothing shows. */
   children: ReactNode;
-  /** The one next step. */
+  /** The one next step, when the head of the page does not offer it already. */
   action?: ReactNode;
 }
 
-/**
- * What a page says when it has nothing to list: an icon, one sentence and the single next step. It fills the width of
- * its container and centers its content, so the page stays symmetric whatever the width.
- */
+/** What a page says when it has nothing to list: an icon, one sentence and the single next step. */
 export function EmptyState({ icon, children, action }: EmptyStateProps) {
   return (
-    <div role="status" data-slot="empty-state" className="mt-8 grid w-full justify-items-center gap-4 rounded-card bg-card p-6 text-center md:p-8">
-      <span aria-hidden="true" className="grid size-11 place-items-center rounded-xs bg-muted text-foreground">
-        <Icon name={icon} />
+    <div role="status" data-slot="empty-state" className="grid w-full content-center justify-items-start gap-3 rounded-[1.25rem] bg-pale p-6 md:p-11 lg:min-h-[40svh]">
+      <span aria-hidden="true" className="grid size-14 place-items-center rounded-2xl bg-wash text-link">
+        <Icon name={icon} className="size-6" />
       </span>
-      <p className="max-w-prose text-foreground">{children}</p>
+      <p className="max-w-prose text-[1.3125rem] leading-snug font-semibold tracking-[-0.02em] text-foreground">{children}</p>
       {action}
     </div>
   );

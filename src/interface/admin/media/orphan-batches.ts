@@ -3,7 +3,7 @@ import { ORPHAN_DELETE_MAX } from "@/application";
 import type { BulkItemResult } from "../bulk/bulk-input";
 import type { OrphanDeleteResult } from "./media-input";
 
-const NO_ANSWER_MESSAGE = "El servidor no respondió. Algunas imágenes pueden haberse eliminado: recargue la página para ver cuáles quedan.";
+const NO_ANSWER_MESSAGE = "El servidor no respondió. Algunas imágenes pueden haberse eliminado: recarga la página para ver cuáles quedan.";
 
 /** The selection cut into requests the server accepts (ORPHAN_DELETE_MAX each), in order. */
 export function splitIntoBatches(ids: readonly string[]): string[][] {

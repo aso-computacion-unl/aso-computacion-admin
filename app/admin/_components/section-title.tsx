@@ -3,10 +3,10 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const VARIANTS = {
-  /** A section of a page: the panel, the gallery, a block of the home. */
-  section: "text-lg font-bold",
-  /** A quiet group label over a list: the commit groups, the registrations tables. */
-  label: "text-[0.8125rem] font-bold tracking-[0.04em] text-mist uppercase",
+  /** A section of a page: a sheet, the gallery, a block of the home. */
+  section: "text-[1.3125rem] leading-tight font-semibold tracking-[-0.02em]",
+  /** A quiet group label over a list. */
+  label: "font-semibold text-muted-foreground",
 } as const;
 
 interface SectionTitleProps extends ComponentProps<"h2"> {

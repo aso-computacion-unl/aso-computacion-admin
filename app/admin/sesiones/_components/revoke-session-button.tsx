@@ -14,9 +14,10 @@ interface RevokeSessionButtonProps {
 export function RevokeSessionButton({ sessionId, label, isCurrent }: RevokeSessionButtonProps) {
   return (
     <DeleteButton
+      icon="out"
       label={label}
-      warning={isCurrent ? "Es la sesión de este navegador: se cerrará y deberá iniciar sesión de nuevo." : "Ese dispositivo tendrá que iniciar sesión de nuevo."}
-      note="Se puede volver a entrar cuando quiera."
+      warning={isCurrent ? "Es la sesión de este navegador: tendrás que volver a entrar." : "Ese dispositivo tendrá que volver a entrar."}
+      note=""
       triggerLabel="Cerrar sesión"
       confirmLabel="Sí, cerrar la sesión"
       successMessage="Sesión cerrada."

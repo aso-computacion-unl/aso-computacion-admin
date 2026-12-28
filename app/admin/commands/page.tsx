@@ -5,15 +5,13 @@ import { Button } from "@/components/ui/button";
 import { trashCommand, moveCommand, setCommandPublished } from "@/interface/admin/commands/actions";
 import { getAdminCommandsCounts, getAdminCommandsPage } from "@/interface/admin/commands/commands-admin-read";
 import { listCriteria, parseListParams, showListTools } from "@/interface/admin/list-params";
-import { countsSummary } from "@/interface/admin/publication-summary";
 import { restoreTrashed } from "@/interface/admin/trash/actions";
+import { requirePageSession } from "@/interface/auth/require-page-session";
 
 import { ListSearch } from "../_components/list-search";
 import { BulkSelection } from "../_components/bulk-selection";
-import { AddRow } from "../_components/list-row";
 import { OrderedRow } from "../_components/ordered-row";
-import { AreaTabs } from "../_components/area-tabs";
-import { PageHeader } from "../_components/page-header";
+import { AreaHead } from "../_components/area-tabs";
 import { ReorderableList } from "../_components/reorderable-list";
 import { Pager } from "../_components/pager";
 import { TrashButton, MoveButtons, PublishedToggle } from "../_components/row-actions";
@@ -26,6 +24,7 @@ export const dynamic = "force-dynamic";
 const LIST_PATH = "/admin/commands";
 
 export default async function AdminCommandsPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; pagina?: string | string[] }> }) {
+  const { role } = await requirePageSession();
   const params = await searchParams;
   const { search, page: requestedPage } = parseListParams(params);
   const [page, counts] = await Promise.all([getAdminCommandsPage(listCriteria("todos", search), requestedPage), getAdminCommandsCounts()]);
@@ -38,71 +37,67 @@ export default async function AdminCommandsPage({ searchParams }: { searchParams
   const tools = showListTools(listTotal, { search });
 
   return (
-    <div>
-      <AreaTabs area="contenido" current="/admin/commands" />
-      <PageHeader
-        title="Comandos"
-        status={`main · ${countsSummary(counts)}`}
+    <div className="ad-page">
+      <AreaHead
+        area="pagina"
+        current="/admin/commands"
+        role={role}
+        action={
+          <Button asChild>
+            <Link href="/admin/commands/new">
+              <Icon name="plus" />
+              Agregar un comando
+            </Link>
+          </Button>
+        }
       />
-      {listTotal === 0 ? (
-        <EmptyState
-          icon="merge"
-          action={
-            <Button asChild>
-              <Link href="/admin/commands/new">
-                <Icon name="plus" />
-                Crear el primer comando
-              </Link>
-            </Button>
-          }
-        >
-          Todavía no hay comandos. Los comandos publicados aparecen en la ayuda del terminal en el orden de esta lista.
-        </EmptyState>
-      ) : (
-        <>
-          {tools ? <ListSearch path={LIST_PATH} filter="todos" search={search} label="comandos" /> : null}
-          {commands.length === 0 ? <FilterEmpty path={LIST_PATH} filter="todos" noun="comandos" search={search} /> : null}
-          {commands.length > 0 ? (
-            <BulkSelection kind="command" enabled={tools} items={commands.map((item) => ({ id: item.id, label: item.command }))}>
-              <ReorderableList kind="command" items={commands.map((item) => ({ id: item.id, label: item.command }))} offset={offset} total={page.total} enabled={!searching} label="Comandos, en el orden en que se muestran">
-                {commands.map((item, index) => (
-                  <OrderedRow
-                    key={item.id}
-                    id={item.id}
-                    published={item.isPublished}
-                    position={searching ? null : offset + index + 1}
-                    label={item.command}
-                    editHref={`/admin/commands/${item.id}/edit`}
-                    toggle={<PublishedToggle label={item.command} isPublished={item.isPublished} action={setCommandPublished.bind(null, item.id)} />}
-                    move={
-                      searching ? undefined : (
-                        <MoveButtons
-                          label={item.command}
-                          isFirst={offset + index === 0}
-                          isLast={offset + index === page.total - 1}
-                          position={offset + index + 1}
-                          total={page.total}
-                          action={moveCommand.bind(null, item.id)}
-                        />
-                      )
-                    }
-                    remove={<TrashButton label={item.command} warning="¿Mover este comando a la papelera?" action={trashCommand.bind(null, item.id)} undo={restoreTrashed.bind(null, "command", item.id)} />}
-                  >
-                    <h2 className="text-base leading-snug font-bold wrap-anywhere">
-                      <Link href={`/admin/commands/${item.id}/edit`} className="rounded-xs underline-offset-4 hover:underline">
-                        ❯ {item.command}
-                      </Link>
-                    </h2>
-                    <p className="line-clamp-2 text-sm text-mist">{item.description}</p>
-                  </OrderedRow>
-                ))}
-              </ReorderableList>
-              {tools ? null : <AddRow href="/admin/commands/new">Agregar comando</AddRow>}
-            </BulkSelection>
-          ) : null}
-          <Pager path={LIST_PATH} filter="todos" search={search} page={page} />
-        </>
-      )}
+      <section className="ad-sheet">
+        {listTotal === 0 ? (
+          <EmptyState icon="merge">Todavía no hay comandos.</EmptyState>
+        ) : (
+          <>
+            {tools ? <div className="ad-bar"><ListSearch path={LIST_PATH} filter="todos" search={search} label="comandos" /></div> : null}
+            {commands.length === 0 ? <FilterEmpty path={LIST_PATH} filter="todos" search={search} /> : null}
+            {commands.length > 0 ? (
+              <BulkSelection kind="command" enabled={tools} items={commands.map((item) => ({ id: item.id, label: item.command }))}>
+                <ReorderableList kind="command" items={commands.map((item) => ({ id: item.id, label: item.command }))} offset={offset} total={page.total} enabled={!searching} label="Comandos, en el orden en que se muestran">
+                  {commands.map((item, index) => (
+                    <OrderedRow
+                      key={item.id}
+                      id={item.id}
+                      position={searching ? null : offset + index + 1}
+                      label={item.command}
+                      editHref={`/admin/commands/${item.id}/edit`}
+                      toggle={<PublishedToggle label={item.command} isPublished={item.isPublished} action={setCommandPublished.bind(null, item.id)} />}
+                      move={
+                        searching ? undefined : (
+                          <MoveButtons
+                            label={item.command}
+                            isFirst={offset + index === 0}
+                            isLast={offset + index === page.total - 1}
+                            position={offset + index + 1}
+                            total={page.total}
+                            action={moveCommand.bind(null, item.id)}
+                          />
+                        )
+                      }
+                      remove={<TrashButton label={item.command} warning="¿Mover este comando a la papelera?" action={trashCommand.bind(null, item.id)} undo={restoreTrashed.bind(null, "command", item.id)} />}
+                    >
+                      <h2>
+                        <Link href={`/admin/commands/${item.id}/edit`} className="underline-offset-4 hover:underline">
+                          {item.command}
+                        </Link>
+                      </h2>
+                      <p className="line-clamp-2">{item.description}</p>
+                    </OrderedRow>
+                  ))}
+                </ReorderableList>
+              </BulkSelection>
+            ) : null}
+            <Pager path={LIST_PATH} filter="todos" search={search} page={page} />
+          </>
+        )}
+      </section>
     </div>
   );
 }

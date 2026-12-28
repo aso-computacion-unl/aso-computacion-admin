@@ -40,7 +40,7 @@ const NO_CHANGE: ActionResult = { success: true, unchanged: true };
 
 const FIELD_MESSAGES = {
   note: "La nota admite hasta 500 caracteres.",
-  outcome: "Elija resolver o descartar el reporte.",
+  outcome: "Elige resolver o descartar el reporte.",
 };
 
 function mapActionError(error: unknown): ActionResult {

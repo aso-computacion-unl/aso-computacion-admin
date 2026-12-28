@@ -14,6 +14,6 @@ describe("role labels", () => {
 
   it("warns that the emergency login is not for everyday use", () => {
     expect(BREAK_GLASS_NOTICE).toMatch(/emergencia/);
-    expect(BREAK_GLASS_NOTICE).toMatch(/cierre la sesión/);
+    expect(BREAK_GLASS_NOTICE).toMatch(/cierra la sesión/);
   });
 });

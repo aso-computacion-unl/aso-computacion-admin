@@ -19,13 +19,13 @@ export function SponsorLogoPanel({ sponsorId, logo }: SponsorLogoPanelProps) {
       upload={(formData) => uploadSponsorLogo(sponsorId, null, formData)}
       remove={() => removeSponsorLogo(sponsorId)}
       copy={{
-        empty: "Este aliado no tiene logo.",
+        empty: "Sin logo todavía.",
         add: "Elegir logo",
         replace: "Elegir otro logo",
         altLabel: "Descripción del logo nuevo",
         removeTrigger: "Quitar logo",
-        removeWarning: "¿Quitar el logo? Si el aliado está publicado, pasa a borrador.",
-        removeNote: "Se borra del almacenamiento y no se puede deshacer.",
+        removeWarning: "¿Quitar el logo? Si se ve en la página, deja de verse.",
+        removeNote: "Esto no se puede deshacer.",
         rules: "JPEG, PNG o WebP, hasta 5 MB, mínimo 200 px de ancho.",
         saved: "Logo guardado.",
         uploading: "Subiendo…",

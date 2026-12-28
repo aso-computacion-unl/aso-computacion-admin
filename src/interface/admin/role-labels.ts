@@ -9,7 +9,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const EMERGENCY_LABEL = "Acceso de emergencia";
 
 export const BREAK_GLASS_NOTICE =
-  "Está usando el acceso de emergencia con contraseña. Úselo solo si el acceso con Google no está disponible y cierre la sesión al terminar.";
+  "Entraste con la contraseña de emergencia. Úsala solo si Google no funciona, y cierra la sesión al terminar.";
 
 export const RESTRICTED_NOTICE = "Esa sección es solo para administradores.";
 

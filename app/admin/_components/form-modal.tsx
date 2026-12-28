@@ -17,6 +17,9 @@ interface FormModalContext {
 
 const InFormModal = createContext<FormModalContext | null>(null);
 
+/** True inside the modal, where going back in the history closes the form. */
+export const useIsFormModal = () => useContext(InFormModal) !== null;
+
 const TABBABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -98,7 +101,7 @@ export function FormModal({ children }: { children: ReactNode }) {
         onKeyDown={handleKeyDown}
         // On a phone it is the whole screen: the save bar sits at its foot, the tab bar is under the dialog.
         // `my-auto` in the flex column centers a short form vertically; a tall one keeps its top and scrolls (auto margins never go negative).
-        className="mx-auto min-h-full w-full max-w-6xl bg-background p-4 pt-[max(1rem,env(safe-area-inset-top))] outline-none md:my-auto md:min-h-0 md:rounded-card md:p-6 [&_[data-slot=action-bar]]:bottom-0"
+        className="mx-auto min-h-full w-full max-w-6xl bg-wash p-4 pt-[max(1rem,env(safe-area-inset-top))] outline-none md:my-auto md:min-h-0 md:rounded-card md:p-6 [&_[data-slot=action-bar]]:bottom-0"
       >
         <InFormModal value={{ titleId, close }}>
           <AfterSave value={back}>{children}</AfterSave>
@@ -112,7 +115,7 @@ interface FormHeadProps {
   /** The page's own header (back link, h1), shown when the form is a page. */
   page: ReactNode;
   title: string;
-  status: ReactNode;
+  status?: ReactNode;
   description?: ReactNode;
 }
 
@@ -125,17 +128,17 @@ export function FormHead({ page, title, status, description }: FormHeadProps) {
   return (
     <header data-slot="modal-header" className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4">
       <div className="min-w-0">
-        <h2 id={modal.titleId} className="font-display text-2xl leading-[1.15] text-balance wrap-anywhere md:text-[2rem]">
+        <h2 id={modal.titleId} className="font-display text-[clamp(1.5rem,2.2vw,2rem)] leading-[1.15] text-balance wrap-anywhere">
           {title}
         </h2>
-        {status ? <p className="mt-1.5 font-mono text-[0.8125rem] wrap-anywhere text-mist">{status}</p> : null}
-        {description ? <p className="mt-3 max-w-[68ch] text-mist">{description}</p> : null}
+        {status ? <p className="mt-1.5 wrap-anywhere text-muted-foreground">{status}</p> : null}
+        {description ? <p className="mt-2 max-w-3xl text-muted-foreground">{description}</p> : null}
       </div>
       <button
         type="button"
         aria-label="Cerrar"
         onClick={(event) => modal.close(event.currentTarget)}
-        className="grid size-11 place-items-center rounded text-mist transition-colors hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
+        className="grid size-11 place-items-center rounded-full text-foreground transition-colors hover:bg-paper"
       >
         <Icon name="x" className="size-5" />
       </button>

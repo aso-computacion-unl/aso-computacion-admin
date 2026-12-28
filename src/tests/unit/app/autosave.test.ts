@@ -278,13 +278,13 @@ describe("the save status", () => {
   });
 
   it("says in a few words that it could not save, and the button still saves", async () => {
-    const answers: ActionResult[] = [{ error: "Su sesión expiró. Inicie sesión de nuevo." }, { success: true }];
+    const answers: ActionResult[] = [{ error: "Tu sesión expiró. Inicia sesión de nuevo." }, { success: true }];
     const action = vi.fn<Action>(async () => answers.shift()!);
     const host = await mountEditor(action);
 
     await typeInto(title(host), "Hola mundo");
     await advance(AUTOSAVE_DELAY_MS);
-    expect(status(host)).toBe("Su sesión expiró. Inicie sesión de nuevo.");
+    expect(status(host)).toBe("Tu sesión expiró. Inicia sesión de nuevo.");
     expect(unloadIsBlocked()).toBe(true);
 
     await click(submitButton(host));
@@ -299,7 +299,7 @@ describe("the save status", () => {
     await typeInto(title(host), "Hola mundo");
     await advance(AUTOSAVE_DELAY_MS);
 
-    expect(status(host)).toBe("No se pudo guardar. Use el botón.");
+    expect(status(host)).toBe("No se pudo guardar. Usa el botón.");
     expect(host.textContent).not.toContain("Ese título ya existe.");
     expect(host.querySelector('[aria-invalid="true"]')).toBeNull();
   });
@@ -313,7 +313,7 @@ describe("the save status", () => {
     await typeInto(title(host), "Hola mundo");
     await advance(AUTOSAVE_DELAY_MS);
 
-    expect(status(host)).toBe("No se pudo guardar. Use el botón.");
+    expect(status(host)).toBe("No se pudo guardar. Usa el botón.");
   });
 });
 

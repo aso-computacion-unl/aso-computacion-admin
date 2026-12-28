@@ -3,20 +3,23 @@ import type { ReactNode } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { getAdminForumReports } from "@/interface/admin/forum/forum-moderation-read";
 import { BREAK_GLASS_NOTICE, EMERGENCY_LABEL, ROLE_LABELS } from "@/interface/admin/role-labels";
 import { logout } from "@/interface/auth/actions";
 import { requirePageSession } from "@/interface/auth/require-page-session";
+import { LANDING_URL } from "@/interface/public/landing-site";
 import { ADMIN_APP } from "@/interface/pwa/app-metadata";
 
 import { IdentityChip } from "../_components/identity-chip";
+import { InstallApp } from "../_components/install-app";
 import { ServiceWorker } from "../_components/service-worker";
 
 import { PhoneTopBar, Rail, TabBar } from "./_components/admin-nav";
-import { CommandPalette, PaletteButton } from "./_components/command-palette";
+import { CommandPalette } from "./_components/command-palette";
 import { ProfileCard } from "./_components/profile-card";
 import { ToastProvider } from "./_components/toast";
 import { GuardedForm, GuardedLink, UnsavedChangesProvider } from "./_components/unsaved-changes";
-import "./timeline.css";
+import "./admin.css";
 
 export const metadata: Metadata = ADMIN_APP;
 
@@ -27,26 +30,31 @@ export const dynamic = "force-dynamic";
 // landing rebuild debounces (deploy-hook.ts), so the default 10 s would cut it short.
 export const maxDuration = 30;
 
-/** The rail's 84px card has room for a short role only. */
-const SHORT_ROLE_LABELS = { ADMIN: "Admin", EDITOR: "Editor" } as const;
+/** The number beside «Foro». A queue that cannot be read shows no number instead of taking the whole panel down. */
+async function openReportCount(): Promise<number> {
+  try {
+    return (await getAdminForumReports({ status: "open", page: 1 })).total;
+  } catch {
+    return 0;
+  }
+}
 
 interface AdminLayoutProps {
   children: ReactNode;
 }
 
 /**
- * The admin shell (DESIGN.md): the floating rail with the profile card at its foot on
- * desktop; on a phone a top bar with the area's name and the account menu, and the floating bottom bar. `main` has no
- * max-width: it runs to the window's edge with the side padding of the breakpoint.
+ * The admin shell (DESIGN.md): the rail with the six sections and who is signed in on a wide screen; on a phone a top
+ * bar with the section's name, the search and the account, and the bottom bar.
  */
 export default async function AdminLayout({ children }: AdminLayoutProps) {
   const actor = await requirePageSession();
+  const openReports = await openReportCount();
 
   const emergency = actor.kind === "break_glass";
   const profile = {
     name: emergency ? EMERGENCY_LABEL : actor.name,
     roleLabel: emergency ? "Emergencia" : ROLE_LABELS[actor.role],
-    shortRoleLabel: emergency ? "Emergencia" : SHORT_ROLE_LABELS[actor.role],
     emergency,
     notice: emergency ? BREAK_GLASS_NOTICE : undefined,
     signOut: logout,
@@ -70,6 +78,7 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
           </Button>
         )
       }
+      install={<InstallApp className="w-full justify-start" />}
       signOut={
         <GuardedForm action={logout}>
           <Button type="submit" variant={emergency ? "danger" : "quiet"} className="w-full justify-start">
@@ -84,48 +93,29 @@ export default async function AdminLayout({ children }: AdminLayoutProps) {
   // One "leave without saving?" dialog for the whole admin: the rail, the tab bars, the profile card, the account menu and the links of every page ask through it.
   return (
     <UnsavedChangesProvider>
-      {/* `data-area` turns on the admin's rounded, filled controls in the shared components (`in-data-[area=admin]:`). */}
-      {/* The side insets keep the page clear of the notch of a phone held sideways, in the installed app. */}
-      <div data-area="admin" className="min-h-screen pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] lg:grid lg:grid-cols-[7rem_minmax(0,1fr)]">
-        <a
-          href="#main"
-          className="fixed top-[-4rem] left-3 z-100 rounded bg-action px-4 py-2.5 font-bold text-on-action focus:top-3"
-        >
+      <div data-area="admin" className="ad-app">
+        <a href="#main" className="fixed top-[-4rem] left-3 z-100 rounded-full bg-ink px-5 py-3 font-semibold text-paper focus:top-3">
           Saltar al contenido
         </a>
 
-        <aside className="sticky top-0 z-30 hidden h-dvh py-3 pl-3 lg:block">
-          <div className="flex h-full w-22 flex-col items-center gap-4 overflow-y-auto rounded-card bg-deep pt-4 pb-3 text-white">
-            <Rail role={actor.role} />
-            {/*
-              * Named apart from the lists' own «Buscar»; the tooltip says what it does and its key. A pill of the rail,
-              * close under the areas: a taller one pushes the card of a long name off a 768px-tall screen.
-              */}
-            <PaletteButton
-              title="Buscar o crear (Ctrl K)"
-              className="relative -mt-2.5 grid h-8 w-14 shrink-0 place-items-center rounded text-white/80 transition-colors duration-150 ease-out hover:bg-white/8 hover:text-white focus-visible:outline-offset-0 focus-visible:outline-white pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1"
-            >
-              <Icon name="search" className="size-5" />
-              <span className="sr-only">Paleta de comandos</span>
-            </PaletteButton>
-            <div className="mt-auto">
-              <ProfileCard {...profile} />
-            </div>
-          </div>
+        <aside className="ad-rail">
+          <Rail role={actor.role} openReports={openReports} />
+          <a href={`${LANDING_URL}/`} className="ad-rail-link">
+            <Icon name="site" />
+            Ver la página
+          </a>
+          <ProfileCard {...profile} />
         </aside>
 
         <div className="min-w-0">
           <PhoneTopBar account={account} />
 
-          <main
-            id="main"
-            className="w-full px-4 pt-5 pb-[calc(var(--tab-bar-space)+1.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-8 lg:pt-8 lg:pb-12 min-[90rem]:px-10 min-[120rem]:px-12"
-          >
+          <main id="main" className="ad-main">
             <ToastProvider>{children}</ToastProvider>
           </main>
         </div>
 
-        <TabBar role={actor.role} />
+        <TabBar role={actor.role} openReports={openReports} />
         {/* Ctrl K and the E/N/P shortcuts work on every admin page; inside the provider, so its links still ask before leaving unsaved changes. */}
         <CommandPalette role={actor.role} />
         <ServiceWorker />

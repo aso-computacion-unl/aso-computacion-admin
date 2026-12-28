@@ -6,7 +6,7 @@ import { registrationChangeImpacts, type EventRegistrationMode, type Registratio
  * No server-only imports: the form is a client component.
  */
 export interface RegistrationChangeWarning {
-  /** "Este evento ya tiene N inscritos." */
+  /** "Ya tiene N inscritos." */
   title: string;
   /** What will happen to those people, one sentence per change. */
   consequences: string[];
@@ -24,11 +24,11 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 function modeConsequence(mode: EventRegistrationMode): string {
   switch (mode) {
     case "none":
-      return "Si quita la inscripción, esas inscripciones se conservan, pero el evento deja de aparecer en la lista de inscripciones y esas personas ya no recibirán el recordatorio.";
+      return "Si quitas la inscripción, esas personas siguen guardadas, pero la actividad sale de Inscritos y ya no recibirán el recordatorio.";
     case "unl":
-      return "Si cambia a «Cuenta UNL», las personas ya inscritas conservan su cupo, pero desde ahora solo se podrá reservar con una cuenta institucional.";
+      return "Si la dejas solo para estudiantes UNL, quienes ya se inscribieron conservan su cupo.";
     case "open":
-      return "Si cambia a «Formulario abierto», las personas ya inscritas conservan su cupo, pero desde ahora cualquiera se inscribe con el formulario y confirma su correo.";
+      return "Si la abres a cualquier persona, quienes ya se inscribieron conservan su cupo.";
   }
 }
 
@@ -40,17 +40,17 @@ export function registrationChangeWarning({ registered, impacts, next }: Registr
   }
 
   if (impacts.includes("seats") && next.capacity !== null) {
-    consequences.push(`Con ${plural(next.capacity, "cupo", "cupos")} el evento queda agotado: nadie pierde su cupo, pero no entrará nadie más hasta que se libere alguno.`);
+    consequences.push(`Con ${plural(next.capacity, "cupo", "cupos")} se agotan las entradas: nadie pierde la suya, pero no entra nadie más hasta que se libere una.`);
   }
 
-  return { title: `Este evento ya tiene ${plural(registered, "inscrito", "inscritos")}.`, consequences };
+  return { title: `Ya tiene ${plural(registered, "inscrito", "inscritos")}.`, consequences };
 }
 
 /** The server's refusal of a save that needs the confirmation and did not carry it. */
 export function registrationChangeText(words: RegistrationChangeWords): string {
   const { title, consequences } = registrationChangeWarning(words);
 
-  return [title, ...consequences, "Confirme el cambio para guardarlo."].join(" ");
+  return [title, ...consequences, "Confirma el cambio para guardarlo."].join(" ");
 }
 
 /** The registration fields of the Inscripciones form, as the text the admin typed. */

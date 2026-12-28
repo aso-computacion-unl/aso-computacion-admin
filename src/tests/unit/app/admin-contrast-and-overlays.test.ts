@@ -10,7 +10,6 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
 
 import { TabBar } from "../../../../app/admin/_components/admin-nav";
 import { WindowBadge } from "../../../../app/admin/_components/window-badge";
-import { ToastProvider } from "../../../../app/admin/_components/toast";
 
 const read = (path: string) => readFileSync(path, "utf8");
 const css = read("app/globals.css");
@@ -34,16 +33,16 @@ describe("red (every pair is computed in design-roles.test.ts)", () => {
     expect(files.filter((file) => /(^|[\s"'`:])text-signal\b/.test(read(file)))).toEqual([]);
   });
 
-  it("an expired window badge is a red fill with light text; a scheduled one keeps the link colour", () => {
+  it("an expired window badge is red; a scheduled one is not", () => {
     const expired = renderToStaticMarkup(createElement(WindowBadge, { badge: { label: "Vencido", detail: "desde el 1 oct" } }));
     const scheduled = renderToStaticMarkup(createElement(WindowBadge, { badge: { label: "Programado", detail: "desde el 9 nov" } }));
 
-    expect(expired).toMatch(/bg-signal[^"]*text-destructive-foreground|text-destructive-foreground[^"]*bg-signal/);
-    expect(scheduled).toContain("text-sky");
+    expect(expired).toMatch(/data-tone="danger"|text-danger/);
+    expect(scheduled).not.toMatch(/data-tone="danger"|text-danger/);
   });
 
-  it("the emergency badge in the sessions list is a red fill with light text", () => {
-    expect(read("app/admin/sesiones/page.tsx")).toMatch(/bg-signal[^"]*text-destructive-foreground[^>]*>emergencia/);
+  it("the emergency session in the list of sessions is red", () => {
+    expect(read("app/admin/sesiones/page.tsx")).toMatch(/data-tone="danger">\s*emergencia/);
   });
 });
 
@@ -68,59 +67,27 @@ describe("typography", () => {
 });
 
 describe("the phone's tab bar", () => {
-  const bar = () => renderToStaticMarkup(createElement(TabBar, { role: "EDITOR" }));
+  const bar = () => renderToStaticMarkup(createElement(TabBar, { role: "EDITOR", openReports: 0 }));
+  const current = (html: string) => [...html.matchAll(/<a [^>]*>/g)].map(([tag]) => tag).filter((tag) => tag.includes('aria-current="page"'));
 
-  it("is one row of five tabs (Inicio and the four areas), each an icon in a pill above its label, and a modal sheet is no longer part of it", () => {
-    const html = bar();
-
-    expect(html.match(/<a /g)?.length).toBe(5);
-    expect(html.match(/<svg /g)?.length).toBe(5);
-    expect(html).toContain("grid-cols-5");
-    expect(html).not.toContain("<dialog");
-    expect(html).not.toContain("backdrop:");
-  });
-
-  it("is the rail's blue, floats 12px above the safe area with the card radius, and hides from the desktop breakpoint up", () => {
-    const html = bar();
-
-    expect(html).toContain("bg-deep");
-    expect(html).toContain("rounded-card");
-    expect(html).toContain("left-[max(0.75rem,env(safe-area-inset-left))]");
-    expect(html).toContain("right-[max(0.75rem,env(safe-area-inset-right))]");
-    expect(html).toContain("bottom-[calc(0.75rem+env(safe-area-inset-bottom))]");
-    expect(html).toContain("lg:hidden");
-  });
-
-  it("marks Inicio as current on the home, and the area of the page elsewhere", () => {
-    expect(bar().match(/aria-current="page"/g)?.length).toBe(1);
-    expect(bar()).toMatch(/<a [^>]*href="\/admin"[^>]*aria-current="page"|<a [^>]*aria-current="page"[^>]*href="\/admin"/);
+  it("marks Inicio as current on the home, and the section of the page elsewhere", () => {
+    expect(current(bar())).toEqual([expect.stringContaining('href="/admin"')]);
 
     nav.pathname = "/admin/events/abc/registrations";
 
     const html = bar();
 
     nav.pathname = "/admin";
-    expect(html.match(/aria-current="page"/g)?.length).toBe(1);
-    expect(html).toMatch(/<a [^>]*href="\/admin\/registrations"[^>]*aria-current="page"|<a [^>]*aria-current="page"[^>]*href="\/admin\/registrations"/);
-  });
-});
-
-describe("the toast", () => {
-  it("sits below the 56 px top bar on desktop", () => {
-    const bar = Number(read("app/_components/app-top-bar.tsx").match(/\bh-(\d+)\b/)?.[1]);
-    const html = renderToStaticMarkup(createElement(ToastProvider, null, null));
-    const top = Number(html.match(/\blg:top-(\d+)\b/)?.[1]);
-
-    expect(bar * 0.25).toBe(3.5);
-    expect(top).toBeGreaterThan(bar);
-    expect(html).not.toContain("lg:top-6");
+    expect(current(html)).toEqual([expect.stringContaining('href="/admin/events"')]);
   });
 
-  it("stacks under the top bar, so the open identity menu is never covered by it", () => {
-    const bar = Number(read("app/_components/app-top-bar.tsx").match(/\bz-(\d+)\b/)?.[1]);
-    const html = renderToStaticMarkup(createElement(ToastProvider, null, null));
-    const toast = Number(html.match(/\bz-(\d+)\b/)?.[1]);
+  it("lights «Más» when the page's section is behind it", () => {
+    nav.pathname = "/admin/board";
 
-    expect(toast).toBeLessThan(bar);
+    const html = bar();
+
+    nav.pathname = "/admin";
+    expect(html).toMatch(/<button [^>]*data-current=""/);
+    expect(bar()).not.toContain("data-current");
   });
 });

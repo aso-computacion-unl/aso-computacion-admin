@@ -272,13 +272,13 @@ function LeaveDialog({ returnTo, onKeepEditing, onLeave }: LeaveDialogProps) {
         aria-labelledby={titleId}
         aria-describedby={detailId}
         onKeyDown={handleKeyDown}
-        className="grid w-full max-w-md gap-3 rounded-card border-2 border-foreground bg-background p-5 text-foreground"
+        className="grid w-full max-w-md ad-float gap-4 p-6 md:p-8"
       >
-        <h2 id={titleId} className="text-base font-[650]">
+        <h2 id={titleId} className="font-display text-2xl leading-tight">
           ¿Salir sin guardar?
         </h2>
-        <p id={detailId} className="text-sm">
-          Tiene cambios sin guardar. Si sale ahora, se perderán.
+        <p id={detailId} className="text-muted-foreground">
+          Tus cambios se perderán.
         </p>
         <div className="flex flex-wrap justify-end gap-2.5">
           <Button ref={stay} type="button" variant="line" onClick={onKeepEditing}>

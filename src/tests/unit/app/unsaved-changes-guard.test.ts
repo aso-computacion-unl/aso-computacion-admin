@@ -160,7 +160,7 @@ describe("the back link with unsaved changes", () => {
     await click(backLink(host));
 
     expect(visits).toEqual([]);
-    expect(confirmation()?.textContent).toContain("Tiene cambios sin guardar");
+    expect(confirmation()?.textContent).toContain("Tus cambios se perderán");
   });
 
   it("puts the focus on the safe choice, and 'Seguir editando' closes the question and returns to the link", async () => {

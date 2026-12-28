@@ -6,23 +6,19 @@ import { thumbnailUrl } from "@/lib/cloudinary-thumbnail";
 import { formatEventDate } from "@/interface/admin/events/event-timeline";
 import { trashNewsItem, setNewsItemPublished } from "@/interface/admin/news/actions";
 import { getAdminNewsCounts, getAdminNewsPage } from "@/interface/admin/news/news-admin-read";
-import { countsSummary } from "@/interface/admin/publication-summary";
 import { windowBadge } from "@/interface/admin/publication-window-badge";
 import { listCriteria, parseListParams, showListTools } from "@/interface/admin/list-params";
 import { parseStatusFilter } from "@/interface/admin/status-filter";
 import { restoreTrashed } from "@/interface/admin/trash/actions";
 
-import { AreaTabs } from "../_components/area-tabs";
 import { PageHeader } from "../_components/page-header";
 import { TrashButton, PublishedToggle } from "../_components/row-actions";
 import { BulkSelection } from "../_components/bulk-selection";
-import { AddRow, ListRow } from "../_components/list-row";
+import { ListRow } from "../_components/list-row";
 import { ListSearch } from "../_components/list-search";
 import { Pager } from "../_components/pager";
-import { SectionTitle } from "../_components/section-title";
 import { FilterEmpty, StatusFilter } from "../_components/status-filter";
 import { EmptyState } from "../_components/empty-state";
-import { OrderedList, Stamp } from "../_components/timeline-parts";
 import { WindowBadge } from "../_components/window-badge";
 
 // Reads mutable data on every request.
@@ -41,77 +37,69 @@ export default async function AdminNewsPage({ searchParams }: { searchParams: Pr
   const tools = showListTools(total, { search, filter });
 
   return (
-    <div>
-      <AreaTabs area="contenido" current="/admin/news" />
+    <div className="ad-page">
       <PageHeader
         title="Novedades"
-        status={`main · ${countsSummary(counts)}`}
+        action={
+          <Button asChild>
+            <Link href="/admin/news/new">
+              <Icon name="plus" />
+              Publicar una novedad
+            </Link>
+          </Button>
+        }
       />
-      {counts.published + counts.draft === 0 ? (
-        <EmptyState
-          icon="news"
-          action={
-            <Button asChild>
-              <Link href="/admin/news/new">
-                <Icon name="plus" />
-                Escribir la primera noticia
-              </Link>
-            </Button>
-          }
-        >
-          Todavía no hay novedades. Cada noticia lleva título, resumen, texto y, si quiere, una foto de portada.
-        </EmptyState>
-      ) : (
-        <>
-          {/* Status filter and search share one row, as in Eventos; the wrapper owns the top margin they bring along. */}
-          <div className="mt-6 flex flex-wrap items-center gap-4 [&>*]:mt-0!">
-            <StatusFilter path={LIST_PATH} current={filter} counts={counts} search={search} />
-            {tools ? <ListSearch path={LIST_PATH} filter={filter} search={search} label="novedades" /> : null}
-          </div>
-          {news.length === 0 ? <FilterEmpty path={LIST_PATH} filter={filter} noun="novedades" search={search} /> : null}
-          {news.length > 0 ? (
-            <BulkSelection kind="news" enabled={tools} items={news.map((item) => ({ id: item.id, label: item.title }))}>
-              <OrderedList label="Novedades, de la más reciente a la más antigua">
-                {news.map((item) => (
-                  <ListRow
-                    key={item.id}
-                    id={item.id}
-                    label={item.title}
-                    published={item.isPublished}
-                    lane="trunk"
-                    lead={
-                      // As wide as the longest date a stamp can show («20 ene 2027»), as in Eventos, so the titles line up.
-                      <span className="font-mono text-xs min-[84rem]:min-w-[calc(11ch+1.5rem)]">
-                        <Stamp>{formatEventDate(item.publishedAt)}</Stamp>
-                      </span>
-                    }
-                    media={
-                      item.cover ? (
-                        // Remote Cloudinary asset, requested at thumbnail size; a plain <img> is enough in the admin.
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={thumbnailUrl(item.cover.url, 96, 72)} alt="" loading="lazy" decoding="async" width={96} height={72} className="aspect-4/3 w-20 shrink-0 rounded-xs object-cover sm:w-24" />
-                      ) : null
-                    }
-                    toggle={<PublishedToggle label={item.title} isPublished={item.isPublished} action={setNewsItemPublished.bind(null, item.id)} />}
-                    editHref={`/admin/news/${item.id}/edit`}
-                    remove={<TrashButton label={item.title} warning="¿Mover esta noticia a la papelera?" action={trashNewsItem.bind(null, item.id)} undo={restoreTrashed.bind(null, "news", item.id)} />}
-                  >
-                    <SectionTitle className="leading-tight wrap-anywhere">
-                      <Link href={`/admin/news/${item.id}/edit`} className="rounded-xs underline-offset-4 hover:underline">
-                        {item.title}
-                      </Link>
-                    </SectionTitle>
-                    <p className="line-clamp-2 text-sm text-mist">{item.summary}</p>
-                    {item.isPublished ? <WindowBadge badge={windowBadge(item, now)} /> : <p className="font-mono text-xs text-mist">Borrador: solo lo ve la directiva</p>}
-                  </ListRow>
-                ))}
-              </OrderedList>
-              {tools ? null : <AddRow href="/admin/news/new">Agregar noticia</AddRow>}
-            </BulkSelection>
-          ) : null}
-          <Pager path={LIST_PATH} filter={filter} search={search} page={page} />
-        </>
-      )}
+      <section className="ad-sheet">
+        {counts.published + counts.draft === 0 ? (
+          <EmptyState icon="news">Todavía no hay novedades.</EmptyState>
+        ) : (
+          <>
+            <div className="ad-bar">
+              <StatusFilter path={LIST_PATH} current={filter} counts={counts} search={search} />
+              {tools ? <ListSearch path={LIST_PATH} filter={filter} search={search} label="novedades" /> : null}
+            </div>
+            {news.length === 0 ? <FilterEmpty path={LIST_PATH} filter={filter} search={search} /> : null}
+            {news.length > 0 ? (
+              <BulkSelection kind="news" enabled={tools} items={news.map((item) => ({ id: item.id, label: item.title }))}>
+                <ol aria-label="Novedades, de la más reciente a la más antigua" className="ad-rows">
+                  {news.map((item) => (
+                    <ListRow
+                      key={item.id}
+                      id={item.id}
+                      label={item.title}
+                      lead={
+                        <span className="ad-thumb">
+                          {item.cover ? (
+                            // Remote Cloudinary asset, requested at thumbnail size; a plain <img> is enough in the admin.
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={thumbnailUrl(item.cover.url, 112, 112)} alt="" loading="lazy" decoding="async" width={112} height={112} />
+                          ) : (
+                            <Icon name="news" />
+                          )}
+                        </span>
+                      }
+                      toggle={<PublishedToggle label={item.title} isPublished={item.isPublished} action={setNewsItemPublished.bind(null, item.id)} />}
+                      editHref={`/admin/news/${item.id}/edit`}
+                      remove={<TrashButton label={item.title} warning="¿Mover esta novedad a la papelera?" action={trashNewsItem.bind(null, item.id)} undo={restoreTrashed.bind(null, "news", item.id)} />}
+                    >
+                      <h2>
+                        <Link href={`/admin/news/${item.id}/edit`} className="underline-offset-4 hover:underline">
+                          {item.title}
+                        </Link>
+                      </h2>
+                      <p className="line-clamp-2">
+                        {formatEventDate(item.publishedAt)}. {item.summary}
+                      </p>
+                      {item.isPublished ? <WindowBadge badge={windowBadge(item, now)} /> : null}
+                    </ListRow>
+                  ))}
+                </ol>
+              </BulkSelection>
+            ) : null}
+            <Pager path={LIST_PATH} filter={filter} search={search} page={page} />
+          </>
+        )}
+      </section>
     </div>
   );
 }

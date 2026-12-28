@@ -33,7 +33,7 @@ describe("admin error boundary", () => {
     const html = render(Object.assign(new Error("boom"), { digest: "abc123" }));
 
     expect(html).toContain('role="alert"');
-    expect(html).toContain("Reintentar");
+    expect(html).toContain("Probar de nuevo");
   });
 
   it("logs the digest and shows it as a reference, never the message or the stack", () => {
@@ -55,7 +55,7 @@ describe("admin error boundary", () => {
     expect(render(new Error("boom"))).not.toContain("Código");
   });
 
-  it("calls retry when Reintentar is pressed", () => {
+  it("calls retry when its button is pressed", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const retry = vi.fn();
 
@@ -95,7 +95,7 @@ describe("not-found pages", () => {
   it("sends the admin back to its home", () => {
     const html = renderToStaticMarkup(createElement(AdminNotFound));
 
-    expect(html).toContain("No encontrado");
+    expect(html).toContain("Esto ya no está");
     expect(html).toContain('href="/admin"');
   });
 
@@ -115,14 +115,6 @@ describe("the trash page", () => {
     return renderToStaticMarkup(await AdminTrashPage());
   };
 
-  it("keeps the sentences of its intro apart, whoever is looking", async () => {
-    const admin = await render("ADMIN");
-    const editor = await render("EDITOR");
-
-    expect(admin).toContain("vuelve como borrador. Eliminar definitivamente borra");
-    expect(editor).toContain("vuelve como borrador. Solo un administrador puede eliminar definitivamente.");
-  });
-
   it("offers the unused-image cleanup to an administrator only", async () => {
     const admin = await render("ADMIN");
     const editor = await render("EDITOR");
@@ -132,26 +124,17 @@ describe("the trash page", () => {
     expect(editor).not.toContain("Limpiar imágenes sin uso");
     expect(editor).not.toContain("/admin/papelera/imagenes");
   });
-
-  it("says it in two lines of the header column (about 180 characters), not three", async () => {
-    for (const role of ["ADMIN", "EDITOR"] as const) {
-      const intro = (await render(role)).match(/<p class="mt-3 max-w-3xl text-mist">(.*?)<\/p>/)?.[1] ?? "";
-
-      expect(intro.length).toBeGreaterThan(0);
-      expect(intro.length).toBeLessThanOrEqual(180);
-    }
-  });
 });
 
 describe("the site settings preview", () => {
   const values = { tagline: "Lema", description: "Descripción", about: "Acerca" };
   const html = (changed: string[]) => renderToStaticMarkup(createElement(SettingsPreview, { values, changed: new Set(changed) }));
 
-  it("puts the tagline in the tab title, the description in the hero and the about text in the README", () => {
+  it("shows where each text goes", () => {
     const markup = html([]);
 
     expect(markup).toContain("ASO Computación");
-    for (const text of [" · ", "Lema", "Descripción", "README.md", "Acerca"]) expect(markup).toContain(text);
+    for (const text of ["Pestaña del navegador", "Lema", "Portada y buscadores", "Descripción", "Nosotros", "Acerca"]) expect(markup).toContain(text);
     expect(markup).not.toContain("<mark");
   });
 
@@ -159,13 +142,13 @@ describe("the site settings preview", () => {
     const markup = html(["tagline"]);
 
     expect(markup.match(/<mark/g)).toHaveLength(1);
-    expect(markup).toMatch(/<mark[^>]*>Lema<\/mark>/);
+    expect(markup).toMatch(/<mark[^>]*>[^<]*Lema<\/mark>/);
   });
 
   it("leaves out the texts that are empty instead of asking for typing", () => {
     const markup = renderToStaticMarkup(createElement(SettingsPreview, { values: { tagline: "", description: "", about: "" }, changed: new Set<string>() }));
 
-    expect(markup).not.toContain(" · ");
-    expect(markup).not.toContain("Escriba");
+    expect(markup).not.toContain("<dt");
+    expect(markup).not.toContain("Escribe");
   });
 });

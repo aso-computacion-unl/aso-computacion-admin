@@ -7,13 +7,12 @@ export default function NewSponsorPage() {
   return (
     <FormLayout
       backHref="/admin/sponsors"
-      backLabel="Volver a los aliados"
-      title="Nuevo aliado"
-      status="sin guardar"
-      description="Se agrega al final de la lista. El logo se sube en el paso siguiente y es necesario para publicar."
+      backLabel="Aliados"
+      title="Agregar un aliado"
+      description="El logo se agrega al guardar, y hace falta para publicar."
     >
       <Panel>
-        <SponsorForm action={createSponsor} submitLabel="Crear aliado" />
+        <SponsorForm action={createSponsor} submitLabel="Guardar" />
       </Panel>
     </FormLayout>
   );

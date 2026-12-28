@@ -31,7 +31,7 @@ describe("the image cleanup under the trash", () => {
 
     const html = await render();
 
-    expect(html).toContain("Esta revisión no borra nada");
+    expect(html).toContain("Nada se borra hasta que elijas y confirmes.");
     expect(html).toContain("24 horas");
     expect(html).toContain("Se revisó todo el almacén.");
   });

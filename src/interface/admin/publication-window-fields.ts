@@ -3,7 +3,7 @@ import { z } from "zod";
 import { formatEcuadorDateTime, parseEcuadorDateTime } from "@/domain/calendar-date";
 import { ValidationError } from "@/domain/domain-error";
 
-const INVALID_MESSAGE = "Indique una fecha y hora válidas.";
+const INVALID_MESSAGE = "Indica una fecha y hora válidas.";
 
 /**
  * One end of a publish window as a `datetime-local` input sends it (`YYYY-MM-DDTHH:mm`, Ecuador time).

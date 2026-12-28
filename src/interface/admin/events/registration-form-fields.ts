@@ -25,7 +25,7 @@ const capacity = z
     const seats = CAPACITY_PATTERN.test(value.trim()) ? Number(value.trim()) : Number.NaN;
 
     if (!(seats >= 1 && seats <= EVENT_REGISTRATION_CAPACITY_MAX)) {
-      ctx.issues.push({ code: "custom", message: `Indique un número entero de 1 a ${EVENT_REGISTRATION_CAPACITY_MAX}.`, input: value });
+      ctx.issues.push({ code: "custom", message: `Indica un número entero de 1 a ${EVENT_REGISTRATION_CAPACITY_MAX}.`, input: value });
 
       return z.NEVER;
     }
@@ -35,7 +35,7 @@ const capacity = z
 
 /** The three settings of the registration form. Each is read only when the form sent it. */
 const registrationFormFields = {
-  registrationMode: z.enum(EVENT_REGISTRATION_MODES, { error: "Elija una forma de inscripción de la lista." }).optional(),
+  registrationMode: z.enum(EVENT_REGISTRATION_MODES, { error: "Elige una forma de inscripción de la lista." }).optional(),
   registrationCapacity: capacity,
   registrationDeadline: windowEnd("registrationDeadline"),
 };

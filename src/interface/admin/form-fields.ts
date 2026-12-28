@@ -7,7 +7,7 @@ export const checkbox = z
   .transform((value) => value === "on" || value === "true");
 
 /** Required text field: trimmed here, length rules live in the domain. */
-export const formText = z.string({ error: "Complete este campo." }).trim();
+export const formText = z.string({ error: "Completa este campo." }).trim();
 
 /**
  * Text from a textarea. A form post carries line breaks as CRLF, and the limits count a break as one

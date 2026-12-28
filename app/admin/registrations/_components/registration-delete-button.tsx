@@ -9,11 +9,12 @@ export function RegistrationDeleteButton({ eventId, registrationId, name }: { ev
   return (
     <DeleteButton
       label={`inscripción de ${name}`}
-      triggerLabel="Eliminar"
-      confirmLabel="Sí, eliminar"
+      triggerLabel="Quitar"
+      iconOnly
+      confirmLabel="Sí, quitar"
       warning={`Se borrarán los datos de ${name} y se liberará su cupo.`}
-      note="Esta acción no se puede deshacer."
-      successMessage="Inscripción eliminada."
+      note="Esto no se puede deshacer."
+      successMessage="Ya no está en la lista. Su cupo quedó libre."
       action={() => deleteEventRegistration(eventId, registrationId)}
     />
   );

@@ -50,16 +50,16 @@ describe("the site texts editor", () => {
     expect(host.textContent).not.toContain("Hasta 120 caracteres");
   });
 
-  it("shows «Dónde se ve» beside the fields only while editing, with the texts as typed, Publicar and Cancelar under it", async () => {
+  it("shows «Así se verá» beside the fields only while editing, with the texts as typed, Publicar and Cancelar under it", async () => {
     const host = await mountForm();
     const side = () => host.querySelector<HTMLElement>("aside");
 
     expect(side()).toBeNull();
     await edit(host);
 
-    expect(document.getElementById(side()!.getAttribute("aria-labelledby")!)?.textContent).toBe("Dónde se ve");
+    expect(document.getElementById(side()!.getAttribute("aria-labelledby")!)?.textContent).toBe("Así se verá");
     await typeInto(field(host, "Lema"), "Aprender haciendo");
-    expect(side()!.querySelector('[aria-label="Así se verán en el sitio"]')!.textContent).toContain("ASO Computación · Aprender haciendo");
+    expect(side()!.querySelector('[aria-label="Así se verán en el sitio"]')!.textContent).toContain("ASO Computación, Aprender haciendo");
     expect(side()!.querySelectorAll("mark")).toHaveLength(0);
     expect(side()!.querySelector('[data-slot="action-bar"] button[type="submit"]')!.textContent).toBe("Publicar");
     expect(side()!.contains(button(host, "Cancelar"))).toBe(true);
@@ -111,7 +111,7 @@ describe("publishing the site texts", () => {
     expect(dialog()).not.toBeNull();
     expect(dialog()!.getAttribute("aria-modal")).toBe("true");
     expect(document.getElementById(dialog()!.getAttribute("aria-labelledby")!)?.textContent).toBe("Así queda");
-    expect(site()).toContain("ASO Computación · Aprender haciendo");
+    expect(site()).toContain("ASO Computación, Aprender haciendo");
     expect(site()).toContain("Talleres y charlas.");
     expect(site()).toContain("Somos la asociación.");
     expect(action).not.toHaveBeenCalled();
@@ -131,7 +131,7 @@ describe("publishing the site texts", () => {
 
     await click(version("before"));
 
-    expect(site()).toContain("ASO Computación · Comunidad de computación");
+    expect(site()).toContain("ASO Computación, Comunidad de computación");
     expect(site()).not.toContain("Aprender haciendo");
     expect(dialog()!.querySelectorAll("mark")).toHaveLength(0);
   });
@@ -144,7 +144,7 @@ describe("publishing the site texts", () => {
     await click(button(host, "Publicar"));
     await click(version("before"));
 
-    expect(dialog()!.textContent).toContain("Todavía no está en el sitio");
+    expect(dialog()!.textContent).toContain("Todavía no está en la página");
     expect(dialog()!.querySelector("[data-slot='publish-changes']")).toBeNull();
   });
 
@@ -174,7 +174,7 @@ describe("publishing the site texts", () => {
     await click(button(host, "Publicar"));
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Revise 2 campos.");
+    expect(host.textContent).toContain("Revisa 2 campos.");
     expect(field(host, "Lema").getAttribute("aria-invalid")).toBe("true");
     expect(action).not.toHaveBeenCalled();
   });
@@ -197,7 +197,7 @@ describe("publishing the site texts", () => {
     expect((action.mock.calls[0]![1] as FormData).get("tagline")).toBe("Aprender haciendo");
     expect(dialog()).toBeNull();
     expect(host.querySelector("form")).toBeNull();
-    expect(host.textContent).toContain("Publicado. El sitio se actualiza en un minuto.");
+    expect(host.textContent).toContain("Publicado. Se verá en la página en un minuto.");
     expect(host.textContent).toContain("Aprender haciendo");
   });
 

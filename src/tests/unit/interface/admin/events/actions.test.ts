@@ -118,7 +118,7 @@ describe("events server actions", () => {
     it.each([[{}], [{ registrationMode: "none" }]])("refuses «Evento con inscripción» without a way to sign up (%o) and creates nothing", async (mode) => {
       const result = await actions.createEvent(null, form({ title: "Taller", eventKind: "registration", ...mode }));
 
-      expect(result).toEqual({ fieldErrors: { registrationMode: "Elija una forma de inscripción de la lista." } });
+      expect(result).toEqual({ fieldErrors: { registrationMode: "Elige una forma de inscripción de la lista." } });
       expect(useCases.create.execute).not.toHaveBeenCalled();
       expect(redirectMock).not.toHaveBeenCalled();
     });
@@ -202,7 +202,7 @@ describe("events server actions", () => {
 
       const result = await actions.createEvent(null, form({ title: "Charla" }));
 
-      expect(result).toEqual({ error: "Ocurrió un error inesperado. Intente nuevamente." });
+      expect(result).toEqual({ error: "Ocurrió un error inesperado. Inténtalo de nuevo." });
       expect(log).toHaveBeenCalled();
     });
   });

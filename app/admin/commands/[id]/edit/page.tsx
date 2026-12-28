@@ -22,7 +22,7 @@ export default async function EditCommandPage({ params }: EditCommandPageProps) 
   return (
     <FormLayout
       backHref="/admin/commands"
-      backLabel="Volver a comandos"
+      backLabel="Comandos"
       title={command.command}
       status={recordStatus(command.isPublished, "m")}
     >

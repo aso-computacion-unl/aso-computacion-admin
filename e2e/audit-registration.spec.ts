@@ -885,15 +885,14 @@ test.describe("the admin registrations", () => {
     const problems = watch(page);
 
     await page.goto("/admin/registrations");
-    await expect(page.getByRole("heading", { name: "Inscripciones", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Actividades", level: 1 })).toBeVisible();
 
     const rowOf = (event: Seeded) => page.getByRole("navigation", { name: "Eventos con inscripción" }).getByRole("link", { name: new RegExp(event.title) });
 
-    await expect(rowOf(live)).toContainText("3 / 6");
-    await expect(rowOf(live)).toContainText("Abierta");
-    await expect(rowOf(unlimited)).toContainText("0 · sin límite");
-    await expect(rowOf(draft)).toContainText("Borrador: no está en el sitio");
-    await expect(rowOf(draft)).toContainText("1 / 2");
+    await expect(rowOf(live)).toContainText("3 de 6 inscritos");
+    await expect(rowOf(unlimited)).toContainText("0 inscritos");
+    await expect(rowOf(draft)).toContainText("Sin publicar");
+    await expect(rowOf(draft)).toContainText("1 de 2 inscritos");
     await expect(page.getByRole("link", { name: new RegExp(none.title) })).toHaveCount(0);
     expect(problems).toEqual([]);
 
@@ -903,22 +902,22 @@ test.describe("the admin registrations", () => {
     for (const event of [live, unlimited]) {
       const row = seats.events.find((entry) => entry.slug === event.slug)!;
 
-      await expect(rowOf(event), event.slug).toContainText(row.capacity === null ? `${row.registered} · sin límite` : `${row.registered} / ${row.capacity}`);
+      await expect(rowOf(event), event.slug).toContainText(row.capacity === null ? `${row.registered} inscrito` : `${row.registered} de ${row.capacity} inscritos`);
     }
 
     // The link selects that event and shows its people; the count there is the same.
     await rowOf(live).click();
     await expect(page).toHaveURL(new RegExp(`/admin/registrations\\?evento=${live.id}$`));
     await expect(rowOf(live)).toHaveAttribute("aria-current", "true");
-    await expect(page.getByRole("region", { name: "Lista de inscripciones" }).getByRole("row")).toHaveCount(4);
-    await expect(page.getByText("3 / 6").first()).toBeVisible();
+    await expect(page.getByRole("region", { name: "Lista de inscritos" }).getByRole("row")).toHaveCount(4);
+    await expect(page.getByText("3 de 6 inscritos").first()).toBeVisible();
 
     // The past events wait behind their own filter, with the same numbers.
-    await page.getByRole("link", { name: /^Pasados/ }).click();
+    await page.getByRole("link", { name: /^Ya pasaron/ }).click();
     await expect(page).toHaveURL(/\/admin\/registrations\?cuando=pasados$/);
-    await expect(rowOf(past)).toContainText("Cerrada");
+    await expect(rowOf(past)).toContainText("Inscripciones cerradas");
     const pastSeats = seats.events.find((entry) => entry.slug === past.slug)!;
-    await expect(rowOf(past)).toContainText(pastSeats.capacity === null ? `${pastSeats.registered} · sin límite` : `${pastSeats.registered} / ${pastSeats.capacity}`);
+    await expect(rowOf(past)).toContainText(pastSeats.capacity === null ? `${pastSeats.registered} inscrito` : `${pastSeats.registered} de ${pastSeats.capacity} inscritos`);
   });
 
   test("on a phone the events come first, an event opens its people with a way back, and nothing scrolls sideways", async ({ page }) => {
@@ -931,10 +930,10 @@ test.describe("the admin registrations", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
     await page.getByRole("link", { name: new RegExp(event.title.slice(0, 30)) }).first().click();
-    await expect(page.getByRole("link", { name: "← Eventos" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Todas las actividades" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Eventos con inscripción" })).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-    await page.getByRole("link", { name: "← Eventos" }).click();
+    await page.getByRole("link", { name: "Todas las actividades" }).click();
     await expect(page.getByRole("navigation", { name: "Eventos con inscripción" })).toBeVisible();
   });
 
@@ -952,7 +951,7 @@ test.describe("the admin registrations", () => {
     await page.goto(`/admin/registrations?evento=${event.id}`);
     await expect(page.getByRole("row")).toHaveCount(3);
     await expect(page.getByRole("heading", { name: event.title, level: 2 })).toBeVisible();
-    await expect(page.getByText("2 / 2").first()).toBeVisible();
+    await expect(page.getByText("2 de 2 inscritos").first()).toBeVisible();
     await expect(page.getByText("María \"la Ñ\", Pérez 李雷")).toBeVisible();
 
     const exported = await page.request.get(`/admin/events/${event.id}/registrations/export`);
@@ -969,13 +968,13 @@ test.describe("the admin registrations", () => {
     await page.goto(`/admin/events/${event.id}/registrations`);
     await expect(page).toHaveURL(new RegExp(`/admin/registrations\\?evento=${event.id}$`));
     await page.goto("/admin/registrations?evento=no-existe");
-    await expect(page.getByRole("heading", { name: "Inscripciones", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Actividades", level: 1 })).toBeVisible();
     expect((await page.request.get("/admin/events/no-existe/registrations/export")).status()).toBe(404);
     await page.goto(`/admin/registrations?evento=${event.id}`);
 
-    await page.getByRole("row").filter({ hasText: "formula@example.com" }).getByRole("button", { name: "Eliminar" }).click();
-    await page.getByRole("button", { name: "Sí, eliminar" }).click();
-    await expect(page.getByText("1 / 2").first()).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("row").filter({ hasText: "formula@example.com" }).getByRole("button", { name: /^Quitar/ }).click();
+    await page.getByRole("button", { name: "Sí, quitar" }).click();
+    await expect(page.getByText("1 de 2 inscritos").first()).toBeVisible({ timeout: 15_000 });
     expect(await registrations(event)).toHaveLength(1);
 
     // The freed seat is public at once (the next read; the edge may hold a copy for 5 s at most).
@@ -992,9 +991,9 @@ test.describe("the admin registrations", () => {
 
     for (const event of [open, unl]) {
       await page.goto(`/admin/registrations?evento=${event.id}`);
-      await expect(page.getByText("Todavía no hay inscripciones.")).toBeVisible();
-      await expect(page.getByLabel("Link de la página de inscripción"), event.slug).toHaveValue(`${E2E_ORIGIN}/inscripciones/${event.slug}`);
-      await expect(page.getByRole("button", { name: "Copiar link" }), event.slug).toBeVisible();
+      await expect(page.getByText("Todavía no hay inscritos.")).toBeVisible();
+      await expect(page.getByLabel("Enlace de la página de inscripción"), event.slug).toHaveValue(`${E2E_ORIGIN}/inscripciones/${event.slug}`);
+      await expect(page.getByRole("button", { name: "Copiar el enlace" }), event.slug).toBeVisible();
       await expect(page.getByText(/tarjeta|ancla/), event.slug).toHaveCount(0);
     }
   });

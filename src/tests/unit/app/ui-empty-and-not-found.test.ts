@@ -32,10 +32,8 @@ describe("EmptyState", () => {
     expect(html).toContain('role="status"');
   });
 
-  it("fills the width of its container and centers its content, so a page with nothing to list stays symmetric", () => {
+  it("fills the width of its container", () => {
     expect(html).toContain("w-full");
-    expect(html).toContain("justify-items-center");
-    expect(html).toContain("text-center");
     expect(html).not.toContain("max-w-xl");
   });
 
@@ -47,9 +45,9 @@ describe("EmptyState", () => {
 
 describe("NotFoundState", () => {
   it("names the problem, says why in one sentence and offers one way back", () => {
-    const html = renderToStaticMarkup(withChildren(NotFoundState, { title: "No encontrado", href: "/admin", actionLabel: "Volver al inicio" }, "Ya no existe."));
+    const html = renderToStaticMarkup(withChildren(NotFoundState, { title: "Esto ya no está", href: "/admin", actionLabel: "Volver al inicio" }, "Ya no existe."));
 
-    expect(html).toContain("No encontrado");
+    expect(html).toContain("Esto ya no está");
     expect(html).toContain("Ya no existe.");
     expect(html).toContain('href="/admin"');
     expect(html).toContain("Volver al inicio");
@@ -60,8 +58,6 @@ describe("NotFoundState", () => {
     const html = renderToStaticMarkup(withChildren(NotFoundState, { title: "A", href: "/", actionLabel: "B" }, "C"));
 
     expect(html).toContain("mx-auto");
-    expect(html).toContain("justify-items-center");
-    expect(html).toContain("text-center");
   });
 
   it("sets its title in the display face, in every product", () => {
@@ -74,7 +70,7 @@ describe("the three not-found pages share one state", () => {
     const html = renderToStaticMarkup(createElement(AdminNotFound));
 
     expect(html).toContain('data-slot="not-found-state"');
-    expect(html).toContain("No encontrado");
+    expect(html).toContain("Esto ya no está");
     expect(html).toContain('href="/admin"');
   });
 

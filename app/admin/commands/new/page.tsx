@@ -7,11 +7,10 @@ export default function NewCommandPage() {
   return (
     <FormLayout
       backHref="/admin/commands"
-      backLabel="Volver a comandos"
-      title="Nuevo comando"
-      status="sin guardar"
+      backLabel="Comandos"
+      title="Agregar un comando"
     >
-      <CommandForm action={createCommand} submitLabel="Crear comando" note="Se agrega al final de la lista; luego puede moverlo." />
+      <CommandForm action={createCommand} submitLabel="Guardar" />
     </FormLayout>
   );
 }

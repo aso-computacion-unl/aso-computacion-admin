@@ -18,7 +18,7 @@ import {
 
 import { EditorGroup, SPAN } from "../../_components/editor-split";
 import { ActionBar, Field, FormFeedback } from "../../_components/form-parts";
-import { FormColumns, Panel } from "../../_components/form-layout";
+import { Panel } from "../../_components/form-layout";
 import { PUBLISHED_MESSAGE, PublishPreview, SiteSection, usePublishFlow } from "../../_components/publish-preview";
 import { collectFieldErrors, useFocusFirstInvalid, useUnsavedChangesGuard } from "../../_components/use-controlled-form";
 import { SETTINGS_PUBLISH_FIELDS, SettingsPreview } from "./settings-preview";
@@ -40,7 +40,7 @@ interface SettingsFormProps {
  * Shows the saved texts and opens the fields only on "Editar". The draft lives here (not in the fields);
  * the form is submitted by hand through `startTransition`, so a failed save keeps what was typed. The texts
  * are always live: "Publicar" checks the fields and asks with the preview, "Sí, publicar" sends them.
- * Editing, the texts sit on the left and a live «Dónde se ve» panel on the right, with Publicar and Cancelar
+ * Editing, the texts sit on the left and a live «Así se verá» panel on the right, with Publicar and Cancelar
  * joined under it (no Publicado or schedule: nothing here is ever a draft).
  */
 export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUES }: SettingsFormProps) {
@@ -111,7 +111,7 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
       fields={SETTINGS_PUBLISH_FIELDS}
       render={(shown, changed) => (
         <>
-          <SiteSection number="01">Textos del sitio</SiteSection>
+          <SiteSection>Textos del sitio</SiteSection>
           <SettingsPreview values={shown} changed={changed} />
         </>
       )}
@@ -121,13 +121,13 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
 
   if (!editing) {
     return (
-      <FormColumns>
+      <>
         <Panel aria-label="Textos del sitio">
           <div className="grid gap-5">
             <SettingsReadView values={state.saved} />
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
               <FormFeedback state={state.result} savedMessage={PUBLISHED_MESSAGE} />
-              <Button ref={editButtonRef} variant="line" onClick={() => dispatch({ type: "edit" })}>
+              <Button ref={editButtonRef} onClick={() => dispatch({ type: "edit" })}>
                 <Icon name="edit" className="size-4" />
                 Editar
               </Button>
@@ -135,11 +135,11 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
           </div>
         </Panel>
         {dialog}
-      </FormColumns>
+      </>
     );
   }
 
-  // Two zones, as in the event editor: the texts on the 12-column grid on the left, «Dónde se ve» in a 22rem column
+  // Two zones, as in the event editor: the texts on the 12-column grid on the left, «Así se verá» in a side column
   // on the right that stays in view. On a phone the side wrapper dissolves (`contents`): the preview follows the
   // fields and the bar with Publicar and Cancelar sticks along the whole form.
   return (
@@ -148,10 +148,10 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
       onSubmit={publish.ask}
       noValidate
       aria-label="Textos del sitio"
-      className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]"
+      className="ad-form"
     >
       <Panel>
-        <EditorGroup title="Textos del sitio" purpose="Siempre publicados: no tienen borrador">
+        <EditorGroup title="Textos del sitio">
           <Field label="Lema" count={{ length: state.draft.tagline.length, max: 120 }} error={errors.tagline} className={SPAN.text}>
             {(control) => <Input {...control} {...field("tagline")} ref={firstFieldRef} required maxLength={120} />}
           </Field>
@@ -164,25 +164,22 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
         </EditorGroup>
       </Panel>
 
-      <aside aria-labelledby={sideHeadingId} data-slot="publish-side" className="contents lg:sticky lg:top-22 lg:block">
-        <div className="grid min-w-0 gap-4 rounded-card bg-card p-4 md:p-5 lg:rounded-b-none">
-          <h2 id={sideHeadingId} className="text-lg leading-[1.3] font-bold">
-            Dónde se ve
+      <aside aria-labelledby={sideHeadingId} data-slot="publish-side" className="contents lg:sticky lg:top-5 lg:block">
+        <div className="grid min-w-0 gap-4 rounded-card bg-card p-5 md:p-6 lg:rounded-b-none">
+          <h2 id={sideHeadingId} className="text-[1.3125rem] leading-tight font-semibold tracking-[-0.02em]">
+            Así se verá
           </h2>
           <div className="grid min-w-0 gap-1.5">
             <div role="group" aria-label="Así se verán en el sitio" className="min-w-0">
               <SettingsPreview values={state.draft} changed={NOTHING_CHANGED} clamp />
             </div>
-            <p className="font-mono text-xs text-mist">Lema: pestaña · Descripción: portada y buscadores · Acerca de: sección Nosotros</p>
           </div>
-          <hr className="border-0 border-t border-border" />
-          <p className="text-[0.8125rem] leading-[1.4] text-mist">Estos textos están siempre en el sitio. «Publicar» muestra los cambios marcados y pide confirmación.</p>
         </div>
         <ActionBar
           className="mx-0 mt-0 rounded-card md:mx-0 lg:mb-0 lg:grid-cols-1 lg:gap-3 lg:rounded-t-none"
           status={<FormFeedback state={state.result} />}
         >
-          <Button type="submit" busy={isPending} aria-disabled={isPending || undefined} className="min-h-12 lg:flex-1">
+          <Button type="submit" busy={isPending} aria-disabled={isPending || undefined} className="lg:flex-1">
             {isPending ? "Guardando…" : "Publicar"}
           </Button>
           <Button
@@ -190,7 +187,7 @@ export function SettingsForm({ action, initialValues = EMPTY_SETTINGS_FORM_VALUE
             variant="line"
             aria-disabled={isPending || undefined}
             onClick={() => !isPending && dispatch({ type: "cancel" })}
-            className="min-h-12 lg:flex-1"
+            className="lg:flex-1"
           >
             Cancelar
           </Button>

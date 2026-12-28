@@ -12,12 +12,13 @@ import {
 
 const areaOf = (pathname: string) => activeArea(pathname)?.label;
 
-describe("the four areas of the admin", () => {
-  it("are Landing, Inscripciones, Foro and Ajustes, in that order, each with its entry route", () => {
+describe("the six sections of the admin", () => {
+  it("are Inicio and these five, in this order, each with its entry route", () => {
     expect(AREA_NAV.map((item) => [item.label, item.href])).toEqual([
-      ["Landing", "/admin/events"],
-      ["Inscripciones", "/admin/registrations"],
+      ["Actividades", "/admin/events"],
+      ["Novedades", "/admin/news"],
       ["Foro", "/admin/foro/reportes"],
+      ["La página", "/admin/faqs"],
       ["Ajustes", "/admin/ajustes"],
     ]);
   });
@@ -44,26 +45,26 @@ describe("the Ajustes area", () => {
 
 describe("which area a page belongs to", () => {
   it.each([
-    ["/admin/events", "Landing"],
-    ["/admin/events/new", "Landing"],
-    ["/admin/events/abc/edit", "Landing"],
-    ["/admin/news", "Landing"],
-    ["/admin/news/abc/edit", "Landing"],
-    ["/admin/faqs", "Landing"],
-    ["/admin/board/new", "Landing"],
-    ["/admin/pillars", "Landing"],
-    ["/admin/commands", "Landing"],
-    ["/admin/sponsors", "Landing"],
-    ["/admin/socials/abc/edit", "Landing"],
-    ["/admin/registrations", "Inscripciones"],
-    ["/admin/events/abc/registrations", "Inscripciones"],
+    ["/admin/events", "Actividades"],
+    ["/admin/events/new", "Actividades"],
+    ["/admin/events/abc/edit", "Actividades"],
+    ["/admin/news", "Novedades"],
+    ["/admin/news/abc/edit", "Novedades"],
+    ["/admin/faqs", "La página"],
+    ["/admin/board/new", "La página"],
+    ["/admin/pillars", "La página"],
+    ["/admin/commands", "La página"],
+    ["/admin/sponsors", "La página"],
+    ["/admin/socials/abc/edit", "La página"],
+    ["/admin/registrations", "Actividades"],
+    ["/admin/events/abc/registrations", "Actividades"],
     ["/admin/foro/reportes", "Foro"],
     ["/admin/foro/categorias", "Foro"],
     ["/admin/foro/categorias/abc/edit", "Foro"],
     ["/admin/ajustes", "Ajustes"],
     ["/admin/usuarios", "Ajustes"],
     ["/admin/sesiones", "Ajustes"],
-    ["/admin/settings", "Ajustes"],
+    ["/admin/settings", "La página"],
     ["/admin/registro", "Ajustes"],
     ["/admin/papelera", "Ajustes"],
   ])("puts %s under %s", (pathname, label) => {
@@ -82,15 +83,8 @@ describe("which area a page belongs to", () => {
     expect(areaOf("/")).toBeUndefined();
   });
 
-  it("keeps the registrations of one event out of Landing while the event's editor stays in it", () => {
-    expect(areaOf("/admin/events/abc/registrations")).not.toBe("Landing");
-    expect(areaOf("/admin/events/abc/edit")).toBe("Landing");
-  });
-
-  it("covers every content module with Landing", () => {
-    for (const item of MODULE_NAV) {
-      expect(areaOf(item.href), item.href).toBe(item.href === "/admin/settings" ? "Ajustes" : "Landing");
-    }
+  it("gives every content module a section", () => {
+    for (const item of MODULE_NAV) expect(areaOf(item.href), item.href).toBeDefined();
   });
 });
 
@@ -106,7 +100,7 @@ describe("the Ajustes entry route", () => {
   });
 });
 
-describe("the content modules on the home", () => {
+describe("the content modules", () => {
   it("keep their order, and hide the site texts from editors", () => {
     expect(MODULE_NAV).toHaveLength(9);
     expect(visibleTo(MODULE_NAV, "ADMIN")).toEqual(MODULE_NAV);

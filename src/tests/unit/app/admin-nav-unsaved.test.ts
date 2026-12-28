@@ -25,9 +25,9 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { Rail, TabBar } from "../../../../app/admin/_components/admin-nav";
-import { AreaTabs } from "../../../../app/admin/_components/area-tabs";
+import { AreaHead } from "../../../../app/admin/_components/area-tabs";
 import { Field } from "../../../../app/admin/_components/form-parts";
-import { UnsavedChangesProvider } from "../../../../app/admin/_components/unsaved-changes";
+import { GuardedLink, UnsavedChangesProvider } from "../../../../app/admin/_components/unsaved-changes";
 import { AUTOSAVE_DELAY_MS, useControlledForm } from "../../../../app/admin/_components/use-controlled-form";
 import type { ActionResult } from "@/interface/admin/action-result";
 import { click, mount, typeInto, unmountAll } from "@/tests/support/dom";
@@ -64,10 +64,10 @@ function Shell({ action, autosave = false, children }: { action: Action; autosav
   return createElement(
     UnsavedChangesProvider,
     null,
-    createElement(Rail, { role: "ADMIN" }),
-    createElement(AreaTabs, { area: "contenido", current: "/admin/events" }),
+    createElement(Rail, { role: "ADMIN", openReports: 0 }),
+    createElement(AreaHead, { area: "actividades", current: "/admin/events", role: "ADMIN", action: createElement(GuardedLink, { href: "/admin/events/new" }, "Crear") }),
     createElement(Editor, { action, autosave }),
-    createElement(TabBar, { role: "ADMIN" }),
+    createElement(TabBar, { role: "ADMIN", openReports: 0 }),
     children,
   );
 }
@@ -108,9 +108,9 @@ describe("the rail with unsaved changes", () => {
   it("navigates as a plain link while nothing has changed", async () => {
     const host = await mount(createElement(Shell, { action: ok }));
 
-    await click(railLink(host, "Inscripciones"));
+    await click(railLink(host, "Novedades"));
 
-    expect(visits).toEqual(["/admin/registrations"]);
+    expect(visits).toEqual(["/admin/news"]);
     expect(dialog()).toBeNull();
   });
 
@@ -118,12 +118,12 @@ describe("the rail with unsaved changes", () => {
     const host = await mount(createElement(Shell, { action: ok }));
 
     await makeDirty(host);
-    await click(railLink(host, "Inscripciones"));
+    await click(railLink(host, "Novedades"));
 
     expect(visits).toEqual([]);
     expect(push).not.toHaveBeenCalled();
     expect(dialog()?.getAttribute("aria-modal")).toBe("true");
-    expect(dialog()?.textContent).toContain("Tiene cambios sin guardar");
+    expect(dialog()?.textContent).toContain("Tus cambios se perderán");
     expect(document.activeElement).toBe(dialogButton("Seguir editando"));
   });
 
@@ -213,20 +213,20 @@ describe("the other ways out of an edit page", () => {
     const host = await mount(createElement(Shell, { action: ok }));
 
     await makeDirty(host);
-    await click(tabBarLink(host, "Inscripciones"));
+    await click(tabBarLink(host, "Novedades"));
 
     expect(visits).toEqual([]);
     expect(dialog()).not.toBeNull();
 
     await click(dialogButton("Salir sin guardar"));
-    expect(push).toHaveBeenCalledWith("/admin/registrations");
+    expect(push).toHaveBeenCalledWith("/admin/news");
   });
 
-  it("guards the area tabs and '+ Crear'", async () => {
+  it("guards the section's tabs and its action", async () => {
     const host = await mount(createElement(Shell, { action: ok }));
 
     await makeDirty(host);
-    await click(navLink(host, "Tipo de contenido", "Novedades"));
+    await click(navLink(host, "Actividades", "Inscritos"));
     expect(dialog()).not.toBeNull();
     await click(dialogButton("Seguir editando"));
 
@@ -240,11 +240,11 @@ describe("the other ways out of an edit page", () => {
 
   it("guards the items of 'Más' and, the menu being closed, gives the focus back to its button", async () => {
     const host = await mount(createElement(Shell, { action: ok }));
-    const more = host.querySelector<HTMLButtonElement>("button[aria-haspopup]")!;
+    const more = host.querySelector<HTMLButtonElement>("button[aria-controls='more-menu']")!;
 
     await makeDirty(host);
     await click(more);
-    await click([...host.querySelectorAll<HTMLAnchorElement>("[data-slot='more-menu'] a")].find((link) => link.textContent === "Aliados")!);
+    await click([...host.querySelectorAll<HTMLAnchorElement>("[data-slot='more-menu'] a")].find((link) => link.textContent?.startsWith("La página"))!);
 
     expect(visits).toEqual([]);
     expect(dialog()).not.toBeNull();

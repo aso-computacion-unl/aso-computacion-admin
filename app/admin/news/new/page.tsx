@@ -5,8 +5,8 @@ import { NewsForm } from "../_components/news-form";
 
 export default function NewNewsPage() {
   return (
-    <FormLayout backHref="/admin/news" backLabel="Volver a novedades" title="Nueva noticia" status="sin guardar">
-      <NewsForm action={createNewsItem} submitLabel="Crear noticia" />
+    <FormLayout backHref="/admin/news" backLabel="Novedades" title="Escribir una novedad">
+      <NewsForm action={createNewsItem} submitLabel="Guardar" />
     </FormLayout>
   );
 }

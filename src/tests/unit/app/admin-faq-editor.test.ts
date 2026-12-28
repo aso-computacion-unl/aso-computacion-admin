@@ -56,17 +56,8 @@ describe("the FAQ editor", () => {
 
     await click(host.querySelector('button[type="submit"]')!);
 
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
     expect(moreOptions(host).open).toBe(false);
-  });
-
-  it("echoes the command it will answer to once there is one", async () => {
-    const host = await mountForm();
-
-    await click(moreOptions(host).querySelector("summary")!);
-    await typeInto(field(host, "Comando (opcional)"), "inscribirme");
-
-    expect(host.textContent).toContain("❯ git help inscribirme");
   });
 
   it("shows its counters only near the limit", async () => {
@@ -109,9 +100,9 @@ describe("the FAQ editor's publish panel", () => {
     expect(state.className).toContain("order-first");
   });
 
-  it("previews the question as the site lists it while it is typed, with its «git help» line", async () => {
+  it("previews the question as the site lists it while it is typed, with its command", async () => {
     const host = await mountForm();
-    const card = () => host.querySelector('[aria-label="Así se verá en el sitio"]')!.textContent;
+    const card = () => host.querySelector('[aria-label="Así se verá en la página"]')!.textContent;
 
     expect(card()).toBe("Preguntas frecuentesSin pregunta");
 
@@ -120,7 +111,7 @@ describe("the FAQ editor's publish panel", () => {
     await click(moreOptions(host).querySelector("summary")!);
     await typeInto(field(host, "Comando (opcional)"), "entrar");
 
-    expect(card()).toBe("Preguntas frecuentes¿Cómo entro?Con su cuenta.❯ git help entrar");
+    expect(card()).toBe("Preguntas frecuentes¿Cómo entro?Con su cuenta.Comando: entrar");
   });
 });
 

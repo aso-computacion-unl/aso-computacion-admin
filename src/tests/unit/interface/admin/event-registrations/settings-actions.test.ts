@@ -70,7 +70,7 @@ describe("updateEventRegistration", () => {
 
     const result = await updateEventRegistration("e1", null, form(SETTINGS));
 
-    expect(result.error).toMatch(/^Este evento ya tiene 3 inscritos\. .*Confirme el cambio para guardarlo\.$/);
+    expect(result.error).toMatch(/^Ya tiene 3 inscritos\. .*Confirma el cambio para guardarlo\.$/);
     expect(useCases.changeRegistration.execute).not.toHaveBeenCalled();
   });
 

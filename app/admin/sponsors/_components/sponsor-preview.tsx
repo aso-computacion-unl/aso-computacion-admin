@@ -30,8 +30,8 @@ export function SponsorPreview({ values, logo, changed }: SponsorPreviewProps) {
 
   return (
     <>
-      <SiteSection number="01">Aliados</SiteSection>
-      <figure className="grid w-fit max-w-60 gap-3 rounded-control border border-paper-ring p-4">
+      <SiteSection>Aliados</SiteSection>
+      <figure className="grid w-fit max-w-60 gap-3 rounded-[1.25rem] bg-pale p-4">
         {image && url ? (
           <a href={url} target="_blank" rel="noreferrer noopener" className="w-fit">
             {image}
@@ -40,12 +40,12 @@ export function SponsorPreview({ values, logo, changed }: SponsorPreviewProps) {
           image
         )}
         {values.name.trim() ? (
-          <figcaption className="font-mono text-xs font-semibold wrap-anywhere text-foreground">
+          <figcaption className="text-xs font-semibold wrap-anywhere text-foreground">
             <Changed on={changed.has("name")}>{values.name}</Changed>
           </figcaption>
         ) : null}
         {url ? (
-          <p className="font-mono text-xs wrap-anywhere text-mist">
+          <p className="text-xs wrap-anywhere text-muted-foreground">
             <Changed on={changed.has("url")}>{url}</Changed>
           </p>
         ) : null}

@@ -91,7 +91,7 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
     const accepted = files.slice(0, room);
     setNotice(
       files.length > accepted.length
-        ? `Caben ${room} foto${room === 1 ? "" : "s"} más (máximo ${MAX_ACTIVE_EVENT_PHOTOS} por evento): se omitieron ${files.length - accepted.length}.`
+        ? `Caben ${room} foto${room === 1 ? "" : "s"} más (máximo ${MAX_ACTIVE_EVENT_PHOTOS}): quedaron fuera ${files.length - accepted.length}.`
         : null,
     );
 
@@ -153,7 +153,7 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
           const result = await uploadEventPhoto(eventId, null, formData);
           message = result.success ? undefined : (resultMessage(result) ?? "No se pudo subir la foto.");
         } catch {
-          message = "No se pudo subir la foto. Revise la conexión e intente de nuevo.";
+          message = "No se pudo subir la foto. Revisa la conexión e inténtalo de nuevo.";
         }
 
         if (message) {
@@ -171,8 +171,8 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
 
   if (full && queue.length === 0) {
     return (
-      <p role="status" className="rounded-control border border-dashed border-mist/50 p-4 text-sm text-mist">
-        La galería tiene el máximo de {MAX_ACTIVE_EVENT_PHOTOS} fotos. Quite una para subir otra.
+      <p role="status" className="rounded-[1.25rem] bg-pale p-4">
+        Ya hay {MAX_ACTIVE_EVENT_PHOTOS} fotos, el máximo. Quita una para subir otra.
       </p>
     );
   }
@@ -181,7 +181,7 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
     <div className="@container grid gap-4">
       <MediaDropzone
         title="Elegir fotos"
-        rules={`JPEG, PNG o WebP · hasta 5 MB cada una · mínimo ${minWidth} px de ancho · caben ${Math.max(0, remaining)} más`}
+        rules={`JPEG, PNG o WebP, hasta 5 MB, mínimo ${minWidth} px de ancho. Caben ${Math.max(0, remaining)} más.`}
         accept={ACCEPTED}
         multiple
         disabled={remaining <= 0 || uploading}
@@ -191,7 +191,7 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
       />
 
       {notice ? (
-        <p role="status" className="text-sm text-mist">
+        <p role="status" className="text-muted-foreground">
           {notice}
         </p>
       ) : null}
@@ -203,19 +203,19 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
               const altMissing = showMissing && item.status !== "invalid" && item.status !== "uploading" && item.alt.trim() === "";
 
               return (
-                <li key={item.key} className={cn("grid gap-3 rounded-control @xs:grid-cols-[5.5rem_minmax(0,1fr)] bg-muted p-2.5", (item.status === "invalid" || item.status === "failed") && "ring-1 ring-error/60")}>
+                <li key={item.key} className={cn("grid gap-3 rounded-[1.25rem] @xs:grid-cols-[5.5rem_minmax(0,1fr)] bg-muted p-2.5", (item.status === "invalid" || item.status === "failed") && "inset-ring-2 inset-ring-danger")}>
                   {/* Local object URL of a file the person just picked; nothing to optimise. */}
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.previewUrl} alt="" decoding="async" width={88} height={66} className={cn("aspect-4/3 w-[5.5rem] rounded-xs @xs:w-full object-cover", item.status === "invalid" && "opacity-45 grayscale")} />
+                  <img src={item.previewUrl} alt="" decoding="async" width={88} height={66} className={cn("aspect-4/3 w-[5.5rem] rounded-xl @xs:w-full object-cover", item.status === "invalid" && "opacity-45 grayscale")} />
                   <div className="grid min-w-0 content-start gap-1.5">
-                    <p className="truncate font-mono text-[0.6875rem] text-mist" title={item.file.name}>
-                      {item.file.name} · {item.width ? `${item.width} px` : "…"} · {formatFileSize(item.file.size)}
+                    <p className="truncate text-[0.9375rem] text-muted-foreground" title={item.file.name}>
+                      {item.file.name}, {item.width ? `${item.width} px` : "…"}, {formatFileSize(item.file.size)}
                     </p>
                     {item.error ? <FieldError>{item.error}</FieldError> : null}
                     {item.status !== "invalid" ? (
                       <>
-                        <label htmlFor={`${id}-alt-${item.key}`} className="text-[0.8125rem] leading-[1.3] font-[650]">
-                          Descripción <span className="font-mono text-xs font-normal text-mist">obligatoria</span>
+                        <label htmlFor={`${id}-alt-${item.key}`} className="leading-[1.3] font-semibold">
+                          Qué se ve en la foto
                         </label>
                         <Textarea
                           id={`${id}-alt-${item.key}`}
@@ -225,14 +225,14 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
                           disabled={item.status === "uploading"}
                           aria-invalid={altMissing ? true : undefined}
                           onChange={(event) => update(item.key, { alt: event.target.value })}
-                          className="min-h-0 bg-navy px-2 py-1.5 text-sm pointer-coarse:text-base"
+                          className="min-h-0"
                         />
-                        {altMissing ? <FieldError>Describa la foto para quien no la pueda ver.</FieldError> : null}
+                        {altMissing ? <FieldError>Escribe qué se ve en la foto.</FieldError> : null}
                       </>
                     ) : null}
                     <div className="flex items-center justify-between gap-2">
                       {item.status === "uploading" ? (
-                        <span role="status" className="font-mono text-xs text-sky">Subiendo…</span>
+                        <span role="status" className="text-muted-foreground">Subiendo…</span>
                       ) : (
                         <span />
                       )}
@@ -248,12 +248,12 @@ export function PhotoUploadForm({ eventId, activeCount, minWidth }: PhotoUploadF
           </ul>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-mist" aria-live="polite">
+            <p className="text-muted-foreground" aria-live="polite">
               {missing.length > 0 && showMissing
                 ? `Falta la descripción de ${missing.length} foto${missing.length === 1 ? "" : "s"}.`
                 : sendable.length > 0
                   ? `${sendable.length} foto${sendable.length === 1 ? "" : "s"} lista${sendable.length === 1 ? "" : "s"} para subir.`
-                  : "Ninguna foto se puede subir; quite las marcadas."}
+                  : "Ninguna foto se puede subir; quita las marcadas."}
             </p>
             <Button
               busy={uploading}

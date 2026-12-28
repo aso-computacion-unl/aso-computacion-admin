@@ -37,7 +37,7 @@ export function InstallApp({ className }: { className?: string }) {
       <Button variant="quiet" aria-expanded={open} aria-controls={stepsId} onClick={() => setOpen((current) => !current)} className={className}>
         {label}
       </Button>
-      <p id={stepsId} hidden={!open} className="px-4.5 pb-2 text-sm leading-snug text-mist">
+      <p id={stepsId} hidden={!open} className="px-4.5 pb-2 text-sm leading-snug text-muted-foreground">
         Toca Compartir y luego «Agregar a inicio».
       </p>
     </>

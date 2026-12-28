@@ -26,8 +26,8 @@ import { addTestEvent, testEventRegistration } from "@/tests/support/test-event-
 const render = async (evento?: string | string[], guardada?: string, cuando?: string) =>
   renderToStaticMarkup(await RegistrationsPage({ searchParams: Promise.resolve({ evento, guardada, cuando }) }));
 
-/** The «Próximos» / «Pasados» tab: its link, with its markup up to the closing tag. */
-const tabOf = (html: string, href: string) => html.match(new RegExp(`<a [^>]*href="${href.replace("?", "\\?")}"[^>]*>(?:(?!</a>).)*</a>`))?.[0] ?? "";
+/** The «Lo que viene» / «Ya pasaron» tab: its link, with its markup up to the closing tag. */
+const tabOf = (html: string, href: string) => (html.match(/<ul aria-label="Fechas"[\s\S]*?<\/ul>/)?.[0] ?? "").match(new RegExp(`<a [^>]*href="${href.replace("?", "\\?")}"[^>]*>(?:(?!</a>).)*</a>`))?.[0] ?? "";
 
 function register(eventId: string, count: number, name = "Persona Privada") {
   for (let index = 0; index < count; index += 1) {
@@ -59,31 +59,19 @@ describe("the registrations screen: the events", () => {
 
     const html = await render();
 
-    expect(html).toContain("Ningún evento pide inscripción todavía.");
-    expect(html).not.toContain("al editar un evento");
-    expect(html.match(/href="\/admin\/registrations\/new"/g)).toHaveLength(2);
+    expect(html).toContain("Ninguna actividad pide inscripción todavía.");
+    expect(html).toContain('href="/admin/registrations/new"');
     expect(html).not.toContain("<table");
   });
 
-  it("offers «Crear inscripción» in its header", async () => {
+  it("offers to create an activity with registration in its header", async () => {
     await addTestEvent({ title: "Taller", date: "2099-12-01" });
 
     const html = await render();
 
     const header = html.slice(html.indexOf('data-slot="page-header"'), html.indexOf("</header>"));
 
-    expect(header).toMatch(/<a [^>]*href="\/admin\/registrations\/new"[^>]*>(?:(?!<\/a>).)*Crear inscripción<\/a>/);
-  });
-
-  it("counts upcoming events, people and past events in its status line", async () => {
-    const proximo = await addTestEvent({ title: "Taller de Git", date: "2099-11-28", registrationCapacity: 60 });
-    const lleno = await addTestEvent({ title: "Hackathon", date: "2099-12-10", registrationCapacity: 1 });
-    const pasado = await addTestEvent({ title: "Charla antigua", date: "2020-05-10", registrationCapacity: 2 });
-    register(proximo.id, 48);
-    register(lleno.id, 1);
-    register(pasado.id, 2);
-
-    expect(await render()).toContain("2 próximos · 51 inscritos · 1 pasado");
+    expect(header).toMatch(/<a [^>]*href="\/admin\/registrations\/new"[^>]*>(?:(?!<\/a>).)*Crear con inscripción<\/a>/);
   });
 
   it("lists only the upcoming events by default, each a real link that selects it, with date, seats and state", async () => {
@@ -98,16 +86,16 @@ describe("the registrations screen: the events", () => {
 
     expect(html.indexOf("Taller de Git")).toBeLessThan(html.indexOf("Hackathon"));
     expect(html).toContain("28 nov 2099");
-    expect(html).toContain("48 / 60");
-    expect(html).toContain("Abierta");
-    expect(html).toContain("Sin cupos");
+    expect(html).toContain("48 de 60 inscritos");
+    expect(html).toContain("Inscripciones abiertas");
+    expect(html).toContain("Entradas agotadas");
     for (const event of [proximo, lleno]) expect(linkOf(html, event.id)).not.toBe("");
     expect(linkOf(html, pasado.id)).toBe("");
     expect(html).not.toContain("Charla antigua");
-    expect(html).toMatch(/<a [^>]*href="\/admin\/registrations\?cuando=pasados"[^>]*>Ver 1 evento pasado/);
+    expect(html).toMatch(/<a [^>]*href="\/admin\/registrations\?cuando=pasados"[^>]*>Ya pasaron/);
   });
 
-  it("offers Próximos and Pasados as links with their counts, the active one marked", async () => {
+  it("offers the upcoming and the past ones as links with their counts, the active one marked", async () => {
     await addTestEvent({ title: "Taller de Git", date: "2099-11-28" });
     await addTestEvent({ title: "Hackathon", date: "2099-12-10" });
     await addTestEvent({ title: "Charla antigua", date: "2020-05-10" });
@@ -116,9 +104,9 @@ describe("the registrations screen: the events", () => {
     const proximos = tabOf(html, "/admin/registrations");
     const pasados = tabOf(html, "/admin/registrations?cuando=pasados");
 
-    expect(proximos).toMatch(/Próximos.*>2</);
+    expect(proximos).toMatch(/Lo que viene.*>2</);
     expect(proximos).toContain('aria-current="true"');
-    expect(pasados).toMatch(/Pasados.*>1</);
+    expect(pasados).toMatch(/Ya pasaron.*>1</);
     expect(pasados).not.toContain("aria-current");
   });
 
@@ -133,11 +121,11 @@ describe("the registrations screen: the events", () => {
     expect(tabOf(html, "/admin/registrations")).not.toContain("aria-current");
     expect(linkOf(html, pasado.id)).toContain('aria-current="true"');
     expect(linkOf(html, proximo.id)).toBe("");
-    expect(html).toContain("Cerrada");
+    expect(html).toContain("Inscripciones cerradas");
     expect(html).toContain("De Pasado 0");
   });
 
-  it("activates Pasados when the chosen event is a past one", async () => {
+  it("shows the past ones when the chosen event is a past one", async () => {
     await addTestEvent({ title: "Taller de Git", date: "2099-11-28" });
     const pasado = await addTestEvent({ title: "Charla antigua", date: "2020-05-10" });
 
@@ -167,8 +155,8 @@ describe("the registrations screen: the events", () => {
 
     expect(html).toMatch(/<label [^>]*>Mes<\/label>/);
     expect(html).toContain(">Todos los meses</option>");
-    expect(html).toContain(">Noviembre · 1</option>");
-    expect(html).toContain(">Diciembre · 2</option>");
+    expect(html).toContain(">Noviembre (1)</option>");
+    expect(html).toContain(">Diciembre (2)</option>");
   });
 
   it("has no month filter when the list is one month", async () => {
@@ -181,19 +169,19 @@ describe("the registrations screen: the events", () => {
     expect(html).not.toContain("Todos los meses");
   });
 
-  it("shows an event without limit, and says why an event that is not public is not on the site", async () => {
+  it("shows an event without limit, and says which event is not public", async () => {
     const libre = await addTestEvent({ title: "Charla abierta", date: "2099-12-01" });
     await addTestEvent({ title: "En preparación", date: "2099-12-02", isPublished: false });
     register(libre.id, 7);
 
     const html = await render();
 
-    expect(html).toContain("7 · sin límite");
-    expect(html).toContain("Borrador: no está en el sitio");
-    expect(html.match(/no está en el sitio/g)).toHaveLength(1);
+    expect(html).toContain("7 inscritos");
+    expect(html).toContain("Sin publicar");
+    expect(html.match(/Sin publicar/g)).toHaveLength(1);
   });
 
-  it("says in words what the seats mean for a screen reader", async () => {
+  it("says the seats in words, and hides the bar from a screen reader", async () => {
     const limitado = await addTestEvent({ title: "Con tope", date: "2099-12-01", registrationCapacity: 40 });
     const libre = await addTestEvent({ title: "Sin tope", date: "2099-12-02" });
     register(limitado.id, 12);
@@ -201,8 +189,9 @@ describe("the registrations screen: the events", () => {
 
     const html = await render();
 
-    expect(html).toContain('<span aria-hidden="true">12 / 40</span><span class="sr-only">12 de 40</span>');
-    expect(html).toContain('<span class="sr-only">1, sin límite</span>');
+    expect(html).toContain("12 de 40 inscritos");
+    expect(html).toContain("1 inscrito<");
+    expect(html.match(/<span aria-hidden="true" class="ad-seats"/g)?.length).toBeGreaterThan(0);
   });
 });
 
@@ -269,13 +258,13 @@ describe("the registrations screen: which event is selected", () => {
 
     const html = await render(evento.id);
 
-    expect(html).toMatch(new RegExp(`<a [^>]*href="/admin/registrations/${evento.id}/edit"[^>]*>(?:<svg(?:(?!</svg>).)*</svg>)?Configurar inscripción</a>`));
+    expect(html).toMatch(new RegExp(`<a [^>]*href="/admin/registrations/${evento.id}/edit"[^>]*>(?:<svg(?:(?!</svg>).)*</svg>)?Cambiar cupos y cierre</a>`));
   });
 
   it("confirms a registration just created only when the flag says so", async () => {
     const evento = await addTestEvent({ title: "Taller", date: "2099-12-01" });
 
-    expect(await render(evento.id, "1")).toContain(`data-arrival="Inscripción creada. /admin/registrations?evento=${evento.id}"`);
+    expect(await render(evento.id, "1")).toContain(`data-arrival="Actividad creada. /admin/registrations?evento=${evento.id}"`);
     expect(await render(evento.id)).not.toContain("data-arrival");
   });
 
@@ -297,6 +286,6 @@ describe("the registrations screen: which event is selected", () => {
     expect(list).not.toMatch(/data-pane="events"[^>]*max-xl:hidden/);
     expect(people).toMatch(/data-pane="events"[^>]*max-xl:hidden/);
     expect(people).not.toMatch(/data-pane="people"[^>]*max-xl:hidden/);
-    expect(people).toMatch(/<a [^>]*href="\/admin\/registrations"[^>]*>← Eventos<\/a>/);
+    expect(people).toMatch(/<a [^>]*href="\/admin\/registrations"[^>]*>(?:(?!<\/a>).)*Todas las actividades<\/a>/);
   });
 });

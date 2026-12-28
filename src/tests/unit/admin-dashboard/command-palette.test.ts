@@ -78,14 +78,14 @@ describe("palette actions", () => {
     const labels = paletteActions("EDITOR").map((action) => action.label);
 
     expect(labels.slice(0, 9)).toEqual([
-      "Nuevo evento",
-      "Nueva novedad",
-      "Nueva pregunta",
-      "Agregar integrante de la directiva",
-      "Nuevo pilar",
-      "Nuevo comando",
-      "Nuevo aliado",
-      "Agregar red",
+      "Crear una actividad",
+      "Publicar una novedad",
+      "Agregar una pregunta",
+      "Agregar una persona a la directiva",
+      "Agregar una idea a Qué hacemos",
+      "Agregar un aliado",
+      "Agregar una red",
+      "Agregar un comando",
       "Revisar el foro",
     ]);
   });
@@ -101,7 +101,7 @@ describe("filterActions", () => {
 
   it("ranks a label that starts with the query first", () => {
     expect(labels("nove")[0]).toBe("Novedades");
-    expect(labels("nueva n")[0]).toBe("Nueva novedad");
+    expect(labels("publicar n")[0]).toBe("Publicar una novedad");
   });
 
   it("ignores case and accents", () => {
@@ -111,14 +111,14 @@ describe("filterActions", () => {
   });
 
   it("needs every word to match, in the label or its keywords", () => {
-    expect(labels("crear pilar")).toEqual(["Nuevo pilar"]);
-    expect(labels("noticia")).toContain("Nueva novedad");
+    expect(labels("crear pilar")).toEqual(["Agregar una idea a Qué hacemos"]);
+    expect(labels("noticia")).toContain("Publicar una novedad");
     expect(labels("crear zzz")).toEqual([]);
   });
 
   it("puts word starts before matches inside a word", () => {
-    // «Redes» starts with it, «Agregar red» has a word that does, though it comes first in the list.
-    expect(labels("red").slice(0, 2)).toEqual(["Redes", "Agregar red"]);
-    expect(labels("ciones")).toEqual(["Inscripciones"]);
+    // «Redes» starts with it, «Agregar una red» has a word that does, though it comes first in the list.
+    expect(labels("red").slice(0, 2)).toEqual(["Redes", "Agregar una red"]);
+    expect(labels("vidades")).toEqual(["Actividades"]);
   });
 });

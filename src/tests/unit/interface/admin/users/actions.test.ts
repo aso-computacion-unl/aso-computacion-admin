@@ -129,9 +129,9 @@ describe("users server actions", () => {
         await withTarget();
 
         expect(await actions.createAdminInvite(null, inviteForm({ email: "target@example.org", role: "EDITOR" }))).toEqual({ fieldErrors: { email: "Ese correo ya está registrado." } });
-        expect(await actions.createAdminInvite(null, inviteForm({ email: "nope", role: "EDITOR" }))).toEqual({ fieldErrors: { email: "Escriba un correo válido." } });
-        expect(await actions.createAdminInvite(null, inviteForm({ email: "ok@example.org", role: "OWNER" }))).toEqual({ fieldErrors: { role: "Elija un rol de la lista." } });
-        expect(await actions.createAdminInvite(null, inviteForm({ email: "ok@example.org" }))).toEqual({ fieldErrors: { role: "Elija un rol de la lista." } });
+        expect(await actions.createAdminInvite(null, inviteForm({ email: "nope", role: "EDITOR" }))).toEqual({ fieldErrors: { email: "Escribe un correo válido." } });
+        expect(await actions.createAdminInvite(null, inviteForm({ email: "ok@example.org", role: "OWNER" }))).toEqual({ fieldErrors: { role: "Elige un rol de la lista." } });
+        expect(await actions.createAdminInvite(null, inviteForm({ email: "ok@example.org" }))).toEqual({ fieldErrors: { role: "Elige un rol de la lista." } });
         expect(testAuth.invites.invites.size).toBe(0);
         expect(testAuth.audit.entries).toEqual([]);
       });
@@ -149,7 +149,7 @@ describe("users server actions", () => {
       it("an editor cannot invite: nothing is stored", async () => {
         cookieJar(cookiesMock, await signInAs("EDITOR"));
 
-        expect(await actions.createAdminInvite(null, inviteForm({ email: "sneaky@example.org", role: "ADMIN" }))).toEqual({ error: "No tiene permiso para realizar esta acción." });
+        expect(await actions.createAdminInvite(null, inviteForm({ email: "sneaky@example.org", role: "ADMIN" }))).toEqual({ error: "No tienes permiso para hacer esto." });
         expect(testAuth.invites.invites.size).toBe(0);
       });
     });
@@ -183,7 +183,7 @@ describe("users server actions", () => {
         const invite = await withPendingInvite();
         cookieJar(cookiesMock, await signInAs("EDITOR"));
 
-        expect(await actions.revokeAdminInvite(invite.id)).toEqual({ error: "No tiene permiso para realizar esta acción." });
+        expect(await actions.revokeAdminInvite(invite.id)).toEqual({ error: "No tienes permiso para hacer esto." });
         expect(testAuth.invites.invites.get(invite.id)?.revokedAt).toBeNull();
       });
     });
@@ -205,7 +205,7 @@ describe("users server actions", () => {
       it("refuses an unknown role and an unknown user", async () => {
         await withTarget();
 
-        expect(await actions.changeUserRole("target", "owner")).toEqual({ fieldErrors: { role: "Elija un rol de la lista." } });
+        expect(await actions.changeUserRole("target", "owner")).toEqual({ fieldErrors: { role: "Elige un rol de la lista." } });
         expect(await actions.changeUserRole("ghost", "ADMIN")).toEqual({ error: "No se encontró el usuario." });
       });
     });

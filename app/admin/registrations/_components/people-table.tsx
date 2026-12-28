@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 
 import { Icon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { getAdminEventRegistrations } from "@/interface/admin/event-registrations/registrations-admin-read";
 import { pluralize } from "@/interface/admin/publication-summary";
 import { cn } from "@/lib/utils";
@@ -14,7 +13,8 @@ import { formatWhen, MODE_LABELS } from "./registration-format";
 
 type Registration = NonNullable<Awaited<ReturnType<typeof getAdminEventRegistrations>>>["registrations"][number];
 
-const COPY_FAILED = "No se pudieron copiar los correos. Cópielos de la tabla o exporte el CSV.";
+const LINK_FAILED = "No se pudo copiar el enlace. Abre la página y cópialo de la barra.";
+const COPY_FAILED = "No se pudieron copiar los correos. Cópialos de la tabla o descarga la lista.";
 
 /** Lowercase and without accents, so «jose» finds «José». */
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -22,8 +22,8 @@ const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLo
 /** What the role may do with the personal data: shown over the people, and over an empty list too. */
 export function PrivacyHint({ canManage }: { canManage: boolean }) {
   return (
-    <p className="mt-3 text-[0.8125rem] leading-[1.4] text-mist">
-      Datos personales: úselos solo para organizar el evento.{canManage ? "" : " Solo un administrador puede exportar o eliminar."}
+    <p className="text-[0.9375rem] text-muted-foreground">
+      Son datos personales: úsalos solo para organizar la actividad.{canManage ? "" : " Solo quien administra puede descargarlos o quitar a alguien."}
     </p>
   );
 }
@@ -31,10 +31,10 @@ export function PrivacyHint({ canManage }: { canManage: boolean }) {
 /** ADMIN only: the CSV of the event's people, offered even before anyone registers, as it always was. */
 export function ExportLink({ eventId }: { eventId: string }) {
   return (
-    <Button asChild variant="line">
+    <Button asChild variant="line" size="sm">
       <a href={`/admin/events/${eventId}/registrations/export`} download>
         <Icon name="down" className="size-4" />
-        Exportar CSV
+        Descargar la lista
       </a>
     </Button>
   );
@@ -46,6 +46,8 @@ interface PeopleTableProps {
   registrations: Registration[];
   /** ADMIN only: copy the emails, export and delete. */
   canManage: boolean;
+  /** The public page of the activity, to share it; absent while it is not published. */
+  link?: string;
 }
 
 /**
@@ -53,7 +55,7 @@ interface PeopleTableProps {
  * follow how the people registered: a UNL account brings only a name and an email, so those events show no empty
  * open-form columns.
  */
-export function PeopleTable({ eventId, title, registrations, canManage }: PeopleTableProps) {
+export function PeopleTable({ eventId, title, registrations, canManage, link }: PeopleTableProps) {
   const searchId = useId();
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
@@ -73,71 +75,73 @@ export function PeopleTable({ eventId, title, registrations, canManage }: People
     }
   }
 
+  async function copyLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied("Enlace copiado.");
+    } catch {
+      setCopied(LINK_FAILED);
+    }
+  }
+
   return (
     <>
-      <div className="mt-5 flex flex-wrap items-end gap-3">
-        <div className="relative w-full sm:w-88">
-          <label htmlFor={searchId} className="sr-only">
-            Buscar por nombre o correo
-          </label>
-          <Icon name="search" className="pointer-events-none absolute top-3 left-3.5 size-4 text-mist" />
-          <Input id={searchId} type="search" placeholder="Buscar por nombre o correo" value={query} onChange={(event) => setQuery(event.target.value)} className="pl-10" />
-        </div>
-        {canManage ? (
-          <div className="flex flex-wrap gap-2 sm:ml-auto">
-            <Button type="button" variant="line" onClick={copyEmails} disabled={shown.length === 0}>
-              <Icon name="copy" className="size-4" />
-              {`Copiar ${pluralize(shown.length, "correo", "correos")}`}
-            </Button>
-            <ExportLink eventId={eventId} />
-          </div>
-        ) : null}
+      <div className="ad-search flex-none">
+        <label htmlFor={searchId} className="sr-only">
+          Buscar por nombre o correo
+        </label>
+        <span aria-hidden="true">
+          <Icon name="search" />
+        </span>
+        <input id={searchId} type="search" placeholder="Buscar por nombre o correo" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" />
       </div>
-      <p aria-live="polite" className={cn("mt-2 text-sm empty:hidden", copied === COPY_FAILED && "text-error")}>
-        {copied}
-      </p>
-
-      <PrivacyHint canManage={canManage} />
 
       {shown.length === 0 ? (
-        <p role="status" className="mt-3 text-sm text-mist">{`Nadie coincide con «${query.trim()}».`}</p>
+        <p role="status" className="rounded-[1.25rem] bg-pale p-6 text-[1.3125rem] font-semibold wrap-anywhere">{`Nadie con «${query.trim()}».`}</p>
       ) : (
         // `relative` keeps the screen-reader-only text inside the scroll area instead of widening the page.
-        <section className="relative mt-3 overflow-x-auto" aria-label="Lista de inscripciones">
-          <table className={cn("w-full border-collapse text-left text-sm", openForm && "min-w-208")}>
-            <caption className="sr-only">Inscripciones de {title}</caption>
+        <section className="relative overflow-x-auto" aria-label="Lista de inscritos">
+          <table className="ad-table">
+            <caption className="sr-only">Inscritos en {title}</caption>
             <thead>
-              <tr className="border-b border-border text-mist">
-                <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">Nombre</th>
-                <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">{openForm ? "Correo" : "Correo UNL"}</th>
-                {mixed ? <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">Forma</th> : null}
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">{openForm ? "Correo" : "Correo UNL"}</th>
+                {mixed ? <th scope="col">Forma</th> : null}
                 {openForm ? (
                   <>
-                    <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">Institución</th>
-                    <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">Carrera</th>
-                    <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">Ciclo</th>
+                    <th scope="col">Institución</th>
+                    <th scope="col">Carrera</th>
+                    <th scope="col">Ciclo</th>
                   </>
                 ) : null}
-                <th scope="col" className="pt-1 pr-4 pb-2.5 font-semibold whitespace-nowrap">Inscrito</th>
-                {canManage ? <th scope="col" className="pt-1 pb-2.5 text-right font-semibold"><span className="sr-only">Acciones</span></th> : null}
+                <th scope="col">Se inscribió</th>
+                {canManage ? (
+                  <th scope="col">
+                    <span className="sr-only">Quitar</span>
+                  </th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
               {shown.map((person) => (
-                <tr key={person.id} className="border-b border-sky/18 last:border-b-0">
-                  <th scope="row" className="py-3 pr-4 font-semibold wrap-anywhere">{person.name}</th>
-                  <td className="py-3 pr-4 font-mono text-[0.8125rem] wrap-anywhere">{person.email}</td>
-                  {mixed ? <td className="py-3 pr-4">{MODE_LABELS[person.mode]}</td> : null}
+                <tr key={person.id}>
+                  <th scope="row">{person.name}</th>
+                  <td>{person.email}</td>
+                  {mixed ? <td>{MODE_LABELS[person.mode]}</td> : null}
                   {openForm ? (
                     <>
-                      <td className="py-3 pr-4 wrap-anywhere">{person.institution ?? "—"}</td>
-                      <td className="py-3 pr-4 wrap-anywhere">{person.career ?? "—"}</td>
-                      <td className="py-3 pr-4">{person.semester ?? "—"}</td>
+                      <td>{person.institution ?? "—"}</td>
+                      <td>{person.career ?? "—"}</td>
+                      <td>
+                        <span className="ad-cell-label">Ciclo </span>
+                        {person.semester ?? "—"}
+                      </td>
                     </>
                   ) : null}
-                  <td className="py-3 pr-4 whitespace-nowrap tabular-nums">{formatWhen(person.createdAt)}</td>
+                  <td className="tabular-nums">{formatWhen(person.createdAt)}</td>
                   {canManage ? (
-                    <td className="py-3 text-right">
+                    <td data-cell="actions">
                       <RegistrationDeleteButton eventId={eventId} registrationId={person.id} name={person.name} />
                     </td>
                   ) : null}
@@ -147,6 +151,36 @@ export function PeopleTable({ eventId, title, registrations, canManage }: People
           </table>
         </section>
       )}
+
+      <div className="flex flex-wrap gap-2">
+        {link ? (
+          <>
+            <Button type="button" variant="line" size="sm" onClick={() => copyLink(link)}>
+              <Icon name="link" className="size-4.5" />
+              Copiar el enlace
+            </Button>
+            <Button asChild variant="line" size="sm">
+              <a href={link}>
+                <Icon name="eye" className="size-4.5" />
+                Ver como estudiante
+              </a>
+            </Button>
+          </>
+        ) : null}
+        {canManage ? (
+          <>
+            <Button type="button" variant="line" size="sm" onClick={copyEmails} disabled={shown.length === 0}>
+              <Icon name="copy" className="size-4.5" />
+              {`Copiar ${pluralize(shown.length, "correo", "correos")}`}
+            </Button>
+            <ExportLink eventId={eventId} />
+          </>
+        ) : null}
+      </div>
+      <p aria-live="polite" className={cn("empty:hidden", copied === COPY_FAILED || copied === LINK_FAILED ? "text-danger" : "text-success")}>
+        {copied}
+      </p>
+      <PrivacyHint canManage={canManage} />
     </>
   );
 }

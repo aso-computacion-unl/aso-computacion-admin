@@ -30,13 +30,13 @@ export interface ActionResult {
 
 /** The one message of a result, whichever way it was reported: the error, else the first field error. */
 export function resultText(result: ActionResult): string {
-  return result.error ?? Object.values(result.fieldErrors ?? {})[0] ?? "Ocurrió un error inesperado. Intente nuevamente.";
+  return result.error ?? Object.values(result.fieldErrors ?? {})[0] ?? "Ocurrió un error inesperado. Inténtalo de nuevo.";
 }
 
-export const SESSION_EXPIRED_MESSAGE = "Su sesión expiró. Inicie sesión de nuevo.";
-export const FORBIDDEN_MESSAGE = "No tiene permiso para realizar esta acción.";
-const EDIT_CONFLICT_MESSAGE = "Otro admin cambió este evento mientras usted lo editaba. No se guardó nada: recargue la página para ver sus cambios.";
-const GENERIC_ERROR_MESSAGE = "Ocurrió un error inesperado. Intente nuevamente.";
+export const SESSION_EXPIRED_MESSAGE = "Tu sesión expiró. Inicia sesión de nuevo.";
+export const FORBIDDEN_MESSAGE = "No tienes permiso para hacer esto.";
+const EDIT_CONFLICT_MESSAGE = "Otra persona cambió esta actividad mientras la editabas. No se guardó nada: recarga la página para ver sus cambios.";
+const GENERIC_ERROR_MESSAGE = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 // NotFoundError texts by entity; anything else keeps the generic event/photo wording.
 const NOT_FOUND_MESSAGES: Record<string, string> = {
   "Faq not found": "No se encontró la pregunta frecuente.",
@@ -52,17 +52,17 @@ const NOT_FOUND_MESSAGES: Record<string, string> = {
 };
 
 const COMMAND_CONFLICT_MESSAGES = {
-  reserved: (command: string) => `«${command}» es una palabra reservada del terminal. Elija otra.`,
-  faq: (command: string) => `«${command}» ya lo usa una pregunta frecuente. Elija otro nombre.`,
-  command: (command: string) => `«${command}» ya lo usa otro comando. Elija otro nombre.`,
+  reserved: (command: string) => `«${command}» es una palabra reservada del terminal. Elige otra.`,
+  faq: (command: string) => `«${command}» ya lo usa una pregunta frecuente. Elige otro nombre.`,
+  command: (command: string) => `«${command}» ya lo usa otro comando. Elige otro nombre.`,
 } as const;
 
 // Restoring cannot rename anything, so the message says what to change first.
 const RESTORE_CONFLICT_MESSAGES = {
-  event: (value: string) => `No se puede restaurar: el identificador «${value}» ya lo usa otro evento. Cambie o elimine ese evento y vuelva a intentarlo.`,
-  news: (value: string) => `No se puede restaurar: el identificador «${value}» ya lo usa otra noticia. Cambie o elimine esa noticia y vuelva a intentarlo.`,
-  faq: (value: string) => `No se puede restaurar: «${value}» ya lo usa una pregunta frecuente. Cambie o elimine esa pregunta y vuelva a intentarlo.`,
-  command: (value: string) => `No se puede restaurar: «${value}» ya lo usa otro comando. Cambie o elimine ese comando y vuelva a intentarlo.`,
+  event: (value: string) => `No se puede restaurar: la dirección «${value}» ya lo usa otro evento. Cambia o elimina ese evento y vuelve a intentarlo.`,
+  news: (value: string) => `No se puede restaurar: la dirección «${value}» ya lo usa otra noticia. Cambia o elimina esa noticia y vuelve a intentarlo.`,
+  faq: (value: string) => `No se puede restaurar: «${value}» ya lo usa una pregunta frecuente. Cambia o elimina esa pregunta y vuelve a intentarlo.`,
+  command: (value: string) => `No se puede restaurar: «${value}» ya lo usa otro comando. Cambia o elimina ese comando y vuelve a intentarlo.`,
 } as const;
 
 const UNKNOWN_FIELDS_MESSAGE = "El formulario incluye campos no admitidos.";

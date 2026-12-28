@@ -10,7 +10,7 @@ import { pluralize } from "@/interface/admin/publication-summary";
 
 import { useToast } from "./toast";
 
-const UNEXPECTED_ERROR = "Ocurrió un error inesperado. Intente nuevamente.";
+const UNEXPECTED_ERROR = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 interface SelectionApi {
   selected: ReadonlySet<string>;
@@ -155,10 +155,10 @@ export function BulkSelection({ kind, items, enabled = true, children }: BulkSel
         <section
           ref={watchFocus}
           aria-label="Acciones en lote"
-          className="sticky bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] z-5 mt-6 grid gap-3 rounded-card bg-card p-3 shadow-[0_-1px_0_var(--color-border)] md:px-4 lg:bottom-3"
+          className="sticky bottom-[calc(var(--tab-bar-space)+env(safe-area-inset-bottom))] ad-float z-5 mt-6 grid gap-3 p-3 max-sm:-mx-3 md:px-5 lg:bottom-3"
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
               <input
                 ref={master}
                 type="checkbox"
@@ -169,7 +169,7 @@ export function BulkSelection({ kind, items, enabled = true, children }: BulkSel
               />
               Seleccionar todo en esta página
             </label>
-            <p role="status" className="font-mono text-[0.8125rem] text-mist">
+            <p role="status" className="text-muted-foreground">
               {pluralize(selected.size, "seleccionado", "seleccionados")}
             </p>
             {selected.size > 0 && confirming === null ? (
@@ -187,7 +187,7 @@ export function BulkSelection({ kind, items, enabled = true, children }: BulkSel
           </div>
 
           {confirming !== null ? (
-            <div role="group" aria-label={`Confirmar: ${OPERATIONS[confirming].label.toLowerCase()}`} className="grid gap-3 rounded-control bg-muted p-3 text-sm">
+            <div role="group" aria-label={`Confirmar: ${OPERATIONS[confirming].label.toLowerCase()}`} className="grid gap-3 rounded-[1.25rem] bg-wash p-4">
               <p>{OPERATIONS[confirming].confirm(selected.size)}</p>
               <div className="flex flex-wrap gap-2">
                 <Button variant={confirming === "trash" ? "danger" : "primary"} size="sm" busy={pending} aria-disabled={pending || undefined} onClick={() => !pending && run(confirming)}>
@@ -201,13 +201,13 @@ export function BulkSelection({ kind, items, enabled = true, children }: BulkSel
           ) : null}
 
           {problem ? (
-            <p role="alert" className="text-sm font-semibold text-error">
+            <p role="alert" className="font-semibold text-danger">
               {problem}
             </p>
           ) : null}
           {failures.length > 0 ? (
-            <div role="alert" className="grid gap-1.5 text-sm">
-              <p className="font-semibold text-error">
+            <div role="alert" className="grid gap-1.5">
+              <p className="font-semibold text-danger">
                 {failures.length === 1 ? "1 elemento no se pudo procesar; sigue seleccionado:" : `${failures.length} elementos no se pudieron procesar; siguen seleccionados:`}
               </p>
               <ul className="grid gap-1 pl-4">

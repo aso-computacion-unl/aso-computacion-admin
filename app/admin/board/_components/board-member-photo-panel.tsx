@@ -19,13 +19,13 @@ export function BoardMemberPhotoPanel({ memberId, photo }: BoardMemberPhotoPanel
       upload={(formData) => uploadBoardMemberPhoto(memberId, null, formData)}
       remove={() => removeBoardMemberPhoto(memberId)}
       copy={{
-        empty: "Este integrante no tiene foto.",
+        empty: "Sin foto todavía.",
         add: "Elegir foto",
         replace: "Elegir otra foto",
         altLabel: "Descripción de la foto nueva",
         removeTrigger: "Quitar foto",
-        removeWarning: "¿Quitar la foto? Si el integrante está publicado, pasa a borrador.",
-        removeNote: "Se borra del almacenamiento y no se puede deshacer.",
+        removeWarning: "¿Quitar la foto? Si se ve en la página, deja de verse.",
+        removeNote: "Esto no se puede deshacer.",
         rules: "JPEG, PNG o WebP, hasta 5 MB, mínimo 577 px de ancho.",
         saved: "Foto guardada.",
         uploading: "Subiendo…",

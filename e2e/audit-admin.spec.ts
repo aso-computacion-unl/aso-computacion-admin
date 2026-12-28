@@ -3,6 +3,7 @@ import { expect, test, type Browser, type BrowserContext, type Locator, type Pag
 import { SignJWT } from "jose";
 
 import { openMoreOptions } from "./more-options";
+import { answerNewEvent, createEvent } from "./new-event";
 import { PUBLISHED_TEXT, publish } from "./publish";
 import { E2E_ORIGIN } from "./support/app-origin";
 
@@ -287,7 +288,7 @@ async function fillNews(page: Page, fields: { title?: string; summary?: string; 
   if (fields.summary !== undefined) await page.getByLabel("Resumen").fill(fields.summary);
   if (fields.body !== undefined) await page.getByLabel("Texto", { exact: true }).fill(fields.body);
   if (fields.slug !== undefined || fields.date !== undefined) await openMoreOptions(page);
-  if (fields.slug !== undefined) await page.getByLabel("Identificador (slug)").fill(fields.slug);
+  if (fields.slug !== undefined) await page.getByLabel("Dirección en la página").fill(fields.slug);
   if (fields.date !== undefined) await page.getByLabel("Fecha de publicación").fill(fields.date);
 }
 
@@ -298,23 +299,23 @@ test.describe("news", () => {
     const feedback = page.locator('[data-slot="form-feedback"]');
 
     await page.goto("/admin/news/new");
-    await page.getByRole("button", { name: "Crear noticia" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page.getByText("El título es obligatorio y admite hasta 120 caracteres.")).toBeVisible();
     await expect(await errorOf(page, "Resumen")).toBeVisible();
     await expect(await errorOf(page, "Texto")).toBeVisible();
-    await expect(feedback).toContainText("Revise 3 campos.");
+    await expect(feedback).toContainText("Revisa 3 campos.");
     await expect(page.getByLabel("Título")).toBeFocused();
     // One announcement for the whole failure: the field errors are read with their fields, not as alerts.
     await expect(page.locator("main").getByRole("alert")).toHaveCount(1);
 
     await fillNews(page, { title });
-    await page.getByRole("button", { name: "Crear noticia" }).click();
-    await expect(feedback).toContainText("Revise 2 campos.");
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
+    await expect(feedback).toContainText("Revisa 2 campos.");
     await expect(page.getByLabel("Resumen")).toBeFocused();
 
     await fillNews(page, { summary: "Resumen" });
-    await page.getByRole("button", { name: "Crear noticia" }).click();
-    await expect(feedback).toContainText("Revise 1 campo.");
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
+    await expect(feedback).toContainText("Revisa 1 campo.");
     await expect(page.getByLabel("Texto", { exact: true })).toBeFocused();
     await expect(page).toHaveURL(/\/admin\/news\/new$/);
 
@@ -329,17 +330,17 @@ test.describe("news", () => {
     await page.goto("/admin/news/new");
     await fillNews(page, { summary: "Resumen", body: "Cuerpo" });
     await fillPastLimit(page.getByLabel("Título"), "T".repeat(121));
-    await page.getByRole("button", { name: "Crear noticia" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page.getByText("El título es obligatorio y admite hasta 120 caracteres.")).toBeVisible();
 
     await fillNews(page, { title: `Límites ${STAMP}` });
     await fillPastLimit(page.getByLabel("Resumen"), "S".repeat(281));
-    await page.getByRole("button", { name: "Crear noticia" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page.locator("#" + (await page.getByLabel("Resumen").getAttribute("id")) + "-error")).toBeVisible();
 
     await fillNews(page, { summary: "S".repeat(280) });
     await fillPastLimit(page.getByLabel("Texto", { exact: true }), "B".repeat(10_001));
-    await page.getByRole("button", { name: "Crear noticia" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page.locator("#" + (await page.getByLabel("Texto", { exact: true }).getAttribute("id")) + "-error")).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/news\/new$/);
     await context.close();
@@ -388,15 +389,15 @@ test.describe("news", () => {
     for (const expectedSlug of [`mismo-titulo-${STAMP}`, `mismo-titulo-${STAMP}-2`]) {
       await page.goto("/admin/news/new");
       await fillNews(page, { title, summary: "Resumen", body: "Cuerpo" });
-      await page.getByRole("button", { name: "Crear noticia" }).click();
+      await page.getByRole("button", { name: "Guardar", exact: true }).click();
       await expect(page).toHaveURL(/\/admin\/news\/[^/]+\/edit$/, SLOW);
-      await expect(page.getByLabel("Identificador (slug)")).toHaveValue(expectedSlug, SLOW);
+      await expect(page.getByLabel("Dirección en la página")).toHaveValue(expectedSlug, SLOW);
     }
 
     await openMoreOptions(page);
-    await page.getByLabel("Identificador (slug)").fill(`mismo-titulo-${STAMP}`);
+    await page.getByLabel("Dirección en la página").fill(`mismo-titulo-${STAMP}`);
     await page.getByRole("button", { name: "Guardar cambios" }).click();
-    await expect(page.getByText("El identificador solo admite minúsculas, números y guiones, y no puede repetirse.")).toBeVisible();
+    await expect(page.getByText("La dirección solo admite minúsculas, números y guiones, y no puede repetirse.")).toBeVisible();
     await context.close();
   });
 
@@ -406,7 +407,7 @@ test.describe("news", () => {
 
     await page.goto("/admin/news/new");
     await fillNews(page, { title, summary: "Resumen", body: "Cuerpo" });
-    await page.getByRole("button", { name: "Crear noticia" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/news\/[^/]+\/edit$/, SLOW);
     await expect(page.getByLabel("Título")).toHaveValue(title, SLOW);
 
@@ -428,11 +429,11 @@ test.describe("news", () => {
 
     await page.goto("/admin/news/new");
     await fillNews(page, { title: "日本語🚀", summary: "Resumen", body: "Cuerpo" });
-    await page.getByRole("button", { name: "Crear noticia" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
 
     await expect(page).toHaveURL(/\/admin\/news\/[^/]+\/edit$/, SLOW);
     await expect(page.getByLabel("Título")).toHaveValue("日本語🚀", SLOW);
-    await expect(page.getByLabel("Identificador (slug)")).toHaveValue(/^noticia(-\d+)?$/);
+    await expect(page.getByLabel("Dirección en la página")).toHaveValue(/^noticia(-\d+)?$/);
     await context.close();
   });
 });
@@ -441,7 +442,7 @@ test.describe("events", () => {
   test("every bad value is refused on its own field: insecure or script links, a label without a link, over-long and over-many lines, an impossible date", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
     const title = `Evento inválido ${STAMP}`;
-    const create = page.getByRole("button", { name: "Crear evento" });
+    const save = page.getByRole("button", { name: "Guardar cambios" });
     const cases: { label: string; value: string; past?: true }[] = [
       { label: "Enlace", value: "http://inseguro.example.org" },
       { label: "Enlace", value: "javascript:alert(1)" },
@@ -455,8 +456,10 @@ test.describe("events", () => {
       { label: "Fecha", value: "0001-01-01" },
     ];
 
-    await page.goto("/admin/events/new");
-    await page.getByLabel("Título").fill(title);
+    // On the edit page every field is in reach at once; a new event asks for the same ones in its steps.
+    await createEvent(page, { title }, { publish: false });
+    const id = /\/admin\/events\/([^/]+)\/edit/.exec(page.url())![1]!;
+    const stored = await prisma.event.findUniqueOrThrow({ where: { id } });
     await openMoreOptions(page);
 
     for (const { label, value, past } of cases) {
@@ -466,20 +469,16 @@ test.describe("events", () => {
       if (past) await fillPastLimit(field, value);
       else await field.fill(value);
 
-      await create.click();
+      await save.click();
       await expect(await errorOf(page, label), `${label} = ${value.slice(0, 24)}`).toBeVisible();
-      await expect(page).toHaveURL(/\/admin\/events\/new$/);
       await field.fill(original);
     }
 
     // A label for a link that is not there.
     await page.getByLabel("Texto del enlace").fill("Inscríbase aquí");
-    await create.click();
+    await save.click();
     await expect(await errorOf(page, "Texto del enlace")).toBeVisible();
-    await page.getByLabel("Texto del enlace").fill("");
-
-    await page.goto("/admin/events");
-    await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+    expect(await prisma.event.findUniqueOrThrow({ where: { id } })).toEqual(stored);
     await context.close();
   });
 
@@ -488,20 +487,18 @@ test.describe("events", () => {
     const title = `Taller de açaí 🍇 ${STAMP}`;
     const highlights = ["Café ☕ y piano", "日本語 en vivo", "Tercer punto"];
 
-    await page.goto("/admin/events/new");
-    await page.getByLabel("Título").fill(title);
-    await openMoreOptions(page);
-    await page.getByLabel("Mensaje de commit").fill("feat: açaí 🍇");
-    await page.getByRole("radio", { name: "Solo mes" }).check();
-    await page.getByLabel("Mes", { exact: true }).fill("2031-03");
-    await page.getByLabel("Descripción", { exact: true }).fill("Una descripción con ñ, tildes y «comillas».");
-    await page.getByLabel("Lugar").fill("Auditorio Ñandú");
-    await page.getByLabel("Enlace", { exact: true }).fill("https://example.org/inscripcion?a=1&b=ñ");
-    await page.getByLabel("Texto del enlace").fill("Inscripción");
-    await page.getByLabel("Puntos destacados").fill(highlights.join("\n\n"));
-    await setSwitch(page, /Publicado/, true);
-    await publish(page);
-    await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit#fotos$/, SLOW);
+    await createEvent(
+      page,
+      {
+        title,
+        month: "2031-03",
+        description: "Una descripción con ñ, tildes y «comillas».",
+        lugar: "Auditorio Ñandú",
+        highlights: highlights.join("\n\n"),
+        more: { "Mensaje de commit": "feat: açaí 🍇", Enlace: "https://example.org/inscripcion?a=1&b=ñ", "Texto del enlace": "Inscripción" },
+      },
+      { publish: true },
+    );
 
     type PublicEvent = { title: string; slug: string; date: string; datePrecision: string; linkUrl: string; linkLabel: string; highlights: string[]; lugar: string; commitMessage: string };
     const find = async () => ((await publicContent(page)).events as PublicEvent[]).find((event) => event.title === title);
@@ -536,24 +533,15 @@ test.describe("events", () => {
     const { context, page } = await asAdmin(browser, baseURL);
     const title = `Slug repetido ${STAMP}`;
 
-    await page.goto("/admin/events/new");
-    await page.getByLabel("Título").fill(title);
-    await page.getByRole("button", { name: "Crear evento" }).click();
-    await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit#fotos$/, SLOW);
+    await createEvent(page, { title }, { publish: false });
 
-    await page.goto("/admin/events/new");
-    await page.getByLabel("Título").fill(`Otro ${STAMP}`);
-    await openMoreOptions(page);
-    await page.getByLabel("Identificador (slug)").fill(`slug-repetido-${STAMP}`);
-    await page.getByRole("button", { name: "Crear evento" }).click();
-    await expect(await errorOf(page, "Identificador (slug)")).toBeVisible();
+    await answerNewEvent(page, { title: `Otro ${STAMP}`, more: { "Dirección en la página": `slug-repetido-${STAMP}` } });
+    await page.getByRole("button", { name: "Guardar sin publicar" }).click();
+    await expect(await errorOf(page, "Dirección en la página")).toBeVisible();
 
-    await page.getByLabel("Título").fill("日本語🚀");
-    await page.getByLabel("Identificador (slug)").fill("");
-    await page.getByRole("button", { name: "Crear evento" }).click();
-    await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit#fotos$/, SLOW);
+    await createEvent(page, { title: "日本語🚀" }, { publish: false });
     await openMoreOptions(page);
-    await expect(page.getByLabel("Identificador (slug)")).toHaveValue(/^evento(-\d+)?$/, SLOW);
+    await expect(page.getByLabel("Dirección en la página")).toHaveValue(/^evento(-\d+)?$/, SLOW);
     await context.close();
   });
 });
@@ -570,7 +558,7 @@ async function createCommand(page: Page, fields: { command: string; description?
     await setSwitch(page, /Publicado/, true);
     await publish(page);
   } else {
-    await page.getByRole("button", { name: "Crear comando" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
   }
 }
 
@@ -586,13 +574,13 @@ test.describe("terminal commands", () => {
 
     for (const name of bad) {
       await fillPastLimit(page.getByLabel("Comando", { exact: true }), name);
-      await page.getByRole("button", { name: "Crear comando" }).click();
+      await page.getByRole("button", { name: "Guardar", exact: true }).click();
       await expect(await errorOf(page, "Comando"), `name ${JSON.stringify(name)}`).toContainText("2 a 28 caracteres", SLOW);
     }
 
     for (const reserved of ["help", "ayuda", "ls", "clear", "git"]) {
       await page.getByLabel("Comando", { exact: true }).fill(reserved);
-      await page.getByRole("button", { name: "Crear comando" }).click();
+      await page.getByRole("button", { name: "Guardar", exact: true }).click();
       await expect(await errorOf(page, "Comando"), reserved).toContainText(`«${reserved}» es una palabra reservada del terminal`);
     }
 
@@ -608,12 +596,12 @@ test.describe("terminal commands", () => {
     await page.getByLabel("Comando", { exact: true }).fill(command);
     await fillPastLimit(page.getByLabel("Descripción"), "D".repeat(81));
     await page.getByLabel("Respuesta").fill("Respuesta");
-    await page.getByRole("button", { name: "Crear comando" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(await errorOf(page, "Descripción")).toBeVisible();
 
     await page.getByLabel("Descripción").fill("D".repeat(80));
     await fillPastLimit(page.getByLabel("Respuesta"), "R".repeat(601));
-    await page.getByRole("button", { name: "Crear comando" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(await errorOf(page, "Respuesta")).toBeVisible();
 
     // Exactly 600 characters, line breaks included: a form post sends each break as CRLF, which must not count twice.
@@ -641,18 +629,18 @@ test.describe("terminal commands", () => {
     await expect(page).toHaveURL(/\/admin\/commands$/, SLOW);
 
     await createCommand(page, { command });
-    await expect(page.getByText(`«${command}» ya lo usa otro comando. Elija otro nombre.`)).toBeVisible();
+    await expect(page.getByText(`«${command}» ya lo usa otro comando. Elige otro nombre.`)).toBeVisible();
 
     await page.goto("/admin/faqs/new");
     await page.getByLabel("Pregunta").fill(`¿Pregunta de ${faqCommand}?`);
     await page.getByLabel("Respuesta").fill("Respuesta");
     await openMoreOptions(page);
     await page.getByLabel("Comando (opcional)").fill(faqCommand);
-    await page.getByRole("button", { name: "Crear pregunta" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/faqs$/, SLOW);
 
     await createCommand(page, { command: faqCommand });
-    await expect(page.getByText(`«${faqCommand}» ya lo usa una pregunta frecuente. Elija otro nombre.`)).toBeVisible();
+    await expect(page.getByText(`«${faqCommand}» ya lo usa una pregunta frecuente. Elige otro nombre.`)).toBeVisible();
 
     // The other direction: a FAQ cannot take a command's name either.
     await page.goto("/admin/faqs/new");
@@ -660,7 +648,7 @@ test.describe("terminal commands", () => {
     await page.getByLabel("Respuesta").fill("Respuesta");
     await openMoreOptions(page);
     await page.getByLabel("Comando (opcional)").fill(command);
-    await page.getByRole("button", { name: "Crear pregunta" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(await errorOf(page, "Comando (opcional)")).toContainText(`«${command}» ya lo usa otro comando`);
 
     // Trash the command, give its name to a new one, then try to restore the old one.
@@ -685,7 +673,7 @@ test.describe("pillars", () => {
   test("limits and required fields hold; a published pillar keeps its line breaks as plain line breaks in the public content", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
     const title = `Pilar ${STAMP}`;
-    const create = page.getByRole("button", { name: "Crear pilar" });
+    const create = page.getByRole("button", { name: "Guardar", exact: true });
 
     await page.goto("/admin/pillars/new");
     await create.click();
@@ -728,7 +716,7 @@ test.describe("board", () => {
   test("a member without a photo can be saved as a draft but not published, from the form or from the list", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
     const name = `Ñuño Ángel 日本 ${STAMP}`;
-    const add = page.getByRole("button", { name: "Agregar integrante" });
+    const add = page.getByRole("button", { name: "Guardar", exact: true });
 
     await page.goto("/admin/board/new");
     await add.click();
@@ -748,7 +736,7 @@ test.describe("board", () => {
     await setSwitch(page, /Publicado/, true);
     // Published asks first; the server refuses on "Sí, publicar" and the preview closes on the error.
     await publish(page);
-    await expect(page.getByText("Suba una foto antes de publicar al integrante.")).toBeVisible();
+    await expect(page.getByText("Sube una foto antes de publicar al integrante.")).toBeVisible();
     expect(((await publicContent(page)).board as { name: string }[]).map((member) => member.name)).not.toContain(name);
 
     await setSwitch(page, /Publicado/, false);
@@ -760,7 +748,7 @@ test.describe("board", () => {
     const toggle = page.getByRole("switch", { name: `Publicado: ${name}` });
 
     await toggle.click();
-    await expect(page.getByText("Suba una foto antes de publicar al integrante.")).toBeVisible();
+    await expect(page.getByText("Sube una foto antes de publicar al integrante.")).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-checked", "false");
     expect(((await publicContent(page)).board as { name: string }[]).map((member) => member.name)).not.toContain(name);
     await context.close();
@@ -771,7 +759,7 @@ test.describe("sponsors", () => {
   test("a sponsor needs a name, an https link and, to be published, a logo", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
     const name = `Aliado ñ ${STAMP}`;
-    const create = page.getByRole("button", { name: "Crear aliado" });
+    const create = page.getByRole("button", { name: "Guardar", exact: true });
 
     await page.goto("/admin/sponsors/new");
     await create.click();
@@ -792,7 +780,7 @@ test.describe("sponsors", () => {
     await setSwitch(page, /Publicado/, true);
     // Published asks first; the server refuses on "Sí, publicar" and the preview closes on the error.
     await publish(page);
-    await expect(page.getByText("Suba un logo antes de publicar al aliado.")).toBeVisible();
+    await expect(page.getByText("Sube un logo antes de publicar al aliado.")).toBeVisible();
 
     await setSwitch(page, /Publicado/, false);
     await create.click();
@@ -807,7 +795,7 @@ test.describe("sponsors", () => {
     await expect(rowFor(page, name).getByText("Sin enlace")).toBeVisible();
 
     await rowFor(page, name).getByRole("switch").click();
-    await expect(page.getByText("Suba un logo antes de publicar al aliado.")).toBeVisible();
+    await expect(page.getByText("Sube un logo antes de publicar al aliado.")).toBeVisible();
     expect(((await publicContent(page)).sponsors as { name: string }[]).map((sponsor) => sponsor.name)).not.toContain(name);
     await context.close();
   });
@@ -817,7 +805,7 @@ test.describe("social links", () => {
   test("a link needs a network from the list and an https address; the name follows the network until it is edited; a published one reaches the public content", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
     const handle = `@aso_ñandú_${STAMP}`;
-    const add = page.getByRole("button", { name: "Agregar red" });
+    const add = page.getByRole("button", { name: "Guardar", exact: true });
 
     await page.goto("/admin/socials/new");
     await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue("Instagram");
@@ -975,15 +963,15 @@ test.describe("users and sessions", () => {
       await expect(victim.page).toHaveURL(/\/admin$/);
 
       await page.goto("/admin/usuarios");
-      await page.getByRole("button", { name: "Desactivar: Víctima auditoría" }).click();
-      await page.getByRole("button", { name: "Sí, desactivar" }).click();
-      await expect(page.getByRole("status").getByText("Usuario desactivado.")).toBeVisible();
+      await page.getByRole("button", { name: "Quitar acceso: Víctima auditoría" }).click();
+      await page.getByRole("button", { name: "Sí, quitar" }).click();
+      await expect(page.getByRole("status").getByText("Ya no entra al panel.")).toBeVisible();
 
       expect((await victim.context.request.get("/admin", { maxRedirects: 0 })).status()).toBe(307);
       expect((await prisma.session.findUnique({ where: { id: VICTIM.session } }))?.revokedAt).not.toBeNull();
 
-      await page.getByRole("button", { name: "Reactivar: Víctima auditoría" }).click();
-      await expect(page.getByRole("status").getByText("Usuario reactivado.")).toBeVisible();
+      await page.getByRole("button", { name: "Dar acceso: Víctima auditoría" }).click();
+      await expect(page.getByRole("status").getByText("Ya puede entrar.")).toBeVisible();
       expect((await victim.context.request.get("/admin", { maxRedirects: 0 })).status(), "the revoked session stays revoked").toBe(307);
     } finally {
       await plantUser(VICTIM, "EDITOR", "Víctima auditoría");
@@ -1011,7 +999,7 @@ test.describe("users and sessions", () => {
       await context.clearCookies();
       await context.addCookies([{ name: "admin_session", value: tokens.get(EDITOR.id)!, url: baseURL ?? E2E_ORIGIN }]);
       await page.getByRole("button", { name: "Sí, cerrar la sesión" }).click();
-      await expect(page.getByText("No tiene permiso para realizar esta acción.")).toBeVisible();
+      await expect(page.getByText("No tienes permiso para hacer esto.")).toBeVisible();
       expect((await prisma.session.findUnique({ where: { id: VICTIM.session } }))?.revokedAt).toBeNull();
     } finally {
       await editor.context.close();
@@ -1078,7 +1066,7 @@ test.describe("trash", () => {
     expect(before.news).toContain(newsTitle);
     expect(before.socials).toContain(socialLabel);
 
-    // Searched by the stamp: the FAQ and news lists page at 20 rows, and a rerun leaves older rows behind.
+    // Searched by the stamp: the FAQ and news lists page at 10 rows, and a rerun leaves older rows behind.
     for (const [path, label] of [[`/admin/faqs?q=${STAMP}`, question], [`/admin/news?q=${STAMP}`, newsTitle], ["/admin/socials", socialLabel]] as const) {
       await page.goto(path);
       await page.getByRole("button", { name: `Mover a la papelera: ${label}` }).click();
@@ -1122,16 +1110,11 @@ test.describe("trash", () => {
     const slug = `direccion-${STAMP}`;
 
     const create = async (eventTitle: string, eventSlug: string) => {
-      await page.goto("/admin/events/new");
-      await page.getByLabel("Título").fill(eventTitle);
-      await openMoreOptions(page);
-      await page.getByLabel("Identificador (slug)").fill(eventSlug);
-      await page.getByRole("button", { name: "Crear evento" }).click();
-      await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit#fotos$/, SLOW);
+      await createEvent(page, { title: eventTitle, more: { "Dirección en la página": eventSlug } }, { publish: false });
     };
 
     await create(title, slug);
-    // Searched by the stamp: the events list pages at 20 rows, and a rerun leaves older events behind.
+    // Searched by the stamp: the events list pages at 10 rows, and a rerun leaves older events behind.
     await page.goto(`/admin/events?q=${STAMP}`);
     await page.getByRole("button", { name: `Mover a la papelera: ${title}` }).click();
     await page.getByRole("button", { name: "Sí, mover" }).click();
@@ -1140,7 +1123,7 @@ test.describe("trash", () => {
 
     await page.goto("/admin/papelera");
     await page.getByRole("button", { name: `Restaurar: ${title}` }).click();
-    await expect(page.getByText(`No se puede restaurar: el identificador «${slug}» ya lo usa otro evento.`)).toBeVisible();
+    await expect(page.getByText(`No se puede restaurar: la dirección «${slug}» ya lo usa otro evento.`)).toBeVisible();
     await expect(page.getByText(title).first()).toBeVisible();
 
     // Two tabs: the second one still lists a row that the first already purged for good.
@@ -1166,11 +1149,11 @@ test.describe("audit log", () => {
     await page.goto("/admin/faqs/new");
     await page.getByLabel("Pregunta").fill(`¿${marker}?`);
     await page.getByLabel("Respuesta").fill(`Respuesta ${marker}`);
-    await page.getByRole("button", { name: "Crear pregunta" }).click();
+    await page.getByRole("button", { name: "Guardar", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/faqs$/, SLOW);
 
     await page.goto("/admin/registro");
-    await expect(page.getByRole("heading", { name: "Registro de cambios", level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Ajustes", level: 1 })).toBeVisible();
     await expect(page.getByText("Pregunta frecuente creada").first()).toBeVisible();
     await expect(page.getByText(marker)).toHaveCount(0);
 
@@ -1181,7 +1164,7 @@ test.describe("audit log", () => {
     await expect(page.getByText("Pregunta frecuente creada").first()).toBeVisible();
 
     await page.getByLabel("Quién").selectOption("");
-    await page.getByLabel("Tipo").selectOption({ label: "Pregunta frecuente" });
+    await page.getByLabel("Qué").selectOption({ label: "Pregunta frecuente" });
     await page.getByRole("button", { name: "Filtrar" }).click();
     await expect(page).toHaveURL(/tipo=faq/);
     await expect(page.getByText("Evento creado")).toHaveCount(0);
@@ -1195,7 +1178,7 @@ test.describe("audit log", () => {
     }
 
     await page.goto("/admin/registro?tipo=nada&actor=nadie");
-    await expect(page.getByText("Ninguna entrada coincide con el filtro.")).toBeVisible();
+    await expect(page.getByText("Nada con ese filtro.")).toBeVisible();
     await context.close();
   });
 
@@ -1222,7 +1205,7 @@ test.describe("faqs and line breaks", () => {
     const { context, page } = await asAdmin(browser, baseURL);
     const question = `¿Pregunta con saltos ñ 🚀 ${STAMP}?`;
     const answer = ["Primera línea.", "", "Segunda línea con 日本語.", "x".repeat(100)].join("\n");
-    const create = page.getByRole("button", { name: "Crear pregunta" });
+    const create = page.getByRole("button", { name: "Guardar", exact: true });
 
     await page.goto("/admin/faqs/new");
     await create.click();
@@ -1268,12 +1251,7 @@ test.describe("faqs and line breaks", () => {
     const description = [...lines, "d".repeat(600 - lines.join("\n").length - 1)].join("\n");
 
     expect(description).toHaveLength(600);
-    await page.goto("/admin/events/new");
-    await page.getByLabel("Título").fill(title);
-    await page.getByLabel("Descripción", { exact: true }).fill(description);
-    await setSwitch(page, /Publicado/, true);
-    await publish(page);
-    await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit#fotos$/, SLOW);
+    await createEvent(page, { title, description }, { publish: true });
 
     const event = ((await publicContent(page)).events as { title: string; description: string }[]).find((item) => item.title === title);
 
@@ -1301,26 +1279,19 @@ test.describe("lists and pages under hostile query strings", () => {
 });
 
 test.describe("dashboard", () => {
-  test("the home's drafts card follows what is created: a new draft event raises its count", async ({ browser, baseURL }) => {
+  test("the home lists a new draft under «Pendiente», with the way to finish it", async ({ browser, baseURL }) => {
     const { context, page } = await asAdmin(browser, baseURL);
-    const draftsOnHome = async () => {
-      await page.goto("/admin");
-      // «Borradores» in «Tu trabajo»: its total sits beside the title, and is absent while there are none.
-      const total = page.getByRole("region", { name: "Borradores" }).locator("b");
+    const title = `Borrador del panel ${STAMP}`;
 
-      return (await total.count()) === 0 ? 0 : Number((await total.innerText()).trim());
-    };
+    // Dated soon: the list shows the most urgent first and only the first few.
+    await createEvent(page, { title, date: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10) }, { publish: false });
+    const id = /\/admin\/events\/([^/]+)\/edit/.exec(page.url())![1]!;
 
-    const before = await draftsOnHome();
-
-    await page.goto("/admin/events/new");
-    await page.getByLabel("Título").fill(`Borrador del panel ${STAMP}`);
-    await page.getByRole("button", { name: "Crear evento" }).click();
-    await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit(?:[?#].*)?$/, SLOW);
-
-    expect(await draftsOnHome()).toBe(before + 1);
-    await page.getByRole("region", { name: "Borradores" }).getByRole("link", { name: `Continuar: Borrador del panel ${STAMP}` }).click();
-    await expect(page).toHaveURL(/\/admin\/events\/[^/]+\/edit$/, SLOW);
+    await page.goto("/admin");
+    const pending = page.getByRole("region", { name: "Pendiente" }).getByRole("listitem").filter({ hasText: title });
+    await expect(pending).toContainText("Sin publicar");
+    await pending.getByRole("link", { name: /Revisar y publicar/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/events/${id}/edit$`), SLOW);
     await context.close();
   });
 });

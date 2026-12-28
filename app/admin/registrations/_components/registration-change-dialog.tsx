@@ -47,12 +47,12 @@ export function RegistrationChangeDialog({ warning, onConfirm, onKeepEditing }: 
       aria-describedby={detailId}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
-      className="mt-6 grid gap-3 rounded-card border-2 border-foreground bg-background p-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
+      className="mt-6 grid gap-3 rounded-card bg-wash p-5"
     >
-      <h2 id={titleId} className="text-base font-[650]">
+      <h2 id={titleId} className="text-[1.3125rem] leading-tight font-semibold tracking-[-0.02em]">
         {warning.title}
       </h2>
-      <div id={detailId} className="grid gap-2 text-sm">
+      <div id={detailId} className="grid gap-2">
         {warning.consequences.map((consequence) => (
           <p key={consequence}>{consequence}</p>
         ))}

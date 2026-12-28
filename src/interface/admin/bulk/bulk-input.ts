@@ -19,7 +19,7 @@ export interface BulkItemResult {
 export type BulkResult = { error: string; results?: undefined } | { results: BulkItemResult[]; error?: undefined };
 
 export const BULK_KIND_MESSAGE = "El tipo de elemento no es válido.";
-export const BULK_IDS_MESSAGE = `Elija entre 1 y ${BULK_MAX_ITEMS} elementos.`;
+export const BULK_IDS_MESSAGE = `Elige entre 1 y ${BULK_MAX_ITEMS} elementos.`;
 
 /** A server action receives whatever the client sends: anything but a known kind is refused. */
 export function parseBulkKind(value: unknown): BulkKind | null {

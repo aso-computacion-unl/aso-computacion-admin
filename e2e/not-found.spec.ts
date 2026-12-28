@@ -25,8 +25,8 @@ test("a signed-in admin gets the admin 404 inside the admin layout, with status 
     const response = await page.goto(path);
 
     expect(response?.status(), path).toBe(404);
-    await expect(page.getByRole("heading", { level: 1, name: "No encontrado" }), path).toBeVisible();
-    await expect(page.getByText("Esta página no existe, ya no está disponible o la dirección cambió."), path).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Esto ya no está" }), path).toBeVisible();
+    await expect(page.getByText("Puede que alguien lo haya movido o eliminado."), path).toBeVisible();
     // The shell is there: top bar with the admin home link, and the area navigation.
     await expect(page.getByRole("link", { name: "ASO Computación, inicio de la administración" }), path).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Áreas" }), path).toBeVisible();
@@ -43,7 +43,7 @@ test("known admin pages are not swallowed by the catch-all", async ({ page }) =>
     const response = await page.goto(path);
 
     expect(response?.status(), path).toBe(200);
-    await expect(page.getByRole("heading", { name: "No encontrado" }), path).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Esto ya no está" }), path).toHaveCount(0);
   }
 });
 
@@ -59,7 +59,7 @@ test("without a session an unknown admin address goes to the login and shows no 
 
     await expect(page, path).toHaveURL(/\/login$/);
     await expect(page.getByRole("navigation", { name: "Áreas" }), path).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "No encontrado" }), path).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Esto ya no está" }), path).toHaveCount(0);
   }
 });
 

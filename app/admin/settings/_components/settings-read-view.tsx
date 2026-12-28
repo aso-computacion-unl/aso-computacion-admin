@@ -1,9 +1,9 @@
 import type { SettingsValues } from "@/interface/admin/settings/settings-editor-state";
 
 const ROWS: { field: keyof SettingsValues; label: string; where: string }[] = [
-  { field: "tagline", label: "Lema", where: "Título de la pestaña" },
+  { field: "tagline", label: "Lema", where: "Pestaña del navegador" },
   { field: "description", label: "Descripción", where: "Portada y buscadores" },
-  { field: "about", label: "Acerca de", where: "Sección Nosotros" },
+  { field: "about", label: "Acerca de", where: "Nosotros" },
 ];
 
 /**
@@ -12,15 +12,15 @@ const ROWS: { field: keyof SettingsValues; label: string; where: string }[] = [
  */
 export function SettingsReadView({ values }: { values: SettingsValues }) {
   return (
-    <dl className="divide-y divide-border border-y border-border">
+    <dl className="grid gap-6">
       {ROWS.map(({ field, label, where }) => (
-        <div key={field} className="grid min-w-0 gap-1.5 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
-          <dt className="grid content-start gap-0.5">
-            <span className="text-sm leading-[1.3] font-[650]">{label}</span>
-            <span className="font-mono text-xs text-mist">{where}</span>
+        <div key={field} className="grid min-w-0 gap-1 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
+          <dt>
+            <b className="font-semibold">{label}</b>
+            <span className="block text-[0.9375rem] text-muted-foreground">{where}</span>
           </dt>
-          <dd className="wrap-anywhere whitespace-pre-line text-pretty">
-            {values[field].trim() ? values[field] : <span className="text-mist">Sin completar</span>}
+          <dd className="max-w-prose wrap-anywhere whitespace-pre-line text-pretty">
+            {values[field].trim() ? values[field] : <span className="text-muted-foreground">La página usa el suyo.</span>}
           </dd>
         </div>
       ))}

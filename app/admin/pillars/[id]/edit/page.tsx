@@ -23,7 +23,7 @@ export default async function EditPillarPage({ params }: EditPillarPageProps) {
   return (
     <FormLayout
       backHref="/admin/pillars"
-      backLabel="Volver a pilares"
+      backLabel="Qué hacemos"
       title={pillar.title}
       status={recordStatus(pillar.isPublished, "m")}
       aside={<PillarImagePanel key={pillar.image?.url ?? "no-image"} pillarId={id} image={pillar.image} />}

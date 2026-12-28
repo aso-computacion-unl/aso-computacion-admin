@@ -63,13 +63,12 @@ describe("RegistrationForm", () => {
     expect(sent(action).registrationMode).toBe("open");
   });
 
-  it("is one «Inscripción» group with its purpose, and asks «Quién se inscribe» (S5)", async () => {
+  it("is one «Inscripción» group, and asks «Quién se inscribe» (S5)", async () => {
     const host = await mountForm(vi.fn(ok));
     const group = host.querySelector("section[aria-labelledby]")!;
 
     expect(document.getElementById(group.getAttribute("aria-labelledby")!)!.tagName).toBe("H2");
     expect(group.querySelector("h2")!.textContent).toBe("Inscripción");
-    expect(group.querySelector("h2 + span")!.textContent).toBe("Cómo se anotan y cuántos entran");
     expect(group.querySelector("legend")!.textContent).toBe("Quién se inscribe");
     expect(group.contains(radio(host, "open"))).toBe(true);
   });
@@ -80,13 +79,13 @@ describe("RegistrationForm", () => {
     expect(radio(host, "open").checked).toBe(true);
     expect([...host.querySelectorAll<HTMLInputElement>('input[name="registrationMode"]')].map((input) => input.value)).toEqual(["unl", "open"]);
     expect(field(host, "Cupos").value).toBe("30");
-    expect(labelled(host, "Cierre")).toBeDefined();
+    expect(labelled(host, "Hasta cuándo se inscriben")).toBeDefined();
   });
 
-  it("names one control per label, so the help toggles of Cupos and Cierre do not answer to their field's name", async () => {
+  it("names one control per label", async () => {
     const perLabel = controlsPerLabel(await mountForm(vi.fn(ok)));
 
-    for (const text of ["Cupos", "Cierre"]) expect(perLabel.get(text)?.size, text).toBe(1);
+    for (const text of ["Cupos", "Hasta cuándo se inscriben"]) expect(perLabel.get(text)?.size, text).toBe(1);
     for (const [text, controls] of perLabel) expect(controls.size, text).toBe(1);
   });
 
@@ -107,7 +106,7 @@ describe("RegistrationForm", () => {
     await save(host);
     await settle();
 
-    expect(dialog(host)!.textContent).toContain("Este evento ya tiene 12 inscritos.");
+    expect(dialog(host)!.textContent).toContain("Ya tiene 12 inscritos.");
     expect(action).not.toHaveBeenCalled();
 
     await click(button(host, "Guardar el cambio"));

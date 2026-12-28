@@ -53,11 +53,11 @@ const changes = () => [...dialog()!.querySelectorAll("[data-slot='publish-change
 const switchNamed = (host: HTMLElement, name: string) => [...host.querySelectorAll<HTMLInputElement>('[role="switch"]')].find((input) => input.closest("label")?.textContent === name)!;
 
 const OUTSIDE = ["Título", "Resumen", "Texto"];
-const INSIDE = ["Fecha de publicación", "Identificador (slug)"];
+const INSIDE = ["Fecha de publicación", "Dirección en la página"];
 const SCHEDULED = ["Publicar el", "Retirar el"];
 
 describe("the news editor's \"Más opciones\"", () => {
-  it("shows Título, Resumen and Texto, with date and slug in one closed disclosure and no helper paragraphs", async () => {
+  it("shows Título, Resumen and Texto, with date and slug in one closed disclosure", async () => {
     const host = await mountForm();
     const details = moreOptions(host);
 
@@ -66,9 +66,8 @@ describe("the news editor's \"Más opciones\"", () => {
     for (const label of OUTSIDE) expect(details.contains(field(host, label)), label).toBe(false);
     for (const label of INSIDE) expect(details.contains(field(host, label)), label).toBe(true);
     for (const label of SCHEDULED) expect(details.contains(field(host, label)), label).toBe(false);
-    expect(host.querySelectorAll("small")).toHaveLength(0);
     expect(host.textContent).not.toContain("Hasta 120 caracteres");
-    expect(host.textContent).not.toContain("Déjela vacía");
+    expect(host.textContent).not.toContain("Déjala vacía");
   });
 
   it("has no permanent preview column", async () => {
@@ -103,7 +102,7 @@ describe("the news editor's \"Más opciones\"", () => {
 
     await click(primary(host));
 
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
     expect(moreOptions(host).open).toBe(false);
   });
 
@@ -148,7 +147,6 @@ describe("the news editor's publish panel", () => {
     const host = await mountForm();
     const group = [...host.querySelectorAll("section")].find((section) => section.querySelector("h2")?.textContent === "Contenido")!;
 
-    expect(group.textContent).toContain("Lo que el público lee");
     for (const label of OUTSIDE) expect(group.contains(field(host, label)), label).toBe(true);
     expect(publication(host).contains(group)).toBe(false);
   });
@@ -166,30 +164,30 @@ describe("the news editor's publish panel", () => {
   it("previews the item as Novedades lists it while it is typed, with today for a blank date", async () => {
     const host = await mountForm(ok, { publishedAt: "" });
 
-    expect(card(host)).toBe("Novedades · HoyBecas 2026Se abren las becas.");
+    expect(card(host)).toBe("HoyBecas 2026Se abren las becas.");
 
     await typeInto(field(host, "Título"), "Becas 2027");
     await click(moreOptions(host).querySelector("summary")!);
     await typeInto(field(host, "Fecha de publicación"), "2026-11-05");
 
-    expect(card(host)).toBe("Novedades · 5 nov 2026Becas 2027Se abren las becas.");
+    expect(card(host)).toBe("5 nov 2026Becas 2027Se abren las becas.");
   });
 
   it("says where the cover is added only on a new item", async () => {
-    const note = "La foto de portada se agrega después de crear la noticia.";
+    const note = "La foto se agrega al guardarla.";
 
     expect(publication(await mountForm(ok, { ...EMPTY_NEWS_FORM_VALUES }, { submitLabel: "Crear noticia", isEditing: false })).textContent).toContain(note);
     expect((await mountForm()).textContent).not.toContain(note);
   });
 
   it("opens «Programar publicación y retiro» when the server refuses a date inside it, and leaves «Más opciones» closed", async () => {
-    const host = await mountForm(async () => ({ fieldErrors: { publishAt: "Elija una fecha futura." } }), { isPublished: false });
+    const host = await mountForm(async () => ({ fieldErrors: { publishAt: "Elige una fecha futura." } }), { isPublished: false });
 
     await click(primary(host));
     await settle();
 
     expect(schedule(host).open).toBe(true);
-    expect(schedule(host).textContent).toContain("Elija una fecha futura.");
+    expect(schedule(host).textContent).toContain("Elige una fecha futura.");
     expect(moreOptions(host).open).toBe(false);
   });
 });
@@ -286,7 +284,7 @@ describe("publishing a news item", () => {
     await click(primary(host));
     await click(version("before"));
 
-    expect(dialog()!.textContent).toContain("Todavía no está en el sitio");
+    expect(dialog()!.textContent).toContain("Todavía no está en la página");
     expect(dialog()!.querySelector("[data-slot='publish-changes']")).toBeNull();
   });
 
@@ -313,7 +311,7 @@ describe("publishing a news item", () => {
     await click(primary(host));
 
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Revise");
+    expect(host.textContent).toContain("Revisa");
     expect(field(host, "Resumen").getAttribute("aria-invalid")).toBe("true");
     expect(action).not.toHaveBeenCalled();
   });
@@ -334,7 +332,7 @@ describe("publishing a news item", () => {
     expect(action).toHaveBeenCalledTimes(1);
     expect((action.mock.calls[0]![1] as FormData).get("title")).toBe("Becas 2027");
     expect(dialog()).toBeNull();
-    expect(host.textContent).toContain("Publicado. El sitio se actualiza en un minuto.");
+    expect(host.textContent).toContain("Publicado. Se verá en la página en un minuto.");
   });
 
   it("closes when the server refuses, so the errors are in sight", async () => {

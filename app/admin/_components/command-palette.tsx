@@ -26,14 +26,14 @@ export interface PaletteAction {
 
 /** What the board creates, most used first; the first three also have a single-key shortcut. */
 export const CREATE_ACTIONS: readonly PaletteAction[] = [
-  { id: "new-event", label: "Nuevo evento", href: "/admin/events/new", group: "Crear", icon: "events", shortcut: "E", keywords: "crear evento" },
-  { id: "new-news", label: "Nueva novedad", href: "/admin/news/new", group: "Crear", icon: "news", shortcut: "N", keywords: "crear noticia" },
-  { id: "new-faq", label: "Nueva pregunta", href: "/admin/faqs/new", group: "Crear", icon: "faq", shortcut: "P", keywords: "crear faq pregunta frecuente" },
-  { id: "new-board", label: "Agregar integrante de la directiva", href: "/admin/board/new", group: "Crear", icon: "board", keywords: "crear directiva miembro" },
-  { id: "new-pillar", label: "Nuevo pilar", href: "/admin/pillars/new", group: "Crear", icon: "pillars", keywords: "crear" },
-  { id: "new-command", label: "Nuevo comando", href: "/admin/commands/new", group: "Crear", icon: "merge", keywords: "crear" },
-  { id: "new-sponsor", label: "Nuevo aliado", href: "/admin/sponsors/new", group: "Crear", icon: "star", keywords: "crear sponsor patrocinador" },
-  { id: "new-social", label: "Agregar red", href: "/admin/socials/new", group: "Crear", icon: "share", keywords: "crear red social" },
+  { id: "new-event", label: "Crear una actividad", href: "/admin/events/new", group: "Crear", icon: "plus", shortcut: "E", keywords: "nuevo evento nueva actividad" },
+  { id: "new-news", label: "Publicar una novedad", href: "/admin/news/new", group: "Crear", icon: "plus", shortcut: "N", keywords: "crear nueva noticia novedad" },
+  { id: "new-faq", label: "Agregar una pregunta", href: "/admin/faqs/new", group: "Crear", icon: "plus", shortcut: "P", keywords: "crear nueva faq pregunta frecuente" },
+  { id: "new-board", label: "Agregar una persona a la directiva", href: "/admin/board/new", group: "Crear", icon: "plus", keywords: "crear integrante miembro" },
+  { id: "new-pillar", label: "Agregar una idea a Qué hacemos", href: "/admin/pillars/new", group: "Crear", icon: "plus", keywords: "crear nuevo pilar" },
+  { id: "new-sponsor", label: "Agregar un aliado", href: "/admin/sponsors/new", group: "Crear", icon: "plus", keywords: "crear nuevo sponsor patrocinador" },
+  { id: "new-social", label: "Agregar una red", href: "/admin/socials/new", group: "Crear", icon: "plus", keywords: "crear red social" },
+  { id: "new-command", label: "Agregar un comando", href: "/admin/commands/new", group: "Crear", icon: "plus", keywords: "crear nuevo terminal" },
 ];
 
 const SHORTCUTS: Readonly<Record<string, string>> = Object.fromEntries(CREATE_ACTIONS.flatMap((action) => (action.shortcut ? [[action.shortcut, action.href]] : [])));
@@ -50,9 +50,10 @@ export function paletteActions(role: Role): PaletteAction[] {
   });
   const pages = [
     go(HOME_NAV, "panel"),
-    ...visibleTo(MODULE_NAV, role).map((item) => go(item, "landing contenido")),
-    ...AREA_NAV.filter((item) => item.label !== "Landing").map((item) => go(item)),
-    ...visibleTo(AJUSTES_TABS, role).map((item) => go(item, "ajustes")),
+    ...visibleTo(MODULE_NAV, role).map((item) => go(item, "contenido pagina sitio evento faq pilares")),
+    go({ href: "/admin/registrations", label: "Inscritos", icon: "list" }, "inscripciones"),
+    ...AREA_NAV.filter((item) => item.label === "Ajustes").map((item) => go(item)),
+    ...visibleTo(AJUSTES_TABS, role).map((item) => go({ ...item, icon: "sliders" }, "ajustes")),
   ];
   const seen = new Set<string>();
   const unique = pages.filter((action) => (seen.has(action.href) ? false : (seen.add(action.href), true)));
@@ -139,30 +140,13 @@ export function openCommandPalette() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
-/** A button that opens the palette, as Ctrl K does: the home's `$ aso buscar o crear…` line and the rail's magnifier. */
+/** A button that opens the palette, as Ctrl K does: the search of the rail and of the phone's top bar. */
 export function PaletteButton({ title, className, children }: { title?: string; className?: string; children: ReactNode }) {
   return (
     <button type="button" title={title} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" onClick={openCommandPalette} className={className}>
       {children}
     </button>
   );
-}
-
-/** The tiles of the three single-key creates (Acciones rápidas), from the same list the shortcuts read: each `<li>` goes in the caller's list. */
-export function CreateTiles({ tileClassName, iconClassName }: { tileClassName: string; iconClassName: string }) {
-  return CREATE_ACTIONS.filter((action) => action.shortcut).map((action) => (
-    <li key={action.id}>
-      <GuardedLink href={action.href} aria-keyshortcuts={action.shortcut} className={tileClassName}>
-        <span aria-hidden="true" className={iconClassName}>
-          <Icon name={action.icon} className="size-5" />
-        </span>
-        <b className="text-[0.9375rem] leading-tight">{action.label}</b>
-        <kbd aria-hidden="true" className="absolute top-3.5 right-3.5 grid h-5.5 min-w-5.5 place-items-center rounded-[6px] bg-foreground/10 px-1.5 font-mono text-xs font-semibold pointer-coarse:hidden">
-          {action.shortcut}
-        </kbd>
-      </GuardedLink>
-    </li>
-  ));
 }
 
 /**
@@ -283,15 +267,13 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         onKeyDown={handleKeyDown}
-        className="grid w-full max-w-xl gap-3 rounded-card border-2 border-foreground bg-background p-3 text-foreground"
+        className="grid w-full max-w-xl ad-float gap-3 p-4 md:p-6"
       >
-        <h2 id={titleId} className="sr-only">
+        <h2 id={titleId} className="font-display text-2xl leading-tight">
           Buscar o crear
         </h2>
-        <label className="flex min-h-12 items-center gap-2.5 rounded-control bg-field px-3.5 font-mono text-sm ring-1 ring-input ring-inset focus-within:ring-2 focus-within:ring-sky">
-          <span aria-hidden="true" className="text-sky">
-            $ aso
-          </span>
+        <label className="flex min-h-13 items-center gap-3 rounded-full bg-field px-5 ring-[1.5px] ring-input ring-inset focus-within:ring-3 focus-within:ring-ring">
+          <Icon name="search" className="text-muted-foreground" />
           <span className="sr-only">Buscar o crear</span>
           <input
             ref={input}
@@ -305,15 +287,15 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
               setQuery(event.target.value);
               setActive(0);
             }}
-            placeholder="buscar o crear…"
+            placeholder="Un nombre o una acción"
             autoComplete="off"
             spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none pointer-coarse:text-base placeholder:text-mist"
+            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
           />
-          <kbd className="rounded-[6px] bg-foreground/10 px-1.5 py-0.5 text-xs font-semibold">Esc</kbd>
+          <kbd className="rounded-lg bg-wash px-2 py-0.5 text-[0.8125rem]">Esc</kbd>
         </label>
 
-        <div ref={list} id={listId} role="listbox" aria-label="Acciones" className="grid max-h-[min(24rem,60vh)] gap-0.5 overflow-y-auto">
+        <div ref={list} id={listId} role="listbox" aria-label="Acciones" className="grid max-h-[min(24rem,60vh)] grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto">
           {shown.map((action, index) => (
             <GuardedLink
               key={action.id}
@@ -329,17 +311,15 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
               }}
               onClick={() => onClose(false)}
               className={cn(
-                "flex min-h-11 items-center gap-3 rounded-control px-3 py-2 text-[0.9375rem] font-semibold",
-                index === current ? "bg-action text-on-action" : "text-foreground",
+                "flex min-h-14 items-center gap-3.5 rounded-[1.25rem] px-3 py-2 font-semibold",
+                index === current && "bg-wash",
               )}
             >
-              <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-items-center rounded-control", index === current ? "bg-on-action/10" : "bg-tint-navy text-on-tint-navy")}>
-                <Icon name={action.icon} className="size-4.5" />
-              </span>
+              <Icon name={action.icon} className="text-link" />
               <span className="min-w-0 flex-1 truncate">{action.label}</span>
-              <span className={cn("font-mono text-xs", index === current ? "text-on-action/70" : "text-mist")}>{action.group}</span>
+              <span className="text-[0.875rem] font-normal text-muted-foreground">{action.group}</span>
               {action.shortcut ? (
-                <kbd aria-hidden="true" className={cn("rounded-[6px] px-1.5 py-0.5 font-mono text-xs", index === current ? "bg-on-action/10" : "bg-foreground/10")}>
+                <kbd aria-hidden="true" className="rounded-lg bg-wash px-2 py-0.5 text-[0.8125rem] font-normal pointer-coarse:hidden">
                   {action.shortcut}
                 </kbd>
               ) : null}
@@ -347,8 +327,8 @@ function PaletteDialog({ actions, opener, onClose }: PaletteDialogProps) {
           ))}
         </div>
         {shown.length === 0 ? (
-          <p role="status" className="px-3 py-4 text-mist">
-            Nada coincide con «{query.trim()}».
+          <p role="status" className="px-3 py-4 text-muted-foreground">
+            Nada con «{query.trim()}»
           </p>
         ) : null}
       </div>

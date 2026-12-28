@@ -39,11 +39,13 @@ describe("IdentityChip", () => {
     expect(button).not.toMatch(/class="[^"]*(?<![\w-])hidden[^"]*"[^>]*>(Alejandro|Administrador)/);
   });
 
-  it("keeps the header's look and opens downwards unless it is given a tab's: the admin and the registrations use it so", () => {
-    expect(html.match(/<button [^>]*aria-haspopup="true"[^>]*>/)?.[0]).toContain(
-      'class="flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2.5 rounded px-1.5 transition-colors duration-150 ease-out hover:bg-foreground/8 aria-expanded:bg-foreground/8 sm:justify-start sm:px-2"',
-    );
-    expect(html.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toContain('class="absolute top-full right-0 z-40 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded border-2 border-foreground bg-background p-2"');
+  it("opens downwards as a sheet with a soft shadow, no hairline box", () => {
+    const menu = html.match(/<div [^>]*hidden=""[^>]*>/)?.[0] ?? "";
+
+    expect(html.match(/<button [^>]*aria-haspopup="true"[^>]*>/)?.[0]).toContain("h-11");
+    expect(menu).toContain("top-full");
+    expect(menu).toContain("shadow");
+    expect(menu).not.toMatch(/\bborder/);
   });
 
   it("names the emergency session by its label", () => {

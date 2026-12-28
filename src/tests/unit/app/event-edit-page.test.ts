@@ -60,13 +60,13 @@ describe("SectionJumps", () => {
 });
 
 describe("the event edit page", () => {
-  it("is titled with the event's name, and the slug and state go in the status line", async () => {
+  it("is titled with the event's name, and the state goes in the status line", async () => {
     eventMock.mockResolvedValue(event());
 
     const html = await render();
 
     expect(html).toMatch(/<h1[^>]*>Taller de Git<\/h1>/);
-    expect(html).toMatch(/<p[^>]*font-mono[^>]*>taller · publicado<\/p>/);
+    expect(html).toMatch(/<p[^>]*>Publicada<\/p>/);
   });
 
   it("lets a phone jump straight to the photos, counting them, instead of scrolling past the whole form", async () => {
@@ -95,7 +95,7 @@ describe("the event edit page", () => {
     // Inscripción is in the content column under Fotos, outside the form, so the sticky side column fits a short screen.
     expect(form).not.toContain('id="inscripciones"');
     expect(columns.indexOf("photo gallery")).toBeLessThan(columns.indexOf('id="inscripciones"'));
-    expect(panel(html)).toMatch(/<h2[^>]*>Inscripción<\/h2>/);
+    expect(panel(html)).toMatch(/<h2[^>]*>¿Hay que inscribirse\?<\/h2>/);
   });
 
   it("adds the registrations to the jumps only when the event takes them", async () => {
@@ -109,26 +109,21 @@ describe("the event edit page", () => {
     expect(html).toContain('id="inscripciones"');
   });
 
-  it("shows the registration read-only (S3), with «Gestionar inscripción» and the registrants", async () => {
+  it("shows the registration read-only (S3), with the way to change it and the registrants", async () => {
     eventMock.mockResolvedValue(event({ registrationMode: "open", registrationCapacity: 40, registrationDeadline: new Date("2099-11-27T23:00:00.000Z") }));
 
     const block = panel(await render());
 
-    expect(block).toMatch(/Inscripción: Formulario abierto · 40 cupos · cierra 27 nov 2099/);
-    expect(links(block)).toEqual(["Gestionar inscripción → /admin/registrations/e1/edit", "Ver inscripciones → /admin/events/e1/registrations"]);
+    expect(block).toMatch(/Sí, 40 cupos\. Cualquier persona\. Hasta el 27 nov 2099/);
+    expect(links(block)).toEqual(["Cambiar cupos y cierre → /admin/registrations/e1/edit", "Ver inscritos → /admin/events/e1/registrations"]);
     expect(block).not.toContain("<input");
   });
 
-  it("shows the kind read-only, from the stored registration and not the form's placeholder (event-kinds S2)", async () => {
-    eventMock.mockResolvedValue(event());
-    expect(panel(await render())).toMatch(/<p[^>]*>Tipo de evento: Evento<\/p>/);
-
-    for (const registrationMode of ["unl", "open"]) {
+  it("never lets the kind be edited (event-kinds S2)", async () => {
+    for (const registrationMode of ["none", "unl", "open"]) {
       eventMock.mockResolvedValue(event({ registrationMode }));
-      const html = await render();
 
-      expect(panel(html)).toMatch(/<p[^>]*>Tipo de evento: Evento con inscripción<\/p>/);
-      expect(html).not.toContain('name="eventKind"');
+      expect(await render()).not.toContain('name="eventKind"');
     }
   });
 
@@ -143,7 +138,7 @@ describe("the event edit page", () => {
   it("says a registration without seats or deadline has no limit and closes with the event", async () => {
     eventMock.mockResolvedValue(event({ registrationMode: "unl" }));
 
-    expect(panel(await render())).toMatch(/Inscripción: Cuenta UNL · sin límite de cupos(?!.*cierra)/);
+    expect(panel(await render())).toMatch(/Sí, sin límite de cupos\. Solo estudiantes UNL\.(?!.*Hasta el)/);
   });
 
   it("offers no registration link for an upcoming announcement: it never takes one (event-kinds S1)", async () => {
@@ -152,7 +147,7 @@ describe("the event edit page", () => {
     const html = await render();
     const block = panel(html);
 
-    expect(block).toContain("Sin inscripción");
+    expect(block).toContain("No, entrada libre.");
     expect(links(block)).toEqual([]);
     expect(html).not.toContain("Crear inscripción");
   });
@@ -162,7 +157,7 @@ describe("the event edit page", () => {
 
     const block = panel(await render());
 
-    expect(block).toContain("Sin inscripción");
+    expect(block).toContain("No, entrada libre.");
     expect(links(block)).toEqual([]);
   });
 

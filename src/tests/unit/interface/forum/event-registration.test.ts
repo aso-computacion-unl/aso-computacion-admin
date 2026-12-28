@@ -135,6 +135,19 @@ describe("getEventRegistrationPage", () => {
     expect(await getEventRegistrationPage("taller-de-git")).toMatchObject({ kind: "unl", member: { memberId: "m1" }, status: { alreadyRegistered: true } });
   });
 
+  it("keeps the ticket of an event known only by its month for as long as it takes registrations, and drops it once closed and over", async () => {
+    await addTestEvent({ title: "Solo mes", registrationMode: "unl", date: "2099-03-01", datePrecision: "month" });
+    await addTestEvent({ title: "Con día", registrationMode: "unl", date: "2099-03-01", datePrecision: "day" });
+    await signIn({ id: "m1", displayName: "María Cuenca" });
+    await registration.registerForEvent("solo-mes");
+    await registration.registerForEvent("con-dia");
+
+    const after = new Date("2099-04-10T15:00:00Z");
+
+    expect(await getEventRegistrationPage("solo-mes", after)).toMatchObject({ status: { state: "open", alreadyRegistered: true }, ticketName: "María Cuenca" });
+    expect(await getEventRegistrationPage("con-dia", after)).toMatchObject({ status: { state: "closed", alreadyRegistered: true }, ticketName: null });
+  });
+
   it("S1: gives the UNL page the signed-in member's own email, and only their public name when the account cannot be read", async () => {
     await signIn({ id: "m1", displayName: "María Cuenca", email: "maria.cuenca@unl.edu.ec" });
 

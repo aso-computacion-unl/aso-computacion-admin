@@ -30,7 +30,10 @@ export function CancelOwnRegistration({ slug, signInHref }: CancelOwnRegistratio
     setError(null);
     expectArrival("cancelled");
     startTransition(async () => {
-      const result = await cancelEventRegistration(slug);
+      const result = await cancelEventRegistration(slug).catch((reason: unknown) => {
+        expectArrival(null);
+        throw reason;
+      });
 
       if (result.error) {
         expectArrival(null);

@@ -22,7 +22,7 @@ vi.mock("../../../../app/inscripciones/[slug]/turnstile-widget", () => ({
 import { OpenRegistrationForm } from "../../../../app/inscripciones/[slug]/open-registration-form";
 import { click, mount, settle, typeInto, unmountAll } from "@/tests/support/dom";
 
-const PRIVACY = "La confirmas desde tu correo. Usamos tus datos solo para esta actividad.";
+const PRIVACY = "La confirmas desde tu correo. Usamos tus datos solo para esta actividad y los borramos 90 días después.";
 
 let fetchMock: ReturnType<typeof vi.fn>;
 

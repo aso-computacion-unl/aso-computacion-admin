@@ -240,7 +240,7 @@ export function OpenRegistrationForm({ slug, siteKey, closed, order }: OpenRegis
           {pending ? "Enviando…" : "Conseguir entrada"}
         </Button>
         <p className="ins-small">
-          La confirmas desde tu correo. Usamos tus datos solo para esta actividad. <PrivacyLink />
+          La confirmas desde tu correo. Usamos tus datos solo para esta actividad y los borramos 90 días después. <PrivacyLink />
         </p>
       </form>
     </>

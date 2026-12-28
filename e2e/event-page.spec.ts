@@ -72,7 +72,7 @@ test("an open event: a visitor without a session sees the event, its seats and t
   await expect(office(page).getByText("Quedan 2 cupos")).toBeVisible();
   await expect(page.getByText("Laboratorio 2").first()).toBeVisible();
   await expect(office(page).getByRole("button", { name: "Conseguir entrada" })).toBeEnabled();
-  await expect(page.getByText("La confirmas desde tu correo. Usamos tus datos solo para esta actividad.")).toBeVisible();
+  await expect(page.getByText("La confirmas desde tu correo. Usamos tus datos solo para esta actividad y los borramos 90 días después.")).toBeVisible();
   await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`/inscripciones/${slug}$`));
 

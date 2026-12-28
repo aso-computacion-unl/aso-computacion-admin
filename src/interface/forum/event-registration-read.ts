@@ -25,7 +25,7 @@ export type EventFacts = EventRegistrationStatus["event"];
 /** What both ways of registering share on the event's page. */
 interface TakingRegistrations {
   status: EventRegistrationStatus;
-  /** The name on the signed-in member's ticket, whichever way they registered; null without one, or once the event is over. */
+  /** The name on the signed-in member's ticket, whichever way they registered; null without one, or once the event is closed and over. */
   ticketName: string | null;
   /** The Google login is configured on this server: only then is a sign-in offered. */
   loginAvailable: boolean;
@@ -69,7 +69,8 @@ export async function getEventRegistrationPage(slug: string, now: Date = new Dat
   if (status) {
     const shared: TakingRegistrations = {
       status,
-      ticketName: isEventOver(status.event, now) ? null : status.registeredName,
+      // An event known only by its month stays open past it without a deadline: whoever is in keeps the ticket, and its way out.
+      ticketName: status.state === "closed" && isEventOver(status.event, now) ? null : status.registeredName,
       loginAvailable: isForumEnabled(),
       remindersOn: remindersAreOn(),
       calendarHref: calendarHrefFor(status.event, now),

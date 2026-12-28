@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createElement } from "react";
+import { Component, createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { cancelMock } = vi.hoisted(() => ({ cancelMock: vi.fn() }));
@@ -9,6 +9,7 @@ vi.mock("@/interface/event-registration/cancel-registration-action", () => ({ ca
 import { CANCELLATION_SESSION_EXPIRED_RESULT } from "@/interface/event-registration/registration-action-errors";
 import { click, mount, settle, unmountAll } from "@/tests/support/dom";
 
+import { CancelledNotice } from "../../../../app/inscripciones/_components/arrival";
 import { CancelOwnRegistration } from "../../../../app/inscripciones/[slug]/cancel-own-registration";
 
 /*
@@ -109,5 +110,27 @@ describe("the student's own cancel control", () => {
 
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
     expect(host.querySelector("a")).toBeNull();
+  });
+
+  it("announces no cancellation on the next page when the action breaks instead of answering", async () => {
+    class Boundary extends Component<{ children: ReactNode }, { broken: boolean }> {
+      override state = { broken: false };
+      static getDerivedStateFromError() {
+        return { broken: true };
+      }
+      override render() {
+        return this.state.broken ? "Algo falló" : this.props.children;
+      }
+    }
+
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    cancelMock.mockRejectedValue(new Error("network"));
+    const host = await mount(createElement(Boundary, null, createElement(CancelOwnRegistration, { slug: "taller-docker", signInHref: SIGN_IN })));
+
+    await press(host, "Ya no puedo ir");
+    await press(host, "Sí, cancelar mi entrada");
+    expect(host.textContent).toBe("Algo falló");
+
+    expect((await mount(createElement(CancelledNotice))).textContent).toBe("");
   });
 });

@@ -99,7 +99,7 @@ describe("«Instalar la app» on iPhone and iPad", () => {
     await click(entry(host)!);
     expect(entry(host)!.getAttribute("aria-expanded")).toBe("true");
     expect(steps().hidden).toBe(false);
-    expect(steps().textContent).toBe("Toque Compartir y luego «Agregar a inicio».");
+    expect(steps().textContent).toBe("Toca Compartir y luego «Agregar a inicio».");
 
     await click(entry(host)!);
     expect(steps().hidden).toBe(true);

@@ -2,12 +2,13 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import { openSchedule } from "./more-options";
 import { PUBLISHED_TEXT, publish } from "./publish";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 // Signed cookie values of two editor sessions that scripts/run-e2e.mjs planted in the database.
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
 const REVOKABLE_EDITOR_SESSION = process.env.E2E_REVOKABLE_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 
 async function logIn(page: Page, password: string) {
   await page.goto("/login");
@@ -268,7 +269,7 @@ test("the users page invites by link instead of adding people, and the public in
   // Anyone may open an invitation link; an unknown one only says it is not valid, and is never indexed.
   const response = await request.get(`/invitacion/${"a".repeat(43)}`);
   expect(response.status()).toBe(200);
-  expect(await response.text()).toContain("Invitación no disponible");
+  expect(await response.text()).toContain("Esta invitación ya no sirve");
   expect(await response.text()).not.toContain("invitee@example.org");
   expect(await response.text()).toContain("noindex");
 });

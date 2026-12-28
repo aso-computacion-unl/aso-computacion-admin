@@ -19,7 +19,7 @@ export function Stamp({ children, solid = false, className }: { children: ReactN
 
 interface TimelineItemProps {
   published: boolean;
-  /** `next` paints the node gold: published and still to come. */
+  /** `next` paints the node sky blue: published and still to come. */
   when?: "next";
   /** `trunk` keeps a draft on the main line (ordered lists); events put drafts on their own branch. */
   lane?: "trunk";

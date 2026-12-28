@@ -1,5 +1,6 @@
 import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test } from "@playwright/test";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * The report queue, one report at a time, as an editor works through it. The rows are planted straight in the
@@ -10,7 +11,7 @@ import { expect, test } from "@playwright/test";
 const prisma = createPrismaClient(process.env.DATABASE_URL);
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 const THREAD = { id: "fmod-thread", title: "Hilo de moderación E2E" };
 const MEMBERS = ["fmod-author", "fmod-reporter-1", "fmod-reporter-2"] as const;
 const REPORTS = ["fmod-report-1", "fmod-report-2"] as const;

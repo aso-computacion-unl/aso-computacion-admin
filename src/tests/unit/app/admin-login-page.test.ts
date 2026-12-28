@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { availability } = vi.hoisted(() => ({ availability: vi.fn() }));
 
-vi.mock("../../../../app/_components/brand-mark", () => ({ BrandLogo: () => createElement("img", { "data-brand": "logo", alt: "" }) }));
+vi.mock("../../../../app/_components/brand-mark", () => ({ BrandIsotype: () => createElement("img", { "data-brand": "logo", alt: "" }) }));
 vi.mock("@/infrastructure/auth/auth-config", () => ({ loginAvailability: availability }));
 vi.mock("@/interface/auth/actions", () => ({ login: vi.fn() }));
 vi.mock("@/interface/auth/report-auth-config", () => ({ reportAuthConfigProblems: vi.fn() }));
@@ -46,15 +46,14 @@ describe("the admin login and the privacy policy", () => {
 describe("the admin login card", () => {
   beforeEach(() => availability.mockReturnValue({ google: true, emergency: true, problems: [] }));
 
-  it("is one card in the one main landmark: the full logo, 'Admin', the name as the only h1, then the way in", async () => {
+  it("is one card in the one main landmark: the mark, one h1 that says what to do, then the way in", async () => {
     const html = await render();
 
     expect(html.match(/<main/g)).toHaveLength(1);
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toMatch(/<section aria-labelledby="login-title"/);
-    expect(html).toMatch(/<h1[^>]*id="login-title"[^>]*>ASO Computación<\/h1>/);
+    expect(html).toMatch(/<h1[^>]*id="login-title"[^>]*>Entra al panel\.<\/h1>/);
     expect(html).toContain('data-brand="logo"');
-    expect(html).toContain(">Admin<");
     expect(html.indexOf('data-brand="logo"')).toBeLessThan(html.indexOf('id="login-title"'));
     expect(html.indexOf('id="login-title"')).toBeLessThan(html.indexOf("Entrar con Google"));
   });
@@ -68,12 +67,11 @@ describe("the admin login card", () => {
     expect(html).not.toContain("Eventos y galerías");
   });
 
-  it("is held by the one pair of brackets of the page, which says nothing to a screen reader", async () => {
+  it("stands on one ground, without brackets, and leads back to the public site", async () => {
     const html = await render();
 
-    expect(html.match(/data-slot="brackets"/g)).toHaveLength(1);
-    expect(html.match(/<svg viewBox="[^"]*" aria-hidden="true"[^>]*class="[^"]*\bfill-(?:mark|bracket)\b/g)).toHaveLength(2);
-    expect(html.indexOf('data-slot="brackets"')).toBeLessThan(html.indexOf("<section"));
+    expect(html).not.toContain('data-slot="brackets"');
+    expect(html).toMatch(/<a href="https:\/\/aso-computacion-landing\.pages\.dev\/"[^>]*>[\s\S]*?Volver a la página<\/a>/);
   });
 
   it("offers the emergency access as a quiet, closed disclosure after the Google button", async () => {
@@ -101,7 +99,7 @@ describe("the admin login states", () => {
     const html = await render("verification");
 
     expect(html.match(/role="alert"/g)).toHaveLength(1);
-    expect(html).toContain("No pudimos verificar su cuenta de Google");
+    expect(html).toContain("No pudimos verificar tu cuenta de Google");
     expect(html.indexOf('role="alert"')).toBeLessThan(html.indexOf('href="/auth/google/start"'));
   });
 

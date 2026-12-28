@@ -94,7 +94,7 @@ function Legend() {
         <span>Publicado<span className="hidden sm:inline">: ya está en el sitio</span></span>
       </li>
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="size-3 rounded-full border-2 border-ink bg-gold" />
+        <span aria-hidden="true" className="size-3 rounded-full border-2 border-ink bg-bracket" />
         <span>Próximo<span className="hidden sm:inline">: publicado, aún no ocurre</span></span>
       </li>
       <li className="flex items-center gap-2">

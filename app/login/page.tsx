@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { Brackets } from "@/components/brand/brackets";
 import { Icon } from "@/components/icons";
 import { loginAvailability } from "@/infrastructure/auth/auth-config";
 import { login } from "@/interface/auth/actions";
@@ -10,8 +9,7 @@ import { PRIVACY_URL } from "@/interface/public/landing-site";
 import { ADMIN_APP } from "@/interface/pwa/app-metadata";
 
 import { AuthAlert } from "../_components/auth-alert";
-import { BrandLogo } from "../_components/brand-mark";
-import { GoogleButton } from "../_components/google-button";
+import { Door, DoorGoogleButton } from "../_components/door";
 import { InstallApp } from "../_components/install-app";
 import { ServiceWorker } from "../_components/service-worker";
 
@@ -34,51 +32,45 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   reportAuthConfigProblems(problems);
 
   return (
-    <main className="grid min-h-dvh grid-cols-[minmax(0,1fr)] place-items-center p-4 sm:p-10">
-      <Brackets className="w-full max-w-140">
-        <section
-          aria-labelledby="login-title"
-          className="grid justify-items-center gap-5 text-center"
-        >
-          <BrandLogo alt="" width={96} className="h-auto w-24" />
-          <p className="text-lg font-bold text-link">Admin</p>
-          <h1 id="login-title" className="font-display text-[clamp(1.75rem,10vw,2.25rem)] leading-none sm:text-[2.75rem]">
-            ASO Computación
-          </h1>
-
-          {error ? (
-            <AuthAlert className="w-full text-left">
-              <p>{error}</p>
-            </AuthAlert>
-          ) : null}
-          {/* A plain link, not next/link: it must not be prefetched, it starts a redirect flow. */}
-          {google ? <GoogleButton href="/auth/google/start" className="min-h-16 w-full text-xl">Entrar con Google</GoogleButton> : null}
-          {misconfigured && emergency ? <PasswordForm /> : null}
-          {google && emergency ? (
-            <details className="emergency w-full">
-              <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold text-sky hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky [&::-webkit-details-marker]:hidden">
-                <Icon name="lock" className="size-4.5" />
-                Acceso de emergencia
-              </summary>
-              <div className="mt-3 grid gap-3 text-left">
-                <p className="text-[0.9375rem] text-mist">Solo si Google no está disponible. Queda registrado.</p>
-                <LoginForm action={login} />
-              </div>
-            </details>
-          ) : null}
-          {google || misconfigured ? null : <PasswordForm />}
-          <InstallApp />
-          <a href={PRIVACY_URL} className="inline-flex min-h-11 items-center text-[0.9375rem] text-mist underline underline-offset-4 hover:text-foreground">Política de privacidad</a>
-        </section>
-      </Brackets>
+    <>
+      <Door
+        titleId="login-title"
+        title="Entra al panel."
+        foot={
+          <>
+            {google && emergency ? (
+              <details className="emergency w-full">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full px-3 font-semibold text-slate hover:text-ink [&::-webkit-details-marker]:hidden">
+                  <Icon name="lock" className="size-4.5" />
+                  Acceso de emergencia
+                </summary>
+                <div className="grid gap-3 pt-2 pb-4 text-left">
+                  <p className="text-[0.9375rem] text-slate">Solo si Google no está disponible. Queda registrado.</p>
+                  <LoginForm action={login} />
+                </div>
+              </details>
+            ) : null}
+            <InstallApp />
+            <a href={PRIVACY_URL} className="inline-flex min-h-11 items-center text-[0.9375rem] text-slate underline underline-offset-4 hover:text-ink">Política de privacidad</a>
+          </>
+        }
+      >
+        {error ? (
+          <AuthAlert className="w-full max-w-136 text-left">
+            <p>{error}</p>
+          </AuthAlert>
+        ) : null}
+        {google ? <DoorGoogleButton href="/auth/google/start" /> : null}
+        {(misconfigured && emergency) || !(google || misconfigured) ? <PasswordForm /> : null}
+      </Door>
       <ServiceWorker />
-    </main>
+    </>
   );
 }
 
 function PasswordForm() {
   return (
-    <div className="w-full text-left">
+    <div className="w-full max-w-96 text-left">
       <LoginForm action={login} />
     </div>
   );

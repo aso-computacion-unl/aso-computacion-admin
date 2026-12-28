@@ -6,6 +6,7 @@ import { SignJWT } from "jose";
 import { FORUM_SESSION_SECRET as FORUM_SECRET, plantForumMemberSession } from "./support/forum-session";
 import { confirmationLink, waitForMail } from "./support/mail-sink";
 import { openForm, stubTurnstile, widgetReady } from "./support/turnstile";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * Audit of the event registration ("inscripción"): the public page in its three modes, the open form, the
@@ -992,7 +993,7 @@ test.describe("the admin registrations", () => {
     for (const event of [open, unl]) {
       await page.goto(`/admin/registrations?evento=${event.id}`);
       await expect(page.getByText("Todavía no hay inscripciones.")).toBeVisible();
-      await expect(page.getByLabel("Link de la página de inscripción"), event.slug).toHaveValue(`http://127.0.0.1:3100/inscripciones/${event.slug}`);
+      await expect(page.getByLabel("Link de la página de inscripción"), event.slug).toHaveValue(`${E2E_ORIGIN}/inscripciones/${event.slug}`);
       await expect(page.getByRole("button", { name: "Copiar link" }), event.slug).toBeVisible();
       await expect(page.getByText(/tarjeta|ancla/), event.slug).toHaveCount(0);
     }

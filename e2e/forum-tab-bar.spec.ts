@@ -5,6 +5,7 @@ import { createPrismaClient } from "@/infrastructure/prisma/create-client";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 
 import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession, type PlantedForumMemberSession } from "./support/forum-session";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 /*
  * The bottom bar a member has on a phone (docs/JOURNEYS.md, F4 to F9): Hilos, Buscar, Nuevo (Responder in a thread that
@@ -16,7 +17,7 @@ import { FORUM_SESSION_SECRET as SECRET, plantForumMemberSession, type PlantedFo
  *
  * Every row carries the `tb-` prefix; the spec removes its rows at the end.
  */
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 // Optional: a directory for screenshots to look at (never committed).
 const SCREENSHOT_DIR = process.env.E2E_SCREENSHOT_DIR ?? "";
 const prisma = createPrismaClient(process.env.DATABASE_URL);
@@ -126,7 +127,7 @@ async function screenshot(page: Page, name: string) {
 for (const viewport of PHONES) {
   const size = `${viewport.width}x${viewport.height}`;
 
-  test(`at ${size} the bar and what it opens fit the screen, every target can be tapped and the header is only the brand`, async ({ browser }) => {
+  test(`at ${size} the bar and what it opens fit the screen, every target can be tapped and the header is the brand and the two sections`, async ({ browser }) => {
     const page = await memberPage(browser, viewport);
 
     for (const [path, name, tabs] of [
@@ -149,7 +150,9 @@ for (const viewport of PHONES) {
       }
 
       const header = page.getByRole("banner");
-      await expect(header.getByRole("link")).toHaveCount(1);
+      await expect(header.getByRole("link")).toHaveCount(3);
+      await expectTappable(page, header.getByRole("link", { name: "Inscripciones" }), `${path} Inscripciones`);
+      await expect(header.getByRole("link", { name: "Foro", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(header.getByRole("link", { name: "ASO Computación Foro, inicio" })).toBeVisible();
       await expect(header.getByRole("button")).toHaveCount(0);
       await screenshot(page, name);

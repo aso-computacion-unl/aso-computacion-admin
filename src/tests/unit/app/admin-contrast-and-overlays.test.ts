@@ -48,18 +48,17 @@ describe("red (every pair is computed in design-roles.test.ts)", () => {
 });
 
 describe("typography", () => {
-  it("sets titles in Alfa Slab One and everything else in Schibsted Grotesk", () => {
-    expect(css).toMatch(/--font-display:\s*"Alfa Slab One"/);
-    expect(css).toMatch(/--font-sans:\s*"Schibsted Grotesk Variable"/);
-    expect(css).toMatch(/@import "@fontsource\/alfa-slab-one\/latin\.css"/);
-    expect(css).toMatch(/@import "@fontsource-variable\/schibsted-grotesk\/wght\.css"/);
+  it("sets everything in Sora", () => {
+    expect(css).toMatch(/--font-sans:\s*"Sora Variable"/);
+    expect(css).toMatch(/--font-display:\s*var\(--font-sans\)/);
+    expect(css).toMatch(/@import "@fontsource-variable\/sora\/wght\.css"/);
     expect(css).toMatch(/body\s*{[^}]*font-family:\s*var\(--font-sans\)/);
   });
 
-  it("draws the display face only at its one weight, never a bold or a width the browser would fake", () => {
+  it("draws every title at the one weight of the utility", () => {
     const heavier = ["app", "components"].flatMap(sourceFiles).filter((file) => /font-display[^"`]*\bfont-(?:medium|semibold|bold|extrabold|black|light|\[\d)|font-stretch/.test(read(file)));
 
-    expect(css).toMatch(/@utility font-display \{[^}]*font-weight: 400;[^}]*font-synthesis: none;/);
+    expect(css).toMatch(/@utility font-display \{[^}]*font-weight: 600;/);
     expect(heavier).toEqual([]);
   });
 

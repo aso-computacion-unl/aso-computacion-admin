@@ -1,11 +1,11 @@
 /** The codes the Google routes put in `/login?error=`. */
 export const LOGIN_ERROR_MESSAGES = {
   denied: "Esta cuenta no tiene acceso.",
-  throttled: "Demasiados intentos. Intente de nuevo más tarde.",
-  unavailable: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos.",
-  failed: "No se pudo completar el acceso con Google. Intente de nuevo.",
+  throttled: "Demasiados intentos. Intenta de nuevo más tarde.",
+  unavailable: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos.",
+  failed: "No se pudo completar el acceso con Google. Intenta de nuevo.",
   invite: "La invitación no es válida, ya se usó, venció o no corresponde a esa cuenta de Google.",
-  verification: "No pudimos verificar su cuenta de Google. Intente de nuevo en unos minutos.",
+  verification: "No pudimos verificar tu cuenta de Google. Intenta de nuevo en unos minutos.",
 } as const;
 
 export type LoginErrorCode = keyof typeof LOGIN_ERROR_MESSAGES;
@@ -16,4 +16,4 @@ export function loginErrorMessage(code: string | string[] | undefined): string |
 }
 
 /** Shown on `/login` when the Google variables are half set. It names no variable: the operator reads the logs. */
-export const CONFIG_INCOMPLETE_MESSAGE = "Configuración incompleta: el acceso con Google no está disponible. Avise a quien administra el sitio.";
+export const CONFIG_INCOMPLETE_MESSAGE = "Configuración incompleta: el acceso con Google no está disponible. Avisa a quien administra el sitio.";

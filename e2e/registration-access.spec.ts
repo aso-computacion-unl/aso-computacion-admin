@@ -101,8 +101,8 @@ test.describe("the list for a visitor", () => {
     await expect(page.getByRole("link", { name: april.title })).toBeHidden();
     await expect(page.getByRole("heading", { level: 2, name: "Enero 2098" })).toBeHidden();
 
-    // Pressed, the stub is torn off in ink (the design's action colour) and lifted.
-    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(11, 42, 111)");
+    // Pressed, the stub is torn off in blue (the design's action colour) and lifted.
+    expect(await march.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe("rgb(27, 98, 209)");
     expect(await march.evaluate((element) => getComputedStyle(element).transform)).not.toBe("none");
 
     await all.click();
@@ -154,8 +154,8 @@ test.describe("the list for a visitor", () => {
 
     const box = await page.getByRole("banner").boundingBox();
 
-    // The floating pill sticks 10px below the top edge.
-    expect(box?.y).toBe(10);
+    // The bar sticks to the top edge.
+    expect(box?.y).toBe(0);
     await expect(page.getByRole("banner").getByRole("link", { name: "ASO Computación Inscripciones, inicio" })).toBeInViewport();
   });
 
@@ -169,9 +169,9 @@ test.describe("the list for a visitor", () => {
 
     expect(await color("body", "backgroundColor")).toBe("rgb(255, 255, 255)");
     // Secondary text is slate; the stubs and rows are paper.
-    expect(await color(".reg-month-title", "color")).toBe("rgb(74, 90, 133)");
+    expect(await color(".reg-month-title", "color")).toBe("rgb(74, 96, 120)");
     expect(await color(".reg-stub[aria-pressed='false']", "backgroundColor")).toBe("rgb(255, 255, 255)");
-    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(11, 42, 111)");
+    expect(await color(".reg-stub[aria-pressed='true']", "backgroundColor")).toBe("rgb(27, 98, 209)");
     expect(await color(".reg-card", "backgroundColor")).toBe("rgb(255, 255, 255)");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });

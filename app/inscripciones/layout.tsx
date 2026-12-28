@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const SITE_LINKS = [{ href: `${LANDING_URL}/`, label: "Inicio" }];
+const SITE_LINKS = [{ href: `${LANDING_URL}/`, label: "Inicio", wide: true }];
 
 /**
  * The registrations' own shell, apart from the forum's (D8): a public section anyone can open from the landing, with
- * the landing's floating pill («Inscripciones» current, whose brand leads to the list of events) and the landing's
+ * the white bar («Inscripciones» current, whose brand leads to the list of events) and the landing's
  * content width. The list and the event's page share it, and none of it says "Foro" or links into it.
  * The pill stays in view while the list scrolls (S3); on the list it carries the optional UNL access (S1, S2).
  */

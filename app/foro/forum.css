@@ -31,8 +31,9 @@
 	/* A title rises out of its mask; a wrapped title wraps inside the one mask. */
 	.forum-mask {
 		overflow: hidden;
-		padding: 0.22em 0.1em 0.04em;
-		margin: -0.22em -0.1em 0;
+		/* Sora's descenders need the room below; the margin gives it back. */
+		padding: 0.22em 0.1em 0.2em;
+		margin: -0.22em -0.1em -0.16em;
 	}
 
 	.forum-rise {

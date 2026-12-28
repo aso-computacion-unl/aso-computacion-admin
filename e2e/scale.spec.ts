@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { publish } from "./publish";
+import { E2E_ORIGIN } from "./support/app-origin";
 
 const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 // Signed cookie value of an editor session that scripts/run-e2e.mjs planted in the database.
 const EDITOR_SESSION = process.env.E2E_EDITOR_SESSION ?? "";
-const BASE_URL = "http://127.0.0.1:3100";
+const BASE_URL = E2E_ORIGIN;
 
 async function logInAsAdmin(page: Page) {
   await page.goto("/login");

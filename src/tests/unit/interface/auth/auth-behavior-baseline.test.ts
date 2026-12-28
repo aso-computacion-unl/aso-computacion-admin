@@ -93,7 +93,7 @@ describe("auth behaviour baseline (unchanged by T2b)", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     await expect(login(null, passwordForm("correct horse battery staple"))).resolves.toEqual({
-      error: "El acceso no está disponible en este momento. Intente de nuevo en unos minutos.",
+      error: "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos.",
     });
     expect(cookieSetMock).not.toHaveBeenCalled();
   });

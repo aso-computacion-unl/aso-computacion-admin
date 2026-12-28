@@ -514,16 +514,16 @@ describe("the registration layout", () => {
     const html = await layout();
     const bar = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
 
-    expect(bar).toMatch(/<a [^>]*href="\/inscripciones"[^>]*>[\s\S]*?Inscripciones<\/span><\/a>/);
+    expect(bar).toMatch(/<a [^>]*aria-label="ASO Computación Inscripciones, inicio"[^>]*href="\/inscripciones"/);
     expect(bar).toContain("ASO Computación Inscripciones, inicio");
     expect(bar).not.toMatch(/foro/i);
   });
 
-  it("wears the floating site bar: back to the site's home, and Inscripciones as the current place", async () => {
+  it("wears the site bar: back to the site's home, and Inscripciones as the current place", async () => {
     const bar = (await layout()).match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
     const site = bar.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
-    expect(bar).toMatch(/class="[^"]*\bborder-foreground\b[^"]*\bbg-background\b/);
+    expect(bar).toMatch(/<header class="(?![^"]*\bborder)[^"]*\bbg-background\b/);
     expect(site).toMatch(/<a href="https:\/\/aso-computacion-landing\.pages\.dev\/"[^>]*>Inicio<\/a>/);
     expect(site).toMatch(/<a [^>]*aria-current="page"[^>]*>Inscripciones<\/a>/);
   });

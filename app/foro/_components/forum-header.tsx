@@ -7,8 +7,8 @@ import { LANDING_URL } from "@/interface/public/landing-site";
 import { SitePill } from "../../_components/site-pill";
 
 // The public site the forum belongs to (the landing): the pill leads back to its home and its registrations section.
-const SITE_LINKS: ReadonlyArray<{ href: string; label: string; icon: IconName }> = [
-  { href: `${LANDING_URL}/`, label: "Inicio", icon: "home" },
+const SITE_LINKS: ReadonlyArray<{ href: string; label: string; icon: IconName; wide?: boolean }> = [
+  { href: `${LANDING_URL}/`, label: "Inicio", icon: "home", wide: true },
   { href: `${LANDING_URL}/#inscripciones`, label: "Inscripciones", icon: "events" },
 ];
 

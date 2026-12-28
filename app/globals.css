@@ -12,7 +12,7 @@
  * The look of ASO Computación, the landing's (DESIGN.md is the full reference). One colour scheme, flat grounds.
  *
  * Roles. A component picks a role, never a literal colour.
- *   paper    white: the page, fields, what you read       wash   the sky ground: a door, a soft button, what is chosen
+ *   paper    white: the page, fields, what you read       wash   the sky ground: a door, a soft button (its hover, `wash-deep`), what is chosen
  *   ink      text, and the current tab                    slate  secondary text
  *   blue     the one solid button, links and focus        pale   the faint tint of a panel or a hover on paper
  *   line     tracks and the last hairlines (decorative)   edge   the outline of a control, 3:1 on paper and pale
@@ -26,6 +26,7 @@
 @theme {
 	--color-paper: #ffffff;
 	--color-wash: #e3f4fc;
+	--color-wash-deep: #cfeaf8;
 	--color-pale: #f2f8fc;
 	--color-ink: #0a2a4d;
 	--color-slate: #4a6078;

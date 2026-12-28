@@ -286,7 +286,7 @@ describe("auth actions", () => {
 
     const result = await login(null, formDataWith("correct-password"));
 
-    expect(result).toEqual({ error: "El acceso con contraseña no está habilitado. Use el acceso con Google." });
+    expect(result).toEqual({ error: "El acceso con contraseña no está habilitado. Usa el acceso con Google." });
     expect(consumeLoginAttemptMock).not.toHaveBeenCalled();
     expect(comparePasswordMock).not.toHaveBeenCalled();
     expect(openSessionMock).not.toHaveBeenCalled();

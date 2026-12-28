@@ -57,6 +57,7 @@ describe("the colour roles (WCAG AA)", () => {
     ["foreground", "line"],
     ["ink", "bracket"],
     ["blue-deep", "wash"],
+    ["blue-deep", "wash-deep"],
     ["slate", "pale"],
     ["on-action", "action"],
     ["on-action", "action-hover"],

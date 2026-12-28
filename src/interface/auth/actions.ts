@@ -23,7 +23,7 @@ export interface LoginResult {
 const INVALID_CREDENTIALS_ERROR = "Contraseña incorrecta.";
 const AUTH_SERVICE_UNAVAILABLE_ERROR = "El acceso no está disponible en este momento. Intenta de nuevo en unos minutos.";
 const TOO_MANY_ATTEMPTS_ERROR = "Demasiados intentos. Intenta de nuevo más tarde.";
-const PASSWORD_LOGIN_DISABLED_ERROR = "El acceso con contraseña no está habilitado. Use el acceso con Google.";
+const PASSWORD_LOGIN_DISABLED_ERROR = "El acceso con contraseña no está habilitado. Usa el acceso con Google.";
 
 /** Best effort: the cookie only lowers a throttle, so failing to set it must never fail a correct login. */
 async function rememberDevice(deviceId: string): Promise<void> {

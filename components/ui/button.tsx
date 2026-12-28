@@ -24,7 +24,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-action-hover active:bg-action-press",
-        line: "bg-wash text-blue-deep hover:bg-[#cfeaf8]",
+        line: "bg-wash text-blue-deep hover:bg-wash-deep",
         quiet: "text-muted-foreground hover:bg-foreground/8 hover:text-foreground",
         danger: "bg-destructive text-destructive-foreground hover:bg-danger-deep",
       },

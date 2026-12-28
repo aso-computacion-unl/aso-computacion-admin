@@ -28,21 +28,21 @@ describe("confirmOutcomeFromResponse", () => {
 });
 
 describe("confirmOutcomeMessage", () => {
-  it("says every outcome in Spanish, addressed as usted", () => {
+  it("says every outcome in Spanish, addressed as tú", () => {
     const kinds = ["confirmed", "already_confirmed", "full", "closed", "expired", "invalid", "not_found", "unavailable", "failed"] as const;
 
     for (const kind of kinds) {
       const message = confirmOutcomeMessage({ kind });
 
       expect(message.title.length).toBeGreaterThan(5);
-      expect(`${message.title} ${message.detail}`).not.toMatch(/\b(tu|tus|tú|revisa|escribe|intenta|vuelve)\b/i);
+      expect(`${message.title} ${message.detail}`).not.toMatch(/\b(usted|su|sus|le|revise|escriba|inténtelo|vuelva|use|guarde|espere|complete|recargue)\b/i);
     }
   });
 
   it("says the seat is reserved for confirmed and already_confirmed, and that no seats are left for full", () => {
-    expect(confirmOutcomeMessage({ kind: "confirmed" }).title).toBe("Listo, su cupo está reservado");
-    expect(confirmOutcomeMessage({ kind: "already_confirmed" }).title).toBe("Su cupo ya estaba reservado");
-    expect(confirmOutcomeMessage({ kind: "full" }).title).toBe("Cupos agotados");
+    expect(confirmOutcomeMessage({ kind: "confirmed" }).title).toBe("Ya tienes tu entrada");
+    expect(confirmOutcomeMessage({ kind: "already_confirmed" }).title).toBe("Ya tenías tu entrada");
+    expect(confirmOutcomeMessage({ kind: "full" }).title).toBe("Entradas agotadas");
     expect(confirmOutcomeMessage({ kind: "closed" }).title).toBe("Las inscripciones cerraron");
   });
 

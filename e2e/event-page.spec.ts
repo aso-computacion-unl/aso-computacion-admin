@@ -10,6 +10,9 @@ const PASSWORD = process.env.ADMIN_PASSWORD ?? "";
 
 type Mode = "none" | "unl" | "open";
 
+/** The ticket office of an event's page: the seats also show in a phone's bar and in the list of other events. */
+const office = (page: Page) => page.getByRole("region", { name: "Tu entrada" });
+
 async function logInAsAdmin(page: Page) {
   await page.goto("/login");
   await page.getByLabel("Contraseña").fill(PASSWORD);
@@ -66,30 +69,27 @@ test("an open event: a visitor without a session sees the event, its seats and t
   await openForm(page, slug);
 
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-  await expect(page.getByText("Inscripciones abiertas")).toBeVisible();
-  await expect(page.getByText("Quedan 2 cupos")).toBeVisible();
-  await expect(page.getByText("Laboratorio 2")).toBeVisible();
-  const stub = page.getByRole("region", { name: "Inscripción" });
-  await expect(stub.getByText("Su nombre en el boleto")).toBeVisible();
-  await expect(stub.getByRole("button", { name: "Reservar mi cupo" })).toBeEnabled();
-  await expect(page.getByText("Usamos sus datos solo para esta actividad y los eliminamos 90 días después de que termine. Le enviaremos un correo para confirmar su dirección.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
+  await expect(office(page).getByText("Quedan 2 cupos")).toBeVisible();
+  await expect(page.getByText("Laboratorio 2").first()).toBeVisible();
+  await expect(office(page).getByRole("button", { name: "Conseguir entrada" })).toBeEnabled();
+  await expect(page.getByText("La confirmas desde tu correo. Usamos tus datos solo para esta actividad.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
   await expect(page).toHaveURL(new RegExp(`/inscripciones/${slug}$`));
 
   // Nothing leaves the browser while a field is wrong: the first one is flagged and focused, each has its message.
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
   await expect(page.getByLabel("Nombre completo")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("Nombre completo")).toBeFocused();
-  await expect(page.getByText("Escriba su nombre.")).toBeVisible();
-  await expect(page.getByText("Escriba su institución.")).toBeVisible();
+  await expect(page.getByText("Escribe tu nombre.")).toBeVisible();
+  await expect(page.getByText("Escribe tu institución.")).toBeVisible();
   // Career and semester are optional: left empty they are not flagged.
   await expect(page.getByLabel("Carrera")).not.toHaveAttribute("aria-invalid", "true");
 
   await fillForm(page, "ana@");
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
   await expect(page.getByLabel("Correo")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("Correo")).toBeFocused();
-  await expect(page.getByText("Revise su correo: no parece una dirección válida.")).toBeVisible();
+  await expect(page.getByText("Revisa tu correo: no parece una dirección válida.")).toBeVisible();
 
   // Editing a flagged field clears its flag.
   await page.getByLabel("Correo").fill("ana@example.com");
@@ -98,10 +98,10 @@ test("an open event: a visitor without a session sees the event, its seats and t
   // When the server cannot decide about the captcha it refuses (fail closed, 503 `unavailable`; the rule itself is
   // proved by src/tests/unit/infrastructure/http/turnstile.test.ts). The form says so and keeps the data.
   await page.route(`**/api/public/events/${slug}/registrations`, (route) => route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "unavailable" }) }), { times: 1 });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "La inscripción no está disponible en este momento." })).toBeVisible();
   await expect(page.getByLabel("Nombre completo")).toHaveValue("Ana Pérez");
-  await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeEnabled();
 });
 
 test("every answer of the public endpoint is shown where the person is looking", async ({ page }) => {
@@ -120,45 +120,45 @@ test("every answer of the public endpoint is shown where the person is looking",
   // A duplicate belongs to the email field.
   await fillForm(page);
   await answer(409, { error: "duplicate" });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
   await expect(page.getByLabel("Correo")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("Correo")).toBeFocused();
-  await expect(page.getByText("Ya hay una inscripción con ese correo para este evento.")).toBeVisible();
+  await expect(page.getByText("Este correo ya tiene una entrada para esta actividad.")).toBeVisible();
 
   // A rate limit says how long to wait, in one alert that takes the focus.
   await answer(429, { error: "rate_limited" }, { "Retry-After": "300" });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Vuelva a intentarlo en 5 minutos." })).toBeFocused();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Vuelve a intentarlo en 5 minutos." })).toBeFocused();
 
   // The captcha and a down server keep the form.
   await answer(400, { error: "captcha" });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "No pudimos comprobar que usted es una persona." })).toBeVisible();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "No pudimos comprobar que eres una persona." })).toBeVisible();
 
   // A closed registration swaps the form for the state.
   await answer(409, { error: "closed" });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-  await expect(page.getByText("Las inscripciones de este evento ya cerraron.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
+  await expect(office(page).getByText("Las inscripciones cerraron.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
 
   // No mail: the server says so and the form keeps what was typed.
   await openForm(page, slug);
   await fillForm(page);
   await answer(503, { error: "email_budget" });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Hoy ya enviamos todos los correos de confirmación que podemos." })).toBeVisible();
   await expect(page.getByLabel("Nombre completo")).toHaveValue("Ana Pérez");
 
   // And a success asks the person to check their email: no seat is taken yet, so no calendar.
   await answer(201, { ok: true, confirm: "email" });
-  await page.getByRole("button", { name: "Reservar mi cupo" }).click();
-  const notice = page.getByRole("status").filter({ hasText: "Revise su correo" });
+  await page.getByRole("button", { name: "Conseguir entrada" }).click();
+  const notice = page.getByRole("status").filter({ hasText: "Revisa tu correo" });
 
   await expect(notice).toBeFocused();
   await expect(notice).toContainText("ana@example.com");
-  await expect(notice).toContainText("Confirmar mi cupo");
-  await expect(page.getByRole("link", { name: "Añadir al calendario" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
+  await expect(notice).toContainText("Confirmar mi entrada");
+  await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
 });
 
 test("the form fits a phone: one column, no sideways scroll, 44 px targets", async ({ page }) => {
@@ -169,11 +169,23 @@ test("the form fits a phone: one column, no sideways scroll, 44 px targets", asy
   await leave(page);
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(`/inscripciones/${slug}`);
-  await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Conseguir entrada" })).toBeVisible();
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 
-  for (const control of [page.getByLabel("Nombre completo"), page.getByLabel("Correo"), page.getByLabel("Institución"), page.getByLabel("Carrera"), page.getByLabel("Ciclo"), page.getByRole("button", { name: "Reservar mi cupo" })]) {
+  // The bar at the foot leads to the form, whole inside the margins of the smallest phone too, and leaves once there.
+  const toForm = page.getByRole("link", { name: "Conseguir entrada", exact: true });
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  const bar = (await toForm.boundingBox())!;
+
+  expect(bar.x + bar.width).toBeLessThanOrEqual(320 - 12);
+  await toForm.click();
+  await expect(page.getByLabel("Nombre completo")).toBeInViewport();
+  await expect(toForm).toBeHidden();
+  await page.setViewportSize({ width: 360, height: 740 });
+
+  for (const control of [page.getByLabel("Nombre completo"), page.getByLabel("Correo"), page.getByLabel("Institución"), page.getByLabel("Carrera"), page.getByLabel("Ciclo"), page.getByRole("button", { name: "Conseguir entrada" })]) {
     expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }
 });
@@ -194,17 +206,14 @@ test("a full or closed open event hides the form and says why", async ({ page })
     await leave(page);
 
     await page.goto(`/inscripciones/${full.slug}`);
-    await expect(page.getByText("Cupos agotados")).toBeVisible();
-    await expect(page.getByText("Quedan 0 cupos")).toBeVisible();
-    await expect(page.getByText("Ya no quedan cupos para este evento.")).toBeVisible();
+    await expect(office(page).getByText("Entradas agotadas.")).toBeVisible();
     await expect(page.getByLabel("Correo")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
 
     await page.goto(`/inscripciones/${closed.slug}`);
-    await expect(page.getByText("Inscripciones cerradas")).toBeVisible();
-    await expect(page.getByText("Las inscripciones de este evento ya cerraron.")).toBeVisible();
+    await expect(office(page).getByText("Las inscripciones cerraron.")).toBeVisible();
     await expect(page.getByLabel("Correo")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Añadir al calendario" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Agregar a mi calendario" })).toHaveCount(0);
   } finally {
     await prisma.$disconnect();
   }
@@ -221,10 +230,10 @@ test("S8 / R2: a UNL event says its registration is not available while the Goog
 
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   // This server has no Google client: a sign-in would end in an error, so the page does not offer one.
-  await expect(page.getByRole("region", { name: "Inscripción" }).getByRole("status")).toHaveText("La inscripción con cuenta UNL no está disponible en este momento. Inténtelo de nuevo más tarde.");
-  await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
+  await expect(office(page).getByRole("status")).toHaveText("La inscripción con cuenta UNL no está disponible en este momento. Inténtalo de nuevo más tarde.");
+  await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
   await expect(page.getByLabel("Correo")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Reservar mi cupo" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Conseguir entrada" })).toHaveCount(0);
   // The registrations' own bar, not the forum's: no forum link, top bar or word around it.
   await expect(page.getByRole("link", { name: "Foro", exact: true })).toHaveCount(0);
   await expect(page.getByRole("banner")).not.toContainText(/foro/i);
@@ -241,11 +250,11 @@ test("an event without registration says so and offers the calendar", async ({ p
   await page.goto(`/inscripciones/${slug}`);
 
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-  await expect(page.getByText("No necesita inscribirse: solo llegue.")).toBeVisible();
+  await expect(office(page).getByText("Entrada libre: esta actividad no pide inscripción.")).toBeVisible();
   await expect(page.getByLabel("Correo")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Entrar con Google/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /con Google/ })).toHaveCount(0);
 
-  const calendar = page.getByRole("link", { name: "Añadir al calendario" });
+  const calendar = page.getByRole("link", { name: "Agregar a mi calendario" });
 
   await expect(calendar).toHaveAttribute("href", `/api/public/events/${slug}/calendar.ics`);
   expect((await request.get(`/api/public/events/${slug}/calendar.ics`)).status()).toBe(200);

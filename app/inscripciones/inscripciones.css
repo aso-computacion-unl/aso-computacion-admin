@@ -1,1028 +1,992 @@
 /*
- * Styles owned by the /inscripciones route (no dependency on the forum's stylesheet).
+ * The sign-ups' own styles: the prototype's ticket office on the roles of globals.css (no dependency on the forum's
+ * stylesheet). Sky ground, white sheets without outlines, one solid blue thing to do; a ticket's stub is the blue ground.
  */
 
-/* The header floats over the page: a field focused from a script (the first one with an error) stops below it, label included. */
+/* The bar stays over the page: a field focused from a script, or the ticket office reached by its link, stops below it, label included. */
 html:has(#registration-main) {
-	scroll-padding-top: 7.5rem;
+	scroll-padding-top: calc(var(--site-bar) + 3rem);
 }
 
-/*
- * The registration route's one idea is the landing's ticket at page scale: ink strokes on paper, a dashed perforation
- * and a stub where the visitor acts, which tears off once they are in. Only roles:
- * `muted` is the paper, `foreground` the ink, `mist` the soft ink, `card` the hovers. No red: an error is
- * ink with an icon and words.
- */
 @layer components {
-	/* ---------- The event's page: the way back, the strip and the ticket ---------- */
+	.ins-main {
+		/* Lines up with the bar's content (site-pill.tsx): its margin, inside the same widest page. */
+		--ins-gutter: max(var(--site-gutter), 50% - 45rem + var(--site-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+		--ins-round: clamp(1.5rem, 2vw, 1.75rem);
+		--ins-inner: 1.25rem;
+		/* What a page has from edge to edge under the bar. */
+		--ins-screen: calc(100dvh - var(--site-bar));
 
-	.ticket-back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.625rem;
-		min-height: 2.75rem;
-		margin-bottom: 0.5rem;
-		font-weight: 600;
-		text-decoration: none;
-	}
-
-	.ticket-back:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.375rem;
-	}
-
-	/* The landing's meta strip: mono cells between an ink rule and a hairline, the last one an ink tab. */
-	.ticket-strip {
-		display: flex;
-		align-items: stretch;
-		margin-bottom: clamp(1.25rem, 2.4vw, 2rem);
-		border-top: 2px solid var(--color-foreground);
-		border-bottom: 1px solid var(--color-border);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		line-height: 1.35;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.ticket-strip > p {
-		display: flex;
-		align-items: center;
-		gap: 0.625rem;
-		min-width: 0;
-		min-height: 2.75rem;
-		padding: 0.25rem 0.75rem;
-	}
-
-	.ticket-strip > .ticket-kicker {
-		padding-left: 0;
-	}
-
-	.ticket-kicker > i,
-	.stub-step > i {
-		flex: none;
-		width: 0.5rem;
-		height: 0.5rem;
-		background: var(--color-sky);
-	}
-
-	.ticket-kicker[data-tone="off"] > i {
-		border: 1.5px solid var(--color-mist);
-		background: none;
-	}
-
-	.ticket-strip > .ticket-strip-mode {
-		display: none;
-		border-left: 1px solid var(--color-border);
-	}
-
-	.ticket-strip > .ticket-strip-tab {
-		margin-left: auto;
-		background: var(--color-action);
-		color: var(--color-on-action);
-	}
-
-	/* Phone: the event above, the perforation across and the stub below. */
-	.ticket {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.ticket-top {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		border: 2px solid var(--color-foreground);
-		border-bottom: 0;
-		background: var(--color-muted);
-	}
-
-	.ticket-date {
-		display: grid;
-		grid-template-areas:
-			"day mon"
-			"day dow"
-			"day time";
-		grid-template-columns: auto minmax(0, 1fr);
-		grid-template-rows: 1fr auto auto;
-		align-items: end;
-		gap: 0.25rem 1rem;
-		padding: 1.25rem;
-		border-bottom: 1px solid var(--color-border);
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		font-weight: 500;
-		line-height: 1.35;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.ticket-day {
-		grid-area: day;
-		font-family: var(--font-display);
-		font-size: 5.5rem;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.012em;
-		color: var(--color-foreground);
-	}
-
-	.ticket-mon {
-		grid-area: mon;
-		font-family: var(--font-display);
-		font-size: 1.5rem;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.012em;
-		color: var(--color-foreground);
-	}
-
-	.ticket-dow {
-		grid-area: dow;
-	}
-
-	.ticket-time {
-		grid-area: time;
-		overflow-wrap: anywhere;
-	}
-
-	/* A container: the title is sized by the column it has, not by the screen. */
-	.ticket-event {
-		display: flex;
-		flex-direction: column;
-		container-type: inline-size;
-		padding: 1.25rem;
-	}
-
-	.ticket-num {
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.ticket-title {
-		margin: 0.75rem 0 1rem;
-		font-family: var(--font-display);
-		font-size: clamp(1.75rem, 9cqi, 3.25rem);
-		font-weight: 400;
-		line-height: 1.04;
-		letter-spacing: -0.012em;
-		text-wrap: balance;
-		overflow-wrap: anywhere;
-	}
-
-	.ticket-desc {
-		max-width: 52ch;
 		font-size: 1.0625rem;
-		white-space: pre-line;
-		overflow-wrap: anywhere;
+		overflow-x: clip;
 	}
 
-	.ticket-facts {
-		display: grid;
-		gap: 0.75rem;
-		margin: 1.375rem 0 0;
-	}
-
-	.ticket-facts > div {
-		display: grid;
-		grid-template-columns: 5.5rem minmax(0, 1fr);
-		gap: 0.75rem;
-		align-items: baseline;
-	}
-
-	.ticket-facts dt {
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.ticket-facts dd {
-		margin: 0;
-		font-weight: 650;
-		overflow-wrap: anywhere;
-	}
-
-	/* The seats close the event's side: the count in display type, an ink meter and the summary with the deadline. */
-	.ticket-seats {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: auto;
-		padding-top: 1.5rem;
-	}
-
-	.ticket-left {
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--color-border);
-		font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-		font-weight: 800;
-		line-height: 1;
-		letter-spacing: -0.035em;
-	}
-
-	.ticket-meter {
-		height: 0.625rem;
-		background: var(--color-line);
-	}
-
-	.ticket-meter > i {
-		display: block;
-		height: 100%;
-		border-right: 4px solid var(--color-sky);
-		background: var(--color-foreground);
-	}
-
-	.ticket-seats small {
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		line-height: 1.45;
-		color: var(--color-mist);
-	}
-
-	/* The event's side of the perforation; the stub has its own dashed edge over it, so both stay when it tears off. */
-	.ticket-perf {
-		border-top: 2px dashed var(--color-foreground);
-	}
-
-	.ticket-stub {
-		margin-top: -2px;
-		padding: 1.5rem 1rem 1.75rem;
-		border: 2px solid var(--color-foreground);
-		border-top-style: dashed;
-		background: var(--color-muted);
-		transform-origin: 100% 0%;
-		transition: transform 0.7s var(--ease-reveal);
-	}
-
-	/* Torn off: the check mark says the person is in (or that their request went out), and the stub is theirs. */
-	.ticket:has(.stub-okmark) .ticket-stub {
-		transform: translateY(0.875rem) rotate(-2deg);
-	}
-
-	/* ---------- The stub: what the visitor can do about the event ---------- */
-
-	/* The columns may shrink below their content: Cloudflare's 300px check must not widen a narrow phone's stub. */
-	.stub-row,
-	.stub-form,
-	.stub-done,
-	.stub-go {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.375rem;
-	}
-
-	.stub-head {
-		font-size: clamp(1.875rem, 2.6vw, 2.375rem);
-		font-weight: 800;
-		line-height: 0.92;
-		letter-spacing: -0.03em;
-	}
-
-	.stub-head > span {
-		display: block;
-		font-weight: 500;
-	}
-
-	.stub-legend {
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		font-weight: 500;
-		line-height: 1.35;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.stub-fields {
-		display: grid;
-		gap: 1.125rem;
-	}
-
-	.stub-pair {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 8rem;
-		gap: 0.75rem;
-		align-items: start;
-	}
-
-	.stub-field {
-		display: grid;
-		gap: 0.5rem;
-		min-width: 0;
-	}
-
-	.ticket-label {
-		font-size: 0.9375rem;
+	.ins-main :is(h1, h2, h3) {
 		font-weight: 600;
-		line-height: 1.2;
+		letter-spacing: -0.035em;
+		word-spacing: 0.06em;
+		line-height: 1.12;
+		overflow-wrap: anywhere;
 	}
 
-	.ticket-input {
+	.ins-main h1 {
+		font-size: clamp(2.125rem, 4.6vw, 4.5rem);
+		line-height: 1.05;
+	}
+
+	.ins-main h2 {
+		font-size: clamp(1.35rem, 1.7vw, 1.75rem);
+	}
+
+	.ins-main b {
+		font-weight: 600;
+	}
+
+	.ins-main p {
+		overflow-wrap: anywhere;
+	}
+
+	.ins-photo {
 		display: block;
 		width: 100%;
-		height: 3.5rem;
-		padding: 0 1rem;
-		border: 1.5px solid var(--color-input);
-		border-radius: 0;
-		background-color: var(--color-muted);
-		color: var(--color-foreground);
-		font-size: 1.125rem;
-		line-height: 1.2;
-		appearance: none;
+		object-fit: cover;
 	}
 
-	.ticket-input:hover {
-		border-color: var(--color-foreground);
-	}
+	/* ---------- Pieces ---------- */
 
-	select.ticket-input {
-		padding-right: 2.25rem;
-		background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-		background-position:
-			calc(100% - 1.375rem) 50%,
-			calc(100% - 1rem) 50%;
-		background-size: 0.375rem 0.375rem;
-		background-repeat: no-repeat;
-		cursor: pointer;
-	}
-
-	.ticket-input[aria-invalid="true"] {
-		padding-left: 1.375rem;
-		border: 2px solid var(--color-foreground);
-		box-shadow: inset 6px 0 0 var(--color-foreground);
-	}
-
-	.ticket-error {
+	.ins-date {
 		display: flex;
-		align-items: flex-start;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.1em;
+		color: var(--color-link);
+		font-size: var(--ins-figure, 4rem);
+		font-weight: 600;
+		line-height: 0.95;
+		letter-spacing: -0.045em;
+	}
+
+	.ins-date small {
+		font-size: 0.36em;
+		letter-spacing: -0.02em;
+	}
+
+	.ins-date.is-pending {
+		font-size: 1.25rem;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	.ins-when {
+		color: var(--color-muted-foreground);
+		font-size: 1.125rem;
+	}
+
+	.ins-when > * {
+		display: block;
+	}
+
+	.ins-when b {
+		color: var(--color-foreground);
+	}
+
+	.ins-lead {
+		max-width: 44rem;
+		color: var(--color-muted-foreground);
+		font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+		white-space: pre-line;
+	}
+
+	.ins-small {
+		display: grid;
+		gap: 0.25rem;
+		color: var(--color-muted-foreground);
+		font-size: 0.9375rem;
+	}
+
+	.ins-small b {
+		color: var(--color-foreground);
+	}
+
+	.ins-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+		border-radius: 999px;
+		color: var(--color-link);
+		font-weight: 600;
+	}
+
+	.ins-link:hover {
+		color: var(--color-blue-deep);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	.ins-link.is-quiet {
+		color: var(--color-muted-foreground);
+	}
+
+	.ins-link.is-quiet:hover {
+		color: var(--color-danger);
+	}
+
+	/* Inside a sentence; the padding takes its target to 44px without opening the line. */
+	.ins-inline {
+		padding-block: 0.6875rem;
+		color: var(--color-blue-deep);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.ins-alert,
+	.ins-ok {
+		display: flex;
+		gap: 0.625rem;
+		padding: 0.875rem 1.125rem;
+		border-radius: var(--radius);
+		background: var(--color-danger-soft);
+		color: var(--color-danger);
+	}
+
+	.ins-alert svg {
+		margin-top: 0.15rem;
+	}
+
+	.ins-ok {
+		background: var(--color-success-soft);
+		color: var(--color-success);
+		font-weight: 600;
+	}
+
+	.ins-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.ins-mark {
+		display: grid;
+		place-items: center;
+		width: 3.75rem;
+		height: 3.75rem;
+		border-radius: 50%;
+		background: var(--color-success);
+		color: var(--color-paper);
+	}
+
+	.ins-mark.is-mail {
+		background: var(--color-blue);
+	}
+
+	.ins-mark.is-mail svg {
+		width: 1.75rem;
+	}
+
+	/* ---------- The list ---------- */
+
+	.ins-page {
+		display: grid;
+		gap: 1.25rem;
+		align-content: start;
+		min-height: var(--ins-screen);
+		padding: clamp(1.75rem, 3.4vw, 3.75rem) var(--ins-gutter) 4.5rem;
+		background: var(--color-wash);
+	}
+
+	.ins-page > h1 {
+		margin-bottom: 0.5rem;
+	}
+
+	.ins-title {
+		margin-top: 0.75rem;
+	}
+
+	.ins-main .ins-title {
+		font-size: clamp(1.75rem, 2.8vw, 2.75rem);
+	}
+
+	.ins-list {
+		position: relative;
+		display: grid;
+		align-content: center;
 		gap: 0.5rem;
+	}
+
+	.ins-row {
+		display: grid;
+		min-width: 0;
+	}
+
+	.ins-row-in {
+		--ins-figure: clamp(3.25rem, 4.8vw, 5.5rem);
+
+		position: relative;
+		display: grid;
+		grid-template-columns: clamp(8.5rem, 13vw, 14rem) minmax(0, 1fr) auto;
+		gap: 0.5rem 1.25rem;
+		align-items: center;
+		padding: clamp(1.125rem, 1.9vw, 2rem);
+		border-radius: var(--ins-round);
+		transition: background-color 0.2s;
+	}
+
+	.ins-main .ins-row-name {
+		font-size: clamp(1.5rem, 2.1vw, 2.375rem);
+		line-height: 1.1;
+	}
+
+	.ins-row-when {
+		margin-top: 0.25rem;
+		color: var(--color-muted-foreground);
+	}
+
+	.ins-row-when b {
+		white-space: nowrap;
+	}
+
+	/* The whole row takes to the page of the activity. */
+	.ins-row a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: var(--ins-round);
+	}
+
+	.ins-row > .ins-photo {
+		display: none;
+	}
+
+	.ins-more {
+		display: grid;
+		gap: 0.875rem;
+		margin-top: 1.25rem;
+	}
+
+	.ins-lines {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+		gap: 0.75rem 1rem;
+	}
+
+	.ins-line {
+		--ins-figure: 2.25rem;
+
+		display: grid;
+		grid-template-columns: 7rem minmax(0, 1fr) auto;
+		gap: 0.375rem 1rem;
+		align-items: center;
+		height: 100%;
+		min-height: 5.25rem;
+		padding: 0.875rem 1.25rem 0.875rem 1.5rem;
+		border-radius: var(--ins-round);
+		background: var(--color-pale);
+		overflow-wrap: anywhere;
+	}
+
+	a.ins-line:hover {
+		background: var(--color-paper);
+	}
+
+	.ins-line .ins-date {
+		color: var(--color-muted-foreground);
+	}
+
+	.ins-line .ins-date small {
+		font-size: 1rem;
+	}
+
+	.ins-line .ins-date.is-pending {
+		font-size: 1rem;
+	}
+
+	.ins-line > span > small {
+		display: block;
+		color: var(--color-muted-foreground);
+		font-size: 0.9375rem;
+	}
+
+	.ins-line .ins-chip {
+		color: var(--color-muted-foreground);
 		font-size: 0.9375rem;
 		font-weight: 600;
-		line-height: 1.35;
 	}
 
-	.ticket-error svg,
-	.stub-alert svg {
-		flex: none;
-		margin-top: 0.1875rem;
-	}
-
-	/* An alert is an ink box with an icon: the words carry the meaning, not a colour. */
-	.stub-alert {
+	.ins-idea {
 		display: flex;
-		gap: 0.75rem;
-		padding: 0.875rem 1rem;
-		border: 2px solid var(--color-foreground);
-		border-left-width: 8px;
-		font-weight: 500;
-		line-height: 1.45;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem;
+		margin-top: 1.25rem;
+		padding: clamp(1.5rem, 3vw, 3rem);
+		border-radius: var(--ins-round);
+		background: var(--color-background);
+		color: var(--color-foreground);
 	}
 
-	.stub-legend + .stub-alert,
-	.stub-text + .stub-alert,
-	.stub-alert + .stub-line,
-	.stub-legend + .stub-line {
+	/* ---------- Signed in: their tickets first ---------- */
+
+	.ins-yours {
+		display: grid;
+		gap: 0.875rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.ins-yours > h2 {
 		margin-top: 0.875rem;
 	}
 
-	.stub-go {
-		gap: 0.875rem;
-	}
-
-	.stub-note {
-		font-size: 0.9375rem;
-		line-height: 1.45;
-		color: var(--color-mist);
-	}
-
-	.stub-link {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-		font-size: 0.9375rem;
-		font-weight: 600;
-		text-decoration: underline;
-		text-underline-offset: 0.25rem;
-	}
-
-	.stub-link:hover {
-		text-decoration-thickness: 2px;
-	}
-
-	.stub-step {
-		display: flex;
-		align-items: baseline;
-		gap: 0.625rem;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 500;
-		line-height: 1.4;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.ticket-cta {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		width: 100%;
-		min-height: 4rem;
-		padding: 0.5rem 1.375rem;
-		border: 0;
-		background: var(--color-action);
-		color: var(--color-on-action);
-		font-size: 1.1875rem;
-		font-weight: 650;
-		line-height: 1.15;
-		letter-spacing: -0.01em;
-		text-align: left;
-		text-decoration: none;
-		cursor: pointer;
-		transition: background-color 0.15s ease-out;
-	}
-
-	.ticket-cta:hover {
-		background: var(--color-action-hover);
-	}
-
-	.ticket-cta:active {
-		background: var(--color-action-press);
-	}
-
-	.ticket-cta svg {
-		flex: none;
-		transition: transform 0.35s var(--ease-reveal);
-	}
-
-	.ticket-cta:hover svg {
-		transform: translateX(5px);
-	}
-
-	.ticket-cta[aria-disabled="true"] {
-		cursor: progress;
-		opacity: 0.75;
-	}
-
-	/* Google's own button keeps its colours; the stub squares it and drops its shadow (`PassGoogleButton`). */
-	.pass-google {
+	.ins-next {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(15rem, 21vw, 21rem);
+		overflow: hidden;
+		border-radius: 2.25rem;
+		background: var(--color-paper);
 	}
 
-	.pass-google .google-button {
-		box-shadow: none;
+	.ins-next:has(> .ins-photo) {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) clamp(15rem, 21vw, 21rem);
+		min-height: clamp(22rem, 31vw, 32rem);
 	}
 
-	.pass-google[aria-busy="true"] .google-button {
-		--google-button-bg: #e8edf4;
-		--google-button-hover: #e8edf4;
-		cursor: progress;
-		pointer-events: none;
+	.ins-next > .ins-photo {
+		height: 100%;
+		min-height: 0;
 	}
 
-	/* One sentence: why there is nothing to fill in, or what the next press does. */
-	.stub-closed,
-	.stub-line {
+	.ins-next-in {
+		--ins-figure: clamp(4.5rem, 6.4vw, 7.5rem);
+
+		display: grid;
+		gap: 0.75rem;
+		align-content: center;
+		justify-items: start;
+		padding: clamp(1.5rem, 2.8vw, 3.25rem);
+	}
+
+	.ins-main .ins-next h2 {
+		font-size: clamp(1.75rem, 2.5vw, 2.75rem);
+	}
+
+	.ins-wait {
+		padding: 0.5rem 1.125rem;
+		border-radius: 999px;
+		background: var(--color-wash);
+		font-weight: 600;
+	}
+
+	.ins-next-stub {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		gap: 1.25rem;
+		padding: clamp(1.5rem, 2.4vw, 2.5rem);
+		background: var(--color-background);
+		color: var(--color-foreground);
+	}
+
+	.ins-next-stub small {
+		display: block;
+		font-size: 0.9375rem;
+	}
+
+	.ins-next-stub b {
+		font-size: 1.75rem;
+		line-height: 1.15;
+		letter-spacing: -0.03em;
+	}
+
+	/* The two bites of a ticket, in the ground behind it. */
+	.ins-next-stub::before,
+	.ins-next-stub::after,
+	.ins-pass-stub::before,
+	.ins-pass-stub::after {
+		content: "";
+		position: absolute;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 50%;
+		background: var(--color-wash);
+	}
+
+	.ins-next-stub::before {
+		top: -1.125rem;
+		left: -1.125rem;
+	}
+
+	.ins-next-stub::after {
+		bottom: -1.125rem;
+		left: -1.125rem;
+	}
+
+	.ins-stubs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.ins-stub {
+		--ins-figure: 2.5rem;
+
+		display: flex;
+		align-items: center;
+		gap: 1.25rem;
+		padding: 1rem 1.875rem;
+		border-radius: var(--ins-round);
+		background: var(--color-background);
+		color: var(--color-foreground);
+		mask:
+			radial-gradient(circle 0.6875rem at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+			radial-gradient(circle 0.6875rem at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+	}
+
+	.ins-stub:hover {
+		background: var(--color-blue-deep);
+	}
+
+	/* The mask would cut an outline outside. */
+	.ins-stub:focus-visible {
+		outline-offset: -0.5rem;
+	}
+
+	.ins-stub .ins-date {
+		flex-wrap: nowrap;
+	}
+
+	.ins-stub b {
+		display: block;
+		line-height: 1.25;
+		overflow-wrap: anywhere;
+	}
+
+	.ins-stub span > small {
+		font-size: 0.9375rem;
+	}
+
+	/* ---------- One activity ---------- */
+
+	.ins-event {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0 clamp(1.75rem, 4vw, 5rem);
+		align-items: start;
+		padding: 0.75rem var(--ins-gutter) 4.5rem;
+	}
+
+	.ins-event-side,
+	.ins-event-facts {
+		display: grid;
+		gap: 0.875rem;
+		justify-items: start;
+		align-content: start;
+		min-width: 0;
+	}
+
+	.ins-event-side {
+		gap: 1.5rem;
+		padding-block: 0.5rem;
+	}
+
+	.ins-event-side .ins-date:not(.is-pending) {
+		font-size: clamp(4.5rem, 6.4vw, 7.5rem);
+	}
+
+	.ins-main .ins-event h1 {
+		font-size: clamp(2rem, 3.4vw, 3.9rem);
+	}
+
+	.ins-ticket {
+		display: grid;
+		gap: 1.125rem;
+		width: 100%;
+		max-width: 34rem;
+		padding: clamp(1.375rem, 2.2vw, 2.25rem);
+		border-radius: var(--ins-round);
+		background: var(--color-wash);
+	}
+
+	.ins-ticket > p,
+	.ins-got > p {
+		color: var(--color-muted-foreground);
+	}
+
+	.ins-main .ins-ticket h2 {
+		font-size: clamp(1.5rem, 2vw, 2rem);
+	}
+
+	.ins-order {
+		display: grid;
+		gap: 0.5rem;
+		color: var(--color-muted-foreground);
+	}
+
+	.ins-main .ins-order h2 {
+		display: flex;
+		justify-content: space-between;
+		color: var(--color-foreground);
 		font-size: 1.375rem;
-		font-weight: 700;
-		line-height: 1.2;
+		letter-spacing: -0.02em;
+	}
+
+	.ins-seats {
+		display: block;
+		height: 0.5rem;
+		overflow: hidden;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-blue) 16%, transparent);
+	}
+
+	.ins-seats i {
+		display: block;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--color-bracket);
+	}
+
+	.ins-form,
+	.ins-got {
+		display: grid;
+		gap: 1.125rem;
+		justify-items: stretch;
+	}
+
+	.ins-got {
+		justify-items: start;
+		gap: 0.75rem;
+	}
+
+	.ins-got b {
+		color: var(--color-foreground);
+	}
+
+	.ins-pair {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+		gap: 1.125rem 1rem;
+	}
+
+	.ins-about,
+	.ins-also {
+		grid-column: 1 / -1;
+		padding-top: clamp(1.75rem, 3vw, 3rem);
+	}
+
+	.ins-about .ins-lead {
+		margin-top: 0.625rem;
+	}
+
+	.ins-about ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 0.75rem;
+		margin-top: 1.125rem;
+	}
+
+	.ins-about li {
+		display: flex;
+		gap: 0.75rem;
+		padding: 1.25rem;
+		border-radius: var(--ins-inner);
+		background: var(--color-pale);
+		font-weight: 600;
+		line-height: 1.35;
+		overflow-wrap: anywhere;
+	}
+
+	.ins-also .ins-list {
+		margin-top: 1.125rem;
+	}
+
+	.ins-bar {
+		display: none;
+	}
+
+	/* ---------- The ticket one has ---------- */
+
+	.ins-mine {
+		display: grid;
+		align-items: center;
+		min-height: var(--ins-screen);
+		padding: clamp(1.75rem, 4vw, 4rem) var(--ins-gutter);
+		background: var(--color-wash);
+	}
+
+	.ins-mine-in {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+		gap: clamp(1.75rem, 7vw, 7.5rem);
+		align-items: center;
+		width: 100%;
+		max-width: 76rem;
+		margin-inline: auto;
+	}
+
+	.ins-mine-text {
+		display: grid;
+		gap: 1.125rem;
+		justify-items: start;
+		border-radius: var(--ins-round);
+	}
+
+	/* Moved there by the page, not reached with the keyboard: what it says is the whole screen. */
+	.ins-mine-text:focus,
+	.ins-sheet:focus,
+	.ins-got:focus,
+	.ins-ok:focus {
+		outline: none;
+	}
+
+	.ins-ask {
+		display: grid;
+		gap: 0.75rem;
+		padding: clamp(1.25rem, 2vw, 1.75rem);
+		border-radius: var(--ins-round);
+		background: var(--color-paper);
+	}
+
+	.ins-ask p {
+		color: var(--color-muted-foreground);
+	}
+
+	.ins-pass {
+		overflow: hidden;
+		border-radius: 2rem;
+		background: var(--color-paper);
+	}
+
+	.ins-pass > .ins-photo {
+		aspect-ratio: 16 / 10;
+	}
+
+	.ins-pass-in {
+		--ins-figure: 5rem;
+
+		display: grid;
+		gap: 0.625rem;
+		padding: 1.625rem 1.75rem 1.875rem;
+	}
+
+	.ins-main .ins-pass h2 {
+		font-size: 1.875rem;
+	}
+
+	.ins-pass-stub {
+		position: relative;
+		display: grid;
+		gap: 0.125rem;
+		padding: 1.625rem 1.75rem 1.75rem;
+		background: var(--color-background);
+		color: var(--color-foreground);
+	}
+
+	.ins-pass-stub small {
+		font-size: 0.9375rem;
+	}
+
+	.ins-pass-stub b {
+		font-size: 1.375rem;
 		letter-spacing: -0.02em;
 		overflow-wrap: anywhere;
 	}
 
-	.stub-title {
-		font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-		font-weight: 800;
-		line-height: 1;
-		letter-spacing: -0.035em;
+	.ins-pass-stub::before,
+	.ins-pass-stub::after {
+		top: -1.125rem;
 	}
 
-	.stub-text {
-		max-width: 44ch;
-		margin-top: 0.75rem;
-		color: var(--color-mist);
-		overflow-wrap: anywhere;
+	.ins-pass-stub::before {
+		left: -1.125rem;
 	}
 
-	.stub-text strong {
-		color: var(--color-foreground);
-	}
-
-	.stub-okmark {
-		display: grid;
-		place-items: center;
-		width: 3.5rem;
-		height: 3.5rem;
-		background: var(--color-action);
-		color: var(--color-on-action);
-	}
-
-	.stub-okmark svg {
-		width: 1.875rem;
-		height: 1.875rem;
-	}
-
-	.stub-actions {
-		display: grid;
-		gap: 0.875rem;
-	}
-
-	/* The student's own way to let a seat go: quieter than the reserve button, and it asks before it acts. */
-	.stub-cancel {
-		display: grid;
-		gap: 0.75rem;
-		margin-top: 1.375rem;
-		padding-top: 1.125rem;
-		border-top: 1px solid var(--color-border);
-	}
-
-	.stub-cancel .stub-text {
-		margin-top: 0;
-	}
-
-	.stub-cancel-actions {
-		display: grid;
-		gap: 0.75rem;
-	}
-
-	.stub-cancel-button {
-		min-height: 3.5rem;
-		padding: 0.5rem 1.375rem;
-		border: 2px solid var(--color-foreground);
-		background: none;
-		font-size: 1.0625rem;
-		font-weight: 600;
-		line-height: 1.15;
-		cursor: pointer;
-	}
-
-	.stub-cancel-button:hover:not(:disabled) {
-		background: var(--color-card);
-	}
-
-	.stub-cancel-button[data-danger] {
-		border-color: var(--color-action);
-		background: var(--color-action);
-		color: var(--color-on-action);
-	}
-
-	.stub-cancel-button[data-danger]:hover {
-		background: var(--color-action-hover);
-	}
-
-	.stub-cancel-button[aria-disabled="true"],
-	.stub-cancel-button:disabled {
-		cursor: progress;
-		opacity: 0.75;
-	}
-
-	@media (min-width: 48rem) {
-		.ticket-strip {
-			font-size: 0.875rem;
-			letter-spacing: 0.1em;
-		}
-
-		.ticket-strip > p {
-			padding: 0 1.25rem;
-		}
-
-		/* The date beside the event, in a column of its own. */
-		.ticket-top {
-			grid-template-columns: auto minmax(0, 1fr);
-		}
-
-		.ticket-date {
-			grid-template-areas:
-				"day"
-				"mon"
-				"dow"
-				"time";
-			grid-template-columns: auto;
-			grid-template-rows: none;
-			align-content: end;
-			gap: 0.5rem;
-			min-width: 13rem;
-			border-right: 1px solid var(--color-border);
-			border-bottom: 0;
-		}
-
-		.ticket-day {
-			font-size: clamp(6rem, 9vw, 8.75rem);
-		}
-
-		.ticket-mon {
-			font-size: clamp(1.5rem, 2.1vw, 2rem);
-		}
-
-		/* A long hour wraps instead of widening the column. */
-		.ticket-time {
-			max-width: 9rem;
-		}
-
-		.ticket-date,
-		.ticket-event,
-		.ticket-stub {
-			padding: clamp(1.5rem, 2.6vw, 2.5rem);
-		}
-
-		.ticket-desc {
-			font-size: 1.1875rem;
-		}
-
-		.ticket-facts {
-			grid-template-columns: repeat(2, auto);
-			justify-content: start;
-			gap: 0.5rem 2.5rem;
-			margin-top: 1.75rem;
-		}
-
-		.ticket-facts > div {
-			display: block;
-		}
-
-		.ticket-seats {
-			padding-top: 2rem;
-		}
-
-		.ticket-cta {
-			min-height: 4.5rem;
-			padding: 0.5rem 1.75rem;
-			font-size: 1.3125rem;
-		}
-	}
-
-	/* The stub at the ticket's right, behind a vertical perforation; never narrower than Cloudflare's 300px check. */
-	@media (min-width: 64rem) {
-		.ticket-strip > .ticket-strip-mode {
-			display: flex;
-		}
-
-		.ticket {
-			grid-template-columns: minmax(0, 1fr) auto clamp(23.5rem, 33vw, 30rem);
-		}
-
-		.ticket-top {
-			border-right: 0;
-			border-bottom: 2px solid var(--color-foreground);
-		}
-
-		.ticket-perf {
-			border-top: 0;
-			border-left: 2px dashed var(--color-foreground);
-		}
-
-		.ticket-stub {
-			margin-top: 0;
-			margin-left: -2px;
-			border-top-style: solid;
-			border-left-style: dashed;
-			transform-origin: 0% 100%;
-		}
-
-		.ticket:has(.stub-okmark) .ticket-stub {
-			align-self: start;
-			transform: translate(0.875rem, 0.375rem) rotate(2.2deg);
-		}
-	}
-
-	/* ---------- The public list of registrations ---------- */
-
-	/* The optional UNL access in the list's pill (S1): Google's mark and the address it takes, on the toggle's fill. */
-	.reg-enter {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.625rem;
-		min-height: 3rem;
-		padding: 0 1.125rem;
-		border-radius: 999px;
-		background: var(--color-card);
-		color: var(--color-foreground);
-		font-size: 0.9375rem;
-		font-weight: 600;
-		text-decoration: none;
-		white-space: nowrap;
-		transition: background-color 0.15s ease-out;
-	}
-
-	.reg-enter:hover {
-		background: color-mix(in srgb, var(--color-foreground) 12%, var(--color-card));
-	}
-
-	.reg-enter-mark {
-		width: 1.125rem;
-		height: 1.125rem;
-		flex: none;
-	}
-
-	.reg-enter-domain {
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		line-height: 1;
-		color: var(--color-mist);
-	}
-
-	.reg-title {
-		font-family: var(--font-display);
-		font-size: clamp(1.75rem, 9vw, 4.75rem);
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.012em;
-		overflow-wrap: anywhere;
-	}
-
-	/* One sentence pair that reads whole: no narrow measure that cuts it into a stray second line (S7). */
-	.reg-lead {
-		margin: 1.25rem 0 0;
-		font-size: 1.125rem;
-		color: var(--color-mist);
-		line-height: 1.45;
-		text-wrap: pretty;
-	}
-
-	.reg-problem {
-		margin-top: 1.25rem;
-		padding: 0.875rem 1rem;
-		border: 2px solid var(--color-foreground);
-		border-left-width: 8px;
-		font-weight: 500;
-	}
-
-	/* The month filter (S4): a row of paper stubs, each with its own dashed perforation. */
-	.reg-months {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.75rem;
-		margin-top: 1.75rem;
-	}
-
-	.reg-stub {
-		position: relative;
-		display: grid;
-		align-content: center;
-		row-gap: 0.375rem;
-		min-height: 4rem;
-		padding: 0.5rem 1.25rem 0.5rem 1.625rem;
-		border: 2px solid var(--color-foreground);
-		background: var(--color-muted);
-		color: var(--color-foreground);
-		text-align: left;
-		cursor: pointer;
-	}
-
-	.reg-stub::before {
-		content: "";
-		position: absolute;
-		top: 0.375rem;
-		bottom: 0.375rem;
-		left: 0.625rem;
-		border-left: 2px dashed currentColor;
-	}
-
-	.reg-stub-name {
-		font-size: 1.25rem;
-		font-weight: 800;
-		line-height: 1;
-		letter-spacing: -0.03em;
-	}
-
-	.reg-stub-count {
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: 0.06em;
-	}
-
-	.reg-stub:hover {
-		background: var(--color-card);
-	}
-
-	/* Pressed: torn off in ink (the lift and the tilt come only with motion allowed, below). */
-	.reg-stub[aria-pressed="true"] {
-		border-color: var(--color-action);
-		background: var(--color-action);
-		color: var(--color-on-action);
-	}
-
-	.reg-showing {
-		margin-top: 1rem;
-		font-family: var(--font-mono);
-		font-size: 0.8125rem;
-		line-height: 1;
-		color: var(--color-mist);
-	}
-
-	/* A month of the long list (S5): its heading, then its rows. */
-	.reg-month-title {
-		margin-top: 2.25rem;
-		padding-bottom: 0.75rem;
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.reg-list {
-		display: grid;
-		gap: 0.75rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	/* A small ticket. Phone: the date beside the title and facts, the action across the row under both. */
-	.reg-card {
-		display: grid;
-		grid-template-columns: 4rem minmax(0, 1fr);
-		gap: 0.75rem 1rem;
-		align-items: center;
-		padding: 1rem;
-		border: 2px solid var(--color-foreground);
-		background: var(--color-muted);
-	}
-
-	.reg-card-date {
-		display: grid;
-		gap: 0.25rem;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		line-height: 1.3;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--color-mist);
-	}
-
-	.reg-card-day {
-		font-family: var(--font-display);
-		font-size: 2.25rem;
-		font-weight: 400;
-		line-height: 1;
-		letter-spacing: -0.012em;
-		color: var(--color-foreground);
-	}
-
-	.reg-card-body {
-		display: grid;
-		gap: 0.375rem;
-		min-width: 0;
-	}
-
-	.reg-card-title {
-		font-size: 1.25rem;
-		font-weight: 800;
-		line-height: 1.1;
-		letter-spacing: -0.03em;
-		overflow-wrap: anywhere;
-	}
-
-	.reg-card-link {
-		color: inherit;
-		text-decoration: none;
-	}
-
-	.reg-card-link:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.2em;
-	}
-
-	.reg-card-when {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.25rem 0.75rem;
-		font-size: 0.9375rem;
-		line-height: 1.4;
-		color: var(--color-mist);
-	}
-
-	/* Who can register (S5): open to everyone outlined, a UNL account in solid ink. */
-	.reg-card-mode {
-		display: inline-flex;
-		align-items: center;
-		min-height: 1.5rem;
-		padding: 0 0.5rem;
-		border: 1px solid var(--color-foreground);
-		color: var(--color-foreground);
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 500;
-		line-height: 1;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
-	.reg-card[data-mode="unl"] .reg-card-mode {
-		border-color: var(--color-action);
-		background: var(--color-action);
-		color: var(--color-on-action);
-	}
-
-	.reg-card-desc {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 1;
-		line-clamp: 1;
-		font-size: 0.9375rem;
-		line-height: 1.45;
-		color: var(--color-mist);
-	}
-
-	/* The row's action (S6): solid ink to register, outlined while a UNL event still asks to sign in. */
-	.reg-card-go {
-		grid-column: 1 / -1;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: 3rem;
-		padding: 0 1.125rem;
-		border: 2px solid var(--color-action);
-		background: var(--color-action);
-		color: var(--color-on-action);
-		font-size: 1rem;
-		font-weight: 600;
-		text-decoration: none;
-		transition: background-color 0.15s ease-out;
-	}
-
-	.reg-card-go:hover {
-		background: var(--color-action-hover);
-	}
-
-	.reg-card-go[data-tone="quiet"] {
-		background: none;
-		color: var(--color-foreground);
-	}
-
-	.reg-card-go[data-tone="quiet"]:hover {
-		background: var(--color-card);
-	}
-
-	.reg-empty {
-		display: grid;
-		gap: 0.5rem;
-		justify-items: start;
-		margin-top: 2rem;
-		padding: clamp(1.5rem, 2.6vw, 2.5rem);
-		border: 2px dashed var(--color-foreground);
-		background: var(--color-muted);
-		color: var(--color-mist);
-	}
-
-	.reg-empty-title {
-		font-size: 1.75rem;
-		font-weight: 800;
-		line-height: 1;
-		letter-spacing: -0.035em;
-		color: var(--color-foreground);
-	}
-
-	@media (max-width: 39.999rem) {
-		/* Phone: the access keeps only "Entrar", the address stays in the menu. */
-		.reg-enter {
-			padding: 0 0.75rem;
-		}
-
-		.reg-enter-domain {
-			display: none;
-		}
-	}
-
-	@media (min-width: 48rem) {
-		.reg-card {
-			grid-template-columns: 5.25rem minmax(0, 1fr) auto;
-			gap: 1.5rem;
-			padding: 0.75rem 1.25rem;
-		}
-
-		.reg-card-go {
-			grid-column: auto;
-			min-width: 13.5rem;
-		}
+	.ins-pass-stub::after {
+		right: -1.125rem;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		.reg-stub {
-			transition: transform 0.15s ease-out;
+		.ins-mine[data-new] .ins-pass {
+			animation: ins-arrive 0.7s var(--ease-out);
+		}
+	}
+
+	/* ---------- Confirming, cancelling, a missing page and a failure ---------- */
+
+	.ins-single {
+		display: grid;
+		place-items: center;
+		min-height: var(--ins-screen);
+		padding: 2.5rem var(--ins-gutter);
+		background: var(--color-wash);
+	}
+
+	.ins-sheet {
+		display: grid;
+		gap: 1.125rem;
+		justify-items: start;
+		width: min(100%, 38rem);
+		padding: clamp(1.5rem, 4vw, 3.25rem);
+		border-radius: clamp(1.75rem, 3vw, 2.5rem);
+		background: var(--color-paper);
+		color: var(--color-muted-foreground);
+		font-size: 1.125rem;
+	}
+
+	.ins-sheet h1 {
+		color: var(--color-foreground);
+	}
+
+	.ins-main .ins-sheet h1 {
+		font-size: clamp(2rem, 3.4vw, 3rem);
+	}
+
+	.ins-message {
+		display: grid;
+		align-items: center;
+		min-height: var(--ins-screen);
+		padding: 3rem var(--ins-gutter);
+		background: var(--color-wash);
+	}
+
+	.ins-message > div {
+		display: grid;
+		gap: 1.125rem;
+		max-width: 46rem;
+	}
+
+	.ins-message p {
+		color: var(--color-muted-foreground);
+		font-size: 1.25rem;
+	}
+
+	/* ---------- Widths ---------- */
+
+	@media (width >= 56.3125rem) {
+		.ins-event[data-photo] {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+			padding-top: 1.25rem;
 		}
 
-		.reg-stub[aria-pressed="true"] {
-			transform: translateY(-4px) rotate(-1.5deg);
+		.ins-event-photo .ins-photo {
+			height: calc(100svh - var(--site-bar) - 3rem);
+			min-height: 30rem;
+			max-height: 54rem;
+			border-radius: 2.25rem;
 		}
+
+		/* Without a photo the ticket office takes its half of the page. */
+		.ins-event:not([data-photo]) .ins-event-side {
+			grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+			gap: clamp(1.75rem, 4vw, 5rem);
+			align-items: start;
+			padding-block: clamp(0.5rem, 2vw, 2rem);
+		}
+	}
+
+	@media (width >= 68.8125rem) {
+		.ins-list:has(.ins-photo) {
+			min-height: 31.25rem;
+			padding-right: calc(38% + clamp(1.25rem, 3vw, 3.5rem));
+		}
+
+		.ins-also .ins-list:has(.ins-photo) {
+			min-height: 22.5rem;
+		}
+
+		.ins-row > .ins-photo {
+			position: absolute;
+			inset: 0 0 0 auto;
+			display: block;
+			width: 38%;
+			height: 100%;
+			/* A long list does not stretch it past the screen. */
+			max-height: calc(var(--ins-screen) - 3rem);
+			border-radius: var(--ins-round);
+			opacity: 0;
+			pointer-events: none;
+			transition: opacity 0.35s;
+		}
+
+		/* The row under the pointer or the focus; until there is one, the first that has a photo. */
+		.ins-row:is(:hover, :focus-within) .ins-row-in,
+		.ins-list:not(:has(.ins-row:is(:hover, :focus-within))) .ins-row:has(.ins-photo):not(.ins-row:has(.ins-photo) ~ .ins-row) .ins-row-in {
+			background: var(--color-paper);
+		}
+
+		.ins-also .ins-row:is(:hover, :focus-within) .ins-row-in,
+		.ins-also .ins-list:not(:has(.ins-row:is(:hover, :focus-within))) .ins-row:has(.ins-photo):not(.ins-row:has(.ins-photo) ~ .ins-row) .ins-row-in {
+			background: var(--color-wash);
+		}
+
+		.ins-row:is(:hover, :focus-within) .ins-photo,
+		.ins-list:not(:has(.ins-row:is(:hover, :focus-within) .ins-photo)) .ins-row:has(.ins-photo):not(.ins-row:has(.ins-photo) ~ .ins-row) .ins-photo {
+			opacity: 1;
+		}
+	}
+
+	@media (width < 68.8125rem) {
+		.ins-row-in {
+			background: var(--color-paper);
+		}
+
+		.ins-also .ins-row-in {
+			background: var(--color-pale);
+		}
+
+		.ins-next,
+		.ins-next:has(> .ins-photo) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.ins-next:has(> .ins-photo) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		}
+
+		.ins-next-stub {
+			grid-column: 1 / -1;
+			flex-direction: row;
+			align-items: center;
+		}
+
+		.ins-next-stub::after {
+			top: -1.125rem;
+			bottom: auto;
+			left: auto;
+			right: -1.125rem;
+		}
+	}
+
+	@media (width < 56.3125rem) {
+		.ins-event {
+			padding-top: 0;
+		}
+
+		.ins-event-photo {
+			margin-inline: calc(var(--ins-gutter) * -1);
+		}
+
+		.ins-event-photo .ins-photo {
+			height: 44svh;
+			min-height: 16rem;
+			border-radius: 0 0 2rem 2rem;
+		}
+
+		.ins-ticket {
+			max-width: none;
+		}
+
+		.ins-mine-in {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.ins-pass {
+			order: -1;
+			width: 100%;
+			max-width: 26rem;
+			margin-inline: auto;
+		}
+
+		.ins-mine-text > .ins-mark {
+			display: none;
+		}
+
+		.ins-mine-text > a:not(.ins-link) {
+			width: 100%;
+		}
+	}
+
+	@media (width < 47.5625rem) {
+		.ins-row-in {
+			--ins-figure: 3rem;
+
+			grid-template-columns: 5.5rem minmax(0, 1fr);
+		}
+
+		.ins-row-in .ins-date {
+			flex-direction: column;
+			gap: 0.25rem;
+		}
+
+		.ins-row-in > a {
+			grid-column: 1 / -1;
+		}
+
+		.ins-line {
+			grid-template-columns: minmax(0, 1fr) auto;
+			padding: 1rem 1rem 1rem 1.25rem;
+		}
+
+		.ins-line > .ins-chip {
+			grid-area: 1 / 2;
+		}
+
+		.ins-line > span:not(.ins-chip) {
+			grid-column: 1 / -1;
+		}
+
+		.ins-next,
+		.ins-next:has(> .ins-photo) {
+			grid-template-columns: minmax(0, 1fr);
+			border-radius: 1.75rem;
+		}
+
+		.ins-next > .ins-photo {
+			height: 13rem;
+		}
+
+		.ins-next-stub {
+			flex-wrap: wrap;
+		}
+
+		.ins-next-stub b {
+			font-size: 1.375rem;
+		}
+
+		.ins-stubs > li {
+			width: 100%;
+		}
+
+		:is(.ins-next-in, .ins-next-stub, .ins-idea, .ins-actions) > :is(a, button) {
+			width: 100%;
+		}
+
+		body:has(.ins-bar) {
+			padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+		}
+
+		.ins-bar {
+			position: fixed;
+			inset: auto 0 0;
+			z-index: 20;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			padding: 0.75rem var(--site-gutter) calc(0.75rem + env(safe-area-inset-bottom));
+			background: var(--color-paper);
+			transition:
+				translate 0.25s var(--ease-out),
+				visibility 0.25s;
+		}
+
+		.ins-bar small {
+			display: block;
+			color: var(--color-muted-foreground);
+			font-size: 0.9375rem;
+		}
+
+		.ins-bar[data-off] {
+			translate: 0 110%;
+			visibility: hidden;
+		}
+	}
+}
+
+@keyframes ins-arrive {
+	from {
+		opacity: 0;
+		translate: 0 3.75rem;
 	}
 }

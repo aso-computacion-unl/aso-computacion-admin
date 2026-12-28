@@ -33,26 +33,36 @@ afterEach(async () => {
 });
 
 describe("the student's own cancel control", () => {
-  it("offers only 'Cancelar mi inscripción' at first, and cancels nothing yet", async () => {
+  it("offers only 'Ya no puedo ir' at first, and cancels nothing yet", async () => {
     const host = await open_();
 
-    expect(buttons(host)).toEqual(["Cancelar mi inscripción"]);
+    expect(buttons(host)).toEqual(["Ya no puedo ir"]);
     expect(cancelMock).not.toHaveBeenCalled();
 
-    await press(host, "Cancelar mi inscripción");
+    await press(host, "Ya no puedo ir");
 
     expect(cancelMock).not.toHaveBeenCalled();
-    expect(host.textContent).toContain("Se liberará su cupo");
-    expect(buttons(host)).toEqual(["Sí, cancelar mi inscripción", "No, conservarla"]);
+    expect(host.textContent).toContain("Tu entrada queda libre para otra persona");
+    expect(buttons(host)).toEqual(["Sí, cancelar mi entrada", "No, conservarla"]);
+  });
+
+  it("moves the focus to the safe answer when it asks, and back to its button when the ticket is kept", async () => {
+    const host = await open_();
+
+    await press(host, "Ya no puedo ir");
+    expect(document.activeElement?.textContent).toBe("No, conservarla");
+
+    await press(host, "No, conservarla");
+    expect(document.activeElement?.textContent).toBe("Ya no puedo ir");
   });
 
   it("keeping it goes back to the first state without calling the server", async () => {
     const host = await open_();
 
-    await press(host, "Cancelar mi inscripción");
+    await press(host, "Ya no puedo ir");
     await press(host, "No, conservarla");
 
-    expect(buttons(host)).toEqual(["Cancelar mi inscripción"]);
+    expect(buttons(host)).toEqual(["Ya no puedo ir"]);
     expect(cancelMock).not.toHaveBeenCalled();
   });
 
@@ -60,32 +70,32 @@ describe("the student's own cancel control", () => {
     cancelMock.mockResolvedValue({ success: true });
     const host = await open_();
 
-    await press(host, "Cancelar mi inscripción");
-    await press(host, "Sí, cancelar mi inscripción");
+    await press(host, "Ya no puedo ir");
+    await press(host, "Sí, cancelar mi entrada");
 
     expect(cancelMock).toHaveBeenCalledExactlyOnceWith("taller-docker");
     expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 
   it("shows the refusal and goes back to the first state so it can be tried again", async () => {
-    cancelMock.mockResolvedValue({ error: "Las inscripciones de este evento ya cerraron, así que ya no se puede cancelar desde aquí. Si no podrá asistir, escriba a la directiva de ASO." });
+    cancelMock.mockResolvedValue({ error: "Las inscripciones de este evento ya cerraron, así que ya no se puede cancelar desde aquí. Si no puedes asistir, escribe a la directiva de ASO." });
     const host = await open_();
 
-    await press(host, "Cancelar mi inscripción");
-    await press(host, "Sí, cancelar mi inscripción");
+    await press(host, "Ya no puedo ir");
+    await press(host, "Sí, cancelar mi entrada");
 
     expect(host.querySelector('[role="alert"]')?.textContent).toContain("directiva de ASO");
-    expect(buttons(host)).toEqual(["Cancelar mi inscripción"]);
+    expect(buttons(host)).toEqual(["Ya no puedo ir"]);
   });
 
   it("when the session is gone, says so in registration words and offers the sign-in that returns to this event page", async () => {
     cancelMock.mockResolvedValue(CANCELLATION_SESSION_EXPIRED_RESULT);
     const host = await open_();
 
-    await press(host, "Cancelar mi inscripción");
-    await press(host, "Sí, cancelar mi inscripción");
+    await press(host, "Ya no puedo ir");
+    await press(host, "Sí, cancelar mi entrada");
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para cancelar su inscripción.");
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para cancelar tu entrada.");
     expect(host.textContent).not.toMatch(/foro/i);
     expect(host.querySelector<HTMLAnchorElement>("a.google-button")?.getAttribute("href")).toBe(SIGN_IN);
   });
@@ -94,8 +104,8 @@ describe("the student's own cancel control", () => {
     cancelMock.mockResolvedValue(CANCELLATION_SESSION_EXPIRED_RESULT);
     const host = await open_(null);
 
-    await press(host, "Cancelar mi inscripción");
-    await press(host, "Sí, cancelar mi inscripción");
+    await press(host, "Ya no puedo ir");
+    await press(host, "Sí, cancelar mi entrada");
 
     expect(host.querySelector('[role="alert"]')).not.toBeNull();
     expect(host.querySelector("a")).toBeNull();

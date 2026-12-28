@@ -76,7 +76,7 @@ describe("registerForEvent", () => {
     await registration.registerForEvent("taller-de-git");
     const [first] = stored();
 
-    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Ya está inscrito en este evento." });
+    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Ya tienes tu entrada para esta actividad." });
     expect(stored()).toEqual([first]);
   });
 
@@ -86,7 +86,7 @@ describe("registerForEvent", () => {
 
     testEventRegistration.registrations.clear();
     await signIn({ id: "m2", email: "ana@gmail.com", googleSub: "sub-2" });
-    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec." });
+    expect(await registration.registerForEvent("taller-de-git")).toEqual({ error: "Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec." });
     expect(stored()).toHaveLength(0);
   });
 
@@ -97,7 +97,7 @@ describe("registerForEvent", () => {
     await signIn({ id: "m2", email: "ana@gmail.com", googleSub: "sub-2" });
     const refused = await registration.registerForEvent("taller-de-git");
 
-    expect(expired).toEqual({ error: "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para reservar su cupo.", sessionExpired: true });
+    expect(expired).toEqual({ error: "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para conseguir tu entrada.", sessionExpired: true });
 
     for (const result of [expired, refused]) {
       expect(result.error).not.toMatch(/foro/i);
@@ -115,10 +115,10 @@ describe("registerForEvent", () => {
     await registration.registerForEvent("lleno");
     await signIn({ id: "m3", email: "eva@unl.edu.ec", googleSub: "sub-m3" });
 
-    expect(await registration.registerForEvent("lleno")).toEqual({ error: "Ya no quedan cupos para este evento." });
-    expect(await registration.registerForEvent("cerrado")).toEqual({ error: "Las inscripciones de este evento ya cerraron." });
-    expect(await registration.registerForEvent("formulario")).toEqual({ error: "Este evento no admite inscripción con cuenta UNL." });
-    expect(await registration.registerForEvent("nada")).toEqual({ error: "No se encontró el evento." });
+    expect(await registration.registerForEvent("lleno")).toEqual({ error: "Ya no quedan cupos para esta actividad." });
+    expect(await registration.registerForEvent("cerrado")).toEqual({ error: "Las inscripciones de esta actividad ya cerraron." });
+    expect(await registration.registerForEvent("formulario")).toEqual({ error: "Esta actividad no admite inscripción con cuenta UNL." });
+    expect(await registration.registerForEvent("nada")).toEqual({ error: "No encontramos esa actividad." });
     expect(stored()).toHaveLength(1);
   });
 });

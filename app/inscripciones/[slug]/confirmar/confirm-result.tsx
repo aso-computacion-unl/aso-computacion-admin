@@ -1,31 +1,41 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 
+import { Button } from "@/components/ui/button";
 import type { ConfirmMessage } from "@/interface/event-registration/confirm-registration";
 
-import { ArrowGlyph, CalendarLink, CheckMark } from "../../_components/ticket-parts";
+import { OwnedTicket, Sheet } from "../../_components/ticket-parts";
 
-/** What happened to the confirmation, in the tear-off: the reserved seat with its calendar, or why not and where to go next. */
-export function ConfirmResult({ message, calendarHref, formHref, boxRef }: { message: ConfirmMessage; calendarHref: string | null; formHref: string; boxRef?: Ref<HTMLDivElement> }) {
+interface ConfirmResultProps {
+  message: ConfirmMessage;
+  formHref: string;
+  /** The ticket and its calendar, once there is one. */
+  ticket?: { calendarHref: string | null; pass: ReactNode };
+  boxRef?: Ref<HTMLDivElement>;
+}
+
+/** What happened to the confirmation: the ticket, or why there is none and where to go next. */
+export function ConfirmResult({ message, formHref, ticket, boxRef }: ConfirmResultProps) {
+  if (message.reserved && ticket) {
+    return (
+      <OwnedTicket title={message.title} calendarHref={ticket.calendarHref} pass={ticket.pass} boxRef={boxRef}>
+        <p>{message.detail}</p>
+      </OwnedTicket>
+    );
+  }
+
   return (
-    <div ref={boxRef} role="status" tabIndex={-1} className="stub-done">
-      {message.reserved ? <CheckMark /> : null}
-      <div>
-        <h2 className="stub-title">{message.title}</h2>
-        <p className="stub-text">{message.detail}</p>
-      </div>
-      {message.reserved && calendarHref ? (
-        <div className="stub-actions">
-          <CalendarLink href={calendarHref} />
-        </div>
-      ) : null}
-      {message.backToForm ? (
-        <div className="stub-actions">
-          <a href={formHref} className="ticket-cta">
-            Volver al formulario
-            <ArrowGlyph />
-          </a>
-        </div>
-      ) : null}
-    </div>
+    <Sheet
+      title={`${message.title}.`}
+      boxRef={boxRef}
+      actions={
+        message.backToForm ? (
+          <Button asChild>
+            <a href={formHref}>Volver a la actividad</a>
+          </Button>
+        ) : null
+      }
+    >
+      <p>{message.detail}</p>
+    </Sheet>
   );
 }

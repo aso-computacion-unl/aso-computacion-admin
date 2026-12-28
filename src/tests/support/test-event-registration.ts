@@ -1,5 +1,6 @@
 import { buildEventRegistrationServices } from "@/application";
 import { Event, type CreateEventInput } from "@/domain/event";
+import { InMemoryEventPhotoRepository } from "@/tests/fakes/in-memory-event-photo.repository";
 import { InMemoryEventRegistrationRepository } from "@/tests/fakes/in-memory-event-registration.repository";
 import { InMemoryEventRepository } from "@/tests/fakes/in-memory-event.repository";
 
@@ -7,6 +8,7 @@ import { FORUM_TEST_DOMAIN, testForum } from "./test-forum";
 
 const events = new InMemoryEventRepository();
 const registrations = new InMemoryEventRegistrationRepository(events);
+const photos = new InMemoryEventPhotoRepository();
 
 /**
  * The event registration services every unit test sees instead of the Prisma-backed container (installed for
@@ -16,7 +18,8 @@ const registrations = new InMemoryEventRegistrationRepository(events);
 export const testEventRegistration = {
   events,
   registrations,
-  services: buildEventRegistrationServices({ events, registrations, members: testForum.members }, { allowedDomain: FORUM_TEST_DOMAIN }),
+  photos,
+  services: buildEventRegistrationServices({ events, registrations, members: testForum.members, photos }, { allowedDomain: FORUM_TEST_DOMAIN }),
 };
 
 export function resetTestEventRegistration(): void {

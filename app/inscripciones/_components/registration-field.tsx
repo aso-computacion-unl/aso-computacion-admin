@@ -1,25 +1,19 @@
 import type { ReactNode } from "react";
 
 import { Icon } from "@/components/icons";
+import { Label } from "@/components/ui/label";
 
-/** A labelled control of the pass's tear-off with its hint and error wired together, so a screen reader reads them as one field. */
-export function RegistrationField({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: (describedBy: string | undefined) => ReactNode }) {
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
-
+/** A labelled control of the form with its error wired to it, so a screen reader reads them as one field. */
+export function RegistrationField({ id, label, error, children }: { id: string; label: string; error?: string; children: (describedBy: string | undefined) => ReactNode }) {
   return (
-    <div className="stub-field">
-      <label htmlFor={id} className="ticket-label">
+    <div className="grid min-w-0 content-start gap-1.5">
+      <Label htmlFor={id} className="text-base">
         {label}
-      </label>
-      {children(describedBy)}
-      {hint ? (
-        <small id={`${id}-hint`} className="stub-note">
-          {hint}
-        </small>
-      ) : null}
+      </Label>
+      {children(error && `${id}-error`)}
       {error ? (
-        <small id={`${id}-error`} role="alert" className="ticket-error">
-          <Icon name="alert" className="size-3.5" />
+        <small id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-[0.9375rem] font-semibold text-danger">
+          <Icon name="alert" className="mt-0.5 size-4.5" />
           {error}
         </small>
       ) : null}

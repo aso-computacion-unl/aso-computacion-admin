@@ -20,7 +20,7 @@ import { click, mount, settle, unmountAll } from "@/tests/support/dom";
 
 const member = { name: "María Cuenca", email: "maria.cuenca@unl.edu.ec" };
 const SIGN_IN = `/foro/auth/google/start?next=${encodeURIComponent("/inscripciones")}`;
-const NOTICE = "Su sesión sigue abierta 30 días en este navegador. En una computadora compartida, ciérrela al terminar.";
+const NOTICE = "Tu sesión sigue abierta 30 días en este navegador. En una computadora compartida, ciérrala al terminar.";
 
 const enter = (host: HTMLElement) => [...host.querySelectorAll("a")].find((link) => link.getAttribute("href")?.startsWith("/foro/auth/google/start"));
 
@@ -34,13 +34,12 @@ afterEach(async () => {
 });
 
 describe("S1: the header of the list offers an optional UNL access to a visitor", () => {
-  it("starts the forum's Google sign-in and comes back to the list, with the Google mark and the address it takes", async () => {
+  it("starts the forum's Google sign-in and comes back to the list, and says which address it takes", async () => {
     const host = await mount(createElement(RegistrationHeaderAccess, { member: null, loginAvailable: true }));
     const link = enter(host)!;
 
     expect(link.getAttribute("href")).toBe(SIGN_IN);
-    expect(link.textContent?.replace(/\s+/g, " ").trim()).toBe("Entrar @unl.edu.ec");
-    expect(link.querySelector("svg")).not.toBeNull();
+    expect(link.textContent?.replace(/\s+/g, " ").trim()).toBe("Entrar con tu correo @unl.edu.ec");
   });
 
   it("is not offered when the sign-in is not configured on this server", async () => {
@@ -59,6 +58,14 @@ describe("S1: the header of the list offers an optional UNL access to a visitor"
 });
 
 describe("S2: a signed-in student sees who they are, with a menu", () => {
+  it("keeps the account on an event's page too", async () => {
+    pathnameMock.mockReturnValue("/inscripciones/taller-docker");
+
+    const host = await mount(createElement(RegistrationHeaderAccess, { member, loginAvailable: true }));
+
+    expect(host.querySelector("button[aria-expanded]")?.textContent).toContain("María Cuenca");
+  });
+
   it("names them on the account button and puts the name, the email, how long the session lasts and the sign-out in its menu", async () => {
     const host = await mount(createElement(RegistrationHeaderAccess, { member, loginAvailable: true }));
     const trigger = host.querySelector<HTMLButtonElement>("button[aria-expanded]")!;

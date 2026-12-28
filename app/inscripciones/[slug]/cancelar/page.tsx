@@ -6,8 +6,7 @@ import { RegistrationConfirmSecretError } from "@/infrastructure/registration/re
 import { cancelOutcomeMessage } from "@/interface/event-registration/cancel-registration";
 import { getCancelRegistrationPage } from "@/interface/event-registration/cancel-registration-read";
 
-import { NotFoundState } from "../../../_components/not-found-state";
-import { EventTicket } from "../event-ticket";
+import { OtherActivities, Sheet } from "../../_components/ticket-parts";
 import { CancelRegistration } from "./cancel-registration";
 import { CancelResult } from "./cancel-result";
 
@@ -42,9 +41,9 @@ export default async function CancelRegistrationPage({ params, searchParams }: {
     const gone = cancelOutcomeMessage({ kind: "not_found" });
 
     return (
-      <NotFoundState title={gone.title} href="/inscripciones" actionLabel="Ver las inscripciones abiertas">
-        {gone.detail}
-      </NotFoundState>
+      <Sheet title={`${gone.title}.`} actions={<OtherActivities />}>
+        <p>{gone.detail}</p>
+      </Sheet>
     );
   }
 
@@ -58,9 +57,5 @@ export default async function CancelRegistrationPage({ params, searchParams }: {
           ? cancelOutcomeMessage({ kind: "closed" })
           : null;
 
-  return (
-    <EventTicket event={page.event} mode={page.mode} registration={page.registration ?? undefined}>
-      {message ? <CancelResult message={message} eventHref={eventHref} /> : <CancelRegistration slug={slug} token={value!} eventHref={eventHref} />}
-    </EventTicket>
-  );
+  return message ? <CancelResult message={message} eventHref={eventHref} /> : <CancelRegistration slug={slug} token={value!} title={page.event.title} eventHref={eventHref} />;
 }

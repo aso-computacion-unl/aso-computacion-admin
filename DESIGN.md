@@ -6,8 +6,7 @@ of `app/globals.css`. When this file and the code disagree, fix one of them in t
 
 ## The idea
 
-The isotype of the ASO is a piece of code: `[ >_ ]`. The brackets hold the active thing: the activity you sign up for,
-your confirmed place, the way in. Around them everything is plain: flat grounds, big words, ruled rows.
+The isotype of the ASO is a piece of code: `[ >_ ]`. The brackets hold the active thing: the way in. Around them everything is plain: flat grounds, big words, ruled rows.
 
 - **Public side** (`/inscripciones`, `/foro`, `/login`, invitation, offline page): the landing's voice. Big display titles,
   whole blue bands, one gold thing to do.
@@ -86,10 +85,23 @@ the line from `app/globals.css` when its last use goes.
 - One pair per page, around the active thing. If the page reads the same without them, it goes without them.
 - They never stretch, turn or cross a word: they slide apart as the content grows.
 - They are hidden from assistive technology, so what they say must also be in the text.
-- Today they hold the login. The sign-up and the confirmed place are next.
+- Today they hold the login. The sign-ups do not use them.
 
 The marks are the official files of `components/brand/`, never redrawn or recoloured, through `BrandLogo` and
 `BrandIsotype` (`app/_components/brand-mark.tsx`); `onBlue` takes the white isotype.
+
+## The sign-ups
+
+`/inscripciones` works like getting a ticket, and follows the clickable prototype of the landing repository
+(`design/sistema/app/`). Its styles are `app/inscripciones/inscripciones.css`, on the roles of `app/globals.css`.
+
+- Sky ground (`wash`), white sheets without outlines, one solid blue thing to do. The event's page is on paper with its
+  ticket office on sky. A ticket is a photo, a big date and a stub on `data-ground="blue"` with the two bites cut out.
+- The list is the landing's: date, name, day and seats, way in. The photo of the row under the pointer stands beside it from
+  1101 px up. What is full or closed goes last, in small rows.
+- One `h1` says what the page is: "¿A cuál vienes?", "Hola, María.", the event, "Ya tienes tu entrada.".
+- Words: `actividad`, `entrada`, `cupo`; the person is `tú`. "Conseguir entrada" is the way in everywhere.
+- A ticket just got slides in and takes the focus; with reduced motion it is simply there.
 
 ## Primitives
 

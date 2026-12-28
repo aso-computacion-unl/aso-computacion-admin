@@ -16,7 +16,7 @@ const SIGN_IN = "/foro/auth/google/start?next=%2Finscripciones%2Ftaller-docker";
 
 const open_ = (signInHref: string | null = SIGN_IN) => mount(createElement(RegisterButton, { slug: "taller-docker", signInHref }));
 const reserve = async (host: HTMLElement) => {
-  await click(host.querySelector<HTMLButtonElement>("button.ticket-cta")!);
+  await click(host.querySelector<HTMLButtonElement>("button")!);
   await settle();
 };
 
@@ -45,7 +45,7 @@ describe("the reserve button (D5: registration wording, a way back to this event
 
     await reserve(host);
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para reservar su cupo.");
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe("Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para conseguir tu entrada.");
     expect(host.textContent).not.toMatch(/foro/i);
     expect(host.querySelector<HTMLAnchorElement>("a.google-button")?.getAttribute("href")).toBe(SIGN_IN);
     expect(host.querySelector("a.google-button")?.textContent).toContain("Entrar con Google");
@@ -62,12 +62,12 @@ describe("the reserve button (D5: registration wording, a way back to this event
   });
 
   it("a refused account gets its own message and no sign-in: signing in again would not help", async () => {
-    registerMock.mockResolvedValue({ error: "Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec." });
+    registerMock.mockResolvedValue({ error: "Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec." });
     const host = await open_();
 
     await reserve(host);
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Su cuenta no puede reservar cupos.");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Tu cuenta no puede conseguir entradas.");
     expect(host.querySelector("a")).toBeNull();
   });
 

@@ -39,7 +39,8 @@ describe("EventRegistrationPrismaRepository (integration)", () => {
     sequence += 1;
 
     return {
-      id: `r-${sequence}`,
+      // Padded: rows stored at the same instant are read by id, and as text "r-10" comes before "r-9".
+      id: `r-${String(sequence).padStart(4, "0")}`,
       eventId,
       mode: "open",
       name: `Persona ${sequence}`,
@@ -77,7 +78,7 @@ describe("EventRegistrationPrismaRepository (integration)", () => {
 
     expect((await registrations.list(event.id)).map((row) => row.name)).toEqual(["Ana", "Luis"]);
     expect(await registrations.count(event.id)).toBe(2);
-    expect(await registrations.exists(event.id, first.email)).toBe(true);
+    expect(await registrations.listOwn(first.email, [event.id])).toHaveLength(1);
   });
 
   it("counts the registrations of many events in one call, leaving out the events nobody joined", async () => {
@@ -91,6 +92,25 @@ describe("EventRegistrationPrismaRepository (integration)", () => {
 
     expect(await registrations.countByEvents([busy.id, quiet.id])).toEqual(new Map([[busy.id, 2]]));
     expect(await registrations.countByEvents([])).toEqual(new Map());
+  });
+
+  it("lists the registrations of one email among several events: confirmed only, never pending, cancelled or another person's, and nothing for no events", async () => {
+    const email = "ana@unl.edu.ec";
+    const [confirmed, pending, cancelled, theirs, notAsked] = [await addEvent({ title: "Confirmado" }), await addEvent({ title: "Pendiente" }), await addEvent({ title: "Cancelado" }), await addEvent({ title: "De otra persona" }), await addEvent({ title: "No preguntado" })];
+
+    await registrations.register(person(confirmed.id, { email, name: "Ana Pérez" }), NOW);
+    await registrations.register(person(confirmed.id), NOW);
+    await registrations.register(pendingPerson(pending.id, { email }), NOW);
+    await registrations.register(person(cancelled.id, { email }), NOW);
+    await registrations.cancel(cancelled.id, { email }, NOW);
+    await registrations.register(person(theirs.id), NOW);
+    await registrations.register(person(notAsked.id, { email }), NOW);
+
+    expect(await registrations.listOwn(email, [confirmed.id, pending.id, cancelled.id, theirs.id])).toEqual([{ eventId: confirmed.id, name: "Ana Pérez" }]);
+
+    // Postgres refuses a NUL in a text, so a query with this email fails: with no events to ask about, none is sent.
+    await expect(registrations.listOwn("\u0000", [confirmed.id])).rejects.toThrow();
+    expect(await registrations.listOwn("\u0000", [])).toEqual([]);
   });
 
   it("gives the last seat to exactly one of many people who ask at the same moment", async () => {
@@ -164,8 +184,8 @@ describe("EventRegistrationPrismaRepository (integration)", () => {
       expect(await registrations.count(event.id)).toBe(1);
       expect(await registrations.count(quiet.id)).toBe(0);
       expect(await registrations.countByEvents([event.id, quiet.id])).toEqual(new Map([[event.id, 1]]));
-      expect(await registrations.exists(event.id, confirmed.email)).toBe(true);
-      expect(await registrations.exists(event.id, pending.email)).toBe(false);
+      expect(await registrations.listOwn(confirmed.email, [event.id])).toHaveLength(1);
+      expect(await registrations.listOwn(pending.email, [event.id])).toEqual([]);
       expect((await registrations.list(event.id)).map((row) => row.name)).toEqual(["Confirmada"]);
       expect(await registrations.list(quiet.id)).toEqual([]);
     });
@@ -298,7 +318,7 @@ describe("EventRegistrationPrismaRepository (integration)", () => {
 
       expect(outcome).toMatchObject({ status: "confirmed", registration: { id: pending.id, name: "Ana", confirmedAt: CONFIRMED_AT, createdAt: NOW } });
       expect(await registrations.count(event.id)).toBe(1);
-      expect(await registrations.exists(event.id, pending.email)).toBe(true);
+      expect(await registrations.listOwn(pending.email, [event.id])).toHaveLength(1);
       expect((await registrations.list(event.id)).map((row) => row.id)).toEqual([pending.id]);
     });
 

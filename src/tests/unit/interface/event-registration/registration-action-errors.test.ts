@@ -14,11 +14,11 @@ describe("mapRegistrationActionError (D5: registration wording, never the forum'
   });
 
   it.each([new ForumMemberSuspendedError(), new ForbiddenError()])("tells a refused account (%s) it cannot reserve, and to use the institutional account", (error) => {
-    expect(mapRegistrationActionError(error)).toEqual({ error: "Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec." });
+    expect(mapRegistrationActionError(error)).toEqual({ error: "Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec." });
   });
 
   it("tells a missing record as the event's, not the forum post's", () => {
-    expect(mapRegistrationActionError(new NotFoundError("event"))).toEqual({ error: "No se encontró el evento." });
+    expect(mapRegistrationActionError(new NotFoundError("event"))).toEqual({ error: "No encontramos esa actividad." });
   });
 
   it("never says foro in anything it answers on its own", () => {
@@ -37,15 +37,15 @@ describe("mapRegistrationActionError (D5: registration wording, never the forum'
 describe("mapCancellationActionError (D7: the same words, about cancelling)", () => {
   it("tells a gone session as the cancellation's, flagged so the screen can offer the sign-in", () => {
     expect(mapCancellationActionError(new ForumUnauthorizedError())).toBe(CANCELLATION_SESSION_EXPIRED_RESULT);
-    expect(CANCELLATION_SESSION_EXPIRED_RESULT).toEqual({ error: "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para cancelar su inscripción.", sessionExpired: true });
+    expect(CANCELLATION_SESSION_EXPIRED_RESULT).toEqual({ error: "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para cancelar tu entrada.", sessionExpired: true });
   });
 
   it.each([new ForumMemberSuspendedError(), new ForbiddenError()])("tells a refused account (%s) it cannot cancel, not that it cannot reserve", (error) => {
-    expect(mapCancellationActionError(error)).toEqual({ error: "Su cuenta no puede cancelar cupos. Use su cuenta institucional @unl.edu.ec." });
+    expect(mapCancellationActionError(error)).toEqual({ error: "Tu cuenta no puede cancelar entradas. Usa tu cuenta institucional @unl.edu.ec." });
   });
 
   it("tells a missing record as the event's and never says foro", () => {
-    expect(mapCancellationActionError(new NotFoundError("event"))).toEqual({ error: "No se encontró el evento." });
+    expect(mapCancellationActionError(new NotFoundError("event"))).toEqual({ error: "No encontramos esa actividad." });
 
     for (const error of [new ForumUnauthorizedError(), new ForumMemberSuspendedError(), new ForbiddenError(), new NotFoundError("x")]) {
       expect(mapCancellationActionError(error).error).not.toMatch(/foro/i);

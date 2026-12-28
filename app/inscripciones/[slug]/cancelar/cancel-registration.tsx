@@ -3,16 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { Icon } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { cancelOutcomeMessage, submitCancellation, type CancelMessage } from "@/interface/event-registration/cancel-registration";
 
-import { ArrowGlyph, StubHead } from "../../_components/ticket-parts";
+import { Problem, Sheet } from "../../_components/ticket-parts";
 import { CancelResult } from "./cancel-result";
 
 interface CancelRegistrationProps {
   slug: string;
   /** The signed token of the email link; the server checks it again on POST. */
   token: string;
+  title: string;
   /** The event's registration page, where the person can look again or register anew. */
   eventHref: string;
 }
@@ -22,7 +23,7 @@ interface CancelRegistrationProps {
  * the registration is only deleted when the person presses this, with a POST. The answer replaces the button, unless it
  * is a failure worth trying again.
  */
-export function CancelRegistration({ slug, token, eventHref }: CancelRegistrationProps) {
+export function CancelRegistration({ slug, token, title, eventHref }: CancelRegistrationProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<CancelMessage | null>(null);
@@ -47,7 +48,7 @@ export function CancelRegistration({ slug, token, eventHref }: CancelRegistratio
     setPending(false);
     setMessage(cancelOutcomeMessage(outcome));
 
-    // The seats on the ticket behind change when the seat is freed.
+    // The seats of the pages behind change when the seat is freed.
     if (outcome.kind === "cancelled") router.refresh();
   }
 
@@ -56,26 +57,25 @@ export function CancelRegistration({ slug, token, eventHref }: CancelRegistratio
   }
 
   return (
-    <div className="stub-row">
-      <StubHead strong="Cancelar" light="inscripción" />
-      <div>
-        <p className="stub-line">¿Ya no puede asistir?</p>
-        <p className="stub-text">Al cancelar se libera su cupo y se borran sus datos de este evento.</p>
-        {message ? (
-          <div role="alert" className="stub-alert">
-            <Icon name="alert" className="size-4" />
-            <p>
-              <strong>{message.title}.</strong> {message.detail}
-            </p>
-          </div>
-        ) : null}
-      </div>
-      <div className="stub-actions">
-        <button type="button" className="ticket-cta" aria-disabled={pending || undefined} onClick={pending ? undefined : cancel}>
-          {pending ? "Cancelando…" : "Cancelar mi inscripción"}
-          {pending ? null : <ArrowGlyph />}
-        </button>
-      </div>
-    </div>
+    <Sheet
+      title="¿Ya no puedes venir?"
+      actions={
+        <>
+          <Button variant="danger" aria-disabled={pending || undefined} onClick={pending ? undefined : cancel}>
+            {pending ? "Cancelando…" : "Sí, cancelar mi entrada"}
+          </Button>
+          <Button asChild variant="line">
+            <a href={eventHref}>No, conservarla</a>
+          </Button>
+        </>
+      }
+    >
+      <p>Cancela y tu entrada para «{title}» queda para otra persona. Borramos tus datos de esta actividad.</p>
+      {message ? (
+        <Problem>
+          <b>{message.title}.</b> {message.detail}
+        </Problem>
+      ) : null}
+    </Sheet>
   );
 }

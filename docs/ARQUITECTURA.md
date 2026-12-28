@@ -451,14 +451,14 @@ sequenceDiagram
     Mail-->>P: email with confirm link, 48 h, and cancel link, 1 year
     Reg-->>Page: 201, check your email
     P->>Page: open /inscripciones/slug/confirmar?token=...
-    Page-->>P: event and the Confirmar mi cupo button, never confirms on GET
+    Page-->>P: event and the Confirmar mi entrada button, never confirms on GET
     P->>Conf: token
     Conf->>DB: lock the event row, check nonce and 48 h, seats, deadline
     alt seat free and open
         DB-->>Conf: confirmed
-        Conf-->>P: Listo, su cupo está reservado, with the .ics
+        Conf-->>P: Ya tienes tu entrada, with the .ics
     else full or closed
-        Conf-->>P: Cupos agotados or Las inscripciones cerraron, row stays pending
+        Conf-->>P: Entradas agotadas or Las inscripciones cerraron, row stays pending
     else expired or not the latest link
         Conf-->>P: Este enlace venció or Este enlace no sirve
     end
@@ -479,14 +479,14 @@ sequenceDiagram
 
     S->>Page: open the event page
     alt not signed in
-        Page-->>S: Entrar con Google
+        Page-->>S: Continuar con Google
         S->>G: /foro/auth/google/start?next=/inscripciones/slug
         G-->>S: forum_sid cookie, back to the event page
     end
-    S->>Act: Reservar mi cupo, no form data
+    S->>Act: Conseguir entrada, no form data
     Act->>Act: requireForumMember, email domain checked again
     Act->>DB: lock the event row, registrationRefusal, insert confirmed
-    Act-->>S: Usted ya está inscrito, .ics and Cancelar mi inscripción
+    Act-->>S: Ya tienes tu entrada, .ics and Ya no puedo ir
 ```
 
 Sources: `src/interface/forum/event-registration.ts`, `src/interface/forum/forum-google-login.ts`, `src/interface/forum/forum-return-path.ts`.

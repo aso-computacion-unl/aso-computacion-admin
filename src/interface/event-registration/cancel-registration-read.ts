@@ -35,7 +35,7 @@ export async function getCancelRegistrationPage(slug: string, now: Date = new Da
     return { eventId: event.id, closed, event: status.event, mode: status.mode, registration: status };
   }
 
-  const { slug: eventSlug, title, description, date, datePrecision, hora, lugar } = event;
+  const { slug: eventSlug, title, description, date, datePrecision, hora, lugar, para, highlights } = event;
 
-  return { eventId: event.id, closed, event: { slug: eventSlug, title, description, date, datePrecision, hora, lugar }, mode: "none", registration: null };
+  return { eventId: event.id, closed, event: { slug: eventSlug, title, description, date, datePrecision, hora, lugar, para, highlights }, mode: "none", registration: null };
 }

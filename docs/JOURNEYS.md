@@ -121,41 +121,42 @@ Conventions:
 
 ## Registrations
 
-A published event has one registration mode: `none`, `unl` (students, with their UNL Google account, which is the forum's sign-in under the hood) or `open` (anyone, email confirmed). Registrations are a section of their own, apart from the forum (D8): a public list at `/inscripciones` and one page per event at `/inscripciones/<slug>`, both under the same top bar ("Inscripciones", whose brand leads to the list; no "Foro" anywhere). Unknown, unpublished or trashed events → 404. Every screen of this section says "Inscripciones", never "foro".
+A published event has one registration mode: `none`, `unl` (students, with their UNL Google account, which is the forum's sign-in under the hood) or `open` (anyone, email confirmed). Registrations are a section of their own, apart from the forum (D8): a public list at `/inscripciones` and one page per event at `/inscripciones/<slug>`, both under the same top bar ("Inscripciones", whose brand leads to the list; no "Foro" anywhere). Unknown, unpublished or trashed events → 404. No screen of this section speaks of the forum; the list ends with one link to it, "Proponer una actividad".
 
 ### R1. Someone opens an event without registration
 
-- **Mode**: `none`. **Sees**: under the registrations' bar, the ticket, "Pase libre — No necesita inscribirse: solo llegue.", and the `.ics` only when the event has an exact day that has not passed.
+- **Mode**: `none`. **Sees**: under the registrations' bar, the ticket, "Solo llega." / "Entrada libre: esta actividad no pide inscripción.", and the `.ics` ("Agregar a mi calendario") only when the event has an exact day that has not passed.
 
 ### R2. A student registers for a UNL event
 
 - **Mode**: `unl`. **Entry**: `/inscripciones/<slug>` (from the list, R3, or a shared link).
-- **Signed out**: "Entre con su correo @unl.edu.ec para reservar su cupo." and "Entrar con Google" (→ F3 with `next=/inscripciones/<slug>`, back to the page). After a failed sign-in the page shows the reason above the button, in registration words ("El acceso no está disponible ahora…", "No se pudo completar el acceso con Google…", "Esa cuenta no puede entrar. Use su correo institucional @unl.edu.ec.", "No pudimos verificar su cuenta con Google…"), and the button reads "Intentar de nuevo".
-- **Google login not configured** (S8): instead of the sign-in, "La inscripción con cuenta UNL no está disponible en este momento. Inténtelo de nuevo más tarde." (a full or closed event still says so first; someone already signed in can still reserve).
-- **Signed in**: "Se reservará a nombre de <nombre>" and "Reservar mi cupo". No form: name and email come from the forum account. The seat is taken at once.
-- **Expected**: "Usted ya está inscrito en este evento." and the `.ics`, plus a line on whether a reminder will be emailed and, while registration is open, «Cancelar mi inscripción» (R11, D7).
+- **Signed out**: what one gets ("1 entrada", "Gratis", the seats, the deadline) and "Continuar con Google", "Con tu correo @unl.edu.ec." (→ F3 with `next=/inscripciones/<slug>`, back to the page). After a failed sign-in the page shows the reason above the button, in registration words ("El acceso no está disponible ahora…", "No se pudo completar el acceso con Google…", "Esa cuenta no puede entrar. Usa tu correo institucional @unl.edu.ec.", "No pudimos verificar tu cuenta con Google…"), and the button reads "Intentar de nuevo".
+- **Google login not configured** (S8): instead of the sign-in, "La inscripción con cuenta UNL no está disponible en este momento. Inténtalo de nuevo más tarde." (a full or closed event still says so first; someone already signed in can still reserve).
+- **Signed in**: "Conseguir entrada" and "A nombre de <nombre>, <correo>", with "Cambiar" (another account). No form: name and email come from the forum account, and nothing else is stored or shown (no career, no cycle). The seat is taken at once.
+- **Expected**: the ticket takes the place of the page, "Ya tienes tu entrada.", with the person's name and the `.ics`, a line on whether a reminder will be emailed and, until registration closes, «Ya no puedo ir» (R11, D7). A signed-in member who registered with the open form sees the same.
 - **Errors**:
 
 | Case | Message |
 | --- | --- |
-| Already registered | "Ya está inscrito en este evento." |
-| Full | "Ya no quedan cupos para este evento." |
-| Closed (checked before full) | "Las inscripciones de este evento ya cerraron." |
-| Mode changed meanwhile | "Este evento no admite inscripción con cuenta UNL." |
-| Event gone | "No se encontró el evento." |
-| Session expired (D5) | "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para reservar su cupo." and, where the login works, an "Entrar con Google" button that returns to this same event page |
-| Account not allowed or suspended (D5) | "Su cuenta no puede reservar cupos. Use su cuenta institucional @unl.edu.ec." |
+| Already registered | "Ya tienes tu entrada para esta actividad." |
+| Full | "Ya no quedan cupos para esta actividad." |
+| Closed (checked before full) | "Las inscripciones de esta actividad ya cerraron." |
+| Mode changed meanwhile | "Esta actividad no admite inscripción con cuenta UNL." |
+| Event gone | "No encontramos esa actividad." |
+| Session expired (D5) | "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para conseguir tu entrada." and, where the login works, an "Entrar con Google" button that returns to this same event page |
+| Account not allowed or suspended (D5) | "Tu cuenta no puede conseguir entradas. Usa tu cuenta institucional @unl.edu.ec." |
 | Unexpected | "Ocurrió un error inesperado. Intente nuevamente." |
 
-- A full or closed event shows its message instead of the button, before anyone tries.
+- A full or closed event says "Entradas agotadas." or "Las inscripciones cerraron." instead of the button, before anyone tries, with a way to the other activities.
 
 ### R3. Someone finds the events they can register for
 
-- **Entry**: `/inscripciones`, public: no sign-in, no session read (D8). The landing and the old forum address link to it.
-- **Sees**: under the registrations' bar, "Inscripciones" and one card per event that takes a registration **right now**, UNL and open form alike: the date on a stub, the title, "Con cuenta UNL" or "Abierta al público", date, hour and place, a two-line description, and the live seats ("Quedan N cupos", "Queda 1 cupo", "Sin límite de cupos"). The kicker counts them ("3 eventos con inscripción abierta").
-- **Order**: soonest first, events without a date last, the title breaking ties. A card leads to `/inscripciones/<slug>`; the card is a link, the title is its heading.
-- **Left out**: events that are closed (deadline or day passed), full, free entry (`none`), drafts, scheduled or withdrawn.
-- **Empty**: "No hay inscripciones abiertas." / "Cuando la directiva abra una, la verá aquí." and the kicker "Sin inscripciones abiertas".
+- **Entry**: `/inscripciones`, public: no sign-in needed (D8). The landing and the old forum address link to it.
+- **Sees**: "¿A cuál vienes?" and one row per upcoming event, UNL and open form alike, and the dated ones that take no registration: the date, the name, the day and hour, the live seats ("Quedan N cupos", "Queda 1 cupo", "Sin límite de cupos", "Entrada libre") and the way in ("Conseguir entrada", or "Ver detalles" for free entry). The whole row leads to `/inscripciones/<slug>`.
+- **Order**: soonest first, events without a date last, the title breaking ties. Then, apart, "Entradas agotadas o cerradas": the upcoming ones that are full ("Se llenó") or closed by their deadline ("Inscripciones cerradas").
+- **Signed in**: "Hola, <nombre>." and that person's own active registrations first: the nearest as a large ticket ("Faltan N días", the `.ics`, "Ver mi entrada"), the rest under "También tienes"; those events leave the list below ("¿A cuál más vienes?"), and the ones already over close the page under "Anteriores" until R7 deletes them. The person is the one of the verified session, never a parameter.
+- **Left out**: events that are over, drafts, scheduled or withdrawn, and the undated ones that take no registration.
+- **Empty**: "No hay inscripciones abiertas.".
 - A failed read is an error page, not an empty list: an empty one would say nothing is open when it could not be read.
 - `/foro/eventos` → 308 to `/inscripciones` (the query string is kept); `/foro/eventos/<slug>` → 308 to `/inscripciones/<slug>`.
 
@@ -163,41 +164,41 @@ A published event has one registration mode: `none`, `unl` (students, with their
 
 - **Mode**: `open`. **Entry**: `/inscripciones/<slug>`, no session.
 - **Steps**: name, email, institution, career (optional), semester 1-12 (optional), Turnstile when configured, send.
-- **Expected**: "Revise su correo": the registration is **pending** and takes no seat; the email link is valid 48 h and is the only one that works (D9); mentions the spam folder. The email carries a second link, for cancelling the registration later (R11, D7).
-- **Checked in the browser before sending**: "Escriba su nombre.", "Escriba su correo.", "Escriba su institución.", "Revise su correo: no parece una dirección válida.", plus length and invalid-character messages.
+- **Expected**: "Revisa tu correo.": the registration is **pending** and takes no seat; the email link is valid 48 h and is the only one that works (D9); mentions the spam folder. The email carries a second link, for cancelling the registration later (R11, D7).
+- **Checked in the browser before sending**: "Escribe tu nombre.", "Escribe tu correo.", "Escribe tu institución.", "Revisa tu correo: no parece una dirección válida.", plus length and invalid-character messages.
 - **Server answers**:
 
 | Case | Answer | Message |
 | --- | --- | --- |
-| 6th attempt in 10 min from the same client | 429 | "Hizo varios intentos seguidos. Vuelva a intentarlo en N minutos." |
-| Turnstile failed | 400 `captcha` | "No pudimos comprobar que usted es una persona. Complete la verificación e inténtelo de nuevo." |
-| Turnstile unavailable or misconfigured | 503 `unavailable` | "La inscripción no está disponible en este momento. Inténtelo de nuevo en unos minutos." |
+| 6th attempt in 10 min from the same client | 429 | "Hiciste varios intentos seguidos. Vuelve a intentarlo en N minutos." |
+| Turnstile failed | 400 `captcha` | "No pudimos comprobar que eres una persona. Completa la verificación e inténtalo de nuevo." |
+| Turnstile unavailable or misconfigured | 503 `unavailable` | "La inscripción no está disponible en este momento. Inténtalo de nuevo en unos minutos." |
 | Invalid field | 400 `validation` | under the field |
-| Mail not configured or provider down | 503 `email_unavailable` | "No pudimos enviarle el correo de confirmación en este momento. Inténtelo de nuevo en unos minutos." |
-| Daily mail budget used up | 503 `email_budget` | "Hoy ya enviamos todos los correos de confirmación que podemos. Inténtelo de nuevo mañana." Confirmations may use the whole day's cap; the recordatorios stop at 70 % of it, so this only happens once the whole cap is spent (D12) |
-| Event gone or no longer open | 404 | "Este evento ya no recibe inscripciones desde aquí." |
+| Mail not configured or provider down | 503 `email_unavailable` | "No pudimos enviarte el correo de confirmación en este momento. Inténtalo de nuevo en unos minutos." |
+| Daily mail budget used up | 503 `email_budget` | "Hoy ya enviamos todos los correos de confirmación que podemos. Inténtalo de nuevo mañana." Confirmations may use the whole day's cap; the recordatorios stop at 70 % of it, so this only happens once the whole cap is spent (D12) |
+| Event gone or no longer open | 404 | "Esta actividad ya no recibe inscripciones." |
 | Closed / full | 409 | the form is replaced by the reason |
-| Email already confirmed | 409 `duplicate` | "Ya hay una inscripción con ese correo para este evento. No necesita hacer nada más." (D10) |
+| Email already confirmed | 409 `duplicate` | "Este correo ya tiene una entrada para esta actividad. No necesitas hacer nada más." (D10) |
 | Email still pending | 201 | same pending row, new 48 h window and a new link; **the link of the earlier email stops working** and answers "Este enlace no sirve" (D9) |
-| Network failure | — | "No pudimos enviar su inscripción. Revise su conexión e inténtelo de nuevo." |
+| Network failure | — | "No pudimos enviar tu inscripción. Revisa tu conexión e inténtalo de nuevo." |
 
 ### R5. The external person confirms the email
 
 - **Entry**: the link `/inscripciones/<slug>/confirmar?token=…`.
-- **Sees**: the ticket and "Confirmar mi cupo". Opening the link never confirms by itself (mail scanners open links).
-- **Expected after the click**: "Listo, su cupo está reservado" with the `.ics`; the seat is taken now.
+- **Sees**: "Un último clic.", the event with its day and place, and "Confirmar mi entrada". Opening the link never confirms by itself (mail scanners open links).
+- **Expected after the click**: "Ya tienes tu entrada.", the ticket and the `.ics`; the seat is taken now. The ticket names nobody here: the link names a registration, not a person.
 
 | Case | Message |
 | --- | --- |
-| Already confirmed | "Su cupo ya estaba reservado" |
-| Full at confirmation time (stays pending) | "Cupos agotados" |
+| Already confirmed | "Ya tenías tu entrada" |
+| Full at confirmation time (stays pending) | "Entradas agotadas" |
 | Closed at confirmation time (stays pending) | "Las inscripciones cerraron" |
 | Link or row older than 48 h | "Este enlace venció" |
-| Bad, foreign or unknown token, or the link of an earlier attempt (the same email registered again, D9) | "Este enlace no sirve" (a confirmed registration's old link answers it too; only the newest link says "Su cupo ya estaba reservado") |
-| Event no longer open (mode changed, unpublished or trashed) | "Este evento ya no recibe inscripciones", with a link to the open registrations and no button (D11); a bad token on a public event still says "Este enlace no sirve", and an unknown event with a bad token stays a 404 |
-| Too many attempts | "Demasiados intentos. Espere N minutos..." |
-| Service unavailable | "No pudimos confirmar su cupo. El servicio no está disponible…" with retry |
-| Network failure | "Revise su conexión e inténtelo de nuevo." |
+| Bad, foreign or unknown token, or the link of an earlier attempt (the same email registered again, D9) | "Este enlace no sirve" (a confirmed registration's old link answers it too; only the newest link says "Ya tenías tu entrada") |
+| Event no longer open (mode changed, unpublished or trashed) | "Esta actividad ya no recibe inscripciones", with a link to the list and no button (D11); a bad token on a public event still says "Este enlace no sirve", and an unknown event with a bad token stays a 404 |
+| Too many attempts | "Demasiados intentos. Espera N minutos..." |
+| Service unavailable | "No pudimos confirmar tu entrada. El servicio no está disponible…" with retry |
+| Network failure | "Revisa tu conexión e inténtalo de nuevo." |
 
 - An unconfirmed registration is deleted after 48 h (R7).
 
@@ -238,21 +239,21 @@ A published event has one registration mode: `none`, `unl` (students, with their
 ### R11. A registered person cancels (D7)
 
 - **Actor**: anyone registered, pending or confirmed. **Two ways in**, one rule: the registration is **deleted** (its data goes) and the seat is free at once.
-- **By the email link** (open form; also the reminders, UNL registrants included): the confirmation email and every reminder carry `/inscripciones/<slug>/cancelar?token=…`, valid one year, signed for that registration alone. Opening it never cancels (mail scanners open links): the page shows the event and «Cancelar mi inscripción». After the click: "Su inscripción quedó cancelada" ("Liberamos su cupo y borramos sus datos de este evento…") with a link back to the event.
-- **From the event page, as a signed-in UNL student** (R2): «Cancelar mi inscripción» asks first ("Se liberará su cupo y se borrarán sus datos de este evento…", «Sí, cancelar mi inscripción» / «No, conservarla»). Confirming shows the page again with «Reservar mi cupo» and the seat free. The registration deleted is the one of the signed-in member's own institutional address, never one named by the caller; a member who is not registered hears "Usted no tiene una inscripción en este evento.".
+- **By the email link** (open form; also the reminders, UNL registrants included): the confirmation email and every reminder carry `/inscripciones/<slug>/cancelar?token=…`, valid one year, signed for that registration alone. Opening it never cancels (mail scanners open links): the page names the event and asks "¿Ya no puedes venir?", with «Sí, cancelar mi entrada» and «No, conservarla». After the click: "Tu entrada quedó cancelada" ("Borramos tus datos de esta actividad…") with a link back to the event.
+- **From the event page, as a signed-in UNL student** (R2): «Ya no puedo ir», under the ticket, asks first ("Tu entrada queda libre para otra persona y borramos tus datos de esta actividad…", «Sí, cancelar mi entrada» / «No, conservarla»). Confirming shows the ticket office again, saying "Tu entrada quedó cancelada.", with «Conseguir entrada» and the seat free. The registration deleted is the one of the signed-in member's own institutional address, never one named by the caller; a member who is not registered hears "No tienes una entrada para esta actividad.".
 - **Audit**: each cancellation that deletes a registration, by either way, leaves one entry in `/admin/registro` (`event.registration_cancel`, entity «Evento», by «Sistema»): «Inscripción cancelada por la persona (enlace del correo)» or «(página del evento)», with the event and the time and **no personal data** (no name, email, phone, career or registration id), like the admin's delete (R9). The person's data is still deleted. A refusal or an already cancelled registration writes no entry.
 - **When it is refused** (every refusal leaves the rows and the seats as they were):
 
 | Case | Message |
 | --- | --- |
-| Already cancelled (link used twice, or the row is gone) | "Su inscripción ya estaba cancelada" · "No necesita hacer nada más." |
-| Registration closed (deadline or event day passed) | "Las inscripciones de este evento ya cerraron" · "…escriba a la directiva de ASO." The page shows this instead of the button; the event page shows the same note instead of «Cancelar mi inscripción» |
-| Link older than a year | "Este enlace venció" · "…escriba a la directiva de ASO." |
+| Already cancelled (link used twice, or the row is gone) | "Esta entrada ya estaba cancelada" · "No necesitas hacer nada más." |
+| Registration closed (deadline or event day passed) | "Las inscripciones ya cerraron" · "…escribe a la directiva de ASO." The page shows this instead of the button; the event page shows the same note instead of «Ya no puedo ir» |
+| Link older than a year | "Este enlace venció" · "…escribe a la directiva de ASO." |
 | Tampered, forged, a confirmation link, or another event's | "Este enlace no sirve" |
-| Event unpublished or trashed | "Este evento ya no está disponible" (a bad token on an unknown event stays a 404) |
+| Event unpublished or trashed | "Esta actividad ya no está disponible" (a bad token on an unknown event stays a 404) |
 | Too many attempts / service unavailable / network failure | the same retry messages as the confirm page |
-| UNL session expired | "Su sesión terminó. Entre de nuevo con su cuenta @unl.edu.ec para cancelar su inscripción." |
-| UNL account not allowed or suspended | "Su cuenta no puede cancelar cupos. Use su cuenta institucional @unl.edu.ec." |
+| UNL session expired | "Tu sesión terminó. Entra de nuevo con tu cuenta @unl.edu.ec para cancelar tu entrada." |
+| UNL account not allowed or suspended | "Tu cuenta no puede cancelar entradas. Usa tu cuenta institucional @unl.edu.ec." |
 
 - **Not asked of anyone**: no form takes an email, so nobody can find out whether an address is registered. The cancel link never confirms, and the confirm link never cancels. Neither the event's mode nor a full house stops a cancellation; a deleted registration can register again while seats remain.
 
@@ -271,8 +272,8 @@ Taken with the product owner on 2026-11-09. The journeys above describe today's 
 | D7 | R2, R4, R6, R11 | Build cancellation now | **Built** (`e2e/registration-cancel.spec.ts`; unit tests `cancel-registration.test.ts`, `public-event-registration-cancel-post.test.ts`, `registration-cancel-token.test.ts`). A registered person can say they cannot attend and free the seat: a link in the confirmation and reminder emails, and on the event page for UNL students. Cancelling deletes the registration (no migration), atomically with the seat count; the link is a signed token with its own purpose (`registration-cancel`) that never confirms; closed registrations refuse and say to write to the board. Each cancellation is audited without personal data (`event.registration_cancel`, by the system: event, time, «cancelada por la persona» and the channel), written after the delete; refusals write nothing (`e2e/registration-cancel.spec.ts` "T10b") |
 | D8 | F4, R3 | Forum and registrations are separate sections | **Built** (`e2e/audit-registration.spec.ts`, `e2e/forum-member.spec.ts`, `e2e/event-page.spec.ts`). The forum is only the forum (no registrations page or link). `/inscripciones` is a public list, no sign-in, of every event taking registrations (UNL and open), with its own top bar (no "Foro"). `/foro/eventos` redirects there. UNL students still prove their UNL Google account to reserve, but the screens say "Inscripciones", never "foro" |
 | D9 | R4 | Only the latest link works | **Built** (`e2e/registration-rules.spec.ts`). Registering again while pending makes the previous link answer "Este enlace no sirve". The link names the attempt (a `nce` nonce signed into the token and stored in `EventRegistration.confirmNonce`); the same email registering again replaces it. Migration `20261109120000_registration_confirm_nonce` (one nullable column) |
-| D10 | R4 | Accept | "Ya hay una inscripción con ese correo…" stays |
-| D11 | R5 | Clear message | **Built** (`e2e/registration-rules.spec.ts`). The confirm page of an event no longer open says "Este evento ya no recibe inscripciones" instead of a 404 |
+| D10 | R4 | Accept | "Este correo ya tiene una entrada…" (it was "Ya hay una inscripción con ese correo…") stays |
+| D11 | R5 | Clear message | **Built** (`e2e/registration-rules.spec.ts`). The confirm page of an event no longer open says "Esta actividad ya no recibe inscripciones" instead of a 404 |
 | D12 | R4, R6 | Reserve budget for confirmations | **Built** (`src/tests/unit/application/event-registration/reminder-budget-share.test.ts`, `e2e/registration-rules.spec.ts` for the confirmation side). Reminders use at most 70 % of the daily email cap (rounded down, mail already sent that day counts); the rest stays for confirmation emails, which may use the whole remaining cap |
 | D13 | R6 | No reminder | People who register less than a day before get no reminder (unchanged) |
 | D14 | R8 | Warn and confirm | **Built** (`e2e/registration-rules.spec.ts`). Changing the mode or lowering seats below the registered (confirmed) count asks "Este evento ya tiene N inscritos…" before saving and states the consequence; the server refuses the save without the confirmation. Asked on «Configurar inscripción» (unit tests `admin-registration-change.test.ts`, `admin-registration-form.test.ts`, `settings-actions.test.ts`) |

@@ -3,10 +3,10 @@ import { notFound } from "next/navigation";
 
 import { RegistrationConfirmSecretError, openRegistrationConfirmToken } from "@/infrastructure/registration/registration-confirm-token";
 import { confirmOutcomeMessage } from "@/interface/event-registration/confirm-registration";
-import { getEventRegistrationPage } from "@/interface/forum/event-registration-read";
+import { eventWhen } from "@/interface/event-registration/registration-emails";
+import { getEventCover, getEventRegistrationPage } from "@/interface/forum/event-registration-read";
 
-import { NotFoundState } from "../../../_components/not-found-state";
-import { EventTicket } from "../event-ticket";
+import { OtherActivities, Sheet, TicketPass } from "../../_components/ticket-parts";
 import { ConfirmRegistration } from "./confirm-registration";
 import { ConfirmResult } from "./confirm-result";
 
@@ -40,25 +40,33 @@ export default async function ConfirmRegistrationPage({ params, searchParams }: 
       // Nothing says an unknown event ever existed; one that is public just has nothing to confirm with this link.
       if (!page) notFound();
 
-      return <ConfirmResult message={{ ...confirmOutcomeMessage({ kind: "invalid" }), backToForm: false }} calendarHref={null} formHref={formHref} />;
+      return <ConfirmResult message={{ ...confirmOutcomeMessage({ kind: "invalid" }), backToForm: false }} formHref={formHref} />;
     }
 
     const gone = confirmOutcomeMessage({ kind: "not_found" });
 
     return (
-      <NotFoundState title={gone.title} href="/inscripciones" actionLabel="Ver las inscripciones abiertas">
-        {gone.detail}
-      </NotFoundState>
+      <Sheet title={`${gone.title}.`} actions={<OtherActivities />}>
+        <p>{gone.detail}</p>
+      </Sheet>
     );
   }
 
+  if (checked.status !== "valid" || !value) {
+    return <ConfirmResult message={confirmOutcomeMessage({ kind: checked.status === "valid" ? "invalid" : checked.status })} formHref={formHref} />;
+  }
+
+  const { event } = page.status;
+  const summary = `${event.title}, ${eventWhen(event)}.${event.lugar ? ` ${event.lugar}.` : ""}`;
+
+  // The link names a registration, not a person: the ticket it opens shows no name.
   return (
-    <EventTicket event={page.status.event} mode="open" registration={page.status}>
-      {checked.status === "valid" && value ? (
-        <ConfirmRegistration slug={slug} token={value} calendarHref={page.calendarHref} formHref={formHref} />
-      ) : (
-        <ConfirmResult message={confirmOutcomeMessage({ kind: checked.status === "valid" ? "invalid" : checked.status })} calendarHref={null} formHref={formHref} />
-      )}
-    </EventTicket>
+    <ConfirmRegistration
+      slug={slug}
+      token={value}
+      summary={summary}
+      ticket={{ calendarHref: page.calendarHref, pass: <TicketPass event={event} photo={await getEventCover(slug)} name={null} /> }}
+      formHref={formHref}
+    />
   );
 }

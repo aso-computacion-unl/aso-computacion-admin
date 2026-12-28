@@ -40,29 +40,29 @@ export interface ConfirmMessage {
 
 const NONE = { reserved: false, backToForm: false, retry: false } as const;
 
-/** What the page says for each outcome, addressed as usted like the rest of the registration page. */
+/** What the page says for each outcome, addressed as tú like the rest of the registration page. */
 export function confirmOutcomeMessage(outcome: ConfirmOutcome): ConfirmMessage {
   switch (outcome.kind) {
     case "confirmed":
-      return { ...NONE, title: "Listo, su cupo está reservado", detail: "Guarde la fecha y el lugar. Unos días antes del evento le enviaremos un recordatorio a este correo.", reserved: true };
+      return { ...NONE, title: "Ya tienes tu entrada", detail: "Llega y di tu nombre. Unos días antes te enviaremos un recordatorio a este correo.", reserved: true };
     case "already_confirmed":
-      return { ...NONE, title: "Su cupo ya estaba reservado", detail: "No necesita hacer nada más. Unos días antes del evento le enviaremos un recordatorio a este correo.", reserved: true };
+      return { ...NONE, title: "Ya tenías tu entrada", detail: "No necesitas hacer nada más: llega y di tu nombre. Unos días antes te enviaremos un recordatorio a este correo.", reserved: true };
     case "full":
-      return { ...NONE, title: "Cupos agotados", detail: "Mientras usted confirmaba, los cupos de este evento se agotaron y no pudimos reservarle uno." };
+      return { ...NONE, title: "Entradas agotadas", detail: "Los cupos se agotaron mientras confirmabas y no pudimos guardarte uno." };
     case "closed":
-      return { ...NONE, title: "Las inscripciones cerraron", detail: "Las inscripciones de este evento cerraron antes de que usted confirmara, así que no se reservó su cupo." };
+      return { ...NONE, title: "Las inscripciones cerraron", detail: "Cerraron antes de que confirmaras, así que no se guardó tu entrada." };
     case "expired":
-      return { ...NONE, title: "Este enlace venció", detail: "El enlace vale 48 horas y ya pasó ese tiempo. Vuelva al formulario y pida uno nuevo.", backToForm: true };
+      return { ...NONE, title: "Este enlace venció", detail: "Valía 48 horas. Inscríbete otra vez: toma un minuto.", backToForm: true };
     case "invalid":
-      return { ...NONE, title: "Este enlace no sirve", detail: "El enlace está incompleto o no es de esta inscripción. Vuelva al formulario y pida uno nuevo.", backToForm: true };
+      return { ...NONE, title: "Este enlace no sirve", detail: "Está incompleto o ya pediste uno más nuevo. Si te falta confirmar, inscríbete otra vez: toma un minuto.", backToForm: true };
     case "not_found":
-      return { ...NONE, title: "Este evento ya no recibe inscripciones", detail: "El evento no está disponible en este momento." };
+      return { ...NONE, title: "Esta actividad ya no recibe inscripciones", detail: "No está disponible en este momento." };
     case "rate_limited":
-      return { ...NONE, title: "Demasiados intentos", detail: `Espere ${waitText(outcome.retryAfterSeconds)} antes de intentarlo de nuevo.`, retry: true };
+      return { ...NONE, title: "Demasiados intentos", detail: `Espera ${waitText(outcome.retryAfterSeconds)} antes de intentarlo de nuevo.`, retry: true };
     case "unavailable":
-      return { ...NONE, title: "No pudimos confirmar su cupo", detail: "El servicio no está disponible en este momento. Inténtelo de nuevo en unos minutos.", retry: true };
+      return { ...NONE, title: "No pudimos confirmar tu entrada", detail: "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.", retry: true };
     case "failed":
-      return { ...NONE, title: "No pudimos confirmar su cupo", detail: "Revise su conexión e inténtelo de nuevo.", retry: true };
+      return { ...NONE, title: "No pudimos confirmar tu entrada", detail: "Revisa tu conexión e inténtalo de nuevo.", retry: true };
   }
 }
 

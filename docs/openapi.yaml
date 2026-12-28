@@ -280,7 +280,7 @@ paths:
         repite lo enviado.
 
         La inscripción queda **pendiente**: no ocupa cupo ni se cuenta hasta que la persona abre el enlace de
-        confirmación que recibe por correo (vale 48 horas) y pulsa «Confirmar mi cupo»
+        confirmación que recibe por correo (vale 48 horas) y pulsa «Confirmar mi entrada»
         (`POST …/registrations/confirm`). Antes de guardar se comprueba que pueda salir un correo (cuenta de Gmail,
         `REGISTRATION_CONFIRM_SECRET`, `AUTH_URL` y presupuesto diario); si no, se responde `503` y no se guarda
         nada. Repetir el mismo correo mientras está pendiente renueva esa misma inscripción y reenvía el enlace, y

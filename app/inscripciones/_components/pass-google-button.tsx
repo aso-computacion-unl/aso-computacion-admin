@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GoogleButton } from "../../_components/google-button";
 
 /**
- * The shared Google button with the pass's loading state: once it is clicked the browser spends a moment reaching
+ * The shared Google button with a loading state: once it is clicked the browser spends a moment reaching
  * Google, and the button says so ("Abriendo Google…") and stops taking clicks. The link itself is untouched, so it
  * still works without JavaScript. A page restored from the back/forward cache comes back idle.
  */
@@ -35,8 +35,8 @@ export function PassGoogleButton({ href, children }: { href: string; children: R
   }, []);
 
   return (
-    <div ref={box} className="pass-google" aria-busy={opening || undefined}>
-      <GoogleButton href={href} className="min-h-16 w-full rounded-none px-5 text-[1.1875rem]">{opening ? "Abriendo Google…" : children}</GoogleButton>
+    <div ref={box} className="w-full" aria-busy={opening || undefined}>
+      <GoogleButton href={href} className="min-h-13 w-full">{opening ? "Abriendo Google…" : children}</GoogleButton>
     </div>
   );
 }

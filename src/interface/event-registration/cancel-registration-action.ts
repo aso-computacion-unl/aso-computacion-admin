@@ -22,12 +22,12 @@ import { requireForumMember } from "@/interface/forum/require-forum-member";
 import { getEventRegistrationServices } from "@/interface/public/event-registration-container";
 
 const MESSAGES = {
-  not_registered: "Usted no tiene una inscripción en este evento.",
-  closed: "Las inscripciones de este evento ya cerraron, así que ya no se puede cancelar desde aquí. Si no podrá asistir, escriba a la directiva de ASO.",
-  not_found: "No se encontró el evento.",
+  not_registered: "No tienes una entrada para esta actividad.",
+  closed: "Las inscripciones ya cerraron, así que no se puede cancelar desde aquí. Si no puedes venir, escribe a la directiva de ASO.",
+  not_found: "No encontramos esa actividad.",
 } as const;
 
-const TOO_MANY_ATTEMPTS = "Demasiados intentos. Espere unos minutos antes de intentarlo de nuevo.";
+const TOO_MANY_ATTEMPTS = "Demasiados intentos. Espera unos minutos antes de intentarlo de nuevo.";
 
 export async function cancelEventRegistration(slug: string): Promise<ForumActionResult> {
   try {

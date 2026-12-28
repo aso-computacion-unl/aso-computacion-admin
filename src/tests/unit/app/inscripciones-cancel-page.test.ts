@@ -21,7 +21,7 @@ import CancelRegistrationPage, { metadata } from "../../../../app/inscripciones/
  * D7: where the cancellation link of the emails lands. Opening it only shows the event and a button: nothing is
  * cancelled by the GET, because mail scanners and link previews open every link.
  */
-const event = { slug: "taller-docker", title: "Taller de Docker", description: null, date: "2099-11-20", datePrecision: "day" as const, hora: "15:00", lugar: "Laboratorio 2" };
+const event = { slug: "taller-docker", title: "Taller de Docker", description: null, date: "2099-11-20", datePrecision: "day" as const, hora: "15:00", lugar: "Laboratorio 2", para: null, highlights: [] };
 const registration = (over: Record<string, unknown> = {}) => ({ event, mode: "open", state: "open", alreadyRegistered: false, capacity: 30, registered: 3, deadline: null, ...over });
 const page = (over: Record<string, unknown> = {}) => ({ eventId: "e1", closed: over.state === "closed", event, mode: "open", registration: registration(over) });
 
@@ -48,12 +48,12 @@ describe("the cancel page (server)", () => {
     expect(metadata).toMatchObject({ robots: { index: false }, referrer: "no-referrer" });
   });
 
-  it("shows the event's ticket and a Cancelar mi inscripción button for a good link, and cancels nothing by merely being opened", async () => {
+  it("names the event beside a cancel button for a good link, and cancels nothing by merely being opened", async () => {
     const token = await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" });
     const html = await render(token);
 
     expect(html).toContain("Taller de Docker");
-    expect(html).toContain("Cancelar mi inscripción");
+    expect(html).toContain("Sí, cancelar mi entrada");
     expect(html).toContain("<button");
     expect(html).not.toContain("quedó cancelada");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -64,7 +64,7 @@ describe("the cancel page (server)", () => {
 
     const html = await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" }));
 
-    expect(html).toContain("Cancelar mi inscripción");
+    expect(html).toContain("Sí, cancelar mi entrada");
   });
 
   it.each([
@@ -74,14 +74,14 @@ describe("the cancel page (server)", () => {
     const html = await render(token);
 
     expect(html).toContain("Este enlace no sirve");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("does not take a confirmation link as a cancellation link", async () => {
     const html = await render(await sealRegistrationConfirmToken({ registrationId: "r1", eventId: "e1" }));
 
     expect(html).toContain("Este enlace no sirve");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("says the link expired, without a button, once its year is over", async () => {
@@ -89,7 +89,7 @@ describe("the cancel page (server)", () => {
 
     expect(html).toContain("Este enlace venció");
     expect(html).toContain("directiva de ASO");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("says registration closed instead of offering a button that can only be refused", async () => {
@@ -97,16 +97,16 @@ describe("the cancel page (server)", () => {
 
     const html = await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" }));
 
-    expect(html).toContain("Las inscripciones de este evento ya cerraron");
+    expect(html).toContain("Las inscripciones ya cerraron");
     expect(html).toContain("directiva de ASO");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("S4: says the link is no use, without a button, for a link of another event (the POST would refuse it)", async () => {
     const html = await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "another-event" }));
 
     expect(html).toContain("Este enlace no sirve");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("S4: says registration closed, without a button, for a closed event that no longer takes registrations through its mode", async () => {
@@ -114,8 +114,8 @@ describe("the cancel page (server)", () => {
 
     const html = await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" }));
 
-    expect(html).toContain("Las inscripciones de este evento ya cerraron");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).toContain("Las inscripciones ya cerraron");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("S3: says the service is unavailable, without a button, while the link secret is not usable (the link is not the problem)", async () => {
@@ -125,13 +125,13 @@ describe("the cancel page (server)", () => {
 
     expect(html).toContain("El servicio no está disponible en este momento");
     expect(html).not.toContain("Este enlace no sirve");
-    expect(html).not.toContain("Cancelar mi inscripción");
+    expect(html).not.toContain("Sí, cancelar mi entrada");
   });
 
   it("keeps the button for a full event: letting a seat go is exactly what it is for", async () => {
     pageMock.mockResolvedValue(page({ state: "full" }));
 
-    expect(await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" }))).toContain("Cancelar mi inscripción");
+    expect(await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" }))).toContain("Sí, cancelar mi entrada");
   });
 
   describe("an event that is not public (unknown, draft, withdrawn or in the trash)", () => {
@@ -140,9 +140,9 @@ describe("the cancel page (server)", () => {
 
       const html = await render(await sealRegistrationCancelToken({ registrationId: "r1", eventId: "e1" }));
 
-      expect(html).toContain("Este evento ya no está disponible");
+      expect(html).toContain("Esta actividad ya no está disponible");
       expect(html).toContain('href="/inscripciones"');
-      expect(html).not.toContain("Cancelar mi inscripción");
+      expect(html).not.toContain("Sí, cancelar mi entrada");
     });
 
     it("stays a 404 with a bad token: nothing there says the event ever existed", async () => {

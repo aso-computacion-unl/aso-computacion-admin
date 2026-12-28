@@ -1,19 +1,38 @@
 import { describe, expect, it } from "vitest";
 
-import { deadlineLabel, seatsOf, ticketDate } from "@/interface/event-registration/event-ticket";
+import { countdown, dayAndTime, deadlineLabel, seatsText, ticketDate } from "@/interface/event-registration/event-ticket";
 
-describe("the date on the ticket's stub", () => {
-  it("names the weekday, the day and the month for an exact day", () => {
-    expect(ticketDate("2026-11-28", "day")).toEqual({ weekday: "Sáb", main: "28", sub: "nov 2026", label: "sáb 28 nov 2026", iso: "2026-11-28" });
-    expect(ticketDate("2026-12-01")).toMatchObject({ weekday: "Mar", main: "1", sub: "dic 2026" });
+describe("the date of an event", () => {
+  it("names the weekday, the day and the month for an exact day, and the whole date in words", () => {
+    expect(ticketDate("2026-11-28", "day")).toEqual({ weekday: "Sábado", main: "28", sub: "nov", label: "sábado 28 de noviembre de 2026", iso: "2026-11-28" });
+    expect(ticketDate("2026-12-01")).toMatchObject({ weekday: "Martes", main: "1", sub: "dic" });
   });
 
   it("shows only the month when the event has no exact day", () => {
-    expect(ticketDate("2026-11-01", "month")).toEqual({ weekday: null, main: "nov", sub: "2026", label: "nov 2026", iso: "2026-11" });
+    expect(ticketDate("2026-11-01", "month")).toEqual({ weekday: null, main: "nov", sub: "2026", label: "noviembre de 2026", iso: "2026-11" });
   });
 
-  it("says the date is pending instead of inventing one", () => {
-    expect(ticketDate(null)).toEqual({ weekday: null, main: "—", sub: "por definir", label: "Fecha por definir", iso: null });
+  it("is nothing while the date is pending, instead of an invented one", () => {
+    expect(ticketDate(null)).toBeNull();
+  });
+
+  it("says the weekday and the hour, whichever there is", () => {
+    expect(dayAndTime({ date: "2026-11-28", datePrecision: "day", hora: "09:00 - 11:00" })).toBe("Sábado, 09:00 - 11:00");
+    expect(dayAndTime({ date: "2026-11-28", datePrecision: "day", hora: null })).toBe("Sábado");
+    expect(dayAndTime({ date: "2026-11-01", datePrecision: "month", hora: "09:00" })).toBe("09:00");
+    expect(dayAndTime({ date: null, datePrecision: "day", hora: null })).toBe("");
+  });
+});
+
+describe("how far away it is", () => {
+  const on = (date: string | null, datePrecision: "day" | "month" = "day") => countdown({ date, datePrecision }, "2026-11-28");
+
+  it("is said as a person would, also across months", () => {
+    expect([on("2026-11-28"), on("2026-11-29"), on("2026-12-05")]).toEqual(["Es hoy", "Es mañana", "Faltan 7 días"]);
+  });
+
+  it("is nothing for a day that passed or that is not known", () => {
+    expect([on("2026-11-27"), on("2026-12-01", "month"), on(null)]).toEqual([null, null, null]);
   });
 });
 
@@ -25,18 +44,16 @@ describe("the registration deadline", () => {
   });
 });
 
-describe("the seats on the ticket", () => {
-  it("counts what is left and how much of the meter is filled", () => {
-    expect(seatsOf({ capacity: 40, registered: 32 })).toEqual({ left: "Quedan 8 cupos", filled: 80, summary: "32 de 40 inscritos" });
-    expect(seatsOf({ capacity: 40, registered: 39 })).toMatchObject({ left: "Queda 1 cupo" });
+describe("the seats", () => {
+  it("counts what is left, in the singular for one, and says when there is no limit", () => {
+    expect(seatsText({ state: "open", seatsLeft: 8 })).toBe("Quedan 8 cupos");
+    expect(seatsText({ state: "open", seatsLeft: 1 })).toBe("Queda 1 cupo");
+    expect(seatsText({ state: "open", seatsLeft: null })).toBe("Sin límite de cupos");
   });
 
-  it("never goes below zero or above a full meter", () => {
-    expect(seatsOf({ capacity: 2, registered: 2 })).toEqual({ left: "Quedan 0 cupos", filled: 100, summary: "2 de 2 inscritos" });
-    expect(seatsOf({ capacity: 2, registered: 5 })).toMatchObject({ left: "Quedan 0 cupos", filled: 100 });
-  });
-
-  it("has nothing to say when the event has no limit", () => {
-    expect(seatsOf({ capacity: null, registered: 48 })).toBeNull();
+  it("says the state instead once there is nothing to take", () => {
+    expect(seatsText({ state: "full", seatsLeft: 0 })).toBe("Se llenó");
+    expect(seatsText({ state: "closed", seatsLeft: 5 })).toBe("Inscripciones cerradas");
+    expect(seatsText({ state: "free", seatsLeft: null })).toBe("Entrada libre");
   });
 });

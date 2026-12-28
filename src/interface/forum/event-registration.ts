@@ -20,11 +20,11 @@ import type { ForumActionResult } from "./forum-action-result";
 import { requireForumMember } from "./require-forum-member";
 
 const REFUSAL_MESSAGES: Record<RegistrationRefusal, string> = {
-  duplicate: "Ya está inscrito en este evento.",
-  full: "Ya no quedan cupos para este evento.",
-  closed: "Las inscripciones de este evento ya cerraron.",
-  mode_mismatch: "Este evento no admite inscripción con cuenta UNL.",
-  not_found: "No se encontró el evento.",
+  duplicate: "Ya tienes tu entrada para esta actividad.",
+  full: "Ya no quedan cupos para esta actividad.",
+  closed: "Las inscripciones de esta actividad ya cerraron.",
+  mode_mismatch: "Esta actividad no admite inscripción con cuenta UNL.",
+  not_found: "No encontramos esa actividad.",
 };
 
 export async function registerForEvent(slug: string): Promise<ForumActionResult> {

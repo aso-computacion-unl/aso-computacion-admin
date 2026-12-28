@@ -47,7 +47,7 @@ export class InMemoryEventRegistrationRepository implements EventRegistrationRep
       event: event.props,
       mode: input.mode,
       registered: await this.count(input.eventId),
-      alreadyRegistered: await this.exists(input.eventId, input.email),
+      alreadyRegistered: (await this.listOwn(input.email, [input.eventId])).length > 0,
       now,
     });
 
@@ -167,8 +167,10 @@ export class InMemoryEventRegistrationRepository implements EventRegistrationRep
     return counts;
   }
 
-  async exists(eventId: string, email: string): Promise<boolean> {
-    return this.confirmed().some((row) => row.eventId === eventId && row.email === email);
+  async listOwn(email: string, eventIds: readonly string[]): Promise<Pick<EventRegistrationRecord, "eventId" | "name">[]> {
+    return this.confirmed()
+      .filter((row) => row.email === email && eventIds.includes(row.eventId))
+      .map(({ eventId, name }) => ({ eventId, name }));
   }
 
   async listDueForReminder(eventId: string, limit: number): Promise<EventRegistrationRecord[]> {

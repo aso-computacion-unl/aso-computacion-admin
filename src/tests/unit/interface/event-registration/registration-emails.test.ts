@@ -5,6 +5,8 @@ import { confirmationEmail, eventWhen, reminderEmail, type EmailEvent } from "@/
 const EVENT: EmailEvent = { slug: "taller-de-git", title: "Taller de Git", date: "2026-11-28", datePrecision: "day", hora: "09:00 - 11:00", lugar: "Laboratorio 2" };
 const LINK = "https://admin.example.org/inscripciones/taller-de-git/confirmar?token=abc.def.ghi";
 const CANCEL_LINK = "https://admin.example.org/inscripciones/taller-de-git/cancelar?token=jkl.mno.pqr";
+/** The forms of usted these emails once used. */
+const FORMAL = /\b(usted|su|sus|le|confirme|cancele|libere|ignore|puede|necesita)\b/i;
 
 describe("eventWhen", () => {
   it("writes the day in full Spanish with the time as the event says it", () => {
@@ -23,7 +25,7 @@ describe("confirmationEmail", () => {
   const mail = confirmationEmail({ event: EVENT, confirmUrl: LINK, cancelUrl: CANCEL_LINK });
 
   it("names the event in the subject and carries the link once, in text and in HTML", () => {
-    expect(mail.subject).toBe("Confirme su cupo en «Taller de Git»");
+    expect(mail.subject).toBe("Confirma tu entrada para «Taller de Git»");
     expect(mail.text.split(LINK)).toHaveLength(2);
     expect(mail.html?.split(`href="${LINK}"`)).toHaveLength(2);
   });
@@ -33,21 +35,21 @@ describe("confirmationEmail", () => {
     expect(mail.text).toContain("sábado 28 de noviembre de 2026, 09:00 - 11:00");
     expect(mail.text).toContain("Laboratorio 2");
     expect(mail.text).toContain("48 horas");
-    expect(mail.text).toMatch(/hasta que (no )?confirme|solo cuenta cuando/i);
-    expect(mail.text).toMatch(/si usted no (pidió|solicitó)/i);
+    expect(mail.text).toMatch(/solo es tuya cuando la confirmas/i);
+    expect(mail.text).toMatch(/si no la pediste/i);
   });
 
   it("carries the cancellation link once, in text and in HTML, apart from the confirmation one (D7)", () => {
     expect(mail.text.split(CANCEL_LINK)).toHaveLength(2);
     expect(mail.html?.split(`href="${CANCEL_LINK}"`)).toHaveLength(2);
-    expect(mail.text).toMatch(/no puede asistir|cancel/i);
+    expect(mail.text).toMatch(/no puedes venir, cancela tu entrada/i);
     expect(mail.text.indexOf(CANCEL_LINK)).toBeGreaterThan(mail.text.indexOf(LINK));
     expect(mail.text.split(LINK)).toHaveLength(2);
   });
 
-  it("speaks to the reader as usted, never tú", () => {
-    expect(mail.text).not.toMatch(/\b(tu|tus|tú|revisa|guarda|ignora|haz|pulsa|cancela)\b/i);
-    expect(mail.text).toMatch(/\busted\b/i);
+  it("speaks to the reader as tú, never usted, in text and in HTML", () => {
+    expect(mail.text).not.toMatch(FORMAL);
+    expect(mail.html).not.toMatch(FORMAL);
   });
 
   it("escapes the event's text in the HTML and leaves out the place when there is none", () => {
@@ -56,7 +58,7 @@ describe("confirmationEmail", () => {
     expect(tricky.html).toContain("&lt;b&gt;Git&lt;/b&gt; &amp; &quot;co&quot;");
     expect(tricky.html).not.toContain("<b>Git</b>");
     expect(tricky.text).not.toContain("Lugar");
-    expect(tricky.subject).toBe("Confirme su cupo en «<b>Git</b> & \"co\"»");
+    expect(tricky.subject).toBe("Confirma tu entrada para «<b>Git</b> & \"co\"»");
   });
 });
 
@@ -79,10 +81,10 @@ describe("reminderEmail", () => {
     expect(mail.html).toContain(`href="${CALENDAR_URL}"`);
   });
 
-  it("speaks as usted, says why it was sent, and asks nothing of the reader", () => {
-    expect(mail.text).toMatch(/\busted\b/i);
-    expect(mail.text).toMatch(/inscrit[oa]/);
-    expect(mail.text).not.toMatch(/\b(tu|tus|tú|revisa|guarda|ignora|haz|pulsa|cancela)\b/i);
+  it("speaks as tú, says why it was sent, and asks nothing of the reader", () => {
+    expect(mail.text).toContain("Tienes una entrada para este evento.");
+    expect(mail.text).not.toMatch(FORMAL);
+    expect(mail.html).not.toMatch(FORMAL);
   });
 
   it("offers the way to let the seat go when it has a cancellation link (D7), once, in text and in HTML, and no longer says there is nothing to do", () => {
@@ -90,14 +92,15 @@ describe("reminderEmail", () => {
 
     expect(withCancel.text.split(CANCEL_LINK)).toHaveLength(2);
     expect(withCancel.html?.split(`href="${CANCEL_LINK}"`)).toHaveLength(2);
-    expect(withCancel.text).toMatch(/no puede asistir/i);
-    expect(withCancel.text).not.toContain("no necesita hacer nada más");
-    expect(withCancel.text).not.toMatch(/\b(tu|tus|tú|revisa|guarda|ignora|haz|pulsa|cancela)\b/i);
+    expect(withCancel.text).toMatch(/no puedes venir, cancela tu entrada/i);
+    expect(withCancel.text).not.toContain("no tienes que hacer nada");
+    expect(withCancel.text).not.toMatch(FORMAL);
+    expect(withCancel.html).not.toMatch(FORMAL);
   });
 
   it("without a cancellation link it keeps saying there is nothing to do", () => {
     expect(mail.text).not.toContain("cancelar");
-    expect(mail.text).toContain("no necesita hacer nada más");
+    expect(mail.text).toContain("no tienes que hacer nada");
   });
 
   it("leaves the calendar line out when there is no calendar file, and the place when there is none", () => {

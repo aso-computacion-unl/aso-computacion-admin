@@ -1,5 +1,5 @@
 /*
- * The emails of the registration flow, in Spanish and addressed as usted like the rest of the site. They are built
+ * The emails of the registration flow, in Spanish and addressed as tú like the rest of the site. They are built
  * from the event's own data and our own links only: nothing the registrant typed ends up in a message that leaves
  * under the association's name, so a stranger's address cannot be made to carry text of someone else's choosing.
  * No server-only imports: plain functions over plain data.
@@ -59,22 +59,22 @@ export function emailHtml(paragraphs: string[]): string {
 export { escapeHtml };
 
 /** The line that offers the cancellation link (D7): what it does, so a person who cannot come lets the seat go. */
-const CANCEL_LINE = "Si más adelante no puede asistir, cancele su inscripción y libere su cupo en este enlace:";
+const CANCEL_LINE = "Si al final no puedes venir, cancela tu entrada aquí y se la damos a otra persona:";
 
 /** The email that carries the link which reserves the seat, and the one that cancels the registration (D7). */
 export function confirmationEmail({ event, confirmUrl, cancelUrl }: { event: EmailEvent; confirmUrl: string; cancelUrl: string }): EmailBody {
   const text = [
     "Hola:",
     "",
-    "Recibimos una solicitud para inscribir este correo en el siguiente evento.",
+    "Pediste una entrada para este evento.",
     "",
     ...eventFacts(event),
     "",
-    "Para reservar su cupo, confirme su correo en este enlace (vale 48 horas):",
+    "Confírmala en este enlace, vale 48 horas:",
     confirmUrl,
     "",
-    "El cupo solo cuenta cuando usted confirma. Si el evento se llena o cierra antes, el enlace se lo dirá.",
-    "Si usted no pidió esta inscripción, ignore este mensaje: no se reservará nada.",
+    "La entrada solo es tuya cuando la confirmas. Si las entradas se agotan o se cierran antes, el enlace te lo dirá.",
+    "Si no la pediste, ignora este correo: no se reserva nada.",
     "",
     CANCEL_LINE,
     cancelUrl,
@@ -85,15 +85,15 @@ export function confirmationEmail({ event, confirmUrl, cancelUrl }: { event: Ema
   const cancelHref = escapeHtml(cancelUrl);
 
   return {
-    subject: `Confirme su cupo en «${event.title}»`,
+    subject: `Confirma tu entrada para «${event.title}»`,
     text,
     html: emailHtml([
       "<p>Hola:</p>",
-      "<p>Recibimos una solicitud para inscribir este correo en el siguiente evento.</p>",
+      "<p>Pediste una entrada para este evento.</p>",
       eventFactsHtml(event),
-      `<p>Para reservar su cupo, confirme su correo en este enlace (vale 48 horas):<br><a href="${href}">${href}</a></p>`,
-      "<p>El cupo solo cuenta cuando usted confirma. Si el evento se llena o cierra antes, el enlace se lo dirá.</p>",
-      "<p>Si usted no pidió esta inscripción, ignore este mensaje: no se reservará nada.</p>",
+      `<p>Confírmala en este enlace, vale 48 horas:<br><a href="${href}">${href}</a></p>`,
+      "<p>La entrada solo es tuya cuando la confirmas. Si las entradas se agotan o se cierran antes, el enlace te lo dirá.</p>",
+      "<p>Si no la pediste, ignora este correo: no se reserva nada.</p>",
       `<p>${CANCEL_LINE}<br><a href="${cancelHref}">${cancelHref}</a></p>`,
     ]),
   };
@@ -108,14 +108,14 @@ export function reminderEmail({ event, eventUrl, calendarUrl, cancelUrl = null }
   const text = [
     "Hola:",
     "",
-    "Le recordamos que usted está inscrito en el siguiente evento.",
+    "Tienes una entrada para este evento.",
     "",
     ...eventFacts(event),
     "",
     `Detalles del evento: ${eventUrl}`,
     ...(calendarUrl ? [`Añadir al calendario: ${calendarUrl}`] : []),
     "",
-    ...(cancelUrl ? ["Si ya no puede asistir, cancele su inscripción y libere su cupo en este enlace:", cancelUrl] : ["Si ya no puede asistir, no necesita hacer nada más."]),
+    ...(cancelUrl ? ["Si ya no puedes venir, cancela tu entrada aquí y se la damos a otra persona:", cancelUrl] : ["Si ya no puedes venir, no tienes que hacer nada."]),
     "",
     SIGNATURE,
   ].join("\n");
@@ -126,12 +126,12 @@ export function reminderEmail({ event, eventUrl, calendarUrl, cancelUrl = null }
     text,
     html: emailHtml([
       "<p>Hola:</p>",
-      "<p>Le recordamos que usted está inscrito en el siguiente evento.</p>",
+      "<p>Tienes una entrada para este evento.</p>",
       eventFactsHtml(event),
       `<p>Detalles del evento: ${link(eventUrl)}${calendarUrl ? `<br>Añadir al calendario: ${link(calendarUrl)}` : ""}</p>`,
       cancelUrl
-        ? `<p>Si ya no puede asistir, cancele su inscripción y libere su cupo en este enlace:<br>${link(cancelUrl)}</p>`
-        : "<p>Si ya no puede asistir, no necesita hacer nada más.</p>",
+        ? `<p>Si ya no puedes venir, cancela tu entrada aquí y se la damos a otra persona:<br>${link(cancelUrl)}</p>`
+        : "<p>Si ya no puedes venir, no tienes que hacer nada.</p>",
     ]),
   };
 }

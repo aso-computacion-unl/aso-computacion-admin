@@ -93,7 +93,7 @@ describe("POST /api/public/events/[slug]/registrations", () => {
       expect(row).toMatchObject({ email: "ana@example.com", confirmedAt: null });
       expect(await testEventRegistration.registrations.count(row!.eventId)).toBe(0);
       expect(testMail.transport.delivered).toHaveLength(1);
-      expect(mail).toMatchObject({ to: "ana@example.com", subject: "Confirme su cupo en «Taller de Git»" });
+      expect(mail).toMatchObject({ to: "ana@example.com", subject: "Confirma tu entrada para «Taller de Git»" });
 
       const link = /https:\/\/admin\.example\.org\/inscripciones\/taller-de-git\/confirmar\?token=([\w.-]+)/.exec(mail!.text);
 

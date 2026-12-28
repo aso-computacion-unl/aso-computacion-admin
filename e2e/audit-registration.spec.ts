@@ -477,7 +477,7 @@ test.describe("the open form in the browser", () => {
     // The confirmation really went out, to the address as the person wrote it once cleaned up, and carries the link.
     const [mail] = await waitForMail(stored);
 
-    expect(mail!.subject).toBe(`Confirme su cupo en «${event.title}»`);
+    expect(mail!.subject).toBe(`Confirma tu entrada para «${event.title}»`);
     expect(confirmationLink(mail!)).toContain(`/inscripciones/${event.slug}/confirmar?token=`);
     expect(await registrations(event)).toMatchObject([
       { mode: "open", name: "José Ñandú 李雷 😀", email: stored, institution: "Universidad Nacional de Loja", career: "Ingeniería en Sistemas / Computación — «UNL»", semester: 12, confirmedAt: null },
@@ -509,7 +509,7 @@ test.describe("the open form in the browser", () => {
     const mails = await waitForMail(address);
 
     expect(mails).toHaveLength(1);
-    expect(mails[0]!.subject).toBe(`Confirme su cupo en «${event.title}»`);
+    expect(mails[0]!.subject).toBe(`Confirma tu entrada para «${event.title}»`);
     await page.goto(confirmationLink(mails[0]!), { waitUntil: "networkidle" });
     await expect(page.getByRole("button", { name: "Confirmar mi entrada" })).toBeVisible();
     expect((await registrations(event))[0]!.confirmedAt).toBeNull();

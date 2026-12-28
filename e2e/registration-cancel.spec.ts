@@ -219,7 +219,7 @@ test.describe("D7 (R4): cancelling with the link of the email", () => {
 
     const [mail] = await waitForMail(who);
 
-    expect(mail!.text).toContain("cancele su inscripción");
+    expect(mail!.text).toContain("cancela tu entrada");
     expect(mail!.html).toContain("/cancelar?token=");
     expect(cancellationLink(mail!)).toMatch(new RegExp(`^/inscripciones/${event.slug}/cancelar\\?token=`));
     expect(confirmationLink(mail!)).toMatch(new RegExp(`^/inscripciones/${event.slug}/confirmar\\?token=`));

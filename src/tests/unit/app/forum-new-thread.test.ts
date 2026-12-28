@@ -22,7 +22,8 @@ import { makeForumCategory } from "@/tests/fakes/in-memory-forum";
 import { cookieJar, forumMemberJar, stubForumSecrets } from "@/tests/support/forum-page";
 import { testForum } from "@/tests/support/test-forum";
 
-const render = (slug: string) => NewThreadPage({ params: Promise.resolve({ slug }) }).then((element) => renderToStaticMarkup(element));
+const page = (slug: string, query: { titulo?: string } = {}) => NewThreadPage({ params: Promise.resolve({ slug }), searchParams: Promise.resolve(query) });
+const render = (slug: string, query?: { titulo?: string }) => page(slug, query).then((element) => renderToStaticMarkup(element));
 
 /** The `memberId` props found anywhere in the element tree the page returned (before it renders): what the page hands the browser. */
 function memberIdProps(node: unknown): string[] {
@@ -48,7 +49,7 @@ beforeEach(async () => {
 
 describe("the new-thread page", () => {
   it("hands the composer the id of the member writing, which owns the draft kept in the browser (D5)", async () => {
-    expect(memberIdProps(await NewThreadPage({ params: Promise.resolve({ slug: "programacion" }) }))).toEqual([viewerId]);
+    expect(memberIdProps(await page("programacion"))).toEqual([viewerId]);
   });
 
   it("is for members: a visitor goes to the sign-in at /foro", async () => {
@@ -64,13 +65,16 @@ describe("the new-thread page", () => {
   it("names the category it posts to and renders the composer with its way back", async () => {
     const html = await render("programacion");
 
-    expect(html).toContain("<h1");
-    expect(html).toContain("Nuevo hilo");
-    expect(html).toContain("Se publica en <strong");
-    expect(html).toContain("Programación");
+    expect(html).toMatch(/<h1[^>]*>Nueva pregunta<\/h1>/);
+    expect(html).toMatch(/<input [^>]*checked=""[^>]*value="programacion"[^>]*\/>Programación<\/label>/);
     expect(html).toContain('name="title"');
     expect(html).toContain('name="body"');
-    expect(html).toContain("Publicar hilo");
+    expect(html).toContain(">Publicar<");
     expect(html).toContain('href="/foro?categoria=programacion"');
+  });
+
+  it("starts the title with what was searched, no longer than a title can be", async () => {
+    expect(await render("programacion", { titulo: "matriz inversa" })).toContain('value="matriz inversa"');
+    expect(await render("programacion", { titulo: "x".repeat(300) })).toContain(`value="${"x".repeat(120)}"`);
   });
 });

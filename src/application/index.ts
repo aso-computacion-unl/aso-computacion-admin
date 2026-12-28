@@ -183,6 +183,8 @@ export {
   GetForumThreadUseCase,
   ReplyToForumThreadUseCase,
 } from "./forum/forum-threads.use-cases";
+export type { ForumFeedItemResult } from "./forum/forum-feed.use-case";
+export type { ForumFeedFilter } from "./ports/forum.ports";
 export type { ForumThreadView } from "./forum/forum-threads.use-cases";
 export { FORUM_REPORTS_PAGE_SIZE } from "./forum/forum-moderation.use-cases";
 export type { ForumReportsPage } from "./forum/forum-moderation.use-cases";

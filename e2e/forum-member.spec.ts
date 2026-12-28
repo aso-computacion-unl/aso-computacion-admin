@@ -62,9 +62,11 @@ async function memberContext(browser: Browser): Promise<BrowserContext> {
   return context;
 }
 
-test("every member screen fits a 375 px phone, and the Abiertos / Resueltos tabs split the threads", async ({ browser }) => {
+test("every member screen fits a 375 px phone, and the tabs show the resolved questions apart", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
+  // The list, not the short one beside it.
+  const questions = page.getByRole("list", { name: "Preguntas" });
 
   for (const path of ["/foro", "/foro?categoria=programacion", "/foro/hilo/t-solved", "/foro/hilo/t-locked", "/foro/c/programacion/nuevo", "/foro/hilo/does-not-exist"]) {
     await page.goto(path);
@@ -78,30 +80,24 @@ test("every member screen fits a 375 px phone, and the Abiertos / Resueltos tabs
   // The old category URL lands on the home list with that category active.
   await page.goto("/foro/c/programacion");
   await expect(page).toHaveURL(/\/foro\?categoria=programacion$/);
-  await expect(page.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Segmentation fault/ })).toHaveCount(0);
+  await expect(questions.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toBeVisible();
+  await expect(questions.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
 
-  await page.getByRole("link", { name: /Resueltos/ }).click();
+  await page.getByRole("link", { name: "Resueltas" }).click();
   await expect(page).toHaveURL(/\/foro\?categoria=programacion&estado=resueltos$/);
-  await expect(page.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toHaveCount(0);
+  await expect(questions.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
+  await expect(questions.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toHaveCount(0);
 
   // The home is the same list across categories, with the same tabs.
   await page.goto("/foro");
-  await expect(page.getByRole("heading", { level: 1, name: "Hilos" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /¿Cómo configuro WSL2\?/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Segmentation fault/ })).toHaveCount(0);
-  await page.getByRole("link", { name: /Resueltos/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Foro" })).toBeVisible();
+  await page.getByRole("link", { name: "Resueltas" }).click();
   await expect(page).toHaveURL(/\/foro\?estado=resueltos$/);
-  await expect(page.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
-
-  // An open thread says so in words, like a solved one.
-  await page.goto("/foro/hilo/t-open");
-  await expect(page.getByText("Abierto", { exact: true })).toBeVisible();
+  await expect(questions.getByRole("link", { name: /Segmentation fault/ })).toBeVisible();
 
   await page.goto("/foro/hilo/t-locked");
-  await expect(page.getByText("Hilo cerrado por la moderación")).toBeVisible();
-  await expect(page.getByLabel("Su respuesta")).toHaveCount(0);
+  await expect(page.getByText("Conversación cerrada.")).toBeVisible();
+  await expect(page.getByLabel("Tu respuesta")).toHaveCount(0);
 
   await context.close();
 });
@@ -114,16 +110,17 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     // S12: the pill header carries the site's links (the landing's Inicio and Inscripciones); the forum itself has none.
     await expect(page.getByRole("main").getByRole("link", { name: /Inscripciones/ }), path).toHaveCount(0);
-    await expect(page.locator('a[href^="/inscripciones"], a[href^="/foro/eventos"]'), path).toHaveCount(0);
+    // The account menu leads to the member's own registrations; the forum itself does not.
+    await expect(page.getByRole("main").locator('a[href^="/inscripciones"], a[href^="/foro/eventos"]'), path).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Eventos", exact: true }), path).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Eventos" }), path).toHaveCount(0);
   };
 
-  // Wide: the index holds the thread filters and the categories, nothing about events.
+  // Wide: the tabs and the categories, nothing about events.
   await page.setViewportSize({ width: 1440, height: 900 });
   await noRegistrations("/foro");
-  await expect(page.getByRole("navigation", { name: "Estado de los hilos" }).first()).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Categoría" }).first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Mostrar" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Categorías" })).toBeVisible();
   await noRegistrations("/foro/hilo/t-open");
   await noRegistrations("/foro/c/programacion/nuevo");
 
@@ -142,13 +139,12 @@ test("D8 / F4: the forum is only the forum: no Inscripciones link in its pages, 
   await page.setViewportSize({ width: 375, height: 812 });
   await noRegistrations("/foro");
 
-  // S12 (artboard 03): on a phone the index folds into one row that opens the same index.
-  const fold = page.locator("details").filter({ has: page.locator("summary", { hasText: "Categoría" }) });
-  await expect(fold.getByRole("link", { name: /Programación/ })).toBeHidden();
-  await fold.locator("summary").click();
-  await fold.getByRole("link", { name: /Programación/ }).click();
+  // On a phone the categories are a strip over the list, which starts at the current one.
+  const strip = page.getByRole("navigation", { name: "Categorías" });
+  await strip.getByRole("link", { name: "Programación" }).click();
   await expect(page).toHaveURL(/\/foro\?categoria=programacion$/);
-  await expect(page.locator("summary", { hasText: "Categoría" })).toContainText("Programación ·");
+  await expect(strip.getByRole("link", { name: "Programación" })).toHaveAttribute("aria-current", "page");
+  await expect(strip.getByRole("link", { name: "Programación" })).toBeInViewport({ ratio: 1 });
 
   // The old list address leaves the forum for the registrations, which are not a forum screen: no forum bar. The member
   // is named there by the registrations' own account menu (inscripciones-acceso S2), never as the forum.
@@ -180,7 +176,7 @@ test("a member edits their own thread and reply, which then read «editado», an
   const opening = page.locator("article").first();
   await opening.getByRole("button", { name: "Editar" }).click();
   await opening.getByLabel("Título").fill("Duda sobre malloc y free");
-  await opening.getByLabel("Texto del hilo").fill("¿Cuándo libero la memoria?");
+  await opening.getByLabel("Detalles").fill("¿Cuándo libero la memoria?");
   await opening.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Duda sobre malloc y free" })).toBeVisible();
   await expect(opening).toContainText("¿Cuándo libero la memoria?");
@@ -189,7 +185,7 @@ test("a member edits their own thread and reply, which then read «editado», an
   // Their reply: the text only.
   const mine = page.locator("#respuesta-r-edit-mine");
   await mine.getByRole("button", { name: "Editar" }).click();
-  await mine.getByLabel("Su respuesta").fill("Me respondo: con free, una sola vez.");
+  await mine.getByLabel("Tu respuesta").fill("Me respondo: con free, una sola vez.");
   await mine.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(mine).toContainText("Me respondo: con free, una sola vez.");
   await expect(mine).toContainText("editado");
@@ -214,38 +210,28 @@ test("a member edits their own thread and reply, which then read «editado», an
   await context.close();
 });
 
-test("S11: a solved thread lifts its best answer under the question, and the reply pill leads to the form and steps aside while it is on screen", async ({ browser }) => {
+test("the reply box is right under the question, folded until it is used, and the best answer comes first after it", async ({ browser }) => {
   const context = await memberContext(browser);
   const page = await context.newPage();
+  const box = page.getByLabel("Tu respuesta");
+  const send = page.getByRole("button", { name: "Responder" });
 
-  // The pill is for wide screens: a phone has «Responder» in its bottom bar (forum-tab-bar.spec.ts).
   await page.setViewportSize({ width: 1440, height: 900 });
-
   await page.goto("/foro/hilo/t-solved");
-  // The best answer sits in its sheet between the question and the conversation; its row there only points up.
-  const sheet = page.locator("#mejor");
-  await expect(sheet).toContainText("Guarde el siguiente antes de liberar.");
-  await expect(page.locator("#respuesta-r-best")).not.toContainText("Guarde el siguiente");
-  await page.locator("#respuesta-r-best").getByRole("link", { name: "Verla arriba ↑" }).click();
-  await expect(sheet).toBeInViewport();
+  await expect(page.locator("ol > li").first()).toContainText("Mejor respuesta");
+  await expect(page.locator("ol > li").first()).toContainText("Guarde el siguiente antes de liberar.");
+  expect((await box.boundingBox())!.y).toBeLessThan((await page.locator("#respuesta-r-best").boundingBox())!.y);
 
-  // Here the form is on screen too, so the pill has stepped aside; back at the top it floats again.
-  const pill = page.getByRole("link", { name: /Responder a Mateo R\./ });
-  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
-  await expect(pill).toBeHidden();
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-  await expect(pill).toBeVisible();
-
-  // It is reachable by keyboard, lands the caret in the reply box, and leaves while the form is on screen.
-  await pill.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Su respuesta")).toBeFocused();
-  await expect(page.getByLabel("Su respuesta")).toBeInViewport();
-  await expect(pill).toBeHidden();
-
-  // A locked thread takes no replies: no pill.
-  await page.goto("/foro/hilo/t-locked");
-  await expect(page.getByRole("link", { name: /Responder a/ })).toHaveCount(0);
+  // One line until the keyboard or a tap gets there; what is written keeps it open.
+  await expect(send).toBeHidden();
+  await box.focus();
+  await expect(send).toBeVisible();
+  await expect(page.getByRole("toolbar", { name: "Formato Markdown" })).toBeVisible();
+  await box.blur();
+  await expect(send).toBeHidden();
+  await box.fill("Algo");
+  await box.blur();
+  await expect(send).toBeVisible();
 
   await context.close();
 });
@@ -273,21 +259,21 @@ test("a member reacts to a reply, marks the best answer of their thread and repo
 
   // The author of the thread marks the best answer and takes the mark back. Their own post has no «Reportar».
   await expect(page.getByRole("button", { name: "Reportar" })).toHaveCount(1);
-  await page.getByRole("button", { name: "Marcar como mejor respuesta" }).click();
-  await expect(page.getByRole("link", { name: "Resuelto" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: /^Mejor respuesta/ })).toBeVisible();
-  await page.getByRole("button", { name: "Quitar de mejor respuesta" }).click();
-  await expect(page.getByRole("button", { name: "Marcar como mejor respuesta" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Resuelto" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Mejor respuesta", exact: true }).click();
+  await expect(page.getByText("Resuelta", { exact: true })).toBeVisible();
+  await expect(page.locator("#respuesta-r-help.is-best")).toBeVisible();
+  await page.getByRole("button", { name: "Quitar mejor respuesta" }).click();
+  await expect(page.getByRole("button", { name: "Mejor respuesta", exact: true })).toBeVisible();
+  await expect(page.getByText("Resuelta", { exact: true })).toHaveCount(0);
 
   // Reporting someone else's thread: a reason, a note, a confirmation; a second report is told as already sent.
   await page.goto("/foro/hilo/t-open");
-  await expect(page.getByRole("button", { name: "Marcar como mejor respuesta" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Mejor respuesta", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Reportar" }).click();
   await page.getByLabel("Motivo").selectOption({ label: "Fuera de tema" });
   await page.getByLabel("Nota (opcional)").fill("No tiene que ver con programación");
   await page.getByRole("button", { name: "Enviar reporte" }).click();
-  await expect(page.getByText("Reporte enviado. La moderación lo revisará.")).toBeVisible();
+  await expect(page.getByText("Reporte enviado. La moderación lo va a revisar.")).toBeVisible();
   expect(await prisma.forumReport.findMany({ where: { threadId: "t-open" }, select: { reporterId: true, reason: true, status: true } })).toEqual([
     { reporterId: "m1", reason: "Fuera de tema: No tiene que ver con programación", status: "OPEN" },
   ]);
@@ -295,7 +281,7 @@ test("a member reacts to a reply, marks the best answer of their thread and repo
   await page.reload();
   await page.getByRole("button", { name: "Reportar" }).click();
   await page.getByRole("button", { name: "Enviar reporte" }).click();
-  await expect(page.getByText("Ya reportó esta publicación. La moderación la revisará.")).toBeVisible();
+  await expect(page.getByText("Ya lo reportaste. La moderación lo está revisando.")).toBeVisible();
   expect(await prisma.forumReport.count({ where: { threadId: "t-open" } })).toBe(1);
 
   await context.close();
@@ -332,12 +318,9 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   const memberCtx = await memberContext(browser);
   const member = await memberCtx.newPage();
 
-  // S12: each category is an entry of the index, named with its number, its count and what it is for; on this phone the
-  // index is folded into the «Categoría» row.
-  const index = member.getByRole("navigation", { name: "Categoría" });
+  const index = member.getByRole("navigation", { name: "Categorías" });
 
   await member.goto("/foro");
-  await member.locator("summary", { hasText: "Categoría" }).click();
   await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toBeVisible();
 
   // Renaming shows in the forum too.
@@ -346,7 +329,6 @@ test("an admin creates a category in the panel, a member sees it on /foro, and a
   await admin.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(admin.locator('[data-slot="form-feedback"]').getByText("Cambios guardados.")).toBeVisible();
   await member.reload();
-  await member.locator("summary", { hasText: "Categoría" }).click();
   await expect(index.getByRole("link", { name: /Eventos y charlas/ })).toBeVisible();
   await expect(index.getByRole("link", { name: /Eventos del e2e/ })).toHaveCount(0);
 
@@ -371,30 +353,28 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   const context = await memberContext(browser);
   const page = await context.newPage();
 
-  // Narrowed to the category by its URL, not by clicking its chip: at 375 px the category chips exist only while the forum has
-  // two or more categories, which depends on what other specs left in the database (alone, this spec has just one).
   await page.goto("/foro?categoria=programacion");
-  // The list header and the empty end of the list both offer it: the header one is the first.
-  await page.getByRole("link", { name: "Nuevo hilo" }).first().click();
+  await page.getByRole("link", { name: "Preguntar", exact: true }).click();
   await page.getByLabel("Título").fill("Hilo creado desde el e2e");
-  await page.getByLabel("Texto (Markdown)").fill("Un texto con **negrita** y\n\n```js\nconsole.log(1);\n```");
+  await page.getByLabel("Detalles").fill("Un texto con **negrita** y\n\n```js\nconsole.log(1);\n```");
+  await page.getByRole("button", { name: "Vista previa" }).click();
   await expect(page.locator("pre").first()).toContainText("console.log(1);");
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Hilo creado desde el e2e" })).toBeVisible();
 
   // The reply appears in the thread without leaving the page, and an empty one is refused next to its field.
-  await page.getByLabel("Su respuesta").fill("Mi primera respuesta");
+  await page.getByLabel("Tu respuesta").fill("Mi primera respuesta");
   await page.getByRole("button", { name: "Responder" }).click();
   await expect(page.getByText("Respuesta publicada.")).toBeVisible();
   await expect(page.getByText("Mi primera respuesta")).toBeVisible();
   await page.getByRole("button", { name: "Responder" }).click();
-  await expect(page.getByLabel("Su respuesta")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Tu respuesta")).toHaveAttribute("aria-invalid", "true");
 
   // The refused reply took the caret back to its field, and the phone's bottom bar waits for the writer to leave it.
   await page.getByRole("heading", { level: 1 }).click();
   await page.getByRole("button", { name: /^Menú de cuenta: Daniela P\./ }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
-  await expect(page.getByRole("link", { name: "Entrar con Google" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrar con Google", exact: true })).toBeVisible();
 
   // The same cookie again, for a member the moderation suspended in the meantime: the session no longer counts,
   // and the forum says why (D1).
@@ -402,7 +382,7 @@ test("a member publishes a thread and a reply, signs out, and a suspended member
   await prisma.forumSession.update({ where: { id: "s1" }, data: { revokedAt: null } });
   await prisma.forumMember.update({ where: { id: "m1" }, data: { status: "SUSPENDED", suspendedAt: new Date() } });
   await page.goto("/foro");
-  await expect(page.getByRole("heading", { name: "Su cuenta del foro está suspendida" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu cuenta del foro está suspendida." })).toBeVisible();
 
   await context.close();
 });

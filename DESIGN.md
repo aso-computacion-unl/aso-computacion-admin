@@ -103,6 +103,21 @@ The marks are the official files of `components/brand/`, never redrawn or recolo
 - Words: `actividad`, `entrada`, `cupo`; the person is `tú`. "Conseguir entrada" is the way in everywhere.
 - A ticket just got slides in and takes the focus; with reduced motion it is simply there.
 
+## The forum
+
+`/foro` reads like Reddit and follows the same prototype. Its styles are `app/foro/forum.css`, on the roles of
+`app/globals.css`.
+
+- Three columns on sky: the categories, what is being read, more to read. The one in the middle takes the width there is
+  (`--site-width` grows to 112.5rem here, bar included). Under 1180 px the third goes below; under 768 px the categories are
+  a strip that starts at the current one.
+- A post is a white card without an outline: who, the title, how it starts, then its pills. «Me sirvió» is the arrow, blue when
+  it is yours. The best answer stands on `success-soft` and says so. What the moderation hid is one line on `pale`.
+- The reply box is under the question, one line until it is used. Reports and edits open under the buttons of their post.
+- Little is explained: a title, a field, a button. The person is `tú` and what they write is a `pregunta`.
+- A visitor sees "¿Con qué vienes?", Google's button and three answers. No coral here: they are already at the door.
+- A phone has a bottom bar with the thing to do in blue: «Preguntar», or «Responder» in a conversation.
+
 ## Primitives
 
 | Piece | Where | Use it for |

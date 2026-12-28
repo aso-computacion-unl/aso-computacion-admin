@@ -219,19 +219,19 @@ test.describe("what the student sees of the moderator's decisions", () => {
 
     await reading.goto(`/foro/hilo/${threadId}`);
     await expect(reading.getByRole("heading", { level: 1, name: "Hilo alumno (conflictos)" })).toBeVisible();
-    await expect(reading.getByLabel("Su respuesta")).toBeVisible();
+    await expect(reading.getByLabel("Tu respuesta")).toBeVisible();
 
     await openQueue(page, "alumno");
     await page.getByRole("button", { name: "Cerrar el hilo" }).click();
     await expect(page.getByText("Hilo cerrado: ya no admite respuestas ni cambios.")).toBeVisible();
     await reading.reload();
-    await expect(reading.getByText("Hilo cerrado por la moderación")).toBeVisible();
-    await expect(reading.getByLabel("Su respuesta")).toHaveCount(0);
+    await expect(reading.getByText("Conversación cerrada.")).toBeVisible();
+    await expect(reading.getByLabel("Tu respuesta")).toHaveCount(0);
 
     await page.getByRole("button", { name: "Ocultar", exact: true }).click();
     await expect(page.getByText("Publicación oculta para los estudiantes. El reporte sigue abierto.")).toBeVisible();
     expect((await reading.goto(`/foro/hilo/${threadId}`))?.status()).toBe(404);
-    await expect(reading.getByText("Esta página del foro no existe, ya no está disponible o la dirección cambió.")).toBeVisible();
+    await expect(reading.getByText("Puede que la hayan quitado o que el enlace esté incompleto.")).toBeVisible();
 
     await page.getByRole("button", { name: "Mostrar" }).click();
     await expect(page.getByText("Publicación visible de nuevo.")).toBeVisible();
@@ -241,7 +241,7 @@ test.describe("what the student sees of the moderator's decisions", () => {
     await expect(page.getByText("Hilo reabierto.")).toBeVisible();
     await reading.goto(`/foro/hilo/${threadId}`);
     await expect(reading.getByRole("heading", { level: 1, name: "Hilo alumno (conflictos)" })).toBeVisible();
-    await expect(reading.getByLabel("Su respuesta")).toBeVisible();
+    await expect(reading.getByLabel("Tu respuesta")).toBeVisible();
 
     await student.close();
   });

@@ -20,10 +20,22 @@ export async function getForumCategories(returnTo?: string) {
   return getForumServices().listCategories.execute();
 }
 
-/** One page of the home list: the open or solved threads of every category, or of one, that match the search if there is one. `page` out of range is clamped. */
-export async function getForumFeed(options: { categorySlug?: string; state: ThreadFilter; search?: string; page: number }, returnTo?: string) {
+/** One page of the home list: the threads of every category, or of one, under a tab, that match the search if there is one. `page` out of range is clamped. */
+export async function getForumFeed(options: { categorySlug?: string; filter: ThreadFilter; search?: string; page: number }, returnTo?: string) {
   const member = await requireForumPageMember(returnTo);
   return getForumServices().listFeed.execute({ ...options, viewerId: member.memberId });
+}
+
+/** The short list beside the feed: threads of others that nobody has answered. */
+export async function getForumWaiting(returnTo?: string) {
+  const member = await requireForumPageMember(returnTo);
+  return getForumServices().suggestThreads.waiting({ viewerId: member.memberId });
+}
+
+/** The short list beside a thread: more of its category. */
+export async function getForumSameCategory(options: { categorySlug: string; threadId: string }, returnTo?: string) {
+  const member = await requireForumPageMember(returnTo);
+  return getForumServices().suggestThreads.sameCategory({ ...options, viewerId: member.memberId });
 }
 
 /** A visible thread with its visible replies, oldest first. */

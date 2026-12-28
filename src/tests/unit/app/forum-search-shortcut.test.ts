@@ -50,28 +50,11 @@ describe("the «/» shortcut of the forum search", () => {
 
   it("belongs to the search of the list", async () => {
     await unmountAll();
-    const host = await mount(createElement(ForumSearch, { category: undefined, filter: "open", search: "" }));
+    const host = await mount(createElement(ForumSearch, { category: undefined, filter: "recent", search: "" }));
 
     expect(press({ key: "/" })).toBe(true);
-    expect(document.activeElement).toBe(host.querySelector("#buscar-hilos"));
-    expect(host.querySelector("#buscar-hilos")!.getAttribute("aria-keyshortcuts")).toBe("/");
-  });
-
-  it("opens the bottom bar's search where the list's field is hidden", () => {
-    // jsdom has no layout: a disabled field refuses the focus as one with `display: none` does in a browser.
-    field.disabled = true;
-    const tab = document.createElement("button");
-    tab.id = "abrir-busqueda";
-    let opened = 0;
-    tab.addEventListener("click", () => opened++);
-    document.body.append(tab);
-
-    expect(press({ key: "/" })).toBe(true);
-    expect(opened).toBe(1);
-
-    field.disabled = false;
-    press({ key: "/" });
-    expect(opened).toBe(1);
+    expect(document.activeElement).toBe(host.querySelector("#buscar-preguntas"));
+    expect(host.querySelector("#buscar-preguntas")!.getAttribute("aria-keyshortcuts")).toBe("/");
   });
 
   it("stops listening when it leaves the page", async () => {

@@ -63,9 +63,9 @@ describe("/foro with a suspended account (D1)", () => {
     const html = await renderHome();
     const text = textOf(html);
 
-    expect(text).toContain("Su cuenta del foro está suspendida");
-    expect(text).toContain("escriba a la directiva de ASO");
-    expect(html).not.toContain("armar equipo");
+    expect(text).toContain("Tu cuenta del foro está suspendida");
+    expect(text).toContain("habla con la directiva de la ASO");
+    expect(html).not.toContain("¿Con qué vienes?");
     expect(html).not.toContain("Programación");
     expect(html).not.toContain("Hilo secreto de prueba");
     expect(html).not.toContain("Daniela");
@@ -77,7 +77,7 @@ describe("/foro with a suspended account (D1)", () => {
 
     const html = await renderHome(undefined, "/foro/hilo/abc");
 
-    expect(textOf(html)).toContain("Entrar con otra cuenta de Google");
+    expect(textOf(html)).toContain("Entrar con otra cuenta");
     expect(html).toContain('href="/foro/auth/google/start?next=%2Fforo%2Fhilo%2Fabc"');
   });
 
@@ -86,7 +86,7 @@ describe("/foro with a suspended account (D1)", () => {
 
     cookiesMock.mockResolvedValue(cookieJar({}));
     expect(textOf(await renderHome())).not.toContain("suspendida");
-    expect(textOf(await renderHome(), " ")).toContain("Preguntar, proponer, armar equipo");
+    expect(textOf(await renderHome(), " ")).toContain("¿Con qué vienes?");
 
     cookiesMock.mockResolvedValue(cookieJar({ [AUTH_COOKIE_NAME]: await signInAs("ADMIN") }));
     expect(textOf(await renderHome())).not.toContain("suspendida");
@@ -124,59 +124,28 @@ describe("/foro as a visitor", () => {
     expect(html).not.toContain('role="alert"');
   });
 
-  it("draws the official Google button from the shared style, with the landing's arrow, and the title in masked lines (S13)", async () => {
-    const html = await renderHome();
-    const button = html.match(/<a [^>]*href="\/foro\/auth\/google\/start"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
-    const title = html.match(/<h1[^>]*id="gate-title"[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? "";
+  it("asks what they come with: Google's own button, and three answers that are the same way in", async () => {
+    const html = await renderHome(undefined, "/foro/hilo/abc");
+    const links = [...html.matchAll(/<a [^>]*href="(\/foro\/auth[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
 
-    expect(button).toContain('class="google-button');
-    expect(button.match(/<a [^>]*>/)?.[0]).not.toMatch(/#[0-9a-f]{3,6}|bg-white|border-white|rgb\(/i);
-    expect(button).toMatch(/<span aria-hidden="true"[^>]*>→<\/span>/);
-    expect(title).toMatch(/class="[^"]*\bfont-display\b/);
-    expect(title.match(/class="forum-mask/g)).toHaveLength(3);
-    expect(textOf(title, " ").replace(/\s+/g, " ")).toBe("Preguntar, proponer, armar equipo");
-  });
-
-  it("opens with the meta strip: where it is, who may enter and an ink tab (S13)", async () => {
-    const strip = (await renderHome()).match(/<div data-slot="meta-strip"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? "";
-
-    expect(textOf(strip, " ")).toBe("El foro de Computación Solo cuentas @unl.edu.ec Entre estudiantes");
-    expect(strip).toMatch(/<p class="[^"]*\bbg-action\b[^"]*">Entre estudiantes<\/p>/);
-  });
-
-  it("gives three reasons to enter as an index 01–03 under an ink rule, in the order Preguntar, Proponer, Armar equipo (S13)", async () => {
-    const html = await renderHome();
-    const index = html.match(/<ol [^>]*>[\s\S]*?<\/ol>/)?.[0] ?? "";
-    const reasons = [...index.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1] ?? "");
-
-    expect(index).toMatch(/<ol class="[^"]*\bborder-t-2\b[^"]*\bborder-foreground\b/);
-    expect(reasons.map((reason) => textOf(reason, " "))).toEqual(["01 Preguntar Dudas de materias", "02 Proponer Talleres y charlas", "03 Armar equipo Para el próximo evento"]);
-    for (const reason of reasons) expect(reason).toMatch(/<svg[^>]*aria-hidden="true"/);
-    expect(html.match(/<h1/g)).toHaveLength(1);
-    expect(html.match(/<h2/g)).toHaveLength(3);
-    expect(html).toContain("data-bleed");
-  });
-
-  it("has one sign-in action, and the note says only @unl.edu.ec works and the first entry creates the account", async () => {
-    const html = await renderHome();
-
-    expect(html.match(/href="\/foro\/auth\/google\/start/g)).toHaveLength(1);
-    expect(textOf(html)).toContain("Solo con su correo @unl.edu.ec. La primera vez se crea su cuenta.");
+    expect(textOf(html.match(/<h1[^>]*id="gate-title"[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? "")).toBe("¿Con qué vienes?");
+    expect(links.map((link) => textOf(link[2] ?? ""))).toEqual(["Entrar con Google", "No entiendo un tema. Entrar con Google", "Busco equipo. Entrar con Google", "Tengo una idea. Entrar con Google"]);
+    expect(new Set(links.map((link) => link[1]))).toEqual(new Set(["/foro/auth/google/start?next=%2Fforo%2Fhilo%2Fabc"]));
+    expect(links[0]![0]).toContain('class="google-button');
+    expect(textOf(html)).toContain("Solo cuentas @unl.edu.ec.");
   });
 
   it("links the public site's privacy policy next to the sign-in", async () => {
     expect(await renderHome()).toMatch(/<a [^>]*href="https:\/\/aso-computacion-landing\.pages\.dev\/privacidad\/"[^>]*>Política de privacidad<\/a>/);
   });
 
-  it("shows no sample threads and no git branch, and says little: the artboard's 47 words, index numbers and arrow included, plus the privacy link", async () => {
+  it("shows no sample questions, and says little", async () => {
     const html = await renderHome();
     const text = textOf(html, " ");
 
     for (const gone of ["Estructuras de Datos", "Postgres", "hackathon", "hace 2 h", "respuestas", "Hilos de ejemplo", "git branch", "HEAD"]) {
       expect(html, gone).not.toContain(gone);
     }
-    expect(html).not.toContain("inert");
-    expect(html).not.toContain('class="branch"');
     expect(text.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(50);
   });
 
@@ -210,8 +179,8 @@ describe("/foro as a visitor", () => {
   it("tells a suspended account refused at the Google sign-in so, apart from the other refusals (D1)", async () => {
     const suspended = textOf(await renderHome("suspended"));
 
-    expect(suspended).toContain("Su cuenta del foro está suspendida");
-    expect(suspended).toContain("escriba a la directiva de ASO");
+    expect(suspended).toContain("Tu cuenta del foro está suspendida");
+    expect(suspended).toContain("escribe a la directiva de ASO");
     expect(textOf(await renderHome("denied"))).not.toContain("suspendid");
     expect(textOf(await renderHome("verification"))).not.toContain("directiva");
   });
@@ -238,99 +207,87 @@ function seedForum() {
   testForum.store.categories.set("c2", makeForumCategory({ id: "c2", slug: "materias", name: "Materias", sortOrder: 2 }));
   testForum.store.categories.set("c3", makeForumCategory({ id: "c3", slug: "propuestas", name: "Propuestas", sortOrder: 3 }));
   testForum.members.members.set("m2", makeForumMember({ id: "m2", email: "kevin@unl.edu.ec", googleSub: "sub-2", displayName: "Kevin L." }));
-  testForum.store.threads.set("t-wsl", makeForumThread({ id: "t-wsl", categoryId: "c2", authorId: "m2", title: "¿Cómo configuro WSL2?", lastActivityAt: minutesAgo(60) }));
-  testForum.store.threads.set("t-idea", makeForumThread({ id: "t-idea", categoryId: "c1", authorId: "m2", title: "Ideas para el hackatón", lockedAt: minutesAgo(5), lastActivityAt: minutesAgo(1500) }));
-  testForum.store.threads.set("t-fault", makeForumThread({ id: "t-fault", categoryId: "c2", authorId: "m2", title: "Segfault al liberar la lista", bestReplyId: "r1", lastActivityAt: minutesAgo(12) }));
+  testForum.store.threads.set("t-wsl", makeForumThread({ id: "t-wsl", categoryId: "c2", authorId: "m2", title: "¿Cómo configuro WSL2?", createdAt: minutesAgo(60) }));
+  testForum.store.threads.set("t-idea", makeForumThread({ id: "t-idea", categoryId: "c1", authorId: "m2", title: "Ideas para el hackatón", lockedAt: minutesAgo(5), createdAt: minutesAgo(1500) }));
+  testForum.store.threads.set("t-fault", makeForumThread({ id: "t-fault", categoryId: "c2", authorId: "m2", title: "Segfault al liberar la lista", bestReplyId: "r1", createdAt: minutesAgo(12) }));
   testForum.store.threads.set("t-hidden", makeForumThread({ id: "t-hidden", categoryId: "c1", authorId: "m2", title: "Hilo oculto por la moderación", hiddenAt: minutesAgo(3) }));
 }
+
+/** The questions of the list, in order; the aside has its own. */
+const listed = (html: string) => [...(html.match(/<ul aria-label="Preguntas"[\s\S]*?<\/ul>/)?.[0] ?? "").matchAll(/href="\/foro\/hilo\/([^"]+)"/g)].map((match) => match[1]);
+const row = (html: string, id: string) => html.match(new RegExp(`<li class="fo-post(?:(?!</li>)[\\s\\S])*/foro/hilo/${id}"[\\s\\S]*?</li>`))?.[0] ?? "";
+const emptyBlock = (html: string) => html.match(/<div data-slot="list-empty"[\s\S]*?<\/div><\/div>/)?.[0] ?? "";
+const linksOf = (html: string) => [...html.matchAll(/<a ([^>]*)>([\s\S]*?)<\/a>/g)].map((match) => [match[1]?.match(/href="([^"]+)"/)?.[1]?.replace(/&amp;/g, "&"), textOf(match[2] ?? "")]);
+const navOf = (html: string, label: string) => html.match(new RegExp(`<nav [^>]*aria-label="${label}"[\\s\\S]*?</nav>|<nav aria-label="${label}"[\\s\\S]*?</nav>`))?.[0] ?? "";
+const currentOf = (html: string) => linksOf([...html.matchAll(/<a [^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/g)].map((match) => match[0]).join(""));
 
 describe("/foro as a member", () => {
   beforeEach(async () => {
     cookiesMock.mockResolvedValue((await forumMemberJar()).jar);
   });
 
-  it("is the thread list of every category: open threads newest activity first, hidden ones never", async () => {
+  it("is the questions of every category, newest first, hidden ones never", async () => {
     seedForum();
 
     const html = await renderQuery({});
 
-    expect(textOf(html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "")).toBe("Hilos");
-    expect(html.indexOf("¿Cómo configuro WSL2?")).toBeGreaterThan(-1);
-    expect(html.indexOf("¿Cómo configuro WSL2?")).toBeLessThan(html.indexOf("Ideas para el hackatón"));
-    expect(html).not.toContain("Segfault al liberar la lista");
+    expect(textOf(html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "")).toBe("Foro");
+    expect(listed(html)).toEqual(["t-fault", "t-wsl", "t-idea"]);
     expect(html).not.toContain("Hilo oculto por la moderación");
-    expect(html).toContain('href="/foro/hilo/t-wsl"');
-    expect(html).toContain("Kevin L.");
-    expect(html).toContain("hace 1 h");
     expect(html).not.toContain("Entrar con Google");
   });
 
-  it("tags each thread with its category in ink, never a colour of its own, and gives its state as a shape with a hidden word (S12)", async () => {
+  it("shows of each question who asked, where, when, how it starts, its «Me sirvió», its answers and its state in words", async () => {
     seedForum();
+    testForum.store.threads.set("t-wsl", makeForumThread({ ...testForum.store.threads.get("t-wsl")!, body: "No arranca **nada**." }));
+    testForum.store.replies.set("r9", makeForumReply({ id: "r9", threadId: "t-wsl", authorId: "m2" }));
+    testForum.store.reactions.set("x1", { memberId: "m2", threadId: "t-wsl", replyId: null });
 
     const html = await renderQuery({});
 
-    expect(html).toMatch(/<span data-slot="category-tag"[^>]*>Materias<\/span>/);
-    expect(html).not.toContain("data-hue");
-    expect(html).not.toContain('class="chip"');
-    expect(html).toContain('<span class="sr-only">Abierto</span>');
-    // A thread the moderation closed says so in words on its row.
-    expect(textOf(html.match(/<a [^>]*href="\/foro\/hilo\/t-idea"[\s\S]*?<\/a>/)?.[0] ?? "", " ")).toMatch(/Ideas para el hackatón .*Cerrado/);
-    // A category's own list leaves the tag out: every row is of that category.
-    expect(await renderQuery({ categoria: "materias" })).not.toContain('data-slot="category-tag"');
+    expect(textOf(row(html, "t-wsl"), " ")).toMatch(/Kevin L\. Materias hace 1 h ¿Cómo configuro WSL2\? No arranca nada\. Me sirvió 1 1 respuesta$/);
+    expect(textOf(row(html, "t-fault"))).toContain("Resuelta");
+    expect(textOf(row(html, "t-idea"))).toContain("Cerrada");
+    // A category's own list does not repeat it on every question.
+    expect(textOf(row(await renderQuery({ categoria: "materias" }), "t-wsl"))).not.toContain("Materias");
   });
 
-  it("counts both tabs for the whole forum and switches to the solved threads", async () => {
+  it("has four tabs that keep the category: new, popular, unanswered and resolved", async () => {
     seedForum();
+    testForum.store.reactions.set("x1", { memberId: "m2", threadId: "t-wsl", replyId: null });
 
-    const open = await renderQuery({});
-    const solved = await renderQuery({ estado: "resueltos" });
+    const tabs = navOf(await renderQuery({ categoria: "materias" }), "Mostrar");
 
-    expect(open).toMatch(/Abiertos<span[^>]*>2<\/span>/);
-    expect(open).toMatch(/Resueltos<span[^>]*>1<\/span>/);
-    expect(open).toMatch(/aria-current="page"[^>]*href="\/foro"/);
-    expect(open).toContain('href="/foro?estado=resueltos"');
-    expect(solved).toContain("Segfault al liberar la lista");
-    expect(solved).toContain('<span class="sr-only">Resuelto</span>');
-    expect(solved).not.toContain("¿Cómo configuro WSL2?");
-    expect(solved).toMatch(/aria-current="page"[^>]*href="\/foro\?estado=resueltos"/);
+    expect(linksOf(tabs)).toEqual([
+      ["/foro?categoria=materias", "Nuevas"],
+      ["/foro?categoria=materias&estado=populares", "Populares"],
+      ["/foro?categoria=materias&estado=sin-responder", "Sin responder"],
+      ["/foro?categoria=materias&estado=resueltos", "Resueltas"],
+    ]);
+    expect(currentOf(tabs)).toEqual([["/foro?categoria=materias", "Nuevas"]]);
+    expect(currentOf(navOf(await renderQuery({ estado: "resueltos" }), "Mostrar"))).toEqual([["/foro?estado=resueltos", "Resueltas"]]);
+    expect(listed(await renderQuery({ estado: "populares" }))[0]).toBe("t-wsl");
+    expect(listed(await renderQuery({ estado: "resueltos" }))).toEqual(["t-fault"]);
+    // A closed question cannot be answered any more.
+    expect(listed(await renderQuery({ estado: "sin-responder" }))).not.toContain("t-idea");
   });
 
-  it("filters by category with chips that keep the tab, counting only that category", async () => {
+  it("filters by category with links that keep the tab, the current one marked", async () => {
     seedForum();
 
     const html = await renderQuery({ categoria: "materias", estado: "resueltos" });
+    const nav = navOf(html, "Categorías");
 
-    expect(html).toContain('aria-label="Categoría"');
-    expect(html).toContain('href="/foro?estado=resueltos"');
-    expect(html).toContain('href="/foro?categoria=propuestas&amp;estado=resueltos"');
-    expect(html).toMatch(/aria-current="page"[^>]*href="\/foro\?categoria=materias&amp;estado=resueltos"/);
-    expect(html).toContain("Segfault al liberar la lista");
-    expect(html).toMatch(/Abiertos<span[^>]*>1<\/span>/);
-    expect(await renderQuery({ categoria: "materias" })).not.toContain("Ideas para el hackatón");
-  });
-
-  it("shows the description of the chosen category under the chips, and none for the whole forum", async () => {
-    seedForum();
-    testForum.store.categories.set("c2", makeForumCategory({ id: "c2", slug: "materias", name: "Materias", sortOrder: 2, description: "Dudas de las materias" }));
-
-    const one = await renderQuery({ categoria: "materias" });
-    const all = await renderQuery({});
-
-    expect(one).toMatch(/<p[^>]*>Dudas de las materias<\/p>/);
-    expect(one).toContain('data-slot="category-description"');
-    // The line sits between the header and the list, after the rail that carries the same words.
-    expect(one.indexOf('data-slot="category-description"')).toBeLessThan(one.indexOf('href="/foro/hilo/'));
-    // The whole forum has no line of its own; the rail still says what each category is for.
-    expect(all).not.toContain('data-slot="category-description"');
-  });
-
-  it("shows no description line for a category that has none", async () => {
-    seedForum();
-
-    const html = await renderQuery({ categoria: "materias" });
-
-    expect(html).not.toMatch(/data-slot="category-description"/);
+    expect(linksOf(nav)).toEqual([
+      ["/foro?estado=resueltos", "Todo"],
+      ["/foro?categoria=general&estado=resueltos", "General"],
+      ["/foro?categoria=materias&estado=resueltos", "Materias"],
+      ["/foro?categoria=propuestas&estado=resueltos", "Propuestas"],
+    ]);
+    expect(currentOf(nav)).toEqual([["/foro?categoria=materias&estado=resueltos", "Materias"]]);
+    expect(textOf(html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "")).toBe("Materias");
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(listed(await renderQuery({ categoria: "materias" }))).toEqual(["t-fault", "t-wsl"]);
   });
 
   it("is a 404 for a category that does not exist", async () => {
@@ -339,121 +296,49 @@ describe("/foro as a member", () => {
     await expect(renderQuery({ categoria: "no-existe" })).rejects.toThrow("NOT_FOUND");
   });
 
-  it("offers Nuevo hilo as a choice of category, or «Nuevo hilo en <categoría>» straight to the category it is filtered to", async () => {
+  it("offers «Preguntar» in the category on screen, or in the first one; on a phone the bottom bar has it", async () => {
     seedForum();
 
-    const all = await renderQuery({});
-    const one = await renderQuery({ categoria: "propuestas" });
-
-    for (const slug of ["general", "materias", "propuestas"]) expect(all).toContain(`href="/foro/c/${slug}/nuevo"`);
-    expect(all).toContain('aria-haspopup="true"');
-    expect(one).toMatch(/<a [^>]*href="\/foro\/c\/propuestas\/nuevo"[^>]*>[\s\S]*?Nuevo hilo<span[^>]*> en Propuestas<\/span><\/span><\/a>/);
-    expect(one).not.toContain('href="/foro/c/materias/nuevo"');
-  });
-
-  it("leaves «Nuevo hilo» and the search to the bottom bar on a phone: the list's own are for wider screens", async () => {
-    seedForum();
-
-    const end = (html: string) => html.match(/<div data-slot="list-end"[\s\S]*?<\/section>/)?.[0] ?? "";
-
-    for (const query of [{}, { q: "nada de nada" }, { categoria: "propuestas" }]) {
-      const html = await renderQuery(query);
-
-      expect(html).toContain('<div data-slot="new-thread" class="forum-wide-only">');
-      expect(html).toMatch(/<form role="search"[^>]* class="[^"]*\bforum-wide-only\b/);
+    for (const [query, slug] of [[{}, "general"], [{ categoria: "propuestas" }, "propuestas"]] as const) {
+      expect((await renderQuery(query)).match(/<div class="forum-wide-only">([\s\S]*?)<\/div>/)?.[1]).toMatch(new RegExp(`href="/foro/c/${slug}/nuevo"[\\s\\S]*Preguntar`));
     }
-
-    for (const query of [{}, { q: "nada de nada" }]) expect(end(await renderQuery(query))).toMatch(/<div class="forum-wide-only"><div class="relative"><button/);
   });
 
-  it("says an empty tab with a big «0», the real reason and one way out: the other tab, counted (S12, artboard 05)", async () => {
+  it("puts beside the list what others asked and nobody answered, except where the list is that already", async () => {
+    seedForum();
+    const aside = (html: string) => html.match(/<aside[\s\S]*?<\/aside>/)?.[0] ?? "";
+
+    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t-fault", authorId: "m2" }));
+    expect(linksOf(aside(await renderQuery({}))).map(([href]) => href)).toEqual(["/foro/hilo/t-wsl"]);
+    expect(aside(await renderQuery({ estado: "sin-responder" }))).toBe("");
+  });
+
+  it.each([
+    [{ categoria: "propuestas" }, "Aquí todavía no hay preguntas."],
+    [{ categoria: "propuestas", estado: "sin-responder" }, "No queda ninguna sin responder."],
+    [{ categoria: "propuestas", estado: "resueltos" }, "Todavía no hay preguntas resueltas."],
+  ])("says an empty list %j for what it is, with the way to ask", async (query, title) => {
     seedForum();
 
-    const open = await renderQuery({ categoria: "materias", estado: "resueltos" });
-    const block = (html: string) => html.match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const html = await renderQuery(query);
 
-    // Materias has one open thread and one solved: empty only when the solved one is gone.
-    testForum.store.threads.delete("t-wsl");
-    const solvedOnly = await renderQuery({ categoria: "materias" });
-    const empty = block(solvedOnly);
-
-    expect(empty).toMatch(/<p aria-hidden="true" class="[^"]*\bfont-mono\b[^"]*">0<\/p>/);
-    expect(empty).toMatch(/<h2[^>]*>No hay hilos abiertos en Materias\.<\/h2>/);
-    expect(textOf(empty)).toContain("Todos los hilos ya están resueltos.");
-    expect(empty.match(/<a /g)).toHaveLength(1);
-    expect(empty).toMatch(/<a [^>]*href="\/foro\?categoria=materias&amp;estado=resueltos"[^>]*>Ver 1 resuelto/);
-    // «Nuevo hilo en Materias» only at the top, and the tabs stay.
-    expect(solvedOnly.match(/\/nuevo"/g)).toHaveLength(1);
-    expect(textOf(solvedOnly)).toContain("Nuevo hilo en Materias");
-    expect(solvedOnly).toContain("Estado de los hilos");
-    expect(solvedOnly).not.toContain('href="/foro/hilo/');
-    expect(solvedOnly).not.toContain("¿No encuentra su duda?");
-    expect(open).toContain('href="/foro/hilo/t-fault"');
+    expect(textOf(emptyBlock(html))).toContain(title);
+    expect(linksOf(emptyBlock(html))).toEqual([["/foro/c/propuestas/nuevo", "Preguntar"]]);
+    expect(listed(html)).toEqual([]);
   });
 
-  it("offers the open threads from an empty Resueltos, in the plural when there are several", async () => {
-    seedForum();
-    testForum.store.threads.delete("t-fault");
-
-    const empty = (await renderQuery({ estado: "resueltos" })).match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
-
-    expect(empty).toMatch(/<h2[^>]*>No hay hilos resueltos\.<\/h2>/);
-    expect(textOf(empty)).toContain("Un hilo queda resuelto cuando se marca su mejor respuesta.");
-    expect(empty).toMatch(/<a [^>]*href="\/foro"[^>]*>Ver 2 abiertos/);
-    expect(empty.match(/<a /g)).toHaveLength(1);
-  });
-
-  it("leaves an empty category with no way out but the «Nuevo hilo en <categoría>» at the top", async () => {
-    seedForum();
-
-    const html = await renderQuery({ categoria: "propuestas" });
-    const empty = html.match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
-
-    expect(empty).toMatch(/<h2[^>]*>Todavía no hay hilos en Propuestas\.<\/h2>/);
-    expect(textOf(empty)).toContain("Sea la primera persona en abrir uno.");
-    expect(empty).not.toContain("<a ");
-    expect(html.match(/href="\/foro\/c\/propuestas\/nuevo"/g)).toHaveLength(1);
-  });
-
-  it("folds the index on a phone into one «Categoría · <current> · N hilos» row that opens the same index (artboard 03)", async () => {
-    seedForum();
-
-    const all = await renderQuery({});
-    const one = await renderQuery({ categoria: "materias" });
-    const fold = (html: string) => html.match(/<details[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
-    const summary = (html: string) => textOf(fold(html).match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? "", " ");
-
-    expect(fold(all)).toMatch(/<details class="[^"]*\bforum-phone-only\b/);
-    expect(summary(all)).toBe("Categoría Todas · 3 hilos");
-    expect(summary(one)).toBe("Categoría Materias · 2 hilos");
-    expect(fold(all)).toContain('<nav aria-label="Categoría"');
-    // Wider screens get the index open, without the fold.
-    expect(all).toContain('<div class="forum-wide-only"><nav aria-label="Categoría"');
-  });
-
-  it("says so when the forum has no threads yet, and still offers the first one", async () => {
-    testForum.store.categories.set("c1", makeForumCategory({ id: "c1", slug: "general", name: "General" }));
-
+  it("says there are no categories yet instead of offering a question nobody can place", async () => {
     const html = await renderQuery({});
 
-    expect(html).toContain("Todavía no hay hilos.");
-    expect(html).toContain('href="/foro/c/general/nuevo"');
-    expect(html).not.toContain("¿No encuentra su duda?");
-  });
-
-  it("says there are no categories yet instead of offering a thread nobody can place", async () => {
-    const html = await renderQuery({});
-
-    expect(html).toContain("Todavía no hay categorías.");
-    expect(html).not.toContain("Nuevo hilo");
+    expect(html).toContain("El foro todavía no tiene categorías.");
+    expect(html).not.toContain("Preguntar");
     expect(html).not.toContain("<ul");
-    expect(html).not.toContain('aria-label="Categoría"');
   });
 
   it("paginates and keeps the tab and the category in the links", async () => {
     seedForum();
     for (let index = 0; index < FORUM_THREADS_PAGE_SIZE + 2; index += 1) {
-      testForum.store.threads.set(`bulk-${index}`, makeForumThread({ id: `bulk-${index}`, categoryId: "c3", title: `Propuesta ${index}`, lastActivityAt: minutesAgo(index) }));
+      testForum.store.threads.set(`bulk-${index}`, makeForumThread({ id: `bulk-${index}`, categoryId: "c3", title: `Propuesta ${index}`, createdAt: minutesAgo(index) }));
     }
 
     const first = await renderQuery({ categoria: "propuestas" });
@@ -465,125 +350,14 @@ describe("/foro as a member", () => {
     expect(last).toContain('href="/foro?categoria=propuestas"');
   });
 
-  it("does not offer registrations as a block of the home: no aside, no event links, whatever is open", async () => {
+  it("D8: the forum is only the forum: no registrations, no events, whatever is open", async () => {
     seedForum();
     await addTestEvent({ title: "Taller de Docker", registrationMode: "unl", registrationCapacity: 60, date: "2099-11-28" });
-
-    const html = await renderQuery({});
-
-    expect(html).not.toContain("Inscripciones abiertas");
-    expect(html).not.toContain('href="/inscripciones/');
-    expect(html).not.toContain("Taller de Docker");
-    expect(html).not.toContain("open-registrations-title");
-    expect(html.match(/<aside/g)).toHaveLength(1);
-  });
-
-  it("D8: the forum is only the forum: no Inscripciones link, no Eventos group, in the rail or on phones, whatever is open", async () => {
-    seedForum();
-    await addTestEvent({ title: "Taller de Docker", registrationMode: "unl", date: "2099-11-28" });
     await addTestEvent({ title: "Charla abierta al público", registrationMode: "open" });
 
     const html = await renderQuery({});
 
-    expect(html).not.toContain("Inscripciones");
-    expect(html).not.toContain("Eventos");
-    expect(html).not.toContain('href="/foro/eventos"');
-    expect(html).not.toContain('href="/inscripciones');
-    expect(html).toContain("Cómo funciona el foro");
-  });
-
-  it("opens with the meta strip, the wide title and the tabs, then the index of categories beside the list and the guide after it (S12)", async () => {
-    seedForum();
-    testForum.store.categories.set("c2", makeForumCategory({ id: "c2", slug: "materias", name: "Materias", sortOrder: 2, description: "Dudas de las materias" }));
-
-    const html = await renderQuery({});
-    const strip = html.match(/<div data-slot="meta-strip"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? "";
-
-    expect(html).toContain("data-wide");
-    expect(textOf(strip, " ")).toBe("El foro de Computación Solo cuentas @unl.edu.ec 3 hilos · 3 categorías");
-    expect(strip).toMatch(/<p class="[^"]*\bbg-action\b[^"]*">/);
-    expect(html).toMatch(/<h1 [^>]*class="[^"]*\bfont-display\b[^"]*"[^>]*>[\s\S]*?Hilos[\s\S]*?<\/h1>/);
-    expect(textOf(html)).toContain("El foro de estudiantes de ASO Computación. Pregunte, proponga, arme equipo.");
-    expect(html.indexOf('aria-label="Estado de los hilos"')).toBeLessThan(html.indexOf('aria-label="Categoría"'));
-    expect(html.indexOf("Categorías</h2>")).toBeLessThan(html.indexOf('href="/foro/hilo/'));
-    expect(html.indexOf('href="/foro/hilo/')).toBeLessThan(html.indexOf("Cómo funciona el foro"));
-  });
-
-  it("names a category's place in the strip and takes its name as the title and its description as the lede", async () => {
-    seedForum();
-    testForum.store.categories.set("c2", makeForumCategory({ id: "c2", slug: "materias", name: "Materias", sortOrder: 2, description: "Dudas de las materias" }));
-
-    const html = await renderQuery({ categoria: "materias" });
-
-    expect(textOf(html.match(/<div data-slot="meta-strip"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? "", " ")).toMatch(/^Foro · Materias /);
-    expect(textOf(html.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? "")).toBe("Materias");
-    expect(html.match(/<h1/g)).toHaveLength(1);
-  });
-
-  it("lists the categories as a numbered index under an ink rule, each with what it is for and its count, the current one marked (S12)", async () => {
-    seedForum();
-    testForum.store.categories.set("c2", makeForumCategory({ id: "c2", slug: "materias", name: "Materias", sortOrder: 2, description: "Dudas de las materias" }));
-
-    const html = await renderQuery({ categoria: "materias" });
-    const index = html.match(/<nav aria-label="Categoría"[\s\S]*?<\/nav>/)?.[0] ?? "";
-    const items = [...index.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((match) => textOf(match[1] ?? "", " "));
-
-    expect(index).toMatch(/<ol class="[^"]*\bborder-t-2\b[^"]*\bborder-foreground\b/);
-    expect(items).toEqual(["00 Todas 3 hilos", "01 General 1 hilo", "Materias 2 hilos Dudas de las materias", "03 Propuestas 0 hilos"]);
-    expect(index).toMatch(/<a [^>]*aria-current="page"[^>]*href="\/foro\?categoria=materias"|<a [^>]*href="\/foro\?categoria=materias"[^>]*aria-current="page"/);
-    expect(index.match(/aria-current="page"/g)).toHaveLength(1);
-  });
-
-  it("explains how the forum works with what it really does: ask, mark the best answer, report", async () => {
-    seedForum();
-
-    const guide = (await renderQuery({})).match(/<aside[^>]*aria-labelledby="how-it-works-title"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? "";
-
-    expect(guide).toContain("Cómo funciona el foro");
-    expect(guide).toContain("Pregunte");
-    expect(guide).toContain("Marque la mejor respuesta");
-    expect(guide).toContain("Reporte lo que incumpla las reglas");
-    expect(guide.match(/<li/g)).toHaveLength(3);
-  });
-
-  it("has one pair of tabs, Abiertos and Resueltos, as square cells with their counts", async () => {
-    seedForum();
-
-    const html = await renderQuery({});
-    const tabs = html.match(/<nav aria-label="Estado de los hilos"[\s\S]*?<\/nav>/)?.[0] ?? "";
-
-    expect(html.match(/aria-label="Estado de los hilos"/g)).toHaveLength(1);
-    expect(tabs).toMatch(/class="[^"]*\bborder-2\b[^"]*\bborder-foreground\b/);
-    expect(textOf(tabs, " ")).toBe("Abiertos 2 Resueltos 1");
-    expect(tabs).not.toContain("<svg");
-  });
-
-  it("ends a list that has threads with a prompt to start one, after its last row, and not on an empty list", async () => {
-    seedForum();
-
-    const html = await renderQuery({});
-    const prompt = html.match(/<div data-slot="list-end"[^>]*>[\s\S]*?¿No encuentra su duda\?[\s\S]*?Nuevo hilo/)?.[0] ?? "";
-
-    expect(prompt).toContain("Abra un hilo");
-    expect(html.indexOf("</ul>")).toBeLessThan(html.indexOf('data-slot="list-end"'));
-    expect(html.lastIndexOf('href="/foro/hilo/')).toBeLessThan(html.indexOf("¿No encuentra su duda?"));
-    expect(await renderQuery({ categoria: "propuestas" })).not.toContain("¿No encuentra su duda?");
-  });
-
-  it("sets the threads as ruled rows under an ink rule, with a head over the columns, and says each column in words (S12)", async () => {
-    seedForum();
-
-    const html = await renderQuery({});
-    const head = html.match(/<div aria-hidden="true" class="thread-cols[^"]*">[\s\S]*?<\/div>/)?.[0] ?? "";
-    const row = html.match(/<a [^>]*href="\/foro\/hilo\/t-wsl"[^>]*>/)?.[0] ?? "";
-
-    expect(head).toMatch(/class="thread-cols[^"]*\bborder-t-2\b[^"]*\bborder-t-foreground\b/);
-    for (const column of ["Hilo", "Autor", "Actividad", "Resp."]) expect(head).toContain(`>${column}<`);
-    expect(row).toMatch(/class="[^"]*\bthread-cols\b[^"]*\bborder-b\b[^"]*\bborder-border\b/);
-    expect(html).not.toContain("thread-graph");
-    // Phones read the author and the activity in one line under the title; wider lists give each its own column.
-    expect(html).toContain("Kevin L.");
-    expect(textOf(html, " ")).toContain("Kevin L. · actividad hace 1 h");
+    for (const gone of ["Inscripciones", "Eventos", "Taller de Docker", "Charla abierta", 'href="/foro/eventos"', 'href="/inscripciones']) expect(html, gone).not.toContain(gone);
   });
 
   it("falls back to the sign-in when the session was revoked", async () => {
@@ -597,8 +371,7 @@ describe("/foro as a member", () => {
 
 describe("/foro with a search", () => {
   const search = (html: string) => html.match(/<form [^>]*role="search"[\s\S]*?<\/form>/)?.[0] ?? "";
-  const listHeading = (html: string) => textOf(html.match(/<h2 id="lista-titulo"[\s\S]*?<\/h2>/)?.[0] ?? "").replace(/&quot;/g, '"');
-  const empty = (html: string) => html.match(/<div data-slot="list-empty"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const summary = (html: string) => textOf(html.match(/<p role="status">[\s\S]*?<\/p>/)?.[0] ?? "");
 
   beforeEach(async () => {
     cookiesMock.mockResolvedValue((await forumMemberJar()).jar);
@@ -619,21 +392,16 @@ describe("/foro with a search", () => {
     expect(field).toMatch(/enterkeyhint="search"/i);
     expect(form).toContain(`<label for="${field.match(/ id="([^"]+)"/)?.[1]}"`);
     expect(search(await renderQuery({}))).not.toContain('type="hidden"');
-    // An icon on a phone, the word from there up: named «Buscar» either way.
-    expect(textOf(form.match(/<button[\s\S]*?<\/button>/)?.[0] ?? "")).toBe("Buscar");
+    expect(form).toMatch(/<button [^>]*aria-label="Buscar"/);
   });
 
-  it("lists what matches in a title, a body or a reply, says how many for what, and counts the tabs with the search", async () => {
-    const open = await renderQuery({ q: "wsl2" });
-    const solved = await renderQuery({ q: "wsl2", estado: "resueltos" });
+  it("lists what matches in a title, a body or a reply and says how many for what", async () => {
+    const html = await renderQuery({ q: "wsl2" });
 
-    expect(listHeading(open)).toBe('2 hilos para "wsl2"');
-    expect(open).toMatch(/Abiertos<span[^>]*>1<\/span>/);
-    expect(open).toMatch(/Resueltos<span[^>]*>1<\/span>/);
-    expect(open).toContain('href="/foro/hilo/t-wsl"');
-    expect(open).not.toContain('href="/foro/hilo/t-idea"');
-    expect(solved).toContain('href="/foro/hilo/t-fault"');
-    expect(listHeading(await renderQuery({ q: "hackatón" }))).toBe('1 hilo para "hackatón"');
+    expect(listed(html).sort()).toEqual(["t-fault", "t-wsl"]);
+    expect(summary(html)).toBe("2 preguntas para «wsl2»");
+    expect(listed(await renderQuery({ q: "wsl2", estado: "resueltos" }))).toEqual(["t-fault"]);
+    expect(summary(await renderQuery({ q: "hackatón" }))).toBe("1 pregunta para «hackatón»");
   });
 
   it("keeps the search when the tab or the category changes, and drops only it with «Quitar búsqueda»", async () => {
@@ -653,31 +421,24 @@ describe("/foro with a search", () => {
     expect(await renderQuery({ q: "propuesta", pagina: "2" })).toMatch(/<a [^>]*href="\/foro\?q=propuesta"[^>]*>[\s\S]{0,300}?Anterior/);
   });
 
-  it("offers, when the tab has no match, the other tab, every category, clearing and a new thread", async () => {
-    testForum.store.threads.delete("t-wsl");
+  it("offers, when nothing matches, to ask just that, and the whole forum when the search was narrower", async () => {
+    const all = await renderQuery({ q: "nada de nada" });
+    const narrow = await renderQuery({ q: "nada de nada", categoria: "materias" });
+    const tab = await renderQuery({ q: "wsl2", categoria: "general", estado: "resueltos" });
 
-    const html = await renderQuery({ q: "wsl2", categoria: "materias" });
-    const block = empty(html);
-
-    expect(textOf(block).replace(/&quot;/g, '"')).toContain('No hay hilos abiertos para "wsl2" en Materias.');
-    expect(block).toMatch(/<a [^>]*href="\/foro\?categoria=materias&amp;estado=resueltos&amp;q=wsl2"[^>]*>Ver 1 resuelto/);
-    expect(block).toMatch(/<a [^>]*href="\/foro\?q=wsl2"[^>]*>Buscar en todas las categorías/);
-    expect(block).toMatch(/<a [^>]*href="\/foro\?categoria=materias"[^>]*>Quitar búsqueda/);
-    expect(block).toContain("¿No encuentra su duda?");
-    expect(block).toContain('href="/foro/c/materias/nuevo"');
+    expect(textOf(emptyBlock(all))).toContain("Nadie lo ha preguntado todavía.");
+    expect(linksOf(emptyBlock(all))).toEqual([["/foro/c/general/nuevo?titulo=nada+de+nada", "Preguntar esto"]]);
+    expect(linksOf(emptyBlock(narrow))).toEqual([["/foro/c/materias/nuevo?titulo=nada+de+nada", "Preguntar esto"], ["/foro?q=nada+de+nada", "Buscar en todo el foro"]]);
+    // Under a tab it only looked there: it does not say that nobody asked.
+    expect(textOf(emptyBlock(tab))).not.toContain("Nadie");
   });
 
-  it("leaves out the ways that lead nowhere when nothing matches in the whole forum, and never hints at hidden posts", async () => {
+  it("never hints at hidden posts", async () => {
     testForum.store.replies.set("r-hidden", makeForumReply({ id: "r-hidden", threadId: "t-wsl", body: "moderación", hiddenAt: minutesAgo(1) }));
 
     const html = await renderQuery({ q: "moderación" });
-    const block = empty(html);
 
-    expect(textOf(block).replace(/&quot;/g, '"')).toContain('No hay hilos para "moderación".');
-    expect(block).not.toMatch(/Ver \d/);
-    expect(block).not.toContain("todas las categorías");
-    expect(block).toMatch(/<a [^>]*href="\/foro"[^>]*>Quitar búsqueda/);
-    expect(html).toMatch(/Abiertos<span[^>]*>0<\/span>/);
+    expect(summary(html)).toBe("0 preguntas para «moderación»");
     expect(html).not.toContain("Hilo oculto");
   });
 
@@ -737,7 +498,7 @@ describe("the forum layout", () => {
     expect(member.replace(/<[^>]*>/g, "")).toMatch(/Menú de cuenta: \S*Daniela P\. Estudiante UNL/);
   });
 
-  it("offers the public site in the account menu where the pill has no room for its links: the installed forum has no address bar", async () => {
+  it("offers in the account menu the member's registrations and another account, and the public site where the pill has no room for its links: the installed forum has no address bar", async () => {
     cookiesMock.mockResolvedValue((await forumMemberJar()).jar);
 
     const pill = header(await renderLayout());
@@ -747,6 +508,8 @@ describe("the forum layout", () => {
     expect(links).toEqual([
       ["https://aso-computacion-landing.pages.dev/", "Inicio"],
       ["https://aso-computacion-landing.pages.dev/#inscripciones", "Inscripciones"],
+      ["/inscripciones", "Mis entradas"],
+      ["/foro/auth/google/start", "Cambiar de cuenta"],
     ]);
     // From lg the pill itself lists them.
     expect(menu.match(/<a [^>]*class="[^"]*\blg:hidden\b/g)).toHaveLength(2);
@@ -769,14 +532,6 @@ describe("the forum layout", () => {
     expect(html).not.toContain("Cerrar sesión");
     expect(html).toContain('href="#main"');
     expect(html).toContain('<main id="main"');
-  });
-
-  it("is a reading column by default and widens only for the pages that mark themselves", async () => {
-    const main = (await renderLayout()).match(/<main[^>]*>/)?.[0] ?? "";
-
-    expect(main).toContain("max-w-[62rem]");
-    expect(main).toContain("has-[[data-wide]]:max-w-none");
-    expect(main).toContain("has-[[data-bleed]]:max-w-none");
   });
 
   describe("the bottom bar of a phone", () => {
@@ -804,7 +559,7 @@ describe("the forum layout", () => {
       expect(textOf(button.replace(/<span aria-hidden="true"[^>]*>[^<]*<\/span>/g, ""))).toBe("Menú de cuenta: Daniela P. Estudiante UNL");
       expect(button).toMatch(/<span aria-hidden="true">Cuenta<\/span>/);
       expect(menu.match(/<div [^>]*hidden=""[^>]*>/)?.[0]).toMatch(/class="[^"]*\bforum-tab-panel\b[^"]*\btext-foreground\b/);
-      const order = ["Daniela P.", ">Inicio<", ">Inscripciones<", "Cerrar sesión"].map((text) => menu.replace(/<\/svg>/g, "</svg>>").replace(/<\/a>/g, "<</a>").indexOf(text));
+      const order = ["Daniela P.", ">Inicio<", ">Inscripciones<", ">Mis entradas<", ">Cambiar de cuenta<", "Cerrar sesión"].map((text) => menu.replace(/<\/svg>/g, "</svg>>").replace(/<\/a>/g, "<</a>").indexOf(text));
       expect(order).not.toContain(-1);
       expect(order).toEqual([...order].sort((a, b) => a - b));
     });
@@ -815,14 +570,14 @@ describe("the forum layout", () => {
       expect(header(await renderLayout())).toMatch(/<div class="forum-wide-only"><div class="relative"><button [^>]*aria-haspopup="true"/);
     });
 
-    it("loses only «Nuevo» when the categories cannot be read: nothing would catch an error of the layout", async () => {
+    it("loses only «Preguntar» when the categories cannot be read: nothing would catch an error of the layout", async () => {
       await signIn();
       vi.spyOn(testForum.categories, "list").mockRejectedValueOnce(new Error("database down"));
       const html = await renderLayout();
 
       expect(html).toContain("contenido");
       expect(bar(html)).toContain("Buscar");
-      expect(bar(html)).not.toContain("Nuevo");
+      expect(bar(html)).not.toContain("Preguntar");
     });
   });
 });

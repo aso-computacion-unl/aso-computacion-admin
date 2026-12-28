@@ -162,9 +162,10 @@
 	/* The height the admin's phone tab bar takes at the foot of the screen, its gap included and the safe area apart: what
 	   sticks above it, the page's end and the scroll padding below all measure from here. */
 	html {
-		/* The public header (site-pill.tsx): its height, and the side margin it shares with the page under it. */
+		/* The public header (site-pill.tsx): its height, and the side margin and the widest content it shares with the page under it. */
 		--site-bar: calc(3.75rem + env(safe-area-inset-top));
 		--site-gutter: clamp(1rem, 4.4vw, 4rem);
+		--site-width: 90rem;
 		--tab-bar-space: 5rem;
 
 		@variant md {

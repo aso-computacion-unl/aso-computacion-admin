@@ -26,7 +26,7 @@ describe("the best answer button", () => {
     bestMock.mockResolvedValue({ success: true, id: "r1" });
     const host = await mountButton(false);
 
-    expect(button(host).textContent).toBe("Marcar como mejor respuesta");
+    expect(button(host).textContent).toBe("Mejor respuesta");
     await click(button(host));
     await settle();
 
@@ -38,7 +38,7 @@ describe("the best answer button", () => {
     bestMock.mockResolvedValue({ success: true });
     const host = await mountButton(true);
 
-    expect(button(host).textContent).toBe("Quitar de mejor respuesta");
+    expect(button(host).textContent).toBe("Quitar mejor respuesta");
     await click(button(host));
     await settle();
 
@@ -47,13 +47,13 @@ describe("the best answer button", () => {
   });
 
   it("says why when the server refuses (a thread closed in the meantime) and does not refresh", async () => {
-    bestMock.mockResolvedValue({ error: "Este hilo está cerrado: no admite respuestas ni cambios." });
+    bestMock.mockResolvedValue({ error: "Esta conversación está cerrada: no admite respuestas ni cambios." });
     const host = await mountButton(false);
 
     await click(button(host));
     await settle();
 
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Este hilo está cerrado");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Esta conversación está cerrada");
     expect(routerMock.refresh).not.toHaveBeenCalled();
   });
 

@@ -538,7 +538,7 @@ flowchart TD
     post --> guard
     react --> guard
     rep --> guard
-    guard -->|no| out["Inicie sesión... or suspension notice<br/>typed text is kept"]
+    guard -->|no| out["Inicia sesión... or suspension notice<br/>typed text is kept"]
     guard -->|yes| rules{"Thread locked? post hidden?<br/>own post? author of the thread?"}
     rules -->|refused| msg["Message under the control"]
     rules -->|edit| saved
@@ -546,7 +546,7 @@ flowchart TD
     thr -->|over| wait["Names the limit and the minutes left"]
     thr -->|ok| saved["Saved"]
     rules -->|report| one{"Already an open report<br/>by this member on this post?"}
-    one -->|yes| already["Ya reportó esta publicación"]
+    one -->|yes| already["Ya lo reportaste"]
     one -->|no| queue[("ForumReport OPEN")]
     rules -->|reaction or best answer| saved
 

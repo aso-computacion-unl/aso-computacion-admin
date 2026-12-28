@@ -31,15 +31,6 @@ describe("the forum error boundary", () => {
     expect(log).toHaveBeenCalledWith("Forum route error", "abc123");
   });
 
-  it("sets its title in the display face, like every page title", () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-
-    const title = render(new Error("boom")).match(/<h1[^>]*>/)?.[0] ?? "";
-
-    expect(title).toContain("font-display");
-    expect(title).not.toContain("font-bold");
-  });
-
   it("shows no reference when the error has no digest", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
 
@@ -51,15 +42,15 @@ describe("the forum not-found page", () => {
   it("says the page is gone, without telling a missing thread from a hidden one, and links back to the forum", () => {
     const html = renderToStaticMarkup(createElement(ForumNotFound));
 
-    expect(html).toContain("No encontrado");
-    expect(html).toContain("ya no está disponible");
+    expect(html).toContain("No encontramos esta página.");
+    expect(html).toContain("Puede que la hayan quitado o que el enlace esté incompleto.");
     expect(html).toContain('href="/foro"');
   });
 
   it("does not name a kind of page, because categories, threads and events all end here", () => {
     const html = renderToStaticMarkup(createElement(ForumNotFound));
 
-    expect(html).not.toMatch(/categor[ií]a|hilo/i);
+    expect(html).not.toMatch(/categor[ií]a|hilo|pregunta/i);
   });
 });
 

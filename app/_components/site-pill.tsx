@@ -23,13 +23,13 @@ interface SitePillProps {
 /**
  * The public sections' header (the forum and the registrations): a white bar from edge to edge that stays at the top, with
  * the brand, the site's sections as pills and the account at the end. Its content lines up with the page's
- * (`--site-gutter`), and `--site-bar` (globals.css) is its height. On a phone held sideways it scrolls away with the
+ * (`--site-gutter`, inside `--site-width`), and `--site-bar` (globals.css) is its height. On a phone held sideways it scrolls away with the
  * page: stuck, it would take a fifth of the screen.
  */
 export function SitePill({ section, homeHref, homeLabel, siteLinks, children }: SitePillProps) {
   return (
     <header className="sticky top-0 z-30 h-(--site-bar) bg-background pt-[env(safe-area-inset-top)] [@media(max-height:31.25rem)]:relative">
-      <div className="mx-auto flex h-full max-w-[90rem] items-center gap-1 pr-[max(var(--site-gutter),env(safe-area-inset-right))] pl-[max(var(--site-gutter),env(safe-area-inset-left))] md:gap-3">
+      <div className="mx-auto flex h-full max-w-(--site-width) items-center gap-1 pr-[max(var(--site-gutter),env(safe-area-inset-right))] pl-[max(var(--site-gutter),env(safe-area-inset-left))] md:gap-3">
         <Link href={homeHref} aria-label={homeLabel} className="mr-auto inline-flex min-h-11 min-w-11 shrink-0 items-center gap-3 rounded-full">
           <BrandIsotype width={29} height={32} className="shrink-0" />
           <span className="text-[1.0625rem] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap max-md:hidden">ASO Computación</span>

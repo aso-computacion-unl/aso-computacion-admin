@@ -6,24 +6,46 @@ import { useEffect, useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-import { feedHref } from "@/interface/forum/forum-links";
+import { feedHref, newThreadHref } from "@/interface/forum/forum-links";
 import { createForumThread } from "@/interface/forum/forum-posting";
 
 import { ForumField, SubmitError } from "./form-feedback";
 import { threadDraftKey } from "./forum-drafts";
-import { MarkdownBody } from "./markdown-body";
 import { MarkdownEditor } from "./markdown-editor";
+import { SimilarThreads } from "./similar-threads";
 import { useForumForm } from "./use-forum-form";
 
 const TITLE_MAX = 120;
 const BODY_MAX = 10000;
 
-/** The composer of a new thread: title, Markdown text with its preview, and the way back to the category. `memberId` owns the draft kept while writing. */
-export function NewThreadForm({ categorySlug, memberId }: { categorySlug: string; memberId: string }) {
+interface NewThreadFormProps {
+  categories: { slug: string; name: string }[];
+  /** The category of the address, chosen until another one is. */
+  categorySlug: string;
+  /** What was typed to search, as a start for the title. A draft kept from before wins over it. */
+  initialTitle?: string;
+  /** Owns the draft kept while writing. */
+  memberId: string;
+}
+
+/** The composer of a new question: where it goes, its title, the questions that look like it and its text. */
+export function NewThreadForm({ categories, categorySlug, initialTitle = "", memberId }: NewThreadFormProps) {
   const router = useRouter();
   const id = useId();
-  const { values, setValue, handleSubmit, state, pending, errors } = useForumForm((previous, formData) => createForumThread(categorySlug, previous, formData), { title: "", body: "" }, { key: threadDraftKey(categorySlug), memberId });
+  // The category is one of the values so the draft keeps it too; blank is the one of the address, so a form left blank keeps no draft.
+  const { values, setValue, handleSubmit, state, pending, errors } = useForumForm(
+    (previous, formData) => {
+      const chosen = String(formData.get("category") ?? "") || categorySlug;
+
+      // Not a field of the question: the action takes it apart and refuses any field it does not know.
+      formData.delete("category");
+
+      return createForumThread(chosen, previous, formData);
+    },
+    { category: "", title: initialTitle, body: "" },
+    { key: threadDraftKey(categorySlug), memberId },
+  );
+  const category = values.category || categorySlug;
   const published = state?.success === true;
 
   useEffect(() => {
@@ -31,7 +53,19 @@ export function NewThreadForm({ categorySlug, memberId }: { categorySlug: string
   }, [state, router]);
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-5">
+    <form onSubmit={handleSubmit} noValidate className="fo-sheet fo-form">
+      <fieldset className="min-w-0">
+        <legend className="sr-only">Categoría</legend>
+        <div className="fo-tabs">
+          {categories.map(({ slug, name }) => (
+            <label key={slug} className="fo-tab">
+              <input type="radio" name="category" value={slug} checked={slug === category} onChange={() => setValue("category", slug === categorySlug ? "" : slug)} className="sr-only" />
+              {name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <ForumField id={`${id}-title`} label="Título" error={errors.title}>
         {(describedBy) => (
           <Input
@@ -41,54 +75,38 @@ export function NewThreadForm({ categorySlug, memberId }: { categorySlug: string
             onChange={(event) => setValue("title", event.target.value)}
             maxLength={TITLE_MAX}
             autoComplete="off"
-            placeholder="Resuma su duda en una línea"
             required
             aria-describedby={describedBy}
             aria-invalid={errors.title ? true : undefined}
           />
         )}
       </ForumField>
+      <SimilarThreads title={values.title} />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <ForumField
-          id={`${id}-body`}
-          label="Texto (Markdown)"
-          hint="Admite **negrita**, *cursiva*, listas con «- », enlaces [texto](https://…) y bloques de código entre líneas de tres comillas invertidas."
-          error={errors.body}
-        >
-          {(describedBy) => (
-            <MarkdownEditor
-              id={`${id}-body`}
-              name="body"
-              value={values.body}
-              onChange={(value) => setValue("body", value)}
-              rows={12}
-              maxLength={BODY_MAX}
-              placeholder="Cuente qué intentó y qué esperaba."
-              required
-              aria-describedby={describedBy}
-              aria-invalid={errors.body ? true : undefined}
-            />
-          )}
-        </ForumField>
-        <section aria-labelledby={`${id}-preview`} className={cn("grid min-w-0 content-start gap-1.5", !values.body.trim() && "max-lg:hidden")}>
-          <h2 id={`${id}-preview`} className="text-sm leading-[1.3] font-[650]">
-            Vista previa
-          </h2>
-          <div className="min-h-32 rounded border border-border bg-muted p-3.5">
-            {values.body.trim() ? <MarkdownBody source={values.body} /> : <p className="text-mist">Aquí verá cómo se lee su texto mientras escribe.</p>}
-          </div>
-        </section>
-      </div>
+      <ForumField id={`${id}-body`} label="Detalles" error={errors.body}>
+        {(describedBy) => (
+          <MarkdownEditor
+            id={`${id}-body`}
+            name="body"
+            value={values.body}
+            onChange={(value) => setValue("body", value)}
+            rows={8}
+            maxLength={BODY_MAX}
+            required
+            aria-describedby={describedBy}
+            aria-invalid={errors.body ? true : undefined}
+          />
+        )}
+      </ForumField>
 
-      <SubmitError result={state} returnTo={`/foro/c/${encodeURIComponent(categorySlug)}/nuevo`} />
+      <SubmitError result={state} returnTo={newThreadHref(categorySlug)} />
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="fo-actions">
+        <Button type="submit" busy={pending || published} aria-disabled={pending || published || undefined}>
+          {pending || published ? "Publicando…" : "Publicar"}
+        </Button>
         <Button asChild variant="line">
           <Link href={feedHref({ category: categorySlug })}>Cancelar</Link>
-        </Button>
-        <Button type="submit" busy={pending || published} aria-disabled={pending || published || undefined} className="min-h-12">
-          {pending || published ? "Publicando…" : "Publicar hilo"}
         </Button>
       </div>
     </form>

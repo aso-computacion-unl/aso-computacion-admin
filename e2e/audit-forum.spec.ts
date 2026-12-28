@@ -36,7 +36,15 @@ async function memberContext(browser: Browser, baseURL: string | undefined): Pro
   return context;
 }
 
-const preview = (page: Page) => page.locator("section", { has: page.getByRole("heading", { name: "Vista previa" }) });
+const preview = (page: Page) => page.getByRole("region", { name: "Vista previa" });
+
+/** The press may land before the page is interactive (hydration). */
+async function openPreview(page: Page) {
+  await expect(async () => {
+    if (!(await preview(page).isVisible())) await page.getByRole("button", { name: "Vista previa" }).click({ timeout: 1000 });
+    await expect(preview(page)).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
 
 test("code written in the usual ways renders as code, without its backticks, in the preview and in the published thread", async ({ browser, baseURL }) => {
   const context = await memberContext(browser, baseURL);
@@ -59,8 +67,9 @@ test("code written in the usual ways renders as code, without its backticks, in 
   ].join("\n");
 
   await page.goto(`/foro/c/${CATEGORY.slug}/nuevo`);
+  await openPreview(page);
   await page.getByLabel("Título").fill(title);
-  await page.getByLabel("Texto (Markdown)").fill(body);
+  await page.getByLabel("Detalles").fill(body);
 
   for (const scope of [preview(page)]) {
     await expect(scope.locator("p code")).toHaveText(["printf", "a`b"]);
@@ -70,7 +79,7 @@ test("code written in the usual ways renders as code, without its backticks, in 
     await expect(scope).not.toContainText("~~~");
   }
 
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible({ timeout: 15_000 });
   const post = page.locator("article").first();
   await expect(post.locator("p code")).toHaveText(["printf", "a`b"]);
@@ -83,9 +92,10 @@ test("code written in the usual ways renders as code, without its backticks, in 
 test("the toolbar wraps a word as inline code and the very first keystroke after the block button lands inside the block", async ({ browser, baseURL }) => {
   const context = await memberContext(browser, baseURL);
   const page = await context.newPage();
-  const field = page.getByLabel("Texto (Markdown)");
+  const field = page.getByLabel("Detalles");
 
   await page.goto(`/foro/c/${CATEGORY.slug}/nuevo`);
+  await openPreview(page);
   await field.fill("Use printf ya");
   await field.evaluate((element: HTMLTextAreaElement) => element.setSelectionRange(4, 10));
   await page.getByRole("button", { name: "Código en línea" }).click();
@@ -106,7 +116,8 @@ test("edge cases stay safe: HTML inside code is text, a fence or backtick that n
   const page = await context.newPage();
 
   await page.goto(`/foro/c/${CATEGORY.slug}/nuevo`);
-  await page.getByLabel("Texto (Markdown)").fill("Mire `<img src=x onerror=alert(1)>` y un ` suelto\n\n```ts\nsin cerrar");
+  await openPreview(page);
+  await page.getByLabel("Detalles").fill("Mira `<img src=x onerror=alert(1)>` y un ` suelto\n\n```ts\nsin cerrar");
 
   await expect(preview(page).locator("p code").first()).toHaveText("<img src=x onerror=alert(1)>");
   await expect(preview(page).locator("img")).toHaveCount(0);
@@ -123,15 +134,15 @@ test("errors: an empty thread is refused next to its fields, and unknown threads
 
   await page.goto(`/foro/c/${CATEGORY.slug}/nuevo`);
   await expect(page.getByLabel("Título")).toHaveAttribute("maxlength", "120");
-  await expect(page.getByLabel("Texto (Markdown)")).toHaveAttribute("maxlength", "10000");
+  await expect(page.getByLabel("Detalles")).toHaveAttribute("maxlength", "10000");
   await page.getByLabel("Título").fill("   ");
-  await page.getByLabel("Texto (Markdown)").fill("   ");
+  await page.getByLabel("Detalles").fill("   ");
   // The domain reports one field at a time: the title first, then the text once the title is fixed.
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
+  await page.getByRole("button", { name: "Publicar" }).click();
   await expect(page.getByLabel("Título")).toHaveAttribute("aria-invalid", "true");
   await page.getByLabel("Título").fill("Un título");
-  await page.getByRole("button", { name: "Publicar hilo" }).click();
-  await expect(page.getByLabel("Texto (Markdown)")).toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await expect(page.getByLabel("Detalles")).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByLabel("Título")).not.toHaveAttribute("aria-invalid", "true");
 
   expect((await page.goto("/foro/hilo/no-existe-este-hilo"))?.status()).toBe(404);

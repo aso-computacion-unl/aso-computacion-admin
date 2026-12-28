@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 
 import type { ForumActionResult } from "@/interface/forum/forum-action-result";
 
-const UNEXPECTED = "Ocurrió un error inesperado. Intente nuevamente.";
+const UNEXPECTED = "Ocurrió un error inesperado. Inténtalo de nuevo.";
 
 /**
  * Runs a forum server action from a button, outside a form. A rejected call (network) becomes the
@@ -38,7 +38,7 @@ export function useInlineAction() {
 /** What a control under a post says when its action was refused. */
 export function InlineError({ message }: { message: string | undefined }) {
   return message ? (
-    <p role="alert" className="basis-full px-2 py-1 text-[0.8125rem] font-semibold text-error">
+    <p role="alert" className="basis-full px-2 py-1 text-[0.9375rem] font-semibold text-danger">
       {message}
     </p>
   ) : null;

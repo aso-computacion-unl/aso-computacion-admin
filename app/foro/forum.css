@@ -1,90 +1,761 @@
 /*
- * The forum's list in the landing's grammar (S12): geometry and motion only; colours come from the brand tokens in
- * globals.css and everything else is Tailwind.
+ * The forum's own styles: the prototype's forum, laid out as Reddit does, on the roles of globals.css. Sky ground, white
+ * posts without outlines, one solid blue thing to do. Three columns: categories, what is being read, more to read.
  */
-@layer components {
-	/*
-	 * A thread row and the head over the list share one grid. On a narrow list (the list is a container) the title
-	 * takes the line, the author and the activity go under it and the reply count sits on the right; from 42rem each
-	 * has its own column: glyph, title, author, activity, replies.
-	 */
-	.thread-cols {
-		display: grid;
-		grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-		grid-template-areas:
-			"s t r"
-			". m r";
-		column-gap: 1rem;
-		row-gap: 0.25rem;
-		align-items: start;
-	}
 
-	@container (min-width: 42rem) {
-		.thread-cols {
-			grid-template-columns: 1.5rem minmax(0, 1fr) 11rem 7rem 3.5rem;
-			grid-template-areas: "s t a w r";
-			column-gap: 1.125rem;
-			align-items: center;
-		}
-	}
-
-	/* A title rises out of its mask; a wrapped title wraps inside the one mask. */
-	.forum-mask {
-		overflow: hidden;
-		/* Sora's descenders need the room below; the margin gives it back. */
-		padding: 0.22em 0.1em 0.2em;
-		margin: -0.22em -0.1em -0.16em;
-	}
-
-	.forum-rise {
-		display: block;
-	}
-}
-
-/* Light motion: the title rises and the rows settle in. Nothing waits on it; without it the page is complete. */
-@media (prefers-reduced-motion: no-preference) {
-	.forum-rise {
-		animation: forum-rise 1s var(--ease-reveal) both;
-		animation-delay: calc(var(--i, 0) * 90ms);
-	}
-
-	.forum-settle {
-		animation: forum-settle 0.7s var(--ease-reveal) both;
-		animation-delay: calc(160ms + var(--i, 0) * 60ms);
-	}
-}
-
-@keyframes forum-rise {
-	from {
-		transform: translateY(112%);
-	}
-}
-
-@keyframes forum-settle {
-	from {
-		opacity: 0;
-		transform: translateY(0.875rem);
-	}
-}
-
-/*
- * The header floats over every forum page: what the keyboard, a link to a reply or «Responder» scrolls to stops
- * below it. Held sideways, a phone's header scrolls away and leaves nothing to clear.
- */
+/* The bar and the forum under it go wider than the rest: the feed takes the room there is (site-pill.tsx). */
 html:has([data-area="forum"]) {
-	scroll-padding-top: calc(5.375rem + max(0.625rem, env(safe-area-inset-top)));
+	--site-width: 112.5rem;
+
+	/* The header stays over the page: what the keyboard, a link to a reply or «Responder» scrolls to stops below it. */
+	scroll-padding-top: calc(var(--site-bar) + 1rem);
 }
 
+/* Held sideways, a phone's header scrolls away and leaves nothing to clear. */
 @media (height <= 31.25rem) {
 	html:has([data-area="forum"]) {
 		scroll-padding-top: 0.75rem;
 	}
 }
 
+@layer components {
+	[data-area="forum"] {
+		/* Lines up with the bar's content: its margin, inside the same widest page. */
+		--fo-gutter: max(var(--site-gutter), 50% - var(--site-width) / 2 + var(--site-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+		--fo-round: clamp(1.5rem, 2vw, 1.75rem);
+		--fo-inner: 1.25rem;
+		/* What a page has from edge to edge under the bar. */
+		--fo-screen: calc(100dvh - var(--site-bar));
+
+		font-size: 1.0625rem;
+	}
+
+	.fo-main {
+		overflow-x: clip;
+	}
+
+	.fo-main :is(h1, h2) {
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		word-spacing: 0.06em;
+		line-height: 1.12;
+		overflow-wrap: anywhere;
+	}
+
+	.fo-main h1 {
+		font-size: clamp(2.1rem, 3.6vw, 3.75rem);
+		line-height: 1.05;
+	}
+
+	.fo-main b {
+		font-weight: 600;
+	}
+
+	.fo-main p {
+		overflow-wrap: anywhere;
+	}
+
+	.fo-small {
+		color: var(--color-muted-foreground);
+		font-size: 0.9375rem;
+	}
+
+	.fo-link {
+		display: inline-flex;
+		align-items: center;
+		justify-self: start;
+		gap: 0.375rem;
+		min-height: 2.75rem;
+		border-radius: 999px;
+		color: var(--color-link);
+		font-weight: 600;
+	}
+
+	.fo-link:hover {
+		color: var(--color-blue-deep);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+
+	.fo-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	/* ---------- One thing said, on sky: the suspension, a missing page, a failure ---------- */
+
+	.fo-message {
+		display: grid;
+		align-items: center;
+		min-height: var(--fo-screen);
+		padding: 3rem var(--fo-gutter);
+		background: var(--color-wash);
+	}
+
+	.fo-message > div {
+		display: grid;
+		gap: 1.125rem;
+		max-width: 46rem;
+	}
+
+	.fo-message p {
+		color: var(--color-muted-foreground);
+		font-size: 1.25rem;
+	}
+
+	/* ---------- Without a session ---------- */
+
+	.fo-gate {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: clamp(2rem, 5vw, 6rem);
+		min-height: var(--fo-screen);
+		padding: clamp(2.25rem, 5vw, 5rem) var(--fo-gutter);
+		background: var(--color-wash);
+	}
+
+	.fo-gate h1 {
+		font-size: clamp(2.5rem, 5.2vw, 5.5rem);
+	}
+
+	.fo-gate-head {
+		display: grid;
+		justify-items: start;
+		gap: 1.375rem;
+	}
+
+	.fo-wants {
+		display: grid;
+		gap: 0.875rem;
+	}
+
+	.fo-wants a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem;
+		padding: clamp(1.375rem, 2.4vw, 2.5rem);
+		border-radius: var(--fo-round);
+		background: var(--color-paper);
+		font-size: clamp(1.5rem, 2.5vw, 2.6rem);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		word-spacing: 0.06em;
+		line-height: 1.1;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+
+	.fo-wants svg {
+		color: var(--color-blue);
+	}
+
+	.fo-wants a:is(:hover, :focus-visible) {
+		background: var(--color-blue);
+		color: var(--color-paper);
+	}
+
+	.fo-wants a:is(:hover, :focus-visible) svg {
+		color: var(--color-paper);
+	}
+
+	/* ---------- The three columns ---------- */
+
+	.fo-frame {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: 0.875rem;
+		min-height: var(--fo-screen);
+		padding: 0.75rem var(--fo-gutter) 4rem;
+		background: var(--color-wash);
+	}
+
+	.fo-col {
+		display: grid;
+		align-content: start;
+		gap: 0.875rem;
+		min-width: 0;
+	}
+
+	.fo-side {
+		display: grid;
+		align-content: start;
+		gap: 0.875rem;
+		min-width: 0;
+	}
+
+	.fo-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	/* The categories: a strip that scrolls sideways on a phone, from edge to edge. */
+	.fo-nav ul {
+		position: relative;
+		display: flex;
+		gap: 0.375rem;
+		margin-inline: calc(var(--site-gutter) * -1);
+		padding: 0.25rem var(--site-gutter);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.fo-nav li {
+		flex: none;
+	}
+
+	.fo-nav a {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 3rem;
+		padding: 0 1rem 0 0.5rem;
+		border-radius: 999px;
+		font-weight: 600;
+		transition: background-color 0.15s;
+	}
+
+	.fo-nav a:focus-visible {
+		outline-offset: -3px;
+	}
+
+	.fo-nav span {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 50%;
+		background: var(--color-paper);
+		color: var(--color-blue);
+	}
+
+	.fo-nav a:hover {
+		background: var(--color-wash-deep);
+	}
+
+	.fo-nav a[aria-current] {
+		background: var(--color-paper);
+	}
+
+	.fo-nav a[aria-current] span {
+		background: var(--color-blue);
+		color: var(--color-paper);
+	}
+
+	/* Pills in one row that scrolls sideways when it has to: the list's tabs and the category of a new question. */
+	.fo-tabs {
+		display: flex;
+		gap: 0.375rem;
+		margin-inline: calc(var(--site-gutter) * -1);
+		padding: 0.25rem var(--site-gutter);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.fo-tab {
+		position: relative;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: 0 1.125rem;
+		border-radius: 999px;
+		color: var(--color-muted-foreground);
+		font-size: 1rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.fo-tab:hover {
+		background: var(--color-paper);
+		color: var(--color-foreground);
+	}
+
+	.fo-tab:focus-visible {
+		outline-offset: -3px;
+	}
+
+	.fo-tab:is([aria-current], :has(:checked)) {
+		background: var(--color-ink);
+		color: var(--color-paper);
+	}
+
+	.fo-tab:has(:focus-visible) {
+		outline: 3px solid var(--color-ring);
+		outline-offset: 2px;
+	}
+
+	/* The search: one field, its button inside. */
+	.fo-search {
+		position: relative;
+	}
+
+	.fo-search button {
+		position: absolute;
+		top: 0.25rem;
+		left: 0.25rem;
+		color: var(--color-muted-foreground);
+	}
+
+	/* ---------- A post: a question of the list, the question being read, a reply ---------- */
+
+	.fo-sheet,
+	.fo-post,
+	.fo-reply {
+		border-radius: var(--fo-round);
+		background: var(--color-paper);
+	}
+
+	.fo-sheet {
+		padding: clamp(1.25rem, 2vw, 2rem);
+	}
+
+	.fo-sheet h2 {
+		font-size: 1.1875rem;
+	}
+
+	.fo-feed {
+		display: grid;
+		gap: 0.75rem;
+	}
+
+	.fo-post {
+		position: relative;
+		display: grid;
+		gap: 0.625rem;
+		padding: clamp(1.125rem, 1.8vw, 1.625rem);
+	}
+
+	.fo-post h1 {
+		font-size: clamp(1.6rem, 2.2vw, 2.25rem);
+	}
+
+	.fo-row {
+		transition: background-color 0.15s;
+	}
+
+	.fo-row:hover {
+		background: var(--color-pale);
+	}
+
+	.fo-row h2 {
+		font-size: 1.375rem;
+		line-height: 1.2;
+	}
+
+	/* The title is the link and the whole card presses it; the controls of the card stand over it. */
+	.fo-row h2 a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: var(--fo-round);
+	}
+
+	.fo-row h2 a:focus-visible {
+		outline: 0;
+	}
+
+	.fo-row h2 a:focus-visible::after {
+		outline: 3px solid var(--color-ring);
+		outline-offset: 3px;
+	}
+
+	.fo-row :is(button, [role="alert"]) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.fo-by {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.125rem 0.625rem;
+		color: var(--color-muted-foreground);
+		font-size: 0.9375rem;
+	}
+
+	.fo-by b {
+		color: var(--color-foreground);
+	}
+
+	.fo-you {
+		color: var(--color-link);
+	}
+
+	.fo-avatar {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--color-wash);
+		color: var(--color-ink);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	.fo-start {
+		display: -webkit-box;
+		overflow: hidden;
+		color: var(--color-muted-foreground);
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+	}
+
+	.fo-tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 0.375rem;
+		margin-top: 0.25rem;
+	}
+
+	/* «Me sirvió», how many answers, and the other things to do with a post. */
+	.fo-pill,
+	.fo-tool {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding: 0 0.8125rem;
+		border-radius: 999px;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fo-pill {
+		min-width: 4.5rem;
+		background: var(--color-wash);
+	}
+
+	:is(a, button).fo-pill:hover {
+		background: var(--color-wash-deep);
+	}
+
+	.fo-pill[aria-pressed="true"] {
+		background: var(--color-blue);
+		color: var(--color-paper);
+	}
+
+	.fo-tool {
+		color: var(--color-muted-foreground);
+	}
+
+	.fo-tool:hover {
+		background: var(--color-pale);
+		color: var(--color-foreground);
+	}
+
+	.fo-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.25rem 0.75rem;
+		border-radius: 999px;
+		background: var(--color-pale);
+		color: var(--color-slate);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.fo-chip.is-solved {
+		background: var(--color-success-soft);
+		color: var(--color-success);
+	}
+
+	.fo-replies {
+		display: grid;
+		gap: 0.625rem;
+	}
+
+	.fo-reply {
+		display: grid;
+		gap: 0.375rem;
+		min-width: 0;
+		padding: 1.125rem clamp(1.125rem, 1.8vw, 1.625rem) 0.875rem;
+	}
+
+	.fo-reply .fo-pill {
+		min-width: 0;
+		background: none;
+	}
+
+	.fo-reply .fo-pill:hover {
+		background: var(--color-wash);
+	}
+
+	.fo-reply .fo-pill[aria-pressed="true"] {
+		background: var(--color-blue);
+	}
+
+	.fo-reply.is-best {
+		background: var(--color-success-soft);
+	}
+
+	.fo-reply.is-best .fo-avatar {
+		background: var(--color-paper);
+	}
+
+	.fo-reply.is-best :is(.fo-tool, .fo-pill:not([aria-pressed="true"])):hover {
+		background: var(--color-paper);
+	}
+
+	.fo-best-mark {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--color-success);
+		font-weight: 600;
+	}
+
+	.fo-reply.is-hidden {
+		padding-block: 1.125rem;
+		background: var(--color-pale);
+		color: var(--color-muted-foreground);
+	}
+
+	.fo-fold > summary {
+		list-style: none;
+	}
+
+	.fo-fold > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.fo-notice {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		padding: 0.875rem 1.125rem;
+		border-radius: var(--fo-inner);
+		background: var(--color-paper);
+		font-weight: 600;
+	}
+
+	.fo-empty {
+		display: grid;
+		justify-items: start;
+		gap: 1rem;
+		padding: clamp(1.5rem, 4vw, 3rem);
+		border-radius: var(--fo-round);
+		background: var(--color-pale);
+	}
+
+	.fo-empty h2 {
+		font-size: clamp(1.35rem, 1.7vw, 1.75rem);
+	}
+
+	/* Titles to go to, with one line about each. */
+	.fo-more {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0.75rem -0.75rem -0.5rem;
+	}
+
+	.fo-more a {
+		display: grid;
+		gap: 0.125rem;
+		min-height: 2.75rem;
+		padding: 0.625rem 0.75rem;
+		border-radius: 1rem;
+	}
+
+	.fo-more a:hover {
+		background: var(--color-pale);
+	}
+
+	.fo-more a:focus-visible {
+		outline-offset: -3px;
+	}
+
+	.fo-more b {
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+	}
+
+	.fo-more span {
+		color: var(--color-muted-foreground);
+		font-size: 0.9375rem;
+	}
+
+	.fo-alike {
+		padding: 1rem 1.25rem 0.75rem;
+		border-radius: var(--fo-inner);
+		background: var(--color-wash);
+	}
+
+	.fo-alike .fo-more {
+		margin-top: 0.25rem;
+	}
+
+	.fo-alike .fo-more a:hover {
+		background: var(--color-paper);
+	}
+
+	/* ---------- Writing ---------- */
+
+	.fo-form {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
+	}
+
+	.fo-field {
+		display: grid;
+		gap: 0.375rem;
+		min-width: 0;
+	}
+
+	.fo-preview {
+		min-height: 7.5rem;
+		padding: 1rem;
+		border-radius: var(--radius-control);
+		background: var(--color-pale);
+	}
+
+	.fo-composer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.625rem;
+		padding: 0.875rem;
+		border-radius: var(--fo-round);
+		background: var(--color-paper);
+	}
+
+	/* ---------- Widths ---------- */
+
+	@media (width >= 48rem) {
+		.fo-frame {
+			grid-template-columns: 12.5rem minmax(0, 1fr);
+			gap: clamp(1.25rem, 1.7vw, 2rem);
+			padding-top: 1.5rem;
+		}
+
+		.fo-nav {
+			position: sticky;
+			top: calc(var(--site-bar) + 1.25rem);
+			align-self: start;
+		}
+
+		.fo-nav ul {
+			display: grid;
+			gap: 0.25rem;
+			margin: 0;
+			padding: 0;
+			overflow: visible;
+		}
+
+		.fo-nav a {
+			gap: 0.75rem;
+			min-height: 3.25rem;
+		}
+
+		.fo-tabs {
+			flex-wrap: wrap;
+			margin: 0;
+			padding-inline: 0;
+			overflow: visible;
+		}
+
+		.fo-side {
+			grid-column: 2;
+		}
+
+		.fo-reply :is(.fo-md, .fo-tools) {
+			margin-left: 2.625rem;
+		}
+	}
+
+	@media (width >= 56.25rem) {
+		.fo-gate {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+			align-items: center;
+			align-content: center;
+		}
+	}
+
+	/* The feed takes the width there is: on a wide card the votes stand at the right, so the text keeps a readable line. */
+	@media (width >= 73.75rem) {
+		.fo-frame {
+			grid-template-columns: clamp(12.5rem, 13vw, 15rem) minmax(0, 1fr) clamp(18rem, 21vw, 24rem);
+		}
+
+		.fo-frame:not(:has(> .fo-side)) .fo-col {
+			grid-column: 2 / -1;
+		}
+
+		.fo-side {
+			position: sticky;
+			top: calc(var(--site-bar) + 1.25rem);
+			grid-column: 3;
+			align-self: start;
+		}
+
+		.fo-row {
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: clamp(1.25rem, 3vw, 3.5rem);
+		}
+
+		.fo-row > * {
+			grid-column: 1;
+		}
+
+		.fo-row > .fo-tools {
+			grid-area: 1 / 2 / span 3;
+			flex-direction: row-reverse;
+			align-self: center;
+			margin: 0;
+		}
+	}
+}
+
+/* The fields of the forum. Unlayered: they change what the shared field sets with utilities (field-styles.ts). */
+.fo-search input {
+	min-height: 3.25rem;
+	padding: 0 1.25rem 0 3.25rem;
+	border-radius: 999px;
+	border-color: transparent;
+	background: var(--color-paper);
+	font-size: 1.0625rem;
+}
+
+.fo-field :is(input, textarea, select) {
+	min-height: 3.25rem;
+	padding: 0.75rem 1rem;
+	border-width: 1.5px;
+	font-size: 1.0625rem;
+}
+
+/* Folded while there is nothing written in it and nobody is in it: one round field, ready to answer. */
+.fo-composer:not(:focus-within):has(textarea:placeholder-shown):not(:has([aria-pressed="true"], [role="alert"])) {
+	& :is([role="toolbar"], .fo-composer-foot) {
+		display: none;
+	}
+
+	& textarea {
+		height: 3.5rem;
+		padding-inline: 1.375rem;
+		border-color: transparent;
+		border-radius: 1.75rem;
+		background: var(--color-pale);
+		resize: none;
+	}
+}
+
 /*
- * A phone, upright or held sideways (too short for the wide layout): the head of the list is compact and its index
- * folds, so the threads start on the first screen, and the bottom bar puts the search, «Nuevo» (or «Responder») and
- * the account in reach of the thumb. Unlayered: it wins over the utilities of the same elements.
+ * A phone, upright or held sideways (too short for the wide layout): the bottom bar puts the search, «Preguntar» (or
+ * «Responder») and the account in reach of the thumb. Unlayered: it wins over the utilities of the same elements.
  */
 @media (width >= 48rem) and (height > 31.25rem) {
 	.forum-phone-only {
@@ -97,40 +768,9 @@ html:has([data-area="forum"]) {
 		display: none;
 	}
 
-	.forum-mast {
-		padding-top: 1rem;
-	}
-
-	.forum-mast-title {
-		padding-block: 0.75rem 0.625rem;
-	}
-
-	.forum-mast h1 {
-		font-size: 2.25rem;
-	}
-
-	.forum-list {
-		row-gap: 0.75rem;
-		padding-top: 0.75rem;
-	}
-
-	/* Words the compact layout already says elsewhere: only for a screen reader. */
-	.forum-phone-unseen {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	/*
-	 * The end of the page (every page leaves 4rem) and what the keyboard or a scroll lands on stay clear of the bar, with
-	 * 1rem to spare: Chromium's smooth scroll stops up to 12px short.
-	 */
+	/* The end of the page and what the keyboard or a scroll lands on stay clear of the bar, with 1rem to spare: Chromium's smooth scroll stops up to 12px short. */
 	[data-area="forum"]:has(.forum-tab-bar) {
-		padding-bottom: calc(var(--forum-tab-space) - 3rem + env(safe-area-inset-bottom));
+		padding-bottom: calc(var(--forum-tab-space) + env(safe-area-inset-bottom));
 	}
 
 	html:has(.forum-tab-bar) {
@@ -138,37 +778,68 @@ html:has([data-area="forum"]) {
 	}
 }
 
-/*
- * A member's bottom bar (forum-tab-bar.tsx). `--forum-tab-space` is the room it takes from the bottom of the screen:
- * the 0.75rem under it, its padding and a 3.5rem tab.
- */
+/* A member's bottom bar (forum-tab-bar.tsx). `--forum-tab-space` is the room it takes from the bottom of the screen: its padding and a 3.625rem tab. */
 html:has(.forum-tab-bar) {
-	--forum-tab-space: 5rem;
+	--forum-tab-space: 4.625rem;
 }
 
 .forum-tab-bar {
-	bottom: calc(0.75rem + env(safe-area-inset-bottom));
+	padding: 0.5rem max(0.625rem, env(safe-area-inset-right)) calc(0.5rem + env(safe-area-inset-bottom)) max(0.625rem, env(safe-area-inset-left));
 	transition:
 		transform 0.45s var(--ease-reveal),
 		visibility 0s;
 }
 
+.forum-tab {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.1875rem;
+	width: 100%;
+	min-height: 3.625rem;
+	border-radius: 1.125rem;
+	color: var(--color-muted-foreground);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.forum-tab:focus-visible {
+	outline-offset: -3px;
+}
+
+.forum-tab:is([aria-current], [aria-expanded="true"]) {
+	background: var(--color-wash);
+	color: var(--color-ink);
+}
+
+.forum-tab.is-main {
+	background: var(--color-blue);
+	color: var(--color-paper);
+}
+
+.forum-tab.is-main:focus-visible {
+	outline-color: var(--color-paper);
+}
+
 /* It slides away while a field has the focus, its own search's included: it must not cover the text over the keyboard. */
-html:has([data-area="forum"] :is(input, textarea, select):focus) .forum-tab-bar {
-	transform: translateY(160%);
+html:has([data-area="forum"] :is(input:not([type="radio"]), textarea, select):focus) .forum-tab-bar {
+	transform: translateY(110%);
 	visibility: hidden;
 	transition:
 		transform 0.45s var(--ease-reveal),
 		visibility 0s linear 0.45s;
 }
 
-/* A thread that takes replies renders the reply pill, seen or not: there «Responder» takes the place of «Nuevo». */
+/* In a thread that takes replies «Responder» takes the place of «Preguntar». */
 .forum-tab-reply,
-html:has(.reply-pill) .forum-tab-new {
+html:has(#responder) .forum-tab-new {
 	display: none;
 }
 
-html:has(.reply-pill) .forum-tab-reply {
+html:has(#responder) .forum-tab-reply {
 	display: block;
 }
 
@@ -177,13 +848,13 @@ html:has(.reply-pill) .forum-tab-reply {
 	top: auto;
 	bottom: 100%;
 	margin-block: 0 0.75rem;
-	max-height: calc(100dvh - var(--forum-tab-space) - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+	max-height: calc(100dvh - var(--forum-tab-space) - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 	overflow-y: auto;
 }
 
 /* The search is at the top, under the header: a phone's keyboard covers what is fixed at the bottom. */
 .forum-search-panel {
-	top: calc(4.375rem + max(0.625rem, env(safe-area-inset-top)));
+	top: calc(var(--site-bar) + 0.5rem);
 }
 
 /* Held sideways, the header scrolls away and leaves the top free. */
@@ -196,12 +867,12 @@ html:has(.reply-pill) .forum-tab-reply {
 /* There the bar is one row, each label beside its icon; a screen as narrow as it is short has no width for that. */
 @media (height <= 31.25rem) and (width >= 28rem) {
 	html:has(.forum-tab-bar) {
-		--forum-tab-space: 3.5rem;
+		--forum-tab-space: 3.25rem;
 	}
 
 	.forum-tab-bar {
-		bottom: calc(0.5rem + env(safe-area-inset-bottom));
-		padding: 0.125rem;
+		padding-top: 0.25rem;
+		padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
 	}
 
 	.forum-tab {
@@ -209,47 +880,4 @@ html:has(.reply-pill) .forum-tab-reply {
 		gap: 0.375rem;
 		min-height: 2.75rem;
 	}
-
-	.forum-tab-pill {
-		width: 2.25rem;
-	}
-}
-
-/* While the pill floats, a focused control near the bottom of the screen scrolls clear of it. */
-@media (width >= 48rem) and (height > 31.25rem) {
-	html:has(.reply-pill:not([data-off])) {
-		scroll-padding-bottom: 6rem;
-	}
-}
-
-/*
- * The pill slides below the screen while the form is in view; `inert` already took it out of the tab order. So it does
- * while a post is being edited or reported and while any field has the focus, even scrolled away: it must not cover
- * what is being written.
- */
-.reply-pill {
-	bottom: calc(1.25rem + env(safe-area-inset-bottom));
-	transform: translateX(-50%);
-	transition:
-		transform 0.45s var(--ease-reveal),
-		visibility 0s;
-}
-
-.reply-pill[data-off],
-html:has(#main form textarea:not(#responder textarea)) .reply-pill,
-html:has(#main :is(input, textarea, select):focus) .reply-pill {
-	transform: translate(-50%, 160%);
-	visibility: hidden;
-	transition:
-		transform 0.45s var(--ease-reveal),
-		visibility 0s linear 0.45s;
-}
-
-.reply-pill:hover .reply-pill-go {
-	background: var(--color-action-hover);
-}
-
-/* Its focus ring is drawn inside it, on its own blue: the page under it may be paper or the blue band. */
-.reply-pill:focus-visible {
-	outline-offset: -6px;
 }

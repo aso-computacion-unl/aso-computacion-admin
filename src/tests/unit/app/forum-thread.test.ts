@@ -22,6 +22,7 @@ import { testForum } from "@/tests/support/test-forum";
 const NOW = new Date();
 const minutesAgo = (minutes: number) => new Date(NOW.getTime() - minutes * 60_000);
 
+const textOf = (html: string) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 const render = (id: string) => ThreadPage({ params: Promise.resolve({ id }) }).then((element) => renderToStaticMarkup(element));
 
 /** The `memberId` props found anywhere in the element tree the page returned (before it renders): what the page hands the browser. */
@@ -97,10 +98,9 @@ describe("a thread page", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("Segmentation fault al liberar memoria");
     expect(html).toContain("Mateo R.");
-    expect(html).toContain("inició el hilo");
     expect(html).toContain("<strong>al final</strong>");
     expect(html).toMatch(/href="\/foro\?categoria=programacion"[^>]*>.*Programación/);
-    expect(html).toContain("0 respuestas");
+    expect(textOf(html)).toContain("0 respuestas");
   });
 
   it("shows the replies oldest first, with the count", async () => {
@@ -114,31 +114,21 @@ describe("a thread page", () => {
     expect(html.indexOf("Primera")).toBeGreaterThan(-1);
     expect(html.indexOf("Primera")).toBeLessThan(html.indexOf("Segunda"));
     expect(html).not.toContain("Oculta");
-    expect(html).toContain("2 respuestas");
+    expect(textOf(html)).toContain("2 respuestas");
     expect(html).toContain('id="respuesta-r1"');
   });
 
-  it("marks the thread as solved and highlights its best answer, anchored for the badge", async () => {
-    seedThread({ bestReplyId: "r1" });
-    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: "Guarde el siguiente antes de liberar" }));
+  it("says in words that a question is resolved, closed, both or neither", async () => {
+    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: "Guarda el siguiente antes de liberar" }));
+    const chips = async (thread: Parameters<typeof makeForumThread>[0]) => {
+      seedThread(thread);
+      return [...(await render("t1")).matchAll(/<span class="fo-chip[^"]*">([\s\S]*?)<\/span>/g)].map((match) => textOf(match[1] ?? ""));
+    };
 
-    const html = await render("t1");
-
-    expect(html).toContain('href="#mejor"');
-    expect(html).toContain("Resuelto");
-    expect(html).toContain('id="mejor"');
-    expect(html).toContain("Mejor respuesta");
-  });
-
-  it("labels an open thread Abierto, in words, and a solved one only Resuelto", async () => {
-    seedThread();
-
-    expect(await render("t1")).toMatch(/<span[^>]*>(?:<svg[^>]*>.*?<\/svg>)?Abierto<\/span>/);
-
-    seedThread({ bestReplyId: "r1" });
-    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: "Guarde el siguiente antes de liberar" }));
-
-    expect(await render("t1")).not.toMatch(/>Abierto</);
+    expect(await chips({})).toEqual([]);
+    expect(await chips({ bestReplyId: "r1" })).toEqual(["Resuelta"]);
+    expect(await chips({ lockedAt: new Date() })).toEqual(["Cerrada"]);
+    expect(await chips({ bestReplyId: "r1", lockedAt: new Date() })).toEqual(["Resuelta", "Cerrada"]);
   });
 
   it("does not claim a solution for a thread without a best answer", async () => {
@@ -146,95 +136,66 @@ describe("a thread page", () => {
 
     const html = await render("t1");
 
-    expect(html).not.toContain("Resuelto");
+    expect(html).not.toContain("Resuelta");
     expect(html).not.toContain("Mejor respuesta");
   });
 
-  describe("the best answer, lifted out of the conversation (S11)", () => {
-    const BEST = "Guarde el siguiente antes de liberar";
-
-    function seedSolved() {
-      seedThread({ bestReplyId: "r1" });
-      testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: BEST, createdAt: minutesAgo(60) }));
-      testForum.store.replies.set("r2", makeForumReply({ id: "r2", threadId: "t1", authorId: "m2", body: "Otra idea", createdAt: minutesAgo(30) }));
+  it("puts the best answer first, once and marked, and leaves the others in their order", async () => {
+    seedThread({ bestReplyId: "r2" });
+    for (const [index, id] of ["r1", "r2", "r3"].entries()) {
+      testForum.store.replies.set(id, makeForumReply({ id, threadId: "t1", authorId: "m2", body: `Cuerpo ${id}`, createdAt: minutesAgo(60 - index) }));
     }
 
-    it("sits in its own sheet right under the question, above the conversation, saying who chose it", async () => {
-      seedSolved();
+    const html = await render("t1");
+    const rows = [...html.matchAll(/<li id="respuesta-(r\d)"([\s\S]*?)<\/li>/g)];
 
-      const html = await render("t1");
-
-      expect(html).toContain("elegida por quien abrió el hilo");
-      expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf('id="mejor"'));
-      expect(html.indexOf('id="mejor"')).toBeLessThan(html.indexOf("La conversación"));
-      expect(html.indexOf(BEST)).toBeLessThan(html.indexOf("La conversación"));
-    });
-
-    it("is not repeated in the conversation: its row points up to the sheet instead", async () => {
-      seedSolved();
-
-      const html = await render("t1");
-      const row = html.slice(html.indexOf('id="respuesta-r1"'), html.indexOf('id="respuesta-r2"'));
-
-      expect(html.split(BEST)).toHaveLength(2);
-      expect(row).toContain("Es la mejor respuesta.");
-      expect(row).toMatch(/<a[^>]*href="#mejor"[^>]*>Verla arriba ↑<\/a>/);
-      expect(row).not.toContain("Me sirvió");
-      // The other reply keeps its place, its text and its controls.
-      expect(html.slice(html.indexOf('id="respuesta-r2"'))).toContain("Otra idea");
-      expect(html).toContain("La conversación · 2 respuestas");
-    });
-
-    it("has no sheet and no pointer while the thread is unresolved", async () => {
-      seedThread();
-      testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2", body: BEST }));
-
-      const html = await render("t1");
-
-      expect(html).not.toContain('id="mejor"');
-      expect(html).not.toContain("Verla arriba");
-      expect(html).toContain("La conversación · 1 respuesta");
-      expect(html.slice(html.indexOf('id="respuesta-r1"'))).toContain(BEST);
-    });
+    expect(rows.map((row) => row[1])).toEqual(["r2", "r1", "r3"]);
+    expect(rows.map((row) => row[2]!.includes("Mejor respuesta"))).toEqual([true, false, false]);
+    expect(html.split("Cuerpo r2")).toHaveLength(2);
   });
 
-  describe("the floating reply pill (S11)", () => {
-    it("invites a member who can reply to answer the author, leading to the reply form", async () => {
-      seedThread();
-
-      const html = await render("t1");
-
-      expect(html).toContain('id="responder"');
-      expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder a Mateo R\.(?:(?!<\/a>)[\s\S])*Escribir/);
-    });
-
-    it("does not ask the author to answer themselves: on their own thread it invites to reply in the thread", async () => {
-      seedThread({ authorId: viewerId });
-
-      const html = await render("t1");
-
-      expect(html).toMatch(/<a[^>]*href="#responder"[^>]*>(?:(?!<\/a>)[\s\S])*Responder en el hilo(?:(?!<\/a>)[\s\S])*Escribir/);
-      expect(html).not.toContain("Responder a ");
-    });
-
-    it("is not offered on a locked thread, which takes no replies", async () => {
-      seedThread({ lockedAt: new Date() });
-
-      const html = await render("t1");
-
-      expect(html).not.toContain('href="#responder"');
-      expect(html).not.toContain("Responder a");
-    });
-  });
-
-  it("ends an open thread with the reply form for this thread", async () => {
+  it("folds the middle of a long conversation, with every reply in the page and in order", async () => {
     seedThread();
+    const add = (from: number, to: number) => {
+      for (let n = from; n <= to; n += 1) testForum.store.replies.set(`n${n}`, makeForumReply({ id: `n${n}`, threadId: "t1", authorId: "m2", body: `Cuerpo ${n}`, createdAt: minutesAgo(100 - n) }));
+    };
+    const order = (html: string) => [...html.matchAll(/<li id="respuesta-n(\d+)"/g)].map((match) => Number(match[1]));
+
+    add(1, 10);
+    expect(await render("t1")).not.toContain("<details");
+
+    add(11, 11);
+    const html = await render("t1");
+    const fold = html.match(/<details[\s\S]*?<\/details>/)?.[0] ?? "";
+
+    expect(textOf(fold)).toContain("Ver 5 respuestas más");
+    expect(order(fold)).toEqual([4, 5, 6, 7, 8]);
+    expect(order(html)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  });
+
+  it("offers more of the same category beside it, without itself, the hidden ones or another category's", async () => {
+    seedThread();
+    testForum.store.categories.set("c2", makeForumCategory({ id: "c2", slug: "general", name: "General" }));
+    testForum.store.threads.set("t2", makeForumThread({ id: "t2", categoryId: "c1", title: "Otra de programación" }));
+    testForum.store.threads.set("t3", makeForumThread({ id: "t3", categoryId: "c1", title: "Oculta", hiddenAt: new Date() }));
+    testForum.store.threads.set("t4", makeForumThread({ id: "t4", categoryId: "c2", title: "De otra categoría" }));
+
+    const aside = (await render("t1")).match(/<aside[\s\S]*?<\/aside>/)?.[0] ?? "";
+
+    expect(textOf(aside)).toMatch(/^Más de Programación/);
+    expect([...aside.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual(["/foro/hilo/t2"]);
+  });
+
+  it("offers the reply form right under the question, before the replies", async () => {
+    seedThread();
+    testForum.store.replies.set("r1", makeForumReply({ id: "r1", threadId: "t1", authorId: "m2" }));
 
     const html = await render("t1");
 
-    expect(html).toContain("Su respuesta");
-    expect(html).toContain("Responder");
-    expect(html).not.toContain("Hilo cerrado");
+    expect(html).toContain("Tu respuesta");
+    expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf('id="responder"'));
+    expect(html.indexOf('id="responder"')).toBeLessThan(html.indexOf('id="respuesta-r1"'));
+    expect(html).not.toContain("Conversación cerrada");
   });
 
   it("says a locked thread is closed and offers no way to reply there", async () => {
@@ -242,10 +203,9 @@ describe("a thread page", () => {
 
     const html = await render("t1");
 
-    expect(html).not.toContain("Su respuesta");
-    expect(html).toContain("Cerrado");
-    expect(html).toContain("Hilo cerrado por la moderación");
-    expect(html).toContain("ya no admite respuestas nuevas");
+    expect(html).not.toContain("Tu respuesta");
+    expect(html).toContain("Conversación cerrada.");
+    expect(html).not.toContain('id="responder"');
   });
 
   it("marks the viewer's own posts and shows when a post was edited", async () => {
@@ -253,7 +213,7 @@ describe("a thread page", () => {
 
     const html = await render("t1");
 
-    expect(html).toContain("(usted)");
+    expect(html).toContain("(tú)");
     expect(html).toContain("editado");
   });
 
@@ -282,7 +242,7 @@ describe("a thread page", () => {
 
       const html = await render("t1");
 
-      expect(count(html, "Me sirvió")).toBe(3);
+      expect(count(html, ">Me sirvió ")).toBe(3);
       const buttons = html.split("<button").filter((part) => part.includes("Me sirvió"));
 
       expect(buttons).toHaveLength(3);
@@ -329,11 +289,11 @@ describe("a thread page", () => {
       seedThread({ authorId: viewerId });
       reply("r1", "m2");
 
-      expect(await render("t1")).toContain("Marcar como mejor respuesta");
+      expect(await render("t1")).toContain("Mejor respuesta");
 
       testForum.store.threads.set("t1", makeForumThread({ id: "t1", categoryId: "c1", authorId: "m2", createdAt: minutesAgo(120) }));
 
-      expect(await render("t1")).not.toContain("Marcar como mejor respuesta");
+      expect(await render("t1")).not.toContain("Mejor respuesta");
     });
 
     it("offers to take the mark back on the best answer, and to mark the others", async () => {
@@ -343,8 +303,8 @@ describe("a thread page", () => {
 
       const html = await render("t1");
 
-      expect(count(html, "Quitar de mejor respuesta")).toBe(1);
-      expect(count(html, "Marcar como mejor respuesta")).toBe(1);
+      expect(count(html, ">Quitar mejor respuesta<")).toBe(1);
+      expect(count(html, "</svg>Mejor respuesta</button>")).toBe(1);
     });
 
     it("keeps reactions and reports but no best-answer button on a locked thread", async () => {
@@ -353,10 +313,10 @@ describe("a thread page", () => {
 
       const html = await render("t1");
 
-      expect(html).not.toContain("mejor respuesta");
+      expect(html).not.toMatch(/mejor respuesta/i);
       expect(html).toContain("Me sirvió");
       expect(html).toContain(">Reportar<");
-      expect(html).not.toContain("Su respuesta");
+      expect(html).not.toContain("Tu respuesta");
     });
 
     it("never shows who reacted", async () => {
@@ -404,7 +364,7 @@ describe("a thread page", () => {
       expect(html.indexOf(PLACEHOLDER)).toBeLessThan(html.indexOf("Tercera visible"));
       expect(html).not.toContain(HIDDEN_BODY);
       expect(html).not.toContain("Cristóbal");
-      expect(html).toContain("2 respuestas");
+      expect(textOf(html)).toContain("2 respuestas");
     });
 
     it("has no author actions, no reaction and no report on it", async () => {
@@ -414,11 +374,11 @@ describe("a thread page", () => {
       const placeholder = html.slice(html.indexOf('id="respuesta-r2"'), html.indexOf('id="respuesta-r3"'));
 
       expect(placeholder).toContain(PLACEHOLDER);
-      expect(placeholder).not.toMatch(/Me sirvió|Reportar|mejor respuesta|Editar|<button/);
+      expect(placeholder).not.toMatch(/Me sirvió|Reportar|mejor respuesta|Editar|<button/i);
       // The two visible replies keep theirs, and the opening post has its «Me sirvió».
-      expect(html.split("Me sirvió")).toHaveLength(4);
+      expect(html.split(">Me sirvió ")).toHaveLength(4);
       expect(html.split(">Reportar<")).toHaveLength(3);
-      expect(html.split("Marcar como mejor respuesta")).toHaveLength(3);
+      expect(html.split("Mejor respuesta")).toHaveLength(3);
     });
 
     it("never hands the hidden text, its author or its reactions to a component, which is what reaches the browser", async () => {
@@ -432,13 +392,14 @@ describe("a thread page", () => {
       expect(strings).not.toContain("Cristóbal");
     });
 
-    it("fills the best-answer slot with the placeholder when the thread still points at a hidden reply", async () => {
+    it("leaves the placeholder in its own place, unmarked, when the thread still points at a hidden reply", async () => {
       seedWithHiddenReply({ bestReplyId: "r2" });
 
       const html = await render("t1");
-      const slot = html.slice(html.indexOf('id="mejor"'));
 
-      expect(slot.slice(0, slot.indexOf("</article>"))).toContain(PLACEHOLDER);
+      expect([...html.matchAll(/<li id="respuesta-(r\d)"/g)].map((match) => match[1])).toEqual(["r1", "r2", "r3"]);
+      expect(html).toContain(PLACEHOLDER);
+      expect(html).not.toContain("fo-best-mark");
       expect(html).not.toContain(HIDDEN_BODY);
       expect(html).not.toContain("Cristóbal");
     });

@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { Icon } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { toggleForumReplyReaction, toggleForumThreadReaction } from "@/interface/forum/forum-helpful";
 
 import { InlineError, useInlineAction } from "./use-inline-action";
@@ -25,11 +24,11 @@ export function ReactionButton({ target, count, mine }: { target: { kind: "threa
 
   return (
     <>
-      <Button variant="quiet" size="sm" aria-pressed={state.mine} aria-disabled={pending || undefined} onClick={toggle} className={state.mine ? "text-sky-bright" : undefined}>
-        <Icon name="star" className="size-4" />
-        Me sirvió
-        <span className="font-mono text-xs tabular-nums">{state.count}</span>
-      </Button>
+      <button type="button" title="Me sirvió" aria-pressed={state.mine} aria-disabled={pending || undefined} onClick={toggle} className="fo-pill">
+        <Icon name="vote" />
+        <span className="sr-only">Me sirvió </span>
+        <span>{state.count}</span>
+      </button>
       <InlineError message={error} />
     </>
   );

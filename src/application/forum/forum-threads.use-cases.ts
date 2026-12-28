@@ -16,7 +16,7 @@ import type { ForumCategoryRepository, ForumEditOutcome, ForumMemberRepository, 
 import { ForbiddenError, NotFoundError } from "../use-cases/use-case-error";
 import type { PostingThrottle } from "./posting-throttle";
 
-export const FORUM_THREADS_PAGE_SIZE = 20;
+export const FORUM_THREADS_PAGE_SIZE = 8;
 
 type Clock = () => Date;
 type IdGenerator = () => string;

@@ -1,5 +1,7 @@
 import type { ForumCategory, ForumMember, ForumReply, ForumThread } from "@/domain/forum";
 
+import type { ForumReactionSummary } from "./forum-reactions.ports";
+
 export interface ForumMemberRepository {
   findById(id: string): Promise<ForumMember | null>;
   findByGoogleSub(sub: string): Promise<ForumMember | null>;
@@ -72,19 +74,40 @@ export type ForumBestAnswerOutcome = "ok" | "not-found" | "locked" | "invalid-re
 /** "not-found" also covers a hidden post (or one in a hidden thread) and one that is not the author's. */
 export type ForumEditOutcome = "ok" | "not-found" | "locked";
 
-/** The two tabs of the thread list: a thread with a best answer is solved, every other visible thread is open (a locked one too). */
-export type ForumThreadState = "open" | "solved";
+/**
+ * The tabs of the thread list, over the visible threads. `recent`: all, newest first. `popular`: all, the most «me
+ * sirvió» first, then the most answered. `unanswered`: open to replies and without a visible one. `solved`: with a best answer.
+ */
+export type ForumFeedFilter = "recent" | "popular" | "unanswered" | "solved";
+
+/** A thread of the list, with its «me sirvió» and whether the viewer left one. */
+export interface ForumFeedRow extends ForumThreadRow {
+  reactions: ForumReactionSummary;
+}
+
+export interface ForumFeedScope {
+  /** Omitted: every category. */
+  categoryId?: string;
+  filter: ForumFeedFilter;
+  /** Keeps the threads whose title, body or some visible reply contains that text. */
+  search?: string;
+  /** Keeps the threads whose title contains any of these. */
+  titleWords?: string[];
+  /** Leaves out the threads of this member. */
+  exceptAuthorId?: string;
+  /** Whose reaction is told. */
+  viewerId: string;
+}
 
 export interface ForumPostRepository {
   create(thread: ForumThread): Promise<void>;
   /** Hidden threads included: whether a student may see one is the use case's decision. */
   findThread(id: string): Promise<ForumThreadRow | null>;
   /**
-   * Not hidden threads of one category, or of every category when `categoryId` is omitted, in the given state,
-   * most recent activity first. `search` keeps the threads whose title, body or some visible reply contains that text,
-   * ignoring case (accents count); a hidden reply never makes its thread match. `counts` are the visible threads of the same scope in each state, whichever is listed.
+   * One page of the not hidden threads in the scope, newest first within its tab, and how many there are in all. Texts
+   * are matched ignoring case (accents count); a hidden reply never makes its thread match nor counts as an answer.
    */
-  listFeed(scope: { categoryId?: string; state: ForumThreadState; search?: string }, page: { offset: number; limit: number }): Promise<{ items: ForumThreadRow[]; counts: Record<ForumThreadState, number> }>;
+  listFeed(scope: ForumFeedScope, page: { offset: number; limit: number }): Promise<{ items: ForumFeedRow[]; total: number }>;
   /**
    * Sets the title and body and stamps `editedAt` and `updatedAt` with `at`, atomically with the check that
    * the thread is the author's, not hidden and not locked: a moderator's lock or hide that landed after

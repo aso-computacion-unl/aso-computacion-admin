@@ -50,20 +50,21 @@ export function ReportButton({ target }: { target: Target }) {
 
   if (state?.success || state?.alreadyReported) {
     return (
-      <p role="status" className="flex items-center gap-1.5 px-2 py-1 text-[0.8125rem] font-semibold text-sky-bright">
-        <Icon name="check" className="size-4 stroke-[2.25]" />
-        {state.success ? "Reporte enviado. La moderación lo revisará." : "Ya reportó esta publicación. La moderación la revisará."}
+      <p role="status" className="flex items-center gap-1.5 px-2 py-1 text-[0.9375rem] font-semibold text-success">
+        <Icon name="check" className="size-4.5" />
+        {state.success ? "Reporte enviado. La moderación lo va a revisar." : "Ya lo reportaste. La moderación lo está revisando."}
       </p>
     );
   }
 
   return (
     <>
-      <Button variant="quiet" size="sm" aria-expanded={open} aria-controls={`${id}-form`} onClick={() => setOpen((previous) => !previous)}>
+      <button type="button" className="fo-tool" aria-expanded={open} aria-controls={`${id}-form`} onClick={() => setOpen((previous) => !previous)}>
+        <Icon name="flag" className="size-4.5" />
         Reportar
-      </Button>
+      </button>
       {open ? (
-        <form id={`${id}-form`} onSubmit={handleSubmit} noValidate className="mt-1 grid basis-full gap-3 rounded-lg border border-border bg-background/40 p-3">
+        <form id={`${id}-form`} onSubmit={handleSubmit} noValidate className="fo-form mt-1 basis-full rounded-xl bg-pale p-4">
           <ForumField id={`${id}-reason`} label="Motivo" error={errors.reason}>
             {(describedBy) => (
               <Select id={`${id}-reason`} name="reason" value={values.reason} onChange={(event) => setValue("reason", event.target.value)} aria-describedby={describedBy}>
@@ -75,7 +76,7 @@ export function ReportButton({ target }: { target: Target }) {
               </Select>
             )}
           </ForumField>
-          <ForumField id={`${id}-note`} label="Nota (opcional)" hint="Ayuda a la moderación a entender qué ocurrió. La ve solo el equipo.">
+          <ForumField id={`${id}-note`} label="Nota (opcional)" hint="Solo la ve la moderación.">
             {(describedBy) => <Textarea id={`${id}-note`} name="note" rows={2} maxLength={NOTE_MAX} value={values.note} onChange={(event) => setValue("note", event.target.value)} aria-describedby={describedBy} />}
           </ForumField>
           <SubmitError result={state} />

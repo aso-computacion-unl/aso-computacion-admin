@@ -122,8 +122,8 @@ describe("posting", () => {
     testForum.store.threads.set("locked", makeForumThread({ id: "locked", categoryId: "c1", lockedAt: new Date() }));
     testForum.store.threads.set("theirs", makeForumThread({ id: "theirs", categoryId: "c1", authorId: "someone-else" }));
 
-    expect(await posting.replyToForumThread("locked", null, replyForm())).toEqual({ error: "Este hilo está cerrado: no admite respuestas ni cambios." });
-    expect(await posting.editForumThread("theirs", null, threadForm())).toEqual({ error: "Solo puede editar sus propias publicaciones." });
+    expect(await posting.replyToForumThread("locked", null, replyForm())).toEqual({ error: "Esta conversación está cerrada: no admite respuestas ni cambios." });
+    expect(await posting.editForumThread("theirs", null, threadForm())).toEqual({ error: "Solo puedes editar tus propias publicaciones." });
     expect(await posting.replyToForumThread("ghost", null, replyForm())).toEqual({ error: "No se encontró la publicación." });
     expect(await posting.createForumThread("nope", null, threadForm())).toEqual({ error: "No se encontró la publicación." });
     expect(await posting.createForumThread("programacion", null, form({ title: " ", body: "x" }))).toEqual({
@@ -143,7 +143,7 @@ describe("posting", () => {
     }
 
     expect(await posting.replyToForumThread("t1", null, replyForm())).toEqual({
-      error: "Está publicando muy rápido: el límite es de 3 publicaciones por minuto. Puede volver a intentarlo en 1 minuto.",
+      error: "Estás publicando muy rápido: el límite es de 3 publicaciones por minuto. Puedes volver a intentarlo en 1 minuto.",
     });
   });
 
@@ -154,7 +154,7 @@ describe("posting", () => {
 
     // The oldest of those posts is 10 minutes old: 50 minutes are left of the hour, not the whole hour (D3).
     expect(await posting.replyToForumThread("t1", null, replyForm())).toEqual({
-      error: "Está publicando muy rápido: el límite es de 30 publicaciones por hora. Puede volver a intentarlo en 50 minutos.",
+      error: "Estás publicando muy rápido: el límite es de 30 publicaciones por hora. Puedes volver a intentarlo en 50 minutos.",
     });
   });
 
@@ -184,7 +184,7 @@ describe("forum reads", () => {
       jar(cookies);
 
       await expect(getForumCategories()).rejects.toThrow("REDIRECT");
-      await expect(getForumFeed({ categorySlug: "programacion", state: "open", page: 1 })).rejects.toThrow("REDIRECT");
+      await expect(getForumFeed({ categorySlug: "programacion", filter: "recent", page: 1 })).rejects.toThrow("REDIRECT");
       await expect(getForumThread("t1")).rejects.toThrow("REDIRECT");
     }
 
@@ -197,7 +197,7 @@ describe("forum reads", () => {
     await expect(getForumCategories("/foro/c/programacion/nuevo")).rejects.toThrow("REDIRECT");
     expect(redirectMock).toHaveBeenLastCalledWith("/foro?next=%2Fforo%2Fc%2Fprogramacion%2Fnuevo");
 
-    await expect(getForumFeed({ categorySlug: "programacion", state: "open", page: 2 }, "/foro/c/programacion?pagina=2")).rejects.toThrow("REDIRECT");
+    await expect(getForumFeed({ categorySlug: "programacion", filter: "recent", page: 2 }, "/foro/c/programacion?pagina=2")).rejects.toThrow("REDIRECT");
     expect(redirectMock).toHaveBeenLastCalledWith("/foro?next=%2Fforo%2Fc%2Fprogramacion%3Fpagina%3D2");
   });
 
@@ -206,7 +206,7 @@ describe("forum reads", () => {
     jar({ [FORUM_COOKIE_NAME]: cookie });
 
     const categories = await getForumCategories();
-    const page = await getForumFeed({ categorySlug: "programacion", state: "open", page: 1 });
+    const page = await getForumFeed({ categorySlug: "programacion", filter: "recent", page: 1 });
     const view = await getForumThread("t1");
 
     expect(categories.map((category) => [category.slug, category.threadCount])).toEqual([["programacion", 1]]);

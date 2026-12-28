@@ -44,7 +44,7 @@ interface IdentityChipProps {
 /** Set on the document root while the menu is open, so the toasts hold their timers instead of expiring under it. */
 export const IDENTITY_MENU_OPEN_ATTRIBUTE = "data-identity-menu-open";
 
-const PILL = "rounded-xs px-2 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap";
+const PILL = "rounded-full px-2.5 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap";
 
 /**
  * Who is signed in, header-right in both products: avatar, name and role pill (avatar only on a phone, where the
@@ -130,7 +130,7 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
             <span title={name} className="max-w-48 truncate text-sm font-semibold max-sm:sr-only">
               {chipName(name ?? "")}
             </span>{" "}
-            <span className={cn(PILL, "border border-border text-mist max-sm:sr-only")}>{roleLabel}</span>
+            <span className={cn(PILL, "bg-pale text-mist max-sm:sr-only")}>{roleLabel}</span>
           </>
         )}
         {tab ? null : <Icon name="chev" className={cn("hidden size-4 text-mist transition-transform duration-150 ease-out sm:block", open && "rotate-180")} />}
@@ -151,7 +151,7 @@ export function IdentityChip({ name, roleLabel, emergency = false, email, notice
             <div className="grid gap-1">
               <span className="text-sm font-semibold wrap-anywhere">{name}</span>
               {email ? <span className="font-mono text-xs text-mist wrap-anywhere">{email}</span> : null}
-              <span className={cn(PILL, "w-fit border border-border text-mist")}>{roleLabel}</span>
+              <span className={cn(PILL, "w-fit bg-pale text-mist")}>{roleLabel}</span>
               {notice ? <p className="mt-1.5 text-sm leading-snug text-mist">{notice}</p> : null}
             </div>
           )}

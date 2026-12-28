@@ -3,7 +3,7 @@ import type { ForumReactionRepository } from "../ports/forum-reactions.ports";
 import type { ForumCategoryRepository, ForumMemberRepository, ForumPostRepository, ForumSessionRepository } from "../ports/forum.ports";
 import { CheckForumSuspensionUseCase, CloseForumSessionUseCase, GetOwnForumAccountUseCase, OpenForumSessionUseCase, ResolveForumLoginUseCase, ValidateForumSessionUseCase, type ForumLoginConfig } from "./forum-auth.use-cases";
 import { CreateForumCategoryUseCase, DeleteForumCategoryUseCase, ListForumCategoriesUseCase, UpdateForumCategoryUseCase } from "./forum-categories.use-cases";
-import { ListForumFeedUseCase } from "./forum-feed.use-case";
+import { ListForumFeedUseCase, SuggestForumThreadsUseCase } from "./forum-feed.use-case";
 import { ListForumMembersUseCase, type ForumMemberDirectory } from "./forum-members.use-cases";
 import {
   CreateForumThreadUseCase,
@@ -49,6 +49,7 @@ export function buildForumServices({ members, sessions, categories, posts, moder
     updateCategory: new UpdateForumCategoryUseCase(categories, now),
     deleteCategory: new DeleteForumCategoryUseCase(categories),
     listFeed: new ListForumFeedUseCase(categories, posts),
+    suggestThreads: new SuggestForumThreadsUseCase(categories, posts),
     getThread: new GetForumThreadUseCase(categories, posts),
     createThread: new CreateForumThreadUseCase(members, categories, posts, throttle, now),
     reply: new ReplyToForumThreadUseCase(members, posts, throttle, now),

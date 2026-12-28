@@ -85,14 +85,14 @@ describe("the report button", () => {
   });
 
   it("shows the already-reported state, not an error, when the member reported the post before", async () => {
-    threadMock.mockResolvedValue({ error: "Ya reportó esta publicación. El equipo la revisará.", alreadyReported: true });
+    threadMock.mockResolvedValue({ error: "Ya lo reportaste. La moderación lo está revisando.", alreadyReported: true });
     const host = await mount(createElement(ReportButton, { target: { kind: "thread", id: "t1" } }));
 
     await click(opener(host));
     await click(submit(host));
     await settle();
 
-    expect(host.querySelector('[role="status"]')?.textContent).toContain("Ya reportó esta publicación");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("Ya lo reportaste");
     expect(host.querySelector('[role="alert"]')).toBeNull();
     expect(host.querySelector("button")).toBeNull();
   });

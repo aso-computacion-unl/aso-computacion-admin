@@ -703,21 +703,19 @@ describe("/foro with a search", () => {
 describe("the forum layout", () => {
   const header = (html: string) => html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
 
-  it("puts every forum page under the floating site bar: the brand with «Foro» and the site links (S12)", async () => {
+  it("puts every forum page under the site bar: the brand with «Foro» and the site links (S12)", async () => {
     const pill = header(await renderLayout());
     const site = pill.match(/<nav aria-label="Sitio"[\s\S]*?<\/nav>/)?.[0] ?? "";
     const links = [...site.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map((match) => [match[1], textOf(match[2] ?? "")]);
 
     expect(pill).toMatch(/class="[^"]*\bsticky\b/);
-    // Flat and opaque: paper with an ink edge, so it reads over the blue band too.
-    expect(pill).toMatch(/class="[^"]*\bborder-foreground\b[^"]*\bbg-background\b/);
+    // Flat and opaque: white from edge to edge, with no line of its own.
+    expect(pill).toMatch(/<header class="(?![^"]*\bborder)[^"]*\bbg-background\b/);
     expect(pill).not.toMatch(/backdrop-blur|shadow-\[/);
     const brand = pill.match(/<a [^>]*aria-label="ASO Computación Foro, inicio"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
 
     expect(brand).toContain('href="/foro"');
-    expect(textOf(brand, " ")).toBe("ASO Computación Foro");
-    // Read without the tags, the section stays a word of its own: the name above must contain this text.
-    expect(brand.replace(/<[^>]*>/g, "").trim()).toBe("ASO Computación Foro");
+    expect(textOf(brand, " ")).toBe("ASO Computación");
     expect(links).toEqual([
       ["https://aso-computacion-landing.pages.dev/", "Inicio"],
       ["https://aso-computacion-landing.pages.dev/#inscripciones", "Inscripciones"],

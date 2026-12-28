@@ -127,7 +127,7 @@ async function screenshot(page: Page, name: string) {
 for (const viewport of PHONES) {
   const size = `${viewport.width}x${viewport.height}`;
 
-  test(`at ${size} the bar and what it opens fit the screen, every target can be tapped and the header is only the brand`, async ({ browser }) => {
+  test(`at ${size} the bar and what it opens fit the screen, every target can be tapped and the header is the brand and the two sections`, async ({ browser }) => {
     const page = await memberPage(browser, viewport);
 
     for (const [path, name, tabs] of [
@@ -150,7 +150,9 @@ for (const viewport of PHONES) {
       }
 
       const header = page.getByRole("banner");
-      await expect(header.getByRole("link")).toHaveCount(1);
+      await expect(header.getByRole("link")).toHaveCount(3);
+      await expectTappable(page, header.getByRole("link", { name: "Inscripciones" }), `${path} Inscripciones`);
+      await expect(header.getByRole("link", { name: "Foro", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(header.getByRole("link", { name: "ASO Computación Foro, inicio" })).toBeVisible();
       await expect(header.getByRole("button")).toHaveCount(0);
       await screenshot(page, name);

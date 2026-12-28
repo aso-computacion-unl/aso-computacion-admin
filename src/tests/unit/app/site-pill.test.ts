@@ -5,19 +5,22 @@ import { describe, expect, it } from "vitest";
 import { SitePill } from "../../../../app/_components/site-pill";
 
 const html = renderToStaticMarkup(
-  createElement(SitePill, { section: "Inscripciones", homeHref: "/inscripciones", homeLabel: "ASO Computación Inscripciones, inicio", siteLinks: [{ href: "https://example.org/", label: "Inicio" }] }, "cuenta"),
+  createElement(SitePill, { section: "Inscripciones", homeHref: "/inscripciones", homeLabel: "ASO Computación Inscripciones, inicio", siteLinks: [{ href: "https://example.org/", label: "Inicio", wide: true }] }, "cuenta"),
 );
 
 describe("the site pill the forum and the registrations share", () => {
-  it("names its section after the brand, which leads to the section's home", () => {
+  it("leads from the brand to the section's home", () => {
     const brand = html.match(/<a [^>]*aria-label="ASO Computación Inscripciones, inicio"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
 
     expect(brand).toContain('href="/inscripciones"');
-    expect(brand).toMatch(/>Inscripciones<\/span><\/a>$/);
   });
 
-  it("shortens the brand to «ASO» on the narrowest phones instead of cutting it, with the same accessible name", () => {
-    expect(html).toMatch(/aria-label="ASO Computación Inscripciones, inicio"[\s\S]*?ASO <span class="[^"]*\bmax-\[22\.5rem\]:hidden\b[^"]*">Computación<\/span>/);
+  it("shows only the mark on a phone, where the sections need the room, with the same accessible name", () => {
+    expect(html).toMatch(/aria-label="ASO Computación Inscripciones, inicio"[\s\S]*?<span class="[^"]*\bmax-md:hidden\b[^"]*">ASO Computación<\/span>/);
+  });
+
+  it("keeps the current section in view on a phone and leaves the wide links for wider screens", () => {
+    expect([...html.matchAll(/<li class="([^"]*)">/g)].map((match) => match[1])).toEqual(["flex max-lg:hidden", "flex"]);
   });
 
   it("lists the site's links and then the section itself, the only one marked as current", () => {
